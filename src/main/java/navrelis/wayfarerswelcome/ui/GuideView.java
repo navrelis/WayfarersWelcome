@@ -4,7 +4,9 @@ import java.nio.file.Path;
 import java.util.List;
 import java.util.Random;
 import java.util.function.Consumer;
+import navrelis.wayfarerswelcome.audio.Sfx;
 import navrelis.wayfarerswelcome.boot.BootTiming;
+import navrelis.wayfarerswelcome.content.Block;
 import navrelis.wayfarerswelcome.content.Content;
 import navrelis.wayfarerswelcome.content.Page;
 import navrelis.wayfarerswelcome.content.PlayerState;
@@ -15,7 +17,9 @@ import navrelis.wayfarerswelcome.render.RenderBackend;
 public final class GuideView implements WelcomeView {
     public enum Mode { BOOT, INGAME }
 
-    private static final int MARGIN = 4, TAB_H = 13, BOTTOM_H = 56, BUTTON_H = 16;
+    /** Window margin, book frame border, padding inside the page, the bottom strip's height, the speech bubble's tail. */
+    private static final int MARGIN = 6, BORDER = 8, PAD = 4, STRIP_H = 56, TAIL = 5;
+    private static final int TAB_H = 16, TAB_PITCH = TAB_H + 2, BUTTON_H = 16, CONTROLS_W = 142, LINE = PageLayout.LINE;
     private static final float TYPE_SPEED = 40; // characters per second
     private static final String WORDMARK = Assets.ROOT + "textures/wordmark.png";
     private static final String BACKGROUND = Assets.ROOT + "textures/background.png";
@@ -23,16 +27,17 @@ public final class GuideView implements WelcomeView {
     private static final String MASCOT = Assets.ROOT + "textures/mascot/wayfarer.png";
     static final String RANDOM_TIP = "random_tip", TIPS_PAGE = "ingame_tips";
 
-    private record Rect(float x, float y, float w, float h) {
+    /** GUI pixels; every layout position is a whole GUI pixel so the pixel font stays even. */
+    record Rect(int x, int y, int w, int h) {
         boolean contains(double px, double py) {
             return px >= x && px < x + w && py >= y && py < y + h;
         }
 
-        float right() {
+        int right() {
             return x + w;
         }
 
-        float bottom() {
+        int bottom() {
             return y + h;
         }
     }
@@ -54,8 +59,11 @@ public final class GuideView implements WelcomeView {
     private List<Span> tip;
     private List<Span> bubbleSpans = List.of();
     private PageLayout pageLayout, bubbleLayout;
-    private float pageLayoutWidth, bubbleLayoutWidth;
-    private float scroll, tabScroll, typed;
+    private int pageLayoutWidth, bubbleLayoutWidth;
+    int scroll, tabScroll; // package-private for tests
+    private float typed;
+    /** Non-space bubble characters already voiced (one blip per 3). */
+    private int voiced;
     private boolean draggingThumb;
 
     private String anim = "idle";
@@ -63,9 +71,11 @@ public final class GuideView implements WelcomeView {
     private boolean oneShot;
 
     private int lastW = -1, lastH = -1;
-    private Rect wordmark, frame, inner, tabs, text, track, mascot, bubble, label, bar, check, prev, next, cont;
+    /** Wordmark and portrait size factors: whole screen pixels per texel (k / GUI scale). */
+    private float wordmarkScale, portraitScale;
+    Rect wordmark, frame, inner, tabs, text, track, divider, mascot, bubble, label, bar, check, prev, next, cont; // package-private for tests
 
-    private GuideView(Mode mode, Content content) {
+    GuideView(Mode mode, Content content) {
         this.mode = mode;
         this.content = content;
         this.stateFile = content.dir().resolve("player_state.json");
@@ -112,6 +122,9 @@ public final class GuideView implements WelcomeView {
         bubbleSpans = p.wayfarer();
         bubbleLayout = null;
         typed = 0;
+        voiced = 0;
+        revealTab();
+        if (tip != null && p.blocks().stream().anyMatch(b -> b instanceof Block.Tip)) Sfx.tip();
         play(p.mascot());
         state.lastPage = p.id();
         state.save(stateFile);
@@ -126,7 +139,10 @@ public final class GuideView implements WelcomeView {
         if (button != 0 || lastW < 0) return false;
         for (int i = 0; i < content.pages().size(); i++) {
             if (tabs.contains(x, y) && tabRect(i).contains(x, y)) {
-                if (i != pageIndex) openPage(i);
+                if (i != pageIndex) {
+                    openPage(i);
+                    Sfx.tab();
+                }
                 return true;
             }
         }
@@ -152,11 +168,11 @@ public final class GuideView implements WelcomeView {
             return true;
         }
         if (prev.contains(x, y)) {
-            openPage(pageIndex - 1);
+            turnPage(-1);
             return true;
         }
         if (next.contains(x, y)) {
-            openPage(pageIndex + 1);
+            turnPage(1);
             return true;
         }
         if (cont.contains(x, y) && continueEnabled()) {
@@ -164,6 +180,11 @@ public final class GuideView implements WelcomeView {
             return true;
         }
         return false;
+    }
+
+    private void turnPage(int by) {
+        openPage(pageIndex + by);
+        Sfx.page();
     }
 
     @Override
@@ -183,18 +204,18 @@ public final class GuideView implements WelcomeView {
     }
 
     private void dragTo(double y) {
-        float thumb = thumbHeight();
-        float range = track.h - thumb;
-        if (range > 0) scroll = clamp((float) (y - track.y - thumb / 2) / range * maxScroll(), 0, maxScroll());
+        int thumb = thumbHeight();
+        int range = track.h - thumb;
+        if (range > 0) scroll = clamp((int) Math.round((y - track.y - thumb / 2.0) / range * maxScroll()), 0, maxScroll());
     }
 
     @Override
     public boolean mouseScrolled(double x, double y, double amount) {
         if (lastW < 0) return false;
         if (tabs.contains(x, y)) {
-            tabScroll = clamp(tabScroll - (float) amount * TAB_H, 0, Math.max(0, content.pages().size() * TAB_H - tabs.h));
+            tabScroll = clamp(tabScroll - (int) Math.round(amount * TAB_PITCH), 0, maxTabScroll());
         } else {
-            scroll = clamp(scroll - (float) amount * PageLayout.LINE * 3, 0, maxScroll());
+            scroll = clamp(scroll - (int) Math.round(amount * LINE * 3), 0, maxScroll());
         }
         return true;
     }
@@ -203,14 +224,14 @@ public final class GuideView implements WelcomeView {
     public boolean keyPressed(int key, int mods) {
         if (lastW < 0) return false;
         switch (key) {
-            case 265 -> scroll = clamp(scroll - PageLayout.LINE, 0, maxScroll()); // up
-            case 264 -> scroll = clamp(scroll + PageLayout.LINE, 0, maxScroll()); // down
-            case 266 -> scroll = clamp(scroll - text.h + PageLayout.LINE, 0, maxScroll()); // page up
-            case 267 -> scroll = clamp(scroll + text.h - PageLayout.LINE, 0, maxScroll()); // page down
+            case 265 -> scroll = clamp(scroll - LINE, 0, maxScroll()); // up
+            case 264 -> scroll = clamp(scroll + LINE, 0, maxScroll()); // down
+            case 266 -> scroll = clamp(scroll - text.h + LINE, 0, maxScroll()); // page up
+            case 267 -> scroll = clamp(scroll + text.h - LINE, 0, maxScroll()); // page down
             case 268 -> scroll = 0; // home
             case 269 -> scroll = maxScroll(); // end
-            case 263 -> openPage(pageIndex - 1); // left
-            case 262 -> openPage(pageIndex + 1); // right
+            case 263 -> turnPage(-1); // left
+            case 262 -> turnPage(1); // right
             case 257, 335 -> { // enter
                 if (!continueEnabled()) return false;
                 close = true;
@@ -252,62 +273,95 @@ public final class GuideView implements WelcomeView {
 
     // ---- layout ----
 
+    /**
+     * Fit-to-window grid: wordmark centred under the top margin, the book frame below it filling the rest down to the
+     * bottom margin. Inside the page: tabs left, text and scrollbar right, a divider, then the bottom strip with the mascot,
+     * its speech bubble and the controls.
+     */
     private void layout(RenderBackend b, int w, int h) {
         lastW = w;
         lastH = h;
+        Font font = assets.font;
+        int s = Math.max(1, b.guiScale());
         RenderBackend.Texture wm = Assets.texture(b, WORDMARK);
-        float wmW = wm != null ? wm.width() : assets.font.width("NYTHERIA") * 2 + 2, wmH = wm != null ? wm.height() : 2 * assets.font.lineHeight;
-        float frameH = h - 4 - wmH - BOTTOM_H - 2;
-        float wmScale = frameH - 16 >= content.pages().size() * TAB_H + 8 ? 1 : 0.5f;
-        while (wmW * wmScale > w - 2 * MARGIN) wmScale /= 2;
-        wordmark = new Rect((int) ((w - wmW * wmScale) / 2), 2, wmW * wmScale, wmH * wmScale);
+        if (wm != null) {
+            // as many whole screen pixels per texel as fit in a sixth of the height
+            int k = Math.max(1, Math.min(h / 6 * s / wm.height(), (w - 2 * MARGIN) * s / wm.width()));
+            wordmarkScale = k / (float) s;
+            int ww = (int) Math.ceil(wm.width() * wordmarkScale), wh = (int) Math.ceil(wm.height() * wordmarkScale);
+            wordmark = new Rect((w - ww) / 2, MARGIN, ww, wh);
+        } else {
+            int ww = font.width("NYTHERIA");
+            wordmark = new Rect((w - ww) / 2, MARGIN, ww, LINE);
+        }
+        portraitScale = Math.max(1, Math.round(s / 2f)) / (float) s;
 
-        float fy = wordmark.bottom() + 2;
-        frame = new Rect(MARGIN, fy, w - 2 * MARGIN, h - fy - BOTTOM_H - 2);
-        inner = new Rect(frame.x + 8, frame.y + 8, frame.w - 16, frame.h - 16);
-        float tabsW = clamp((int) (inner.w * 0.24f), 76, 112);
-        tabs = new Rect(inner.x + 3, inner.y + 4, tabsW, inner.h - 8);
-        track = new Rect(inner.right() - 9, inner.y + 4, 6, inner.h - 8);
-        text = new Rect(tabs.right() + 8, inner.y + 5, track.x - 5 - (tabs.right() + 8), inner.h - 10);
+        int fy = wordmark.bottom() + 2;
+        frame = new Rect(MARGIN, fy, w - 2 * MARGIN, h - MARGIN - fy);
+        inner = new Rect(frame.x + BORDER, frame.y + BORDER, frame.w - 2 * BORDER, frame.h - 2 * BORDER);
+        int left = inner.x + PAD, right = inner.right() - PAD;
+        int stripY = inner.bottom() - PAD - STRIP_H;
+        divider = new Rect(left, stripY - 8, right - left, 5);
+        int top = inner.y + PAD, bottom = divider.y - 3;
+        tabs = new Rect(left, top, clamp(inner.w * 24 / 100, 76, 112), bottom - top);
+        track = new Rect(right - 6, top, 6, bottom - top);
+        int tx = tabs.right() + 8;
+        text = new Rect(tx, top + 1, track.x - 5 - tx, bottom - top - 1);
 
-        float bottom = h - BOTTOM_H;
         Assets.Mascot m = assets.mascot;
-        float mw = m != null ? m.frameW() : 44, mh = m != null ? m.frameH() : 48;
-        mascot = new Rect(MARGIN, h - 2 - mh, mw, mh);
-        float ctrlW = clamp((int) (w * 0.36f), 140, 190);
-        float ctrlX = w - MARGIN - ctrlW;
-        bubble = new Rect(mascot.right() + 4, bottom + 1, Math.min(320, ctrlX - 8 - (mascot.right() + 4)), BOTTOM_H - 11);
-        label = new Rect(ctrlX, bottom + 1, ctrlW, PageLayout.LINE);
-        bar = new Rect(ctrlX, bottom + 13, ctrlW, 10);
-        check = new Rect(ctrlX, bottom + 26, 10, 10);
-        cont = new Rect(ctrlX + ctrlW - 64, h - 2 - BUTTON_H, 64, BUTTON_H);
+        int mw = m != null ? m.frameW() : 44, mh = m != null ? m.frameH() : 48;
+        mascot = new Rect(left, stripY + STRIP_H - mh, mw, mh);
+        int ctrlX = right - CONTROLS_W;
+        int bx = mascot.right() + TAIL + 2;
+        bubble = new Rect(bx, stripY, Math.min(260, ctrlX - 8 - bx), STRIP_H);
+        label = new Rect(ctrlX, stripY, CONTROLS_W, LINE);
+        bar = new Rect(ctrlX, stripY + 13, CONTROLS_W, 10);
+        check = new Rect(ctrlX, stripY + 27, 10, 10);
+        cont = new Rect(right - 64, stripY + STRIP_H - BUTTON_H, 64, BUTTON_H);
         next = new Rect(cont.x - 20, cont.y, 18, BUTTON_H);
         prev = new Rect(next.x - 20, cont.y, 18, BUTTON_H);
         pageLayout = null;
         bubbleLayout = null;
+        tabScroll = clamp(tabScroll, 0, maxTabScroll());
+        revealTab();
+    }
+
+    private boolean tabsOverflow() {
+        return content.pages().size() * TAB_PITCH - 2 > tabs.h;
+    }
+
+    private int maxTabScroll() {
+        return Math.max(0, content.pages().size() * TAB_PITCH - 2 - tabs.h);
+    }
+
+    /** Scrolls the tab column so the selected tab is fully visible. */
+    private void revealTab() {
+        if (tabs == null) return;
+        int top = pageIndex * TAB_PITCH;
+        tabScroll = clamp(clamp(tabScroll, top + TAB_H - tabs.h, top), 0, maxTabScroll());
     }
 
     private Rect tabRect(int i) {
-        return new Rect(tabs.x, tabs.y + i * TAB_H - tabScroll, tabs.w, TAB_H - 1);
+        return new Rect(tabs.x, tabs.y + i * TAB_PITCH - tabScroll, tabsOverflow() ? tabs.w - 7 : tabs.w, TAB_H);
     }
 
     private Rect checkLabel() {
-        return new Rect(check.right() + 3, check.y - 1, assets.font.width("Continue automatically"), PageLayout.LINE);
+        return new Rect(check.right() + 3, check.y - 2, assets.font.width("Continue automatically"), LINE);
     }
 
-    private float maxScroll() {
-        return pageLayout == null || text == null ? 0 : Math.max(0, pageLayout.height - text.h);
+    private int maxScroll() {
+        return pageLayout == null || text == null ? 0 : Math.max(0, (int) Math.ceil(pageLayout.height) - text.h);
     }
 
-    private float thumbHeight() {
-        return pageLayout == null || pageLayout.height <= 0 ? track.h : Math.max(10, track.h * Math.min(1, text.h / pageLayout.height));
+    private int thumbHeight() {
+        return pageLayout == null || pageLayout.height <= 0 ? track.h : Math.max(10, (int) (track.h * Math.min(1, text.h / pageLayout.height)));
     }
 
     // ---- drawing ----
 
     @Override
     public void render(RenderBackend b, int mx, int my, float dt) {
-        dt = clamp(dt, 0, 0.1f);
+        dt = Math.max(0, Math.min(dt, 0.1f));
         time += dt;
         frameDt = dt;
         if (!draggingThumb) {
@@ -322,23 +376,31 @@ public final class GuideView implements WelcomeView {
             pageLayoutWidth = text.w;
             scroll = clamp(scroll, 0, maxScroll());
         }
-        float bubbleTextW = bubble.w - 38;
+        int bubbleTextW = bubble.w - bubbleTextX() - 4;
         if (bubbleLayout == null || bubbleLayoutWidth != bubbleTextW) {
             bubbleLayout = PageLayout.text(font, bubbleSpans, bubbleTextW, Palette.BODY);
             bubbleLayoutWidth = bubbleTextW;
+            // as tall as its text (at least the portrait), centred in the strip
+            int bh = Math.max(Math.min(STRIP_H, (int) Math.ceil(bubbleLayout.height) + 8), (int) Math.ceil(48 * portraitScale) + 10);
+            bubble = new Rect(bubble.x, mascot.bottom() - STRIP_H + (STRIP_H - bh) / 2, bubble.w, bh);
         }
         typed = Math.min(typed + dt * TYPE_SPEED, Float.MAX_VALUE);
         boolean typing = typed < bubbleLayout.chars();
+        if (typing) {
+            for (int n = bubbleLayout.nonSpace((int) typed); voiced + 3 <= n; voiced += 3) Sfx.voice();
+        }
         updateMascot(dt, typing);
 
         drawBackground(b, w, h);
-        if (!Draw.image(b, Assets.texture(b, WORDMARK), wordmark.x, wordmark.y, wordmark.w, wordmark.h)) {
-            font.draw(b, "NYTHERIA", (w - font.width("NYTHERIA")) / 2f, wordmark.y + 4, Palette.GOLD, true, true);
+        RenderBackend.Texture wm = Assets.texture(b, WORDMARK);
+        if (!Draw.image(b, wm, wordmark.x, wordmark.y, wm == null ? 0 : wm.width() * wordmarkScale, wm == null ? 0 : wm.height() * wordmarkScale)) {
+            font.draw(b, "NYTHERIA", wordmark.x, wordmark.y, Palette.GOLD, true);
         }
         Draw.sprite(b, "page", inner.x, inner.y, inner.w, inner.h);
         Draw.sprite(b, "frame", frame.x, frame.y, frame.w, frame.h);
         drawTabs(b, font);
         drawPage(b);
+        Draw.sprite(b, "divider", divider.x, divider.y, divider.w, divider.h);
         drawMascot(b);
         if (!bubbleSpans.isEmpty()) drawBubble(b);
         drawControls(b, font);
@@ -351,71 +413,91 @@ public final class GuideView implements WelcomeView {
             return;
         }
         int s = (int) Math.ceil(Math.max(w / (float) bg.width(), h / (float) bg.height()));
-        float bw = bg.width() * s, bh = bg.height() * s;
-        b.blit(bg, (int) ((w - bw) / 2), (int) ((h - bh) / 2), bw, bh, 0, 0, 1, 1, Palette.WHITE);
+        int bw = bg.width() * s, bh = bg.height() * s;
+        b.blit(bg, (w - bw) / 2, (h - bh) / 2, bw, bh, 0, 0, 1, 1, Palette.WHITE);
     }
 
     private void drawTabs(RenderBackend b, Font font) {
-        b.pushScissor((int) tabs.x, (int) tabs.y, (int) tabs.w, (int) tabs.h);
+        b.pushScissor(tabs.x, tabs.y, tabs.w, tabs.h);
         for (int i = 0; i < content.pages().size(); i++) {
             Rect r = tabRect(i);
-            if (r.bottom() < tabs.y || r.y > tabs.bottom()) continue;
+            if (r.bottom() <= tabs.y || r.y >= tabs.bottom()) continue;
             boolean selected = i == pageIndex;
             boolean hover = !selected && tabs.contains(mouseX, mouseY) && r.contains(mouseX, mouseY);
-            Draw.sprite(b, selected ? "tab_selected" : hover ? "tab_hover" : "tab", r.x, r.y, selected ? r.w : r.w - 4, r.h);
-            String name = fit(font, content.pages().get(i).tab(), r.w - 14);
-            font.draw(b, name, r.x + (selected ? 6 : 4), r.y, selected ? Palette.BODY : Palette.CREAM, false, !selected);
+            // selected: light ribbon reaching into the page, ink text; hover: light ribbon, white; normal: dark ribbon, cream
+            int rw = selected ? r.w : r.w - 4;
+            Draw.sprite(b, selected ? "tab_selected" : hover ? "tab_hover" : "tab", r.x, r.y, rw, r.h);
+            String name = fit(font, content.pages().get(i).tab(), rw - 13);
+            font.draw(b, name, r.x + 6, r.y + 2, selected ? Palette.INK : hover ? Palette.WHITE : Palette.CREAM, hover);
         }
         b.popScissor();
+        if (tabsOverflow()) {
+            // a thin scrollbar shows that more tabs exist
+            int x = tabs.right() - 4, thumb = Math.max(8, tabs.h * tabs.h / (maxTabScroll() + tabs.h));
+            Draw.sprite(b, "scroll_track", x, tabs.y, 4, tabs.h);
+            Draw.sprite(b, "scroll_thumb", x, tabs.y + (tabs.h - thumb) * tabScroll / maxTabScroll(), 4, thumb);
+        }
     }
 
     private void drawPage(RenderBackend b) {
         String hovered = text.contains(mouseX, mouseY) ? pageLayout.linkAt((float) (mouseX - text.x), (float) (mouseY - text.y + scroll)) : null;
-        b.pushScissor((int) text.x - 2, (int) text.y, (int) text.w + 4, (int) text.h);
+        b.pushScissor(text.x - 2, text.y, text.w + 4, text.h);
         pageLayout.draw(b, text.x, text.y - scroll, Integer.MAX_VALUE, hovered, text.y, text.bottom());
         b.popScissor();
         if (maxScroll() > 0) {
             Draw.sprite(b, "scroll_track", track.x, track.y, track.w, track.h);
-            float th = thumbHeight();
+            int th = thumbHeight();
             Draw.sprite(b, "scroll_thumb", track.x, track.y + (track.h - th) * scroll / maxScroll(), track.w, th);
         }
     }
 
+    /** Text x inside the bubble: after the border and the portrait. */
+    private int bubbleTextX() {
+        return 5 + (int) Math.ceil(48 * portraitScale) + 5;
+    }
+
     private void drawBubble(RenderBackend b) {
         Draw.sprite(b, "speech", bubble.x, bubble.y, bubble.w, bubble.h);
-        RenderBackend.Texture tail = Draw.texture(b, "speech_tail");
-        float tw = tail != null ? tail.width() : 6, th = tail != null ? tail.height() : 6;
-        Draw.sprite(b, "speech_tail", bubble.x + 4, bubble.bottom() - 1, tw, th);
+        drawTail(b, bubble.x, Math.max(bubble.y + 7, Math.min(mascot.y + 14, bubble.bottom() - 8)));
         RenderBackend.Texture portrait = Assets.texture(b, PORTRAIT);
         if (portrait != null) {
-            int s = Math.max(1, (int) Math.ceil(portrait.height() / 24f));
-            b.blit(portrait, bubble.x + 5, bubble.y + 5, portrait.width() / (float) s, portrait.height() / (float) s, 0, 0, 1, 1, Palette.WHITE);
+            b.blit(portrait, bubble.x + 5, bubble.y + 5, portrait.width() * portraitScale, portrait.height() * portraitScale, 0, 0, 1, 1, Palette.WHITE);
         } else {
             b.fill(bubble.x + 5, bubble.y + 5, 24, 24, Palette.PLUM);
         }
-        float tx = bubble.x + 33, ty = bubble.y + 5;
-        b.pushScissor((int) tx, (int) ty - 1, (int) bubbleLayoutWidth + 2, (int) bubble.h - 8);
+        int tx = bubble.x + bubbleTextX(), ty = bubble.y + 4;
+        b.pushScissor(tx, ty, bubbleLayoutWidth + 2, bubble.h - 6);
         bubbleLayout.draw(b, tx, ty, (int) Math.min(typed, Integer.MAX_VALUE), null, ty, bubble.bottom());
         b.popScissor();
+    }
+
+    /** The bubble's tail: a small stepped triangle on its left edge (x), pointing left at the mascot, centred on cy. */
+    private static void drawTail(RenderBackend b, int x, int cy) {
+        for (int j = 0; j < TAIL; j++) {
+            int half = TAIL - 1 - j;
+            b.fill(x - 1 - j, cy - half - 1, 1, 2 * half + 3, Palette.OUTLINE);
+            b.fill(x - 1 - j, cy - half, 1, 2 * half + 1, Palette.CREAM);
+        }
+        b.fill(x, cy - TAIL + 1, 2, 2 * TAIL - 1, Palette.CREAM);
     }
 
     private void drawControls(RenderBackend b, Font font) {
         if (mode == Mode.BOOT) {
             float target = targetFraction();
             if (target >= 0) shownFraction = Math.max(shownFraction, shownFraction + (target - shownFraction) * Math.min(1, frameDt * 5));
-            String text = labelText(target);
-            font.draw(b, fit(font, text, label.w), label.x, label.y, Palette.CREAM, false, true);
+            font.draw(b, fit(font, labelText(target), label.w), label.x, label.y, Palette.INK, false);
             Draw.sprite(b, "progress_frame", bar.x, bar.y, bar.w, bar.h);
-            float fw = bar.w - 4;
+            int fw = bar.w - 4;
             if (target < 0) {
-                float chunk = fw / 4, pos = (time * 0.6f % 1.25f - 0.25f) * fw;
-                float x0 = Math.max(0, pos), x1 = Math.min(fw, pos + chunk);
+                int chunk = fw / 4, pos = (int) ((time * 0.6f % 1.25f - 0.25f) * fw);
+                int x0 = Math.max(0, pos), x1 = Math.min(fw, pos + chunk);
                 if (x1 > x0) Draw.sprite(b, "progress_fill", bar.x + 2 + x0, bar.y + 2, x1 - x0, bar.h - 4);
             } else {
-                Draw.sprite(b, "progress_fill", bar.x + 2, bar.y + 2, fw * clamp(shownFraction, 0, 1), bar.h - 4);
+                Draw.sprite(b, "progress_fill", bar.x + 2, bar.y + 2, (int) (fw * Math.max(0, Math.min(shownFraction, 1))), bar.h - 4);
             }
             Draw.sprite(b, state.autoContinue ? "checkbox_checked" : "checkbox", check.x, check.y, check.w, check.h);
-            font.draw(b, "Continue automatically", check.right() + 3, check.y - 1, Palette.CREAM, false, true);
+            Rect cl = checkLabel();
+            font.draw(b, "Continue automatically", cl.x, cl.y, Palette.INK, false);
         }
         button(b, font, prev, "<", true);
         button(b, font, next, ">", true);
@@ -425,7 +507,7 @@ public final class GuideView implements WelcomeView {
     private void button(RenderBackend b, Font font, Rect r, String label, boolean enabled) {
         boolean hover = enabled && r.contains(mouseX, mouseY);
         Draw.sprite(b, !enabled ? "button_disabled" : hover ? "button_hover" : "button", r.x, r.y, r.w, r.h);
-        font.draw(b, label, r.x + (r.w - font.width(label)) / 2f, r.y + (r.h - PageLayout.LINE) / 2f, enabled ? Palette.CREAM : Palette.CREAM_DISABLED, false, enabled);
+        font.draw(b, label, r.x + (r.w - font.width(label)) / 2, r.y + (r.h - LINE) / 2, enabled ? Palette.CREAM : Palette.CREAM_DISABLED, enabled);
     }
 
     /** Combined bar: stage 1 estimated, stage 2 real; -1 = indeterminate. */
@@ -497,7 +579,7 @@ public final class GuideView implements WelcomeView {
         b.blit(sheet, mascot.x, mascot.y, m.frameW(), m.frameH(), f[0] / sw, f[1] / sh, (f[0] + m.frameW()) / sw, (f[1] + m.frameH()) / sh, Palette.WHITE);
     }
 
-    private String frameName(Assets.Mascot m) {
+    String frameName(Assets.Mascot m) { // package-private for tests
         Assets.Anim a = m.anims().getOrDefault(anim, m.anims().get("idle"));
         if (a == null || a.frames().isEmpty()) return m.frames().keySet().stream().sorted().findFirst().orElse("");
         int total = total(a);
@@ -517,7 +599,7 @@ public final class GuideView implements WelcomeView {
         return s + "..";
     }
 
-    private static float clamp(float v, float lo, float hi) {
+    private static int clamp(int v, int lo, int hi) {
         return Math.max(lo, Math.min(hi, v));
     }
 }

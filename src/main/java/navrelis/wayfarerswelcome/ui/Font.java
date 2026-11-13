@@ -78,14 +78,9 @@ final class Font {
         }
     }
 
-    /** Text with optional fake bold (drawn twice 1 px apart) and drop shadow. */
-    void draw(RenderBackend b, String s, float x, float y, int argb, boolean bold, boolean shadow) {
-        if (shadow) {
-            int sc = (argb & 0xFF000000) | ((argb & 0xFCFCFC) >> 2);
-            draw(b, s, x + 1, y + 1, sc);
-            if (bold) draw(b, s, x + 2, y + 1, sc);
-        }
+    /** Text with an optional drop shadow. */
+    void draw(RenderBackend b, String s, float x, float y, int argb, boolean shadow) {
+        if (shadow) draw(b, s, x + 1, y + 1, (argb & 0xFF000000) | ((argb & 0xFCFCFC) >> 2));
         draw(b, s, x, y, argb);
-        if (bold) draw(b, s, x + 1, y, argb);
     }
 }
