@@ -1,0 +1,31 @@
+{
+	"schemaVersion": 1,
+	"id": "wayfarerswelcome",
+	"version": "${version}",
+	"name": "Wayfarers Welcome",
+	"description": "A Nytheria-styled welcome guide that replaces the boot loading screen and can be reopened in game.",
+	"authors": [
+		"Navrelis"
+	],
+	"license": "All-Rights-Reserved",
+	"icon": "assets/wayfarerswelcome/icon.png",
+	"environment": "client",
+	"entrypoints": {
+		"preLaunch": [
+			"navrelis.wayfarerswelcome.early.EarlyLaunch"
+		],
+		"client": [
+			"navrelis.wayfarerswelcome.WayfarersWelcome"
+		]
+	},
+	"mixins": [
+		"wayfarerswelcome.mixins.json",
+		"wayfarerswelcome.early.mixins.json"
+	],
+	"depends": {
+		"fabricloader": ">=0.19.1",
+		"minecraft": "~1.21.1",
+		"java": ">=21",
+		"fabric-api": "*"
+	}
+}
