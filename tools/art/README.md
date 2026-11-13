@@ -1,4 +1,4 @@
-# tools/art: GUI art, background, wordmark, portrait, brand icon and bitmap font
+# tools/art: GUI art, background, wordmark, brand icon and bitmap font
 
 ```
 py -3.12 tools/art/build_gui.py           # write all outputs
@@ -15,12 +15,11 @@ zlib writer, so two runs are byte-identical). No Pillow, no extra packages, no r
 | `textures/background.png` | 300x162 night landscape, no moon | `sources/night_scene_300x162.png` = NytheriaBrand `concepts/c2_moonlit/make.py night_scene()` (one-time export by `extract_sources.py`) |
 | `textures/wordmark.png` | 319x59 NYTHERIA C2 Moonlit wordmark | byte copy of `concepts/c2_moonlit/out/wordmark_1x.png` |
 | `textures/guide_icon.png` | 16x16 mascot head, the icon of the square "Wayfarer's Guide" button | cropped and downscaled from `textures/mascot/wayfarer.png` (frame idle_0) by `guide_icon()` |
-| `textures/portrait.png` | 48x48 Wayfarer "living" portrait | byte copy of Nytheria Quests `portrait_living.png` |
 | `icon.png` (128), `icon_16.png`, `icon_32.png`, `icon_48.png` | the mod icon (`fabric.mod.json` size map) and the early window icon (all four go to `glfwSetWindowIcon`, so Windows takes the small one for the title bar and taskbar): the Nytheria N on a night disc in a brass ring | byte copies of NytheriaBrand `kit/out/logo/icon_circle_{16,32,48,128}.png` in `sources/`. The 16 px one is a hand-drawn simplified N. The earlier bare N (pack `loading_n.png`) had no backing plate and was weak at 16 to 32 px |
 | `atlas.png`, `glyphs.json`, `LICENSE.txt` in `src/main/resources/wayfarerswelcome/font/` (not under `assets/`: Minecraft would parse `font/*.json` as a font definition) | bitmap font, white on transparent | monogram by datagoblin (CC0), `font_src/monogram/` |
 
 `sources/` and `font_src/` are committed, so the build needs nothing outside this repo. `extract_sources.py`
-is a one-time helper that needs the read-only `../NytheriaBrand` and Nytheria Quests checkouts.
+is a one-time helper that needs the read-only `../NytheriaBrand` checkout.
 
 ## Sprite notes for the code
 - Sprites with a `slice` are nine-slice `[left, top, right, bottom]`. Every nine-slice edge is **1 px wide on the
