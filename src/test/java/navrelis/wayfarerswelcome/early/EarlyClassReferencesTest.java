@@ -1,0 +1,90 @@
+package navrelis.wayfarerswelcome.early;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import java.io.DataInputStream;
+import java.io.IOException;
+import java.io.InputStream;
+import java.util.ArrayDeque;
+import java.util.ArrayList;
+import java.util.Deque;
+import java.util.List;
+import java.util.Set;
+import java.util.TreeSet;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+import org.junit.jupiter.api.Test;
+
+/**
+ * The software early window runs before Mixin is set up, and a class loaded then is never transformed. In the pack only
+ * LWJGL's GLFW class (Ixeris, FancyMenu) and GL11 (ImmediatelyFast) are mixin targets among the libraries, and every
+ * Minecraft class may be one. So no class reachable from {@link EarlyStart} may name one of them. This reads the
+ * constant pools of the compiled classes: every class name and descriptor a class can use is a UTF-8 entry there.
+ */
+class EarlyClassReferencesTest {
+    private static final String OWN = "navrelis/wayfarerswelcome/";
+    /** Only used on the OpenGL path at Minecraft's main, after Mixin is ready. */
+    private static final Set<String> OPENGL_ONLY = Set.of(OWN + "early/GlBackend", OWN + "early/DriverWorkarounds");
+    private static final Pattern OWN_CLASS = Pattern.compile("navrelis/wayfarerswelcome/[A-Za-z0-9_/$]+");
+    private static final Pattern FORBIDDEN = Pattern.compile("org/lwjgl/opengl/|org/lwjgl/glfw/GLFW(?![A-Za-z0-9_])|net/minecraft/|com/mojang/");
+
+    @Test
+    void softwarePathNamesNoTransformedClass() throws IOException {
+        Set<String> seen = new TreeSet<>();
+        List<String> problems = new ArrayList<>();
+        Deque<String> todo = new ArrayDeque<>(List.of(OWN + "early/EarlyStart"));
+        while (!todo.isEmpty()) {
+            String name = todo.pop();
+            if (OPENGL_ONLY.contains(name) || !seen.add(name)) continue;
+            for (String s : utf8(name)) {
+                Matcher forbidden = FORBIDDEN.matcher(s);
+                if (forbidden.find()) problems.add(name + " names " + s);
+                Matcher own = OWN_CLASS.matcher(s);
+                while (own.find()) todo.push(own.group());
+            }
+        }
+        for (String expected : List.of("early/EarlyWindow", "early/Glfw", "early/Gdi", "early/SoftBackend", "ui/GuideView", "audio/Sfx")) {
+            assertTrue(seen.contains(OWN + expected), expected + " is reachable (the scan follows references)");
+        }
+        assertEquals(List.of(), problems);
+    }
+
+    @Test
+    void scanSeesGlfwAndOpenGlReferences() throws IOException {
+        assertTrue(utf8(OWN + "early/GlBackend").stream().anyMatch(s -> FORBIDDEN.matcher(s).find()), "GlBackend names OpenGL");
+        assertTrue(FORBIDDEN.matcher("org/lwjgl/glfw/GLFW").find());
+        assertTrue(FORBIDDEN.matcher("Lorg/lwjgl/glfw/GLFW$Functions;").find());
+        assertTrue(!FORBIDDEN.matcher("org/lwjgl/glfw/GLFWKeyCallback").find());
+    }
+
+    /** The UTF-8 constants of a compiled class; empty for names without a class file (packages, string fragments). */
+    private static List<String> utf8(String internalName) throws IOException {
+        List<String> out = new ArrayList<>();
+        try (InputStream raw = EarlyStart.class.getResourceAsStream("/" + internalName + ".class")) {
+            if (raw == null) return out;
+            DataInputStream in = new DataInputStream(raw);
+            assertEquals(0xCAFEBABE, in.readInt());
+            in.readUnsignedShort();
+            in.readUnsignedShort();
+            int count = in.readUnsignedShort();
+            for (int i = 1; i < count; i++) {
+                int tag = in.readUnsignedByte();
+                switch (tag) {
+                    case 1 -> out.add(in.readUTF());
+                    case 7, 8, 16, 19, 20 -> in.skipNBytes(2);
+                    case 15 -> in.skipNBytes(3);
+                    case 3, 4, 9, 10, 11, 12, 17, 18 -> in.skipNBytes(4);
+                    case 5, 6 -> {
+                        in.skipNBytes(8);
+                        i++;
+                    }
+                    default -> throw new IOException("unknown constant pool tag " + tag + " in " + internalName);
+                }
+            }
+        }
+        assertNotNull(out);
+        return out;
+    }
+}

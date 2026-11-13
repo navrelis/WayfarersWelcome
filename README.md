@@ -4,7 +4,7 @@ A client-only Fabric mod for the Nytheria modpack (Minecraft 1.21.1, Fabric Load
 
 ## What it does
 
-1. **Early window.** A few seconds after launch a small Nytheria window opens with the guide. The progress bar is an estimate. It closes when the game window opens. It is off on macOS. You can also switch it off with `"early_window": false` in `welcome.json` or with the Java argument `-Dwayfarerswelcome.early=false`.
+1. **Early window.** A few seconds after launch a small Nytheria window opens with the guide. The progress bar is an estimate. It closes when the game window opens. On 64-bit Windows it opens right after Fabric has found the mods, drawn without OpenGL so graphics driver fixes such as Sodium's still apply to the game window. Elsewhere it opens a little later, when Minecraft starts. It is off on macOS. You can also switch it off with `"early_window": false` in `welcome.json` or with the Java argument `-Dwayfarerswelcome.early=false`.
 2. **Guide over the boot screen.** In the game window the same guide replaces the boot loading screen, now with the real loading bar. While the last reload steps run and the bar sits at 99 %, the label reads "Almost there..." and a light band slides over the bar. **Continue** stays locked until the game has loaded. Ticking **Continue automatically** skips the wait for a click (it is saved per player and off by default).
 3. **Reopen in game.** Like a wiki, with the pages read again each time. Three ways: a **Wayfarer's Guide** button on the title screen and in the pause menu (it never covers another button: if a pack puts a row of small icon buttons in its spot, it becomes a square mascot icon button at the end of that row, with a tooltip; otherwise it moves to the nearest free spot), a key you can bind in Controls (unbound by default), and the client command `/wayfarer`. In FancyMenu the button has the identifier `wayfarerswelcome_guide_button`, so layouts can move or hide it. The key is in the Controls category "Wayfarers Welcome".
 
@@ -86,6 +86,7 @@ Unknown keys are ignored. A missing key, or an unreadable file, falls back to th
 | Key | Default | Meaning |
 |---|---|---|
 | `early_window` | `true` | Show the early window. Always off on macOS. |
+| `early_window_software` | `true` | 64-bit Windows: open the early window right after Fabric has found the mods, drawn without OpenGL. With `false` (or the Java argument `-Dwayfarerswelcome.early.software=false`) it opens later, when Minecraft starts, with OpenGL, as in earlier versions. |
 | `first_launch_page` | `"welcome"` | Page id shown on the first launch. Also the fallback when another page id is not found. If that is missing too, the first page is used. |
 | `returning_page` | `"random_tip"` | Page id shown on later launches. `"random_tip"` opens the page with the id `ingame_tips`, whose `::tip::` shows a random tip. So keep a page with that id, or set a real page id here. |
 | `sfx_volume` | `0.8` | Volume of the guide's own sounds, 0 to 1. It is multiplied with Minecraft's master volume, so muted stays muted. `0` means no guide sounds. Read once when the game starts. |

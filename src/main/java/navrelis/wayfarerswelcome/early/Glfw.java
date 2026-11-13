@@ -35,6 +35,14 @@ final class Glfw {
             GET_PRIMARY_MONITOR = fn("glfwGetPrimaryMonitor"), GET_MONITOR_WORKAREA = fn("glfwGetMonitorWorkarea"),
             SET_WINDOW_ICON = fn("glfwSetWindowIcon");
 
+    /**
+     * The glfw3.h values the early window uses. Its own copies: javac records the class of every inlined constant in the
+     * constant pool, so {@code import static GLFW.*} would name the GLFW class (GlfwConstantsTest compares them).
+     */
+    static final int FALSE = 0, TRUE = 1, RELEASE = 0, PRESS = 1, ICONIFIED = 0x20002, RESIZABLE = 0x20003, VISIBLE = 0x20004,
+            CLIENT_API = 0x22001, CONTEXT_VERSION_MAJOR = 0x22002, CONTEXT_VERSION_MINOR = 0x22003, OPENGL_FORWARD_COMPAT = 0x22006,
+            OPENGL_PROFILE = 0x22008, NO_API = 0, OPENGL_API = 0x30001, OPENGL_CORE_PROFILE = 0x32001;
+
     static final long SET_CURSOR_POS_CALLBACK = fn("glfwSetCursorPosCallback"),
             SET_MOUSE_BUTTON_CALLBACK = fn("glfwSetMouseButtonCallback"), SET_SCROLL_CALLBACK = fn("glfwSetScrollCallback"),
             SET_KEY_CALLBACK = fn("glfwSetKeyCallback");

@@ -13,6 +13,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import navrelis.wayfarerswelcome.render.RenderBackend;
+import org.lwjgl.opengl.GL;
 import org.lwjgl.stb.STBImage;
 import org.lwjgl.system.MemoryStack;
 import org.lwjgl.system.MemoryUtil;
@@ -58,7 +59,9 @@ final class GlBackend implements RenderBackend {
     private GlTexture current;
     private int fbWidth, fbHeight, scale, guiWidth, guiHeight;
 
+    /** Needs the window's GL context current on this thread. */
     GlBackend() {
+        GL.createCapabilities();
         program = glCreateProgram();
         int vs = shader(GL_VERTEX_SHADER, VERTEX), fs = shader(GL_FRAGMENT_SHADER, FRAGMENT);
         glAttachShader(program, vs);
@@ -146,6 +149,7 @@ final class GlBackend implements RenderBackend {
         glDeleteVertexArrays(vao);
         glDeleteProgram(program);
         MemoryUtil.memFree(vertices);
+        GL.setCapabilities(null);
     }
 
     @Override

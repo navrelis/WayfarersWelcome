@@ -32,6 +32,25 @@ class EarlyConfigTest {
     }
 
     @Test
+    void softwareSwitchAndPlatform() throws Exception {
+        Path json = dir.resolve("welcome.json");
+        assertTrue(EarlyConfig.softwareEnabled(null, json));
+        assertFalse(EarlyConfig.softwareEnabled("false", json));
+        Files.writeString(json, "{\"early_window_software\": false}");
+        assertFalse(EarlyConfig.softwareEnabled(null, json));
+        assertTrue(EarlyConfig.enabled("Windows 11", null, json), "only the software mode is off");
+        Files.writeString(json, "{\"early_window\": false, \"early_window_software\": true}");
+        assertTrue(EarlyConfig.softwareEnabled(null, json));
+        assertFalse(EarlyConfig.enabled("Windows 11", null, json));
+
+        assertTrue(EarlyStart.supported("Windows 11", "amd64"));
+        assertTrue(EarlyStart.supported("Windows 10", "aarch64"));
+        assertFalse(EarlyStart.supported("Windows 10", "x86"));
+        assertFalse(EarlyStart.supported("Linux", "amd64"));
+        assertFalse(EarlyStart.supported(null, null));
+    }
+
+    @Test
     void windowSizeFromLaunchArguments() {
         assertArrayEquals(new int[] {854, 480}, EarlyConfig.windowSize(new String[0]));
         assertArrayEquals(new int[] {1280, 720}, EarlyConfig.windowSize(new String[] {"--username", "x", "--width", "1280", "--height", "720"}));

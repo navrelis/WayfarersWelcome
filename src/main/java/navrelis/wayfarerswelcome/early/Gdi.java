@@ -1,6 +1,5 @@
 package navrelis.wayfarerswelcome.early;
 
-import java.util.Locale;
 import org.lwjgl.system.APIUtil;
 import org.lwjgl.system.JNI;
 import org.lwjgl.system.MemoryStack;
@@ -32,7 +31,8 @@ final class Gdi implements AutoCloseable {
             GDI_FLUSH = APIUtil.apiGetFunctionAddress(GDI32, "GdiFlush");
     private static final long SRCCOPY = 0x00CC0020L;
 
-    private final long hwnd, dc, memoryDc;
+    private final long hwnd, dc;
+    final long memoryDc;
     private long bitmap, previousBitmap, bits;
     private int width, height;
 
@@ -48,20 +48,23 @@ final class Gdi implements AutoCloseable {
         }
     }
 
-    /** 64-bit Windows, the only place the early window starts before the mixins. */
-    static boolean supported(String osName, String osArch) {
-        String os = osName == null ? "" : osName.toLowerCase(Locale.ROOT);
-        return os.startsWith("windows") && ("amd64".equals(osArch) || "aarch64".equals(osArch));
-    }
-
-    /** Shows width*height ARGB pixels (row by row, top row first) in the window. */
-    void present(int[] argb, int width, int height) {
+    /**
+     * Shows width*height ARGB pixels (row by row, top row first) in the window. False if BitBlt failed, which can happen
+     * for a moment (locked screen, display change); the next frame tries again.
+     */
+    boolean present(int[] argb, int width, int height) {
         if (width != this.width || height != this.height) resize(width, height);
         JNI.invokeI(GDI_FLUSH); // the DIB memory may only be written once GDI is done with it
         MemoryUtil.memIntBuffer(bits, width * height).put(0, argb, 0, width * height);
-        if (dc != 0L && (int) JNI.invokePPPPPPPPPPP(dc, 0, 0, width, height, memoryDc, 0, 0, SRCCOPY, 0, BIT_BLT) == 0) {
-            throw new IllegalStateException("BitBlt failed");
-        }
+        return dc == 0L || bitBlt(dc, memoryDc, width, height);
+    }
+
+    /**
+     * BitBlt(dst, 0, 0, width, height, src, 0, 0, SRCCOPY). BitBlt takes 9 arguments; LWJGL has no 9-slot entry point,
+     * so a tenth (0) is passed, which the callee never reads (the caller owns the argument area on Win64 and ARM64).
+     */
+    static boolean bitBlt(long dst, long src, int width, int height) {
+        return (int) JNI.invokePPPPPPPPPPP(dst, 0, 0, width, height, src, 0, 0, SRCCOPY, 0, BIT_BLT) != 0;
     }
 
     /** The pixel at x,y of the last frame, as ARGB with alpha 255 (tests). */
