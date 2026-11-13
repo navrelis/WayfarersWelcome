@@ -96,6 +96,40 @@ class GuideViewTest {
     }
 
     @Test
+    void barAtNinetyNinePercentSaysAlmostThereAndKeepsMoving() throws Exception {
+        Path out = Path.of("build", "guide-preview");
+        Files.createDirectories(out);
+        GuideView v = view(GuideView.Mode.BOOT);
+        v.setProgress(new LoadProgress(LoadProgress.Stage.RESOURCES, 0.99f, "Loading resources"));
+        ImageBackend b = new ImageBackend(1280, 720, 3);
+        for (int i = 0; i < 30; i++) v.render(b, -1, -1, 0.1f); // the bar catches up with its target
+        assertEquals("Almost there...", v.labelText(v.targetFraction()));
+        assertEquals(List.of(), b.problems);
+        java.awt.image.BufferedImage[] frames = new java.awt.image.BufferedImage[3];
+        for (int i = 0; i < frames.length; i++) {
+            b = new ImageBackend(1280, 720, 3);
+            v.render(b, -1, -1, 0.5f);
+            assertEquals(List.of(), b.problems);
+            frames[i] = b.image;
+            ImageIO.write(b.image, "png", out.resolve("boot_almost_there_" + i + "_1280x720.png").toFile());
+        }
+        assertTrue(!same(frames[0], frames[1]) || !same(frames[1], frames[2]), "the sheen moves while the bar waits");
+
+        v.setProgress(new LoadProgress(LoadProgress.Stage.RESOURCES, 0.5f, "Loading resources"));
+        for (int i = 0; i < 30; i++) v.render(b, -1, -1, 0.1f);
+        assertTrue(v.labelText(v.targetFraction()).startsWith("Loading resources "), "below 99 % the percent is shown");
+        v.setProgress(new LoadProgress(LoadProgress.Stage.DONE, 1, ""));
+        assertEquals("Ready. Press Continue.", v.labelText(v.targetFraction()));
+    }
+
+    private static boolean same(java.awt.image.BufferedImage a, java.awt.image.BufferedImage c) {
+        for (int y = 0; y < a.getHeight(); y++) {
+            for (int x = 0; x < a.getWidth(); x++) if (a.getRGB(x, y) != c.getRGB(x, y)) return false;
+        }
+        return true;
+    }
+
+    @Test
     void enterPressesContinueOnlyWhenItIsUnlocked() {
         GuideView v = view(GuideView.Mode.BOOT);
         v.render(new ImageBackend(854, 480, 6), -1, -1, 0);
