@@ -1,0 +1,195 @@
+{
+  "frame_w": 44,
+  "frame_h": 48,
+  "frames": {
+    "idle_0": [
+      0,
+      0
+    ],
+    "idle_1": [
+      44,
+      0
+    ],
+    "idle_2": [
+      88,
+      0
+    ],
+    "blink_0": [
+      132,
+      0
+    ],
+    "blink_1": [
+      176,
+      0
+    ],
+    "talk_0": [
+      0,
+      48
+    ],
+    "talk_1": [
+      44,
+      48
+    ],
+    "talk_2": [
+      88,
+      48
+    ],
+    "wave_up": [
+      132,
+      48
+    ],
+    "wave_0": [
+      176,
+      48
+    ],
+    "wave_1": [
+      0,
+      96
+    ],
+    "point_0": [
+      44,
+      96
+    ],
+    "point_1": [
+      88,
+      96
+    ],
+    "happy_0": [
+      132,
+      96
+    ],
+    "happy_1": [
+      176,
+      96
+    ],
+    "happy_2": [
+      0,
+      144
+    ],
+    "happy_3": [
+      44,
+      144
+    ],
+    "happy_4": [
+      88,
+      144
+    ],
+    "read_0": [
+      132,
+      144
+    ],
+    "read_1": [
+      176,
+      144
+    ]
+  },
+  "animations": {
+    "idle": {
+      "frames": [
+        "idle_0",
+        "idle_1",
+        "idle_0",
+        "idle_2"
+      ],
+      "ms": [
+        700,
+        500,
+        700,
+        500
+      ],
+      "loop": true
+    },
+    "blink": {
+      "frames": [
+        "blink_0",
+        "blink_1",
+        "blink_0"
+      ],
+      "ms": [
+        60,
+        100,
+        60
+      ],
+      "loop": false
+    },
+    "talk": {
+      "frames": [
+        "talk_0",
+        "talk_1",
+        "talk_2",
+        "talk_1"
+      ],
+      "ms": [
+        110,
+        110,
+        110,
+        110
+      ],
+      "loop": true
+    },
+    "wave": {
+      "frames": [
+        "wave_up",
+        "wave_0",
+        "wave_1",
+        "wave_0",
+        "wave_1",
+        "wave_0",
+        "wave_up"
+      ],
+      "ms": [
+        140,
+        160,
+        160,
+        160,
+        160,
+        160,
+        140
+      ],
+      "loop": false
+    },
+    "point": {
+      "frames": [
+        "point_0",
+        "point_1",
+        "point_1",
+        "point_0"
+      ],
+      "ms": [
+        140,
+        600,
+        600,
+        140
+      ],
+      "loop": false
+    },
+    "happy": {
+      "frames": [
+        "happy_0",
+        "happy_1",
+        "happy_2",
+        "happy_3",
+        "happy_4"
+      ],
+      "ms": [
+        120,
+        100,
+        140,
+        100,
+        120
+      ],
+      "loop": false
+    },
+    "read": {
+      "frames": [
+        "read_0",
+        "read_1"
+      ],
+      "ms": [
+        1200,
+        500
+      ],
+      "loop": true
+    }
+  }
+}
