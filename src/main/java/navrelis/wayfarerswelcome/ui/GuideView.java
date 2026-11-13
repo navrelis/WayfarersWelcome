@@ -432,7 +432,7 @@ public final class GuideView implements WelcomeView {
             int rw = selected ? r.w : r.w - 4;
             Draw.sprite(b, selected ? "tab_selected" : hover ? "tab_hover" : "tab", r.x, r.y, rw, r.h);
             String name = fit(font, content.pages().get(i).tab(), rw - 13);
-            font.draw(b, name, r.x + 6, r.y + 2, selected ? Palette.INK : hover ? Palette.WHITE : Palette.CREAM, hover);
+            font.draw(b, name, r.x + 6, r.y + 2, selected ? Palette.INK : hover ? Palette.WHITE : Palette.CREAM, false);
         }
         b.popScissor();
         if (tabsOverflow()) {

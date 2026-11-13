@@ -298,6 +298,7 @@ public final class EarlyWindow {
             LOG.warn("Early window: not opening link {}", url);
             return;
         }
+        LOG.info("Early window: opening link {}", url);
         String os = System.getProperty("os.name", "").toLowerCase(Locale.ROOT);
         List<String> command;
         if (os.contains("win")) {
