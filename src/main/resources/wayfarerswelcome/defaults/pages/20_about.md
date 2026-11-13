@@ -12,7 +12,7 @@ mascot: read
 
 ## The world
 
-- Over 350 biomes and over 900 structures
+- More than 350 biomes and more than 900 structures
 - Nine dimensions in eight realms, from the Aether to the End
 - Around 40 bosses, each with its own boss bar
 - More than 450 new mobs
@@ -20,14 +20,14 @@ mascot: read
 
 ## The quest book
 
-The pack tells its story through a quest book of 440 quests. Press `L` to open the journal. It is the Wayfarer's journal, and it opens the book at the right chapter.
+The pack tells its story through a quest book of 440 quests. Press `L` to open the journal. It is the Wayfarer's own journal, and it opens the book at the right chapter.
 
 Your first quest is *Find Me*. It starts on your first night.
 
 ## A gentler way to survive
 
-- Hunger drains 35 % slower than in vanilla.
+- Hunger drains 35% slower than in vanilla.
 - A grave keeps your items and XP when you die.
 - Every player gets their own loot from structure chests.
 
-> Chapters open one after another, and no quest takes your items.
+> Chapters open one after another. No quest ever takes your items.

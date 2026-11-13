@@ -8,7 +8,7 @@ mascot: wave
 ---
 # Welcome to {pack_name}
 
-The Wayfarer was an old traveller. She mapped this land by leaving campfires along the road, and she wrote it all down in a journal. Today she is your guide.
+The Wayfarer was an old traveller. She mapped this land with campfires along the road and wrote it all down in a journal. Today she is your guide.
 
 ## While the game loads
 
