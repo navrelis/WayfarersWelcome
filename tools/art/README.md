@@ -1,4 +1,4 @@
-# tools/art: GUI art, background, wordmark, portrait, N icon and bitmap font
+# tools/art: GUI art, background, wordmark, portrait, brand icon and bitmap font
 
 ```
 py -3.12 tools/art/build_gui.py           # write all outputs
@@ -15,7 +15,7 @@ zlib writer, so two runs are byte-identical). No Pillow, no extra packages, no r
 | `textures/background.png` | 300x162 night landscape, no moon | `sources/night_scene_300x162.png` = NytheriaBrand `concepts/c2_moonlit/make.py night_scene()` (one-time export by `extract_sources.py`) |
 | `textures/wordmark.png` | 319x59 NYTHERIA C2 Moonlit wordmark | byte copy of `concepts/c2_moonlit/out/wordmark_1x.png` |
 | `textures/portrait.png` | 48x48 Wayfarer "living" portrait | byte copy of Nytheria Quests `portrait_living.png` |
-| `icon.png` | 128x128 transparent square with the Nytheria N at x2 (92x118), the mod icon and the early window icon | `sources/nytheria_n_x6.png`, byte copy of the pack's `config/fancymenu/assets/nytheria/loading_n.png` (Nytheria Quests test instance `copy3`); an exact x6 of a 46x59 drawing, so the build takes every 6th pixel and scales x2 (nearest neighbour, own colours) |
+| `icon.png` (128), `icon_16.png`, `icon_32.png`, `icon_48.png` | the mod icon (`fabric.mod.json` size map) and the early window icon (all four go to `glfwSetWindowIcon`, so Windows takes the small one for the title bar and taskbar): the Nytheria N on a night disc in a brass ring | byte copies of NytheriaBrand `kit/out/logo/icon_circle_{16,32,48,128}.png` in `sources/`. The 16 px one is a hand-drawn simplified N. The earlier bare N (pack `loading_n.png`) had no backing plate and was weak at 16 to 32 px |
 | `atlas.png`, `glyphs.json`, `LICENSE.txt` in `src/main/resources/wayfarerswelcome/font/` (not under `assets/`: Minecraft would parse `font/*.json` as a font definition) | bitmap font, white on transparent | monogram by datagoblin (CC0), `font_src/monogram/` |
 
 `sources/` and `font_src/` are committed, so the build needs nothing outside this repo. `extract_sources.py`

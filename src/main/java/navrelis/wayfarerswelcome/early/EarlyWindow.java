@@ -40,7 +40,8 @@ import org.slf4j.LoggerFactory;
 public final class EarlyWindow {
     private static final Logger LOG = LoggerFactory.getLogger("wayfarerswelcome");
     private static final String TITLE = "Nytheria";
-    private static final String ICON = "/assets/wayfarerswelcome/icon.png";
+    /** Small sizes first: the brand icon has a hand-drawn 16 px N, and the OS picks the size that fits (taskbar, title bar). */
+    private static final String[] ICONS = {"icon_16.png", "icon_32.png", "icon_48.png", "icon.png"};
     private static final long FRAME_NANOS = 1_000_000_000L / 60;
 
     private static boolean enabled;
@@ -263,26 +264,31 @@ public final class EarlyWindow {
     }
 
     private static void setIcon(long window) {
-        try (InputStream in = EarlyWindow.class.getResourceAsStream(ICON)) {
-            if (in == null) return;
-            byte[] png = in.readAllBytes();
-            ByteBuffer encoded = MemoryUtil.memAlloc(png.length).put(png).flip();
-            try (MemoryStack stack = MemoryStack.stackPush()) {
-                IntBuffer w = stack.mallocInt(1), h = stack.mallocInt(1), c = stack.mallocInt(1);
-                ByteBuffer pixels = STBImage.stbi_load_from_memory(encoded, w, h, c, 4);
-                if (pixels == null) return;
-                try {
-                    GLFWImage.Buffer image = GLFWImage.malloc(1, stack);
-                    image.get(0).set(w.get(0), h.get(0), pixels);
-                    Glfw.setWindowIcon(window, 1, image.address());
-                } finally {
-                    STBImage.stbi_image_free(pixels);
+        ByteBuffer[] pixels = new ByteBuffer[ICONS.length];
+        int count = 0;
+        try (MemoryStack stack = MemoryStack.stackPush()) {
+            IntBuffer w = stack.mallocInt(1), h = stack.mallocInt(1), c = stack.mallocInt(1);
+            GLFWImage.Buffer images = GLFWImage.malloc(ICONS.length, stack);
+            for (String name : ICONS) {
+                try (InputStream in = EarlyWindow.class.getResourceAsStream("/assets/wayfarerswelcome/" + name)) {
+                    if (in == null) continue;
+                    byte[] png = in.readAllBytes();
+                    ByteBuffer encoded = MemoryUtil.memAlloc(png.length).put(png).flip();
+                    try {
+                        ByteBuffer decoded = STBImage.stbi_load_from_memory(encoded, w, h, c, 4);
+                        if (decoded == null) continue;
+                        pixels[count] = decoded;
+                        images.get(count++).set(w.get(0), h.get(0), decoded);
+                    } finally {
+                        MemoryUtil.memFree(encoded);
+                    }
                 }
-            } finally {
-                MemoryUtil.memFree(encoded);
             }
+            if (count > 0) Glfw.setWindowIcon(window, count, images.address());
         } catch (IOException e) {
             LOG.debug("Early window icon not loaded", e);
+        } finally {
+            for (int i = 0; i < count; i++) STBImage.stbi_image_free(pixels[i]);
         }
     }
 

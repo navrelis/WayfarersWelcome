@@ -1,4 +1,4 @@
-"""Wayfarers Welcome art build: GUI sprites, background, wordmark, portrait, N icon, bitmap font, previews.
+"""Wayfarers Welcome art build: GUI sprites, background, wordmark, portrait, brand icon, bitmap font, previews.
 
     py -3.12 tools/art/build_gui.py            # write everything
     py -3.12 tools/art/build_gui.py --check    # exit 1 if any output differs from a fresh build
@@ -323,20 +323,6 @@ def sprite_ram(kind):
     return im
 
 
-# ----------------------------------------------------------------------------- icon
-def build_icon(n_x6):
-    """Mod icon: the Nytheria N (the pack's loading_n.png is an exact x6 of a 46x59 drawing) at the largest
-    integer scale that fits 128 px (x2), centred on a transparent 128x128 square. Nearest-neighbour only."""
-    native = n_x6[::6, ::6]
-    assert (np.repeat(np.repeat(native, 6, axis=0), 6, axis=1) == n_x6).all(), "loading_n.png is no longer an exact x6"
-    k = 128 // max(native.shape[:2])
-    big = np.repeat(np.repeat(native, k, axis=0), k, axis=1)
-    im = Img(128, 128)
-    oy, ox = (128 - big.shape[0]) // 2, (128 - big.shape[1]) // 2
-    im.a[oy:oy + big.shape[0], ox:ox + big.shape[1]] = big
-    return im
-
-
 # ----------------------------------------------------------------------------- font
 FONT_CHARS = ([chr(c) for c in range(32, 127)] + [chr(c) for c in range(0xA0, 0x100) if c != 0xAD]
               + list('‘’“”•…°€–—'))
@@ -615,7 +601,9 @@ def build():
     out["textures/background.png"] = (SRC / "night_scene_300x162.png").read_bytes()
     out["textures/wordmark.png"] = (SRC / "wordmark_1x.png").read_bytes()
     out["textures/portrait.png"] = (SRC / "portrait_living.png").read_bytes()
-    out["icon.png"] = png_bytes(build_icon(read_png(SRC / "nytheria_n_x6.png")).a)
+    out["icon.png"] = (SRC / "icon_circle_128.png").read_bytes()
+    for size in (16, 32, 48):
+        out[f"icon_{size}.png"] = (SRC / f"icon_circle_{size}.png").read_bytes()
 
     atlas, meta = build_font()
     font = {"atlas.png": png_bytes(atlas),
