@@ -4,6 +4,9 @@
 	"package": "navrelis.wayfarerswelcome.mixin",
 	"compatibilityLevel": "JAVA_21",
 	"client": [
+		"KeyboardHandlerMixin",
+		"LoadingOverlayMixin",
+		"MouseHandlerMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1
