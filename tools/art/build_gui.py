@@ -1,4 +1,4 @@
-"""Wayfarers Welcome art build: GUI sprites, background, wordmark, portrait, brand icon, bitmap font, previews.
+"""Wayfarers Welcome art build: GUI sprites, background, wordmark, brand icon, bitmap font, previews.
 
     py -3.12 tools/art/build_gui.py            # write everything
     py -3.12 tools/art/build_gui.py --check    # exit 1 if any output differs from a fresh build
@@ -616,7 +616,6 @@ def build():
 
     out["textures/background.png"] = (SRC / "night_scene_300x162.png").read_bytes()
     out["textures/wordmark.png"] = (SRC / "wordmark_1x.png").read_bytes()
-    out["textures/portrait.png"] = (SRC / "portrait_living.png").read_bytes()
     out["textures/guide_icon.png"] = png_bytes(guide_icon())
     out["icon.png"] = (SRC / "icon_circle_128.png").read_bytes()
     for size in (16, 32, 48):
