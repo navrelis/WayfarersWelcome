@@ -41,7 +41,7 @@ class SettingsPanelTest {
     private SettingsPanel.Layout drawn(int max) {
         ImageBackend b = new ImageBackend(1920, 1080, 6);
         b.raster = false;
-        panel.draw(b, font, AX, AY, AW, AH, max, -1, -1);
+        panel.draw(b, font, font, AX, AY, AW, AH, max, -1, -1);
         return SettingsPanel.layout(font, AX, AY, AW, max);
     }
 
@@ -233,7 +233,7 @@ class SettingsPanelTest {
                 b.fill(0, 0, gw, gh, Palette.NAVY);
                 Draw.sprite(b, "page", 20, 20, gw - 40, gh - 40);
                 int w = Math.min(260, gw - 60);
-                p.draw(b, font, 30, 30, w, 90, GuiScale.maxFor(size[0], size[1]), gw / 2, 50);
+                p.draw(b, font, Assets.get().body(b.scale), 30, 30, w, 90, GuiScale.maxFor(size[0], size[1]), gw / 2, 50);
                 assertEquals(List.of(), b.problems, size[0] + "x" + size[1]);
                 ImageIO.write(b.image, "png", out.resolve("panel_" + size[0] + "x" + size[1] + (muted ? "_muted" : "") + ".png").toFile());
             }

@@ -208,31 +208,32 @@ final class SettingsPanel {
 
     // ---- drawing ----
 
-    void draw(RenderBackend b, Font font, int ax, int ay, int aw, int ah, int maxScale, int mx, int my) {
+    /** heading: the pixel font ("Settings"); body: the body font for labels and values. */
+    void draw(RenderBackend b, Font heading, Font body, int ax, int ay, int aw, int ah, int maxScale, int mx, int my) {
         this.maxScale = Math.max(1, maxScale);
         if (!dragging) {
             mouseX = mx;
             mouseY = my;
         }
-        Layout l = layout = layout(font, ax, ay, aw, this.maxScale);
+        Layout l = layout = layout(body, ax, ay, aw, this.maxScale);
         b.pushScissor(ax - 2, ay, aw + 4, ah);
-        font.draw(b, "Settings", l.heading.x(), l.heading.y(), Palette.HEADING, false);
+        heading.draw(b, "Settings", l.heading.x(), l.heading.y(), Palette.HEADING, false);
         Draw.sprite(b, "divider", l.divider.x(), l.divider.y(), l.divider.w(), l.divider.h());
 
-        font.draw(b, "Guide sounds", l.soundLabel.x(), l.soundLabel.y(), Palette.BODY, false);
+        body.draw(b, "Guide sounds", l.soundLabel.x(), l.soundLabel.y(), Palette.BODY, false);
         button(b, l.mute, true);
         String icon = state.sfxMuted ? "speaker_off" : "speaker_on";
         RenderBackend.Texture t = Draw.texture(b, icon);
         if (t != null) Draw.image(b, t, l.mute.x() + (l.mute.w() - t.width()) / 2, l.mute.y() + (l.mute.h() - t.height()) / 2, t.width(), t.height());
         slider(b, l.slider);
         String pct = percent() + "%";
-        font.draw(b, pct, l.value.x() + l.value.w() - font.width(pct), l.value.y(), state.sfxMuted ? DISABLED_TEXT : Palette.BODY, false);
+        body.draw(b, pct, l.value.x() + l.value.w() - (int) Math.ceil(body.width(pct)), l.value.y(), state.sfxMuted ? DISABLED_TEXT : Palette.BODY, false);
 
-        font.draw(b, "Guide size", l.sizeLabel.x(), l.sizeLabel.y(), Palette.BODY, false);
+        body.draw(b, "Guide size", l.sizeLabel.x(), l.sizeLabel.y(), Palette.BODY, false);
         button(b, l.minus, canShrink(state.guideScale, this.maxScale));
         sign(b, l.minus, false, canShrink(state.guideScale, this.maxScale));
         String size = sizeLabel(state.guideScale, this.maxScale);
-        font.draw(b, size, l.sizeValue.x() + (l.sizeValue.w() - font.width(size)) / 2, l.sizeValue.y() + (ROW_H - PageLayout.LINE) / 2, Palette.BODY, false);
+        body.draw(b, size, l.sizeValue.x() + (l.sizeValue.w() - (int) Math.ceil(body.width(size))) / 2, l.sizeValue.y() + (ROW_H - PageLayout.LINE) / 2, Palette.BODY, false);
         button(b, l.plus, canGrow(state.guideScale));
         sign(b, l.plus, true, canGrow(state.guideScale));
         b.popScissor();

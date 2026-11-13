@@ -67,6 +67,9 @@ public final class GuideView implements WelcomeView {
     /** Non-space bubble characters already voiced (one blip per 3). */
     private int voiced;
     private boolean draggingThumb;
+    private final SettingsPanel settings;
+    /** The settings panel replaces the page text while open (gear button). */
+    private boolean settingsOpen;
 
     private String anim = "idle";
     private float animTime, blinkIn = 3;
@@ -75,7 +78,7 @@ public final class GuideView implements WelcomeView {
     private int lastW = -1, lastH = -1, lastScale = -1;
     /** Wordmark size factor: whole screen pixels per texel (k / GUI scale). */
     private float wordmarkScale;
-    Rect wordmark, frame, inner, tabs, text, track, divider, mascot, bubble, label, bar, check, prev, next, cont; // package-private for tests
+    Rect wordmark, frame, inner, tabs, text, track, divider, mascot, bubble, label, bar, check, gear, prev, next, cont; // package-private for tests
 
     GuideView(Mode mode, Content content) {
         this.mode = mode;
@@ -84,6 +87,8 @@ public final class GuideView implements WelcomeView {
         this.state = PlayerState.load(stateFile);
         boolean first = mode == Mode.BOOT && !state.firstLaunchSeen;
         state.firstLaunchSeen |= mode == Mode.BOOT;
+        this.settings = new SettingsPanel(state, stateFile);
+        SettingsPanel.apply(state);
         openPage(startPage(content, mode == Mode.INGAME ? state.lastPage : first ? null : content.config().returningPage()));
     }
 
@@ -121,6 +126,7 @@ public final class GuideView implements WelcomeView {
 
     private void openPage(int index) {
         pageIndex = Math.floorMod(index, content.pages().size());
+        settingsOpen = false;
         Page p = page();
         scroll = 0;
         tip = randomTip();
@@ -145,12 +151,16 @@ public final class GuideView implements WelcomeView {
         if (button != 0 || lastW < 0) return false;
         for (int i = 0; i < content.pages().size(); i++) {
             if (tabs.contains(x, y) && tabRect(i).contains(x, y)) {
-                if (i != pageIndex) {
+                if (i != pageIndex || settingsOpen) {
                     openPage(i);
                     Sfx.tab();
                 }
                 return true;
             }
+        }
+        if (settingsOpen) {
+            if (settings.mouseClicked(x, y)) return true;
+            if (text.contains(x, y) || track.contains(x, y)) return true; // the page text is hidden
         }
         if (track.contains(x, y) && maxScroll() > 0) {
             draggingThumb = true;
@@ -171,6 +181,11 @@ public final class GuideView implements WelcomeView {
         if (mode == Mode.BOOT && (check.contains(x, y) || checkLabel().contains(x, y))) {
             state.autoContinue = !state.autoContinue;
             state.save(stateFile);
+            return true;
+        }
+        if (gear.contains(x, y)) {
+            settingsOpen = !settingsOpen;
+            Sfx.tab();
             return true;
         }
         if (prev.contains(x, y)) {
@@ -195,7 +210,7 @@ public final class GuideView implements WelcomeView {
 
     @Override
     public boolean mouseReleased(double x, double y, int button) {
-        boolean was = draggingThumb;
+        boolean was = draggingThumb | settings.mouseReleased();
         draggingThumb = false;
         return was;
     }
@@ -204,6 +219,7 @@ public final class GuideView implements WelcomeView {
     public boolean mouseDragged(double x, double y, int button, double dx, double dy) {
         mouseX = x;
         mouseY = y;
+        if (settings.mouseDragged(x, y)) return true;
         if (!draggingThumb) return false;
         dragTo(y);
         return true;
@@ -220,6 +236,8 @@ public final class GuideView implements WelcomeView {
         if (lastW < 0) return false;
         if (tabs.contains(x, y)) {
             tabScroll = clamp(tabScroll - (int) Math.round(amount * TAB_PITCH), 0, maxTabScroll());
+        } else if (settingsOpen) {
+            settings.mouseScrolled(x, y, amount); // the hidden page text does not scroll
         } else {
             scroll = clamp(scroll - (int) Math.round(amount * LINE * 3), 0, maxScroll());
         }
@@ -242,7 +260,11 @@ public final class GuideView implements WelcomeView {
                 if (!continueEnabled()) return false;
                 close = true;
             }
-            case 256 -> { // escape
+            case 256 -> { // escape: the settings panel first
+                if (settingsOpen) {
+                    settingsOpen = false;
+                    return true;
+                }
                 if (mode != Mode.INGAME) return false;
                 close = true;
             }
@@ -326,6 +348,7 @@ public final class GuideView implements WelcomeView {
         cont = new Rect(right - 64, stripY + STRIP_H - BUTTON_H, 64, BUTTON_H);
         next = new Rect(cont.x - 20, cont.y, 18, BUTTON_H);
         prev = new Rect(next.x - 20, cont.y, 18, BUTTON_H);
+        gear = new Rect(prev.x - 18, cont.y, BUTTON_H, BUTTON_H);
         pageLayout = null;
         bubbleLayout = null;
         tabScroll = clamp(tabScroll, 0, maxTabScroll());
@@ -407,7 +430,7 @@ public final class GuideView implements WelcomeView {
         Draw.sprite(b, "page", inner.x, inner.y, inner.w, inner.h);
         Draw.sprite(b, "frame", frame.x, frame.y, frame.w, frame.h);
         drawTabs(b, font);
-        drawPage(b);
+        drawPage(b, font, body);
         Draw.sprite(b, "divider", divider.x, divider.y, divider.w, divider.h);
         drawMascot(b);
         if (!bubbleSpans.isEmpty()) drawBubble(b);
@@ -449,7 +472,11 @@ public final class GuideView implements WelcomeView {
         }
     }
 
-    private void drawPage(RenderBackend b) {
+    private void drawPage(RenderBackend b, Font font, Font body) {
+        if (settingsOpen) {
+            settings.draw(b, font, body, text.x, text.y, text.w, text.h, GuiScale.lastMax(), (int) mouseX, (int) mouseY);
+            return;
+        }
         String hovered = text.contains(mouseX, mouseY) ? pageLayout.linkAt((float) (mouseX - text.x), (float) (mouseY - text.y + scroll)) : null;
         b.pushScissor(text.x - 2, text.y, text.w + 4, text.h);
         pageLayout.draw(b, text.x, text.y - scroll, Integer.MAX_VALUE, hovered, text.y, text.bottom());
@@ -501,6 +528,10 @@ public final class GuideView implements WelcomeView {
             Rect cl = checkLabel();
             body.draw(b, "Continue automatically", cl.x, cl.y, Palette.INK, false);
         }
+        boolean gearHover = settingsOpen || gear.contains(mouseX, mouseY);
+        Draw.sprite(b, gearHover ? "button_hover" : "button", gear.x, gear.y, gear.w, gear.h);
+        RenderBackend.Texture gt = Draw.texture(b, "gear");
+        if (gt != null) Draw.image(b, gt, gear.x + (gear.w - gt.width()) / 2, gear.y + (gear.h - gt.height()) / 2, gt.width(), gt.height());
         button(b, font, prev, "<", true);
         button(b, font, next, ">", true);
         button(b, font, cont, mode == Mode.INGAME ? "Close" : "Continue", continueEnabled());
