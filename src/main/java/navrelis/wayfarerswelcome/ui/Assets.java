@@ -1,0 +1,114 @@
+package navrelis.wayfarerswelcome.ui;
+
+import com.google.gson.JsonArray;
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
+import java.io.InputStream;
+import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
+import navrelis.wayfarerswelcome.render.RenderBackend;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+/** The guide's art descriptions, read from the jar. Every missing file falls back to plain fills (logged once). */
+final class Assets {
+    static final Logger LOG = LoggerFactory.getLogger("wayfarerswelcome");
+    static final String ROOT = "/assets/wayfarerswelcome/";
+    private static final Set<String> WARNED = ConcurrentHashMap.newKeySet();
+    private static Assets instance;
+
+    final Font font;
+    final Map<String, Sprite> sprites = new HashMap<>();
+    final Mascot mascot;
+
+    record Sprite(String path, int[] slice) {}
+
+    record Anim(List<String> frames, int[] ms, boolean loop) {}
+
+    record Mascot(int frameW, int frameH, Map<String, int[]> frames, Map<String, Anim> anims) {}
+
+    static synchronized Assets get() {
+        if (instance == null) instance = new Assets();
+        return instance;
+    }
+
+    private Assets() {
+        font = Font.load(json("font/glyphs.json"));
+        JsonObject gui = json("textures/gui/gui.json");
+        if (gui != null && gui.get("sprites") instanceof JsonObject all) {
+            for (Map.Entry<String, JsonElement> e : all.entrySet()) {
+                try {
+                    JsonObject o = e.getValue().getAsJsonObject();
+                    int[] slice = null;
+                    if (o.get("slice") instanceof JsonArray a && a.size() == 4) {
+                        slice = new int[] {a.get(0).getAsInt(), a.get(1).getAsInt(), a.get(2).getAsInt(), a.get(3).getAsInt()};
+                    }
+                    sprites.put(e.getKey(), new Sprite(ROOT + o.get("file").getAsString(), slice));
+                } catch (Exception ex) {
+                    warnOnce("sprite " + e.getKey(), "Ignoring sprite " + e.getKey() + " in gui.json: " + ex);
+                }
+            }
+        }
+        mascot = loadMascot(json("textures/mascot/mascot.json"));
+    }
+
+    private static Mascot loadMascot(JsonObject o) {
+        if (o == null) return null;
+        try {
+            Map<String, int[]> frames = new HashMap<>();
+            for (Map.Entry<String, JsonElement> e : o.getAsJsonObject("frames").entrySet()) {
+                JsonArray a = e.getValue().getAsJsonArray();
+                frames.put(e.getKey(), new int[] {a.get(0).getAsInt(), a.get(1).getAsInt()});
+            }
+            Map<String, Anim> anims = new HashMap<>();
+            for (Map.Entry<String, JsonElement> e : o.getAsJsonObject("animations").entrySet()) {
+                JsonObject a = e.getValue().getAsJsonObject();
+                List<String> names = new ArrayList<>();
+                for (JsonElement f : a.getAsJsonArray("frames")) names.add(f.getAsString());
+                JsonArray msArr = a.getAsJsonArray("ms");
+                int[] ms = new int[names.size()];
+                for (int i = 0; i < ms.length; i++) ms[i] = Math.max(1, i < msArr.size() ? msArr.get(i).getAsInt() : 100);
+                anims.put(e.getKey(), new Anim(names, ms, a.has("loop") && a.get("loop").getAsBoolean()));
+            }
+            return new Mascot(o.get("frame_w").getAsInt(), o.get("frame_h").getAsInt(), frames, anims);
+        } catch (Exception e) {
+            warnOnce("mascot.json", "Ignoring broken mascot.json: " + e);
+            return null;
+        }
+    }
+
+    /** Sprite path from gui.json, or the conventional file name when gui.json does not list it. */
+    Sprite sprite(String name) {
+        Sprite s = sprites.get(name);
+        return s != null ? s : new Sprite(ROOT + "textures/gui/" + name + ".png", null);
+    }
+
+    static JsonObject json(String path) {
+        try (InputStream in = Assets.class.getResourceAsStream(ROOT + path)) {
+            if (in == null) {
+                warnOnce(path, "Missing " + ROOT + path + ", using fallback drawing");
+                return null;
+            }
+            return JsonParser.parseString(new String(in.readAllBytes(), StandardCharsets.UTF_8)).getAsJsonObject();
+        } catch (Exception e) {
+            warnOnce(path, "Unreadable " + ROOT + path + ", using fallback drawing: " + e);
+            return null;
+        }
+    }
+
+    static RenderBackend.Texture texture(RenderBackend b, String path) {
+        RenderBackend.Texture t = b.texture(path);
+        if (t == null) warnOnce(path, "Missing texture " + path + ", using fallback drawing");
+        return t;
+    }
+
+    static void warnOnce(String key, String message) {
+        if (WARNED.add(key)) LOG.warn(message);
+    }
+}
