@@ -10,7 +10,7 @@
 - Shaders cost the most FPS. Switch them off first on a weaker PC.
 - Lower the render distance step by step if your frame rate drops.
 - Press `F11` to switch between full screen and a window.
-- Give the game 10 GB of memory. 8 GB is the minimum.
+- Give the game {ram_recommended_gb} GB of memory. {ram_minimum_gb} GB is the minimum.
 - Do not give the game all of your RAM. Windows needs some too.
 - The first start is the slowest. Later starts are faster.
 - Back up your `saves` folder before every pack update.
@@ -26,24 +26,24 @@
 - Waystones cost XP points, not levels, and never more than 27 points.
 - Warp scrolls and warp plates cost nothing to use.
 - Touch every waystone you pass. It only shows in your list once activated.
-- You can sleep earlier than in vanilla, so a bed skips most of the night.
-- Hunger drains 35 % slower than in vanilla.
+- You can sleep earlier than in vanilla. Make a bed on your first day.
+- Hunger drains 35% slower than in vanilla.
 - Hover over food to see its hunger and saturation values.
 - Right-click a ripe crop with a hoe to harvest it and replant it.
 - Sneak while chopping to break just one log.
-- A Nature's Compass finds any biome. It costs no XP and never breaks.
+- A Nature's Compass finds biomes. It costs no XP and never breaks.
 - Chests in structures give every player their own loot.
-- Sneaking lets you break a loot chest, but that takes the loot from others.
+- A loot chest breaks only while you sneak. Then it is gone for the others, so leave it standing.
 - Hostile mobs sometimes drop loot caches. Right-click one to open it.
 - A choice kit lets you take one of three items. Take the one you lack.
 - Press `Enter` to skip a line in a journal conversation.
 - The journal has four sections. Press `1` to `4` to switch.
 - Each player has their own difficulty multiplier. `/scaling` shows yours.
 - Builders who avoid fights keep a low difficulty multiplier.
-- A death starts a 5 minute penalty: more hunger and less damage. Eat first.
+- A death starts a 5 minute penalty: more hunger and less damage. Eat before you fight.
 - Vanilla Eyes of Ender do not work. The End has its own eyes.
 - The Ender Dragon has 600 HP, three times vanilla.
-- Too many player deaths heal a boss in some fights. Retreat and regroup.
+- Too many deaths in a boss fight heal the boss. Retreat and regroup.
 - Beds work in the Overworld, the Aether, the Otherside, Eternal Starlight and the Twilight Forest.
 - Respawn anchors do not work in the Overworld.
 - Open the Aether with a glowstone frame and a bucket of water.
@@ -57,8 +57,8 @@
 - Hold the Ultimine key and break one block to mine up to 32 linked blocks.
 - Type `/polybind` to change how a shared key behaves.
 - Carry On lifts chests with an empty hand, but not Sophisticated Storage. Use Packing Tape.
-- Press the middle mouse button in an inventory to sort it.
-- Press `Left Alt` for build modes such as shapes, mirrors and arrays.
+- Press the middle mouse button in a backpack or chest to sort it.
+- Press `Left Alt` for the build modes, with mirror and array options.
 - Type `/trashcan` to open a trash inventory.
 - `/rtp` sends you far from spawn, once every 10 minutes.
 - In the `F3` screen, watch the memory value. If it keeps hitting the top, give the game more.
