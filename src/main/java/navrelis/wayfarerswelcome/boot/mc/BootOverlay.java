@@ -52,9 +52,13 @@ public final class BootOverlay {
         return !claimed && !failed;
     }
 
-    /** True while the boot guide is claimed and not finished or failed (the music is silenced meanwhile). */
+    /**
+     * True while the boot guide's overlay is on screen and not finished or failed (the music is silenced meanwhile). A
+     * failed boot reload makes vanilla replace the overlay with a recovery LoadingOverlay; ours is never rendered again
+     * then, so only the overlay on screen counts.
+     */
     public static boolean showing() {
-        return owner != null && !failed && !finished;
+        return ours(Minecraft.getInstance().getOverlay());
     }
 
     private static boolean ours(Object overlay) {
