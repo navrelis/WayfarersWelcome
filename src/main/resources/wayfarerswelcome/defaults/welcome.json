@@ -1,0 +1,16 @@
+{
+  "early_window": true,
+  "first_launch_page": "welcome",
+  "returning_page": "random_tip",
+  "variables": {
+    "server_ip": "nytheria.modded.fun",
+    "discord": "https://discord.gg/kSp9d7YS2a",
+    "wiki": "https://nytheria.pages.dev",
+    "bisect_url": "https://www.bisecthosting.com/OBCR",
+    "bisect_code": "OBCR",
+    "ram_recommended_gb": "10",
+    "ram_minimum_gb": "8",
+    "author": "Navrelis",
+    "pack_name": "Nytheria"
+  }
+}
