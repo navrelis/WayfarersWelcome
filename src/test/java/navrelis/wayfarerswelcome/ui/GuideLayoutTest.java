@@ -48,6 +48,25 @@ class GuideLayoutTest {
         assertTrue(l.height > PageLayout.LINE);
     }
 
+    private static float textY(PageLayout l, String text) {
+        return l.ops.stream().filter(o -> o instanceof PageLayout.TextOp t && t.text().equals(text)).map(o -> ((PageLayout.TextOp) o).y()).findFirst().orElseThrow();
+    }
+
+    @Test
+    void numberStaysWithItsUnit() {
+        for (String unit : List.of("GB", "ms", "%", "chunks")) {
+            List<Span> spans = List.of(Span.plain("Give it 6 to 7 " + unit + "."));
+            // "6 to 7" fits on the first line, the unit would not
+            float width = FONT.width("Give it 6 to 7") + 2;
+            PageLayout l = PageLayout.text(FONT, spans, width, Palette.BODY);
+            assertEquals(textY(l, "7"), textY(l, unit + "."), unit);
+            assertEquals(2 * PageLayout.LINE, l.height, unit);
+        }
+        // a plain word after a number still wraps on its own
+        PageLayout l = PageLayout.text(FONT, List.of(Span.plain("Give it 6 to 7 more")), FONT.width("Give it 6 to 7") + 2, Palette.BODY);
+        assertTrue(textY(l, "more") > textY(l, "7"));
+    }
+
     @Test
     void startPage() {
         List<Page> pages = List.of(page("welcome"), page("about"), page("ingame_tips"));

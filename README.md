@@ -38,7 +38,7 @@ config/wayfarerswelcome/
 
 ## Page files
 
-Every file ending in `.md` in `pages/` is a page (folders inside `pages/` are not read). The file name does not matter (the defaults use `<order>_<id>.md`). Pages are sorted by `order`, and ties by file name. A file starts with front matter between two `---` lines, then the body.
+Every file ending in `.md` in `pages/` is a page (folders inside `pages/` are not read, and neither are hidden files whose name starts with a dot, like the `._` files macOS creates). The file name does not matter (the defaults use `<order>_<id>.md`). Pages are sorted by `order`, and ties by file name. A file starts with front matter between two `---` lines, then the body.
 
 ```
 ---
@@ -90,7 +90,7 @@ An unclosed `**`, `*`, `` ` `` or `[` stays as plain text. Those are all the dir
 
 ## welcome.json
 
-Unknown keys are ignored. A missing key, or an unreadable file, falls back to the default. Keep each value the type shown below (`true`/`false`, text, a number): a value of the wrong type can make the whole file unreadable, and then every setting is back at its default and a warning goes to the log.
+Unknown keys are ignored. A missing key, or an unreadable file, falls back to the default. Keep each value the type shown below (`true`/`false`, text, a number): a value of the wrong type goes back to its default on its own (the other settings stay) and a warning naming the key goes to the log. Only a file that is not valid JSON at all resets every setting.
 
 | Key | Default | Meaning |
 |---|---|---|

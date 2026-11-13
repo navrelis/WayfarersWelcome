@@ -38,8 +38,7 @@ public final class PlayerState {
 
     public void save(Path file) {
         try {
-            Files.createDirectories(file.getParent());
-            Files.writeString(file, GSON.toJson(this), StandardCharsets.UTF_8);
+            ConfigDir.writeAtomic(file, GSON.toJson(this));
         } catch (Exception e) {
             LOG.warn("Could not write {}: {}", file, e.toString());
         }

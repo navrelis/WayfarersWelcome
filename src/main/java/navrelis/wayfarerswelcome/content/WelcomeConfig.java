@@ -3,6 +3,7 @@ package navrelis.wayfarerswelcome.content;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
+import com.google.gson.JsonPrimitive;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.LinkedHashMap;
@@ -51,20 +52,34 @@ public record WelcomeConfig(boolean earlyWindow, String firstLaunchPage, String 
         try {
             JsonObject o = JsonParser.parseString(Content.read(file)).getAsJsonObject();
             Map<String, String> vars = new LinkedHashMap<>(d.variables);
-            if (o.get("variables") instanceof JsonObject v) {
-                for (Map.Entry<String, JsonElement> e : v.entrySet()) {
+            JsonElement v = o.get("variables");
+            if (v instanceof JsonObject vo) {
+                for (Map.Entry<String, JsonElement> e : vo.entrySet()) {
                     if (e.getValue().isJsonPrimitive()) vars.put(e.getKey(), e.getValue().getAsString());
+                    else warnBadKey("variables." + e.getKey(), file);
                 }
+            } else if (v != null) {
+                warnBadKey("variables", file);
             }
             return new WelcomeConfig(
-                    o.has("early_window") ? o.get("early_window").getAsBoolean() : d.earlyWindow,
-                    o.has("first_launch_page") ? o.get("first_launch_page").getAsString() : d.firstLaunchPage,
-                    o.has("returning_page") ? o.get("returning_page").getAsString() : d.returningPage,
+                    o.get("early_window") instanceof JsonPrimitive p && p.isBoolean() ? p.getAsBoolean() : orDefault(o, "early_window", d.earlyWindow, file),
+                    o.get("first_launch_page") instanceof JsonPrimitive p && p.isString() ? p.getAsString() : orDefault(o, "first_launch_page", d.firstLaunchPage, file),
+                    o.get("returning_page") instanceof JsonPrimitive p && p.isString() ? p.getAsString() : orDefault(o, "returning_page", d.returningPage, file),
                     vars,
-                    o.has("sfx_volume") ? clampVolume(o.get("sfx_volume").getAsFloat()) : d.sfxVolume);
+                    o.get("sfx_volume") instanceof JsonPrimitive p && p.isNumber() ? clampVolume(p.getAsFloat()) : orDefault(o, "sfx_volume", d.sfxVolume, file));
         } catch (Exception e) {
             LOG.warn("Ignoring unreadable {}: {}", file, e.toString());
             return d;
         }
+    }
+
+    /** The default for a key that is missing (silently) or has the wrong type (with one warning naming the key). */
+    private static <T> T orDefault(JsonObject o, String key, T fallback, Path file) {
+        if (o.has(key)) warnBadKey(key, file);
+        return fallback;
+    }
+
+    private static void warnBadKey(String key, Path file) {
+        LOG.warn("Ignoring the value of \"{}\" in {}: wrong type, using the default", key, file);
     }
 }

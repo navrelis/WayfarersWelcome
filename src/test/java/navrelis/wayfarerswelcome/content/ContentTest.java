@@ -148,6 +148,16 @@ class ContentTest {
     }
 
     @Test
+    void hiddenFilesInPagesAreSkipped(@TempDir Path tmp) throws Exception {
+        Path dir = tmp.resolve("wayfarerswelcome");
+        Defaults.copyIfMissing(dir, "/test_defaults/");
+        Files.writeString(dir.resolve("pages/._a.md"), "binary junk from macOS");
+        Content c = Content.load(dir);
+        assertEquals(1, c.pages().size());
+        assertEquals("a", c.pages().get(0).id());
+    }
+
+    @Test
     void loadsContentWithErrorPageAndVariables(@TempDir Path tmp) throws Exception {
         Path dir = tmp.resolve("wayfarerswelcome");
         Defaults.copyIfMissing(dir, "/test_defaults/");
@@ -201,5 +211,19 @@ class ContentTest {
         PlayerState r = PlayerState.load(f);
         assertTrue(r.firstLaunchSeen && r.autoContinue);
         assertEquals("ram", r.lastPage);
+    }
+
+    @Test
+    void playerStateSaveReplacesTheFileWithoutLeavingATempFile(@TempDir Path tmp) throws Exception {
+        Path f = tmp.resolve("player_state.json");
+        PlayerState s = new PlayerState();
+        s.lastPage = "first";
+        s.save(f);
+        s.lastPage = "second";
+        s.save(f);
+        assertEquals("second", PlayerState.load(f).lastPage);
+        try (var files = Files.list(tmp)) {
+            assertEquals(List.of("player_state.json"), files.map(p -> p.getFileName().toString()).toList());
+        }
     }
 }
