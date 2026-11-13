@@ -181,6 +181,7 @@ class SettingsPanelTest {
     @Test
     void sizeButtonsStepThroughTheScalesAndSet() {
         SettingsPanel.Layout l = drawn(4);
+        state.guideScale = 0; // start from Auto (the default is 4)
         assertFalse(SettingsPanel.canGrow(state.guideScale));
         assertTrue(panel.mouseClicked(cx(l.plus()), cy(l.plus())), "disabled + is swallowed");
         assertEquals(0, state.guideScale);

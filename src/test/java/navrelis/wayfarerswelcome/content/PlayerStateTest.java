@@ -20,12 +20,12 @@ class PlayerStateTest {
     @Test
     void settingsDefaults() {
         PlayerState s = new PlayerState();
-        assertEquals(1f, s.sfxVolume);
+        assertEquals(0.5f, s.sfxVolume);
         assertFalse(s.sfxMuted);
-        assertEquals(0, s.guideScale);
+        assertEquals(4, s.guideScale);
         PlayerState missing = PlayerState.load(dir.resolve("nope.json"));
-        assertEquals(1f, missing.sfxVolume);
-        assertEquals(0, missing.guideScale);
+        assertEquals(0.5f, missing.sfxVolume);
+        assertEquals(4, missing.guideScale);
     }
 
     @Test
@@ -59,18 +59,41 @@ class PlayerStateTest {
         PlayerState s = load("{\"first_launch_seen\": true, \"auto_continue\": true, \"last_page\": \"ram\"}");
         assertTrue(s.firstLaunchSeen && s.autoContinue);
         assertEquals("ram", s.lastPage);
-        assertEquals(1f, s.sfxVolume);
+        assertEquals(0.5f, s.sfxVolume);
         assertFalse(s.sfxMuted);
-        assertEquals(0, s.guideScale);
+        assertEquals(4, s.guideScale);
     }
 
     @Test
     void badValuesFallBackToTheDefaults() throws Exception {
-        assertEquals(1f, load("{\"sfx_volume\": 7}").sfxVolume);
-        assertEquals(1f, load("{\"sfx_volume\": -0.5}").sfxVolume);
+        assertEquals(0.5f, load("{\"sfx_volume\": 7}").sfxVolume);
+        assertEquals(0.5f, load("{\"sfx_volume\": -0.5}").sfxVolume);
         assertEquals(0, load("{\"guide_scale\": -2}").guideScale);
         assertEquals(0f, load("{\"sfx_volume\": 0}").sfxVolume, "0 is a valid volume");
         assertEquals(1f, load("{\"sfx_volume\": 1}").sfxVolume);
         assertEquals(2, load("{\"guide_scale\": 2}").guideScale);
+        assertEquals(0.5f, load("{\"sfx_volume\": NaN}").sfxVolume, "NaN");
+    }
+
+    @Test
+    void emptyObjectAndMissingFieldsGetTheNewDefaults() throws Exception {
+        PlayerState empty = load("{}");
+        assertEquals(0.5f, empty.sfxVolume);
+        assertEquals(4, empty.guideScale);
+        PlayerState onlyVolume = load("{\"sfx_volume\": 0.2}");
+        assertEquals(0.2f, onlyVolume.sfxVolume);
+        assertEquals(4, onlyVolume.guideScale, "no guide_scale in the file");
+        PlayerState onlyScale = load("{\"guide_scale\": 2}");
+        assertEquals(2, onlyScale.guideScale);
+        assertEquals(0.5f, onlyScale.sfxVolume, "no sfx_volume in the file");
+    }
+
+    @Test
+    void anExplicitAutoScaleStaysAuto() throws Exception {
+        assertEquals(0, load("{\"guide_scale\": 0}").guideScale);
+        PlayerState s = new PlayerState();
+        s.guideScale = 0;
+        s.save(dir.resolve("p.json"));
+        assertEquals(0, PlayerState.load(dir.resolve("p.json")).guideScale, "saved Auto is not turned back into 4");
     }
 }

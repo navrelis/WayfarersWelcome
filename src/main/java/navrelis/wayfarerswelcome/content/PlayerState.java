@@ -13,6 +13,8 @@ import org.slf4j.LoggerFactory;
 public final class PlayerState {
     private static final Logger LOG = LoggerFactory.getLogger("wayfarerswelcome");
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
+    static final float DEFAULT_SFX_VOLUME = 0.5f;
+    static final int DEFAULT_GUIDE_SCALE = 4;
 
     @SerializedName("first_launch_seen")
     public boolean firstLaunchSeen;
@@ -22,12 +24,12 @@ public final class PlayerState {
     public String lastPage = "";
     /** The guide's own sound volume 0..1 and mute switch (settings panel); Minecraft's volume is not touched. */
     @SerializedName("sfx_volume")
-    public float sfxVolume = 1f;
+    public float sfxVolume = DEFAULT_SFX_VOLUME;
     @SerializedName("sfx_muted")
     public boolean sfxMuted;
-    /** The guide's preferred GUI scale; 0 = automatic (the largest that fits). */
+    /** The guide's preferred GUI scale, 4 by default (capped at the largest that fits the screen); 0 = automatic (the largest that fits). */
     @SerializedName("guide_scale")
-    public int guideScale;
+    public int guideScale = DEFAULT_GUIDE_SCALE;
     /** The Wayfarer's spoken lines in the boot guide (settings panel); off = the bubble shows its normal text. */
     @SerializedName("voice_lines")
     public boolean voiceLines = true;
@@ -38,7 +40,7 @@ public final class PlayerState {
                 PlayerState s = GSON.fromJson(Files.readString(file, StandardCharsets.UTF_8), PlayerState.class);
                 if (s != null) {
                     if (s.lastPage == null) s.lastPage = "";
-                    if (Float.isNaN(s.sfxVolume) || s.sfxVolume < 0f || s.sfxVolume > 1f) s.sfxVolume = 1f;
+                    if (Float.isNaN(s.sfxVolume) || s.sfxVolume < 0f || s.sfxVolume > 1f) s.sfxVolume = DEFAULT_SFX_VOLUME;
                     if (s.guideScale < 0) s.guideScale = 0;
                     return s;
                 }

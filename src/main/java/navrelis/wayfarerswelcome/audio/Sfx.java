@@ -29,11 +29,13 @@ import org.slf4j.LoggerFactory;
  * boot overlay), so this plays through javax.sound.sampled on one daemon thread. Every method returns at once from any thread.
  *
  * Volume = Minecraft's master volume (options.txt) x sfx_volume (welcome.json) x the player's own volume (settings panel,
- * {@link #setPlayerVolume}), 0 when the player muted the guide. At 0 nothing is played and no audio line is opened. Any Java Sound problem switches Sfx off for the rest of the run.
+ * {@link #setPlayerVolume}), 0 when the player muted the guide. The Wayfarer's voice lines use the player's volume boosted by
+ * {@link #VOICE_BOOST} (capped at 1) so they sit above the blips. At 0 nothing is played and no audio line is opened. Any Java Sound problem switches Sfx off for the rest of the run.
  */
 public final class Sfx {
     private static final Logger LOG = LoggerFactory.getLogger("wayfarerswelcome");
     static final int RATE = 44100, MAX_VOICES = 8, BLOCK = 512, VOICE_VARIANTS = 5, LINE_FADE_FRAMES = RATE * 3 / 10;
+    static final float VOICE_BOOST = 1.6f;
     private static final long IDLE_CLOSE_NANOS = 2_000_000_000L, MASTER_REREAD_NANOS = 2_000_000_000L;
     private static final String PATH = "/wayfarerswelcome/sounds/";
 
@@ -73,7 +75,7 @@ public final class Sfx {
         playerMuted = muted;
     }
 
-    /** A spoken line (sounds/NAME.wav): one at a time, a new line fades the old one out. Same volume as every sound. */
+    /** A spoken line (sounds/NAME.wav): one at a time, a new line fades the old one out. Louder than the blips: see {@link #lineVolume(float, float, float, boolean)}. */
     public static void line(String name) {
         play(new Request(name, 1f, true));
     }
@@ -136,7 +138,7 @@ public final class Sfx {
                 for (Request r; (r = QUEUE.poll()) != null; ) {
                     if (r.line) fadeOutLine(active);
                     if (r.name == null) continue;
-                    Playing p = newPlaying(load(r.name), r.pitch, volume());
+                    Playing p = newPlaying(load(r.name), r.pitch, r.line ? lineVolume() : volume());
                     if (p == null) continue;
                     p.line = r.line;
                     if (active.size() >= MAX_VOICES) dropOldestEffect(active);
@@ -154,7 +156,7 @@ public final class Sfx {
                 }
                 if (line == null) line = open();
                 for (Playing p : active) {
-                    if (p.line) p.gain = volume(); // volume and mute changes reach a line that is already speaking
+                    if (p.line) p.gain = lineVolume(); // volume and mute changes reach a line that is already speaking
                 }
                 mix(active, block, BLOCK);
                 for (int i = 0; i < BLOCK; i++) {
@@ -205,12 +207,24 @@ public final class Sfx {
         return effectiveVolume(master, sfx, playerVolume, playerMuted);
     }
 
+    /** Like {@link #volume()} but for voice lines; volume() refreshes the cached master and sfx values. */
+    private static float lineVolume() {
+        volume();
+        return lineVolume(master, sfx, playerVolume, playerMuted);
+    }
+
     // ---- pure parts (unit tests) ----
 
     /** Minecraft master x welcome.json x the player's volume, each clamped to 0..1; 0 when muted. */
     static float effectiveVolume(float master, float sfx, float player, boolean muted) {
         if (muted) return 0f;
         return WelcomeConfig.clampVolume(master) * WelcomeConfig.clampVolume(sfx) * WelcomeConfig.clampVolume(player);
+    }
+
+    /** Voice lines: Minecraft master x welcome.json x min(1, the player's volume x {@link #VOICE_BOOST}); 0 when muted. */
+    static float lineVolume(float master, float sfx, float player, boolean muted) {
+        if (muted) return 0f;
+        return WelcomeConfig.clampVolume(master) * WelcomeConfig.clampVolume(sfx) * Math.min(1f, WelcomeConfig.clampVolume(player) * VOICE_BOOST);
     }
 
     /** soundCategory_master from options.txt; 1 if the file or the key is missing or the value is not a number. */

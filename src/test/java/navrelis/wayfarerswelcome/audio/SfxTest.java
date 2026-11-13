@@ -52,6 +52,26 @@ class SfxTest {
     }
 
     @Test
+    void lineVolumeBoostsThePlayersVolumeAndCapsItAtOne() {
+        assertEquals(0.8f, Sfx.lineVolume(1f, 1f, 0.5f, false), 1e-6f, "half volume: 0.5 x 1.6");
+        assertEquals(1f, Sfx.lineVolume(1f, 1f, 1f, false), "capped, not 1.6");
+        assertEquals(1f, Sfx.lineVolume(1f, 1f, 0.7f, false), "0.7 x 1.6 is over 1: capped");
+        assertEquals(0.16f, Sfx.lineVolume(1f, 1f, 0.1f, false), 1e-6f);
+        assertEquals(0f, Sfx.lineVolume(1f, 1f, 0f, false), "player volume 0");
+        assertTrue(Sfx.lineVolume(1f, 1f, 0.5f, false) > Sfx.effectiveVolume(1f, 1f, 0.5f, false), "louder than a blip");
+    }
+
+    @Test
+    void lineVolumeMultipliesMasterAndSfxAndHonoursMute() {
+        assertEquals(0.5f * 0.8f * 0.8f, Sfx.lineVolume(0.5f, 0.8f, 0.5f, false), 1e-6f);
+        assertEquals(0f, Sfx.lineVolume(0f, 1f, 1f, false), "MC master 0");
+        assertEquals(0f, Sfx.lineVolume(1f, 0f, 1f, false), "sfx_volume 0");
+        assertEquals(0f, Sfx.lineVolume(1f, 1f, 1f, true), "muted");
+        assertNull(Sfx.newPlaying(new short[10], 1f, Sfx.lineVolume(1f, 1f, 1f, true)));
+        assertEquals(1f, Sfx.lineVolume(3f, 2f, 9f, false), "out-of-range inputs clamp");
+    }
+
+    @Test
     void mutedIsZeroWhateverTheVolumes() {
         assertEquals(0f, Sfx.effectiveVolume(1f, 1f, 1f, true));
         assertNull(Sfx.newPlaying(new short[10], 1f, Sfx.effectiveVolume(1f, 1f, 1f, true)), "nothing plays, so no line opens");
