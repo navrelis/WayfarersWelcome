@@ -33,7 +33,7 @@ PAL = {
     'ST': '#C9B080', 'STd': '#8E7A58',
     'BO': '#3E1E0C', 'BD': '#92501F', 'BB': '#E0A324', 'BH': '#FFD852', 'BW': '#FFF0B0',
     'E0': '#7A2410', 'E1': '#B33A1E', 'E2': '#E2622B', 'E3': '#FF9A3C',
-    'PL': '#BC71C2', 'PLd': '#7B3148', 'PLo': '#3A1424', 'PLm': '#9A4E8C', 'PLh': '#E2A6E0',
+    'PL': '#BC71C2', 'PLn': '#AB5EA3', 'PLd': '#7B3148', 'PLo': '#3A1424', 'PLm': '#9A4E8C', 'PLh': '#E2A6E0',
     'N3': '#212850', 'N4': '#2A3261', 'N6': '#5563A6',
     # status greens (only the RAM "ok" icon; the Wayfarer palette has none)
     'GO': '#1F4A2A', 'GD': '#3C8A45', 'GB': '#62B65A', 'GH': '#A4DC8C',
@@ -153,7 +153,7 @@ def sprite_page():
 
 def sprite_tab(kind):
     w, h = 20, 16
-    body, hi, lo = {'normal': ('PLm', 'PL', 'PLd'), 'hover': ('PL', 'PLh', 'PLm'),
+    body, hi, lo = {'normal': ('PLm', 'PL', 'PLd'), 'hover': ('PLn', 'PLh', 'PLm'),
                     'selected': ('PL', 'PLh', 'PLm')}[kind]
     im = Img(w, h)
     for y in range(h):
@@ -267,8 +267,8 @@ def sprite_scroll_thumb():
         if d == 0:
             return 'LO'
         if d == 1:
-            return 'N6' if (dt == 1 or dl == 1) else 'N3'
-        return 'N4'
+            return 'ST' if (dt == 1 or dl == 1) else 'STd'
+        return 'STd'
     return ring(6, 10, f)
 
 

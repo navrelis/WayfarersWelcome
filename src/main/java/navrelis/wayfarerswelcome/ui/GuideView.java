@@ -19,11 +19,11 @@ public final class GuideView implements WelcomeView {
 
     /** Window margin, book frame border, padding inside the page, the bottom strip's height, the speech bubble's tail. */
     private static final int MARGIN = 6, BORDER = 8, PAD = 4, STRIP_H = 56, TAIL = 5;
+    private static final int BUBBLE_TEXT_X = 6; // text x inside the speech bubble
     private static final int TAB_H = 16, TAB_PITCH = TAB_H + 2, BUTTON_H = 16, CONTROLS_W = 142, LINE = PageLayout.LINE;
     private static final float TYPE_SPEED = 40; // characters per second
     private static final String WORDMARK = Assets.ROOT + "textures/wordmark.png";
     private static final String BACKGROUND = Assets.ROOT + "textures/background.png";
-    private static final String PORTRAIT = Assets.ROOT + "textures/portrait.png";
     private static final String MASCOT = Assets.ROOT + "textures/mascot/wayfarer.png";
     static final String RANDOM_TIP = "random_tip", TIPS_PAGE = "ingame_tips";
 
@@ -71,8 +71,8 @@ public final class GuideView implements WelcomeView {
     private boolean oneShot;
 
     private int lastW = -1, lastH = -1;
-    /** Wordmark and portrait size factors: whole screen pixels per texel (k / GUI scale). */
-    private float wordmarkScale, portraitScale;
+    /** Wordmark size factor: whole screen pixels per texel (k / GUI scale). */
+    private float wordmarkScale;
     Rect wordmark, frame, inner, tabs, text, track, divider, mascot, bubble, label, bar, check, prev, next, cont; // package-private for tests
 
     GuideView(Mode mode, Content content) {
@@ -107,6 +107,10 @@ public final class GuideView implements WelcomeView {
 
     private List<Span> randomTip() {
         return content.tips().isEmpty() ? null : content.tips().get(random.nextInt(content.tips().size()));
+    }
+
+    int pageIndex() { // package-private for tests
+        return pageIndex;
     }
 
     private Page page() {
@@ -294,7 +298,6 @@ public final class GuideView implements WelcomeView {
             int ww = font.width("NYTHERIA");
             wordmark = new Rect((w - ww) / 2, MARGIN, ww, LINE);
         }
-        portraitScale = Math.max(1, Math.round(s / 2f)) / (float) s;
 
         int fy = wordmark.bottom() + 2;
         frame = new Rect(MARGIN, fy, w - 2 * MARGIN, h - MARGIN - fy);
@@ -376,12 +379,12 @@ public final class GuideView implements WelcomeView {
             pageLayoutWidth = text.w;
             scroll = clamp(scroll, 0, maxScroll());
         }
-        int bubbleTextW = bubble.w - bubbleTextX() - 4;
+        int bubbleTextW = bubble.w - BUBBLE_TEXT_X - 5;
         if (bubbleLayout == null || bubbleLayoutWidth != bubbleTextW) {
             bubbleLayout = PageLayout.text(font, bubbleSpans, bubbleTextW, Palette.BODY);
             bubbleLayoutWidth = bubbleTextW;
-            // as tall as its text (at least the portrait), centred in the strip
-            int bh = Math.max(Math.min(STRIP_H, (int) Math.ceil(bubbleLayout.height) + 8), (int) Math.ceil(48 * portraitScale) + 10);
+            // as tall as its text (at least room for the tail), centred in the strip
+            int bh = Math.max(Math.min(STRIP_H, (int) Math.ceil(bubbleLayout.height) + 8), 24);
             bubble = new Rect(bubble.x, mascot.bottom() - STRIP_H + (STRIP_H - bh) / 2, bubble.w, bh);
         }
         typed = Math.min(typed + dt * TYPE_SPEED, Float.MAX_VALUE);
@@ -427,8 +430,10 @@ public final class GuideView implements WelcomeView {
             // selected: light ribbon reaching into the page, ink text; hover: light ribbon, white; normal: dark ribbon, cream
             int rw = selected ? r.w : r.w - 4;
             Draw.sprite(b, selected ? "tab_selected" : hover ? "tab_hover" : "tab", r.x, r.y, rw, r.h);
-            String name = fit(font, content.pages().get(i).tab(), rw - 13);
-            font.draw(b, name, r.x + 6, r.y + 2, selected ? Palette.INK : hover ? Palette.WHITE : Palette.CREAM, hover);
+            // the label is centred in the ribbon body (between the left edge and the notch), the same for every state
+            int bodyW = r.w - 4 - 3 - 6;
+            String name = fit(font, content.pages().get(i).tab(), bodyW - 4);
+            font.draw(b, name, r.x + 3 + (bodyW - font.width(name)) / 2, r.y + 2, selected ? Palette.INK : hover ? Palette.WHITE : Palette.CREAM, false);
         }
         b.popScissor();
         if (tabsOverflow()) {
@@ -451,21 +456,10 @@ public final class GuideView implements WelcomeView {
         }
     }
 
-    /** Text x inside the bubble: after the border and the portrait. */
-    private int bubbleTextX() {
-        return 5 + (int) Math.ceil(48 * portraitScale) + 5;
-    }
-
     private void drawBubble(RenderBackend b) {
         Draw.sprite(b, "speech", bubble.x, bubble.y, bubble.w, bubble.h);
         drawTail(b, bubble.x, Math.max(bubble.y + 7, Math.min(mascot.y + 14, bubble.bottom() - 8)));
-        RenderBackend.Texture portrait = Assets.texture(b, PORTRAIT);
-        if (portrait != null) {
-            b.blit(portrait, bubble.x + 5, bubble.y + 5, portrait.width() * portraitScale, portrait.height() * portraitScale, 0, 0, 1, 1, Palette.WHITE);
-        } else {
-            b.fill(bubble.x + 5, bubble.y + 5, 24, 24, Palette.PLUM);
-        }
-        int tx = bubble.x + bubbleTextX(), ty = bubble.y + 4;
+        int tx = bubble.x + BUBBLE_TEXT_X, ty = bubble.y + 4;
         b.pushScissor(tx, ty, bubbleLayoutWidth + 2, bubble.h - 6);
         bubbleLayout.draw(b, tx, ty, (int) Math.min(typed, Integer.MAX_VALUE), null, ty, bubble.bottom());
         b.popScissor();

@@ -96,6 +96,23 @@ class GuideViewTest {
     }
 
     @Test
+    void enterPressesContinueOnlyWhenItIsUnlocked() {
+        GuideView v = view(GuideView.Mode.BOOT);
+        v.render(new ImageBackend(854, 480, 6), -1, -1, 0);
+        int page = v.pageIndex();
+        assertTrue(!v.keyPressed(257, 0) && !v.wantsToClose(), "locked while loading");
+        assertEquals(page, v.pageIndex(), "Enter never turns the page");
+        v.setProgress(new LoadProgress(LoadProgress.Stage.DONE, 1, ""));
+        assertTrue(v.keyPressed(257, 0), "Enter handled once loaded");
+        assertTrue(v.wantsToClose(), "Enter presses Continue");
+        assertEquals(page, v.pageIndex(), "Enter never turns the page");
+
+        GuideView game = view(GuideView.Mode.INGAME);
+        game.render(new ImageBackend(854, 480, 6), -1, -1, 0);
+        assertTrue(game.keyPressed(335, 0) && game.wantsToClose(), "keypad Enter closes the in-game guide");
+    }
+
+    @Test
     void mascotAnimations() {
         GuideView v = view(GuideView.Mode.BOOT);
         Content c = Content.load(dir.resolve("config"));
