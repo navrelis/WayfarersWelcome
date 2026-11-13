@@ -3,6 +3,7 @@ package navrelis.wayfarerswelcome.mixin;
 import navrelis.wayfarerswelcome.boot.mc.BootOverlay;
 import navrelis.wayfarerswelcome.ingame.WelcomeScreen;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.resources.sounds.SoundInstance;
 import net.minecraft.client.sounds.MusicManager;
 import net.minecraft.sounds.Music;
 import org.spongepowered.asm.mixin.Mixin;
@@ -15,12 +16,17 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Mixin(MusicManager.class)
 public abstract class MusicManagerMixin {
     @Shadow
+    private SoundInstance currentMusic;
+
+    @Shadow
     public abstract void stopPlaying();
 
     @Inject(method = "tick", at = @At("HEAD"), cancellable = true)
     private void wayfarerswelcome$tick(CallbackInfo ci) {
         if (guideShowing()) {
-            stopPlaying();
+            // stopPlaying() adds 100 to the song delay each call, so only call it when something plays: the delay stays
+            // frozen while the guide shows and the title music starts shortly after Continue.
+            if (currentMusic != null) stopPlaying();
             ci.cancel();
         }
     }
