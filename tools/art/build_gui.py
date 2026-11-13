@@ -556,6 +556,22 @@ def mock_screen(S, sl, atlas, meta, background, wordmark):
     return up(cv, 2)
 
 
+def guide_icon():
+    """16x16 icon for the square "Wayfarer's Guide" button: the mascot's hood and face (idle_0, 26x26 window),
+    area-averaged on premultiplied colour, alpha thresholded so the edge stays crisp."""
+    sheet = read_png(ASSETS / "textures/mascot/wayfarer.png")
+    crop = sheet[4:30, 6:32].astype(np.float32)
+    a = crop[..., 3:4] / 255.0
+    r = cv2.resize(np.concatenate([crop[..., :3] * a, a], axis=2), (16, 16), interpolation=cv2.INTER_AREA)
+    al = r[..., 3:4]
+    rgb = np.where(al > 1e-3, r[..., :3] / np.maximum(al, 1e-3), 0)
+    out = np.zeros((16, 16, 4), np.uint8)
+    out[..., :3] = np.clip(rgb + 0.5, 0, 255)
+    out[..., 3] = np.where(al[..., 0] >= 0.5, 255, 0)
+    out[out[..., 3] == 0] = 0
+    return out
+
+
 # ----------------------------------------------------------------------------- build
 def build():
     out = {}
@@ -601,6 +617,7 @@ def build():
     out["textures/background.png"] = (SRC / "night_scene_300x162.png").read_bytes()
     out["textures/wordmark.png"] = (SRC / "wordmark_1x.png").read_bytes()
     out["textures/portrait.png"] = (SRC / "portrait_living.png").read_bytes()
+    out["textures/guide_icon.png"] = png_bytes(guide_icon())
     out["icon.png"] = (SRC / "icon_circle_128.png").read_bytes()
     for size in (16, 32, 48):
         out[f"icon_{size}.png"] = (SRC / f"icon_circle_{size}.png").read_bytes()

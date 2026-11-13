@@ -22,6 +22,7 @@ public final class GuideView implements WelcomeView {
     private static final int BUBBLE_TEXT_X = 6; // text x inside the speech bubble
     private static final int TAB_H = 16, TAB_PITCH = TAB_H + 2, BUTTON_H = 16, CONTROLS_W = 142, LINE = PageLayout.LINE;
     private static final float TYPE_SPEED = 40; // characters per second
+    private static final float ALMOST = 0.99f; // combined bar fraction from which the label says "Almost there..."
     private static final String WORDMARK = Assets.ROOT + "textures/wordmark.png";
     private static final String BACKGROUND = Assets.ROOT + "textures/background.png";
     private static final String MASCOT = Assets.ROOT + "textures/mascot/wayfarer.png";
@@ -487,7 +488,9 @@ public final class GuideView implements WelcomeView {
                 int x0 = Math.max(0, pos), x1 = Math.min(fw, pos + chunk);
                 if (x1 > x0) Draw.sprite(b, "progress_fill", bar.x + 2 + x0, bar.y + 2, x1 - x0, bar.h - 4);
             } else {
-                Draw.sprite(b, "progress_fill", bar.x + 2, bar.y + 2, (int) (fw * Math.max(0, Math.min(shownFraction, 1))), bar.h - 4);
+                int filled = (int) (fw * Math.max(0, Math.min(shownFraction, 1)));
+                Draw.sprite(b, "progress_fill", bar.x + 2, bar.y + 2, filled, bar.h - 4);
+                if (stalled(target)) sheen(b, bar.x + 2, bar.y + 2, filled, bar.h - 4);
             }
             Draw.sprite(b, state.autoContinue ? "checkbox_checked" : "checkbox", check.x, check.y, check.w, check.h);
             Rect cl = checkLabel();
@@ -498,6 +501,14 @@ public final class GuideView implements WelcomeView {
         button(b, font, cont, mode == Mode.INGAME ? "Close" : "Continue", continueEnabled());
     }
 
+    /** A light band sliding over the filled part every two seconds, so a bar waiting at 99 % visibly lives. */
+    private void sheen(RenderBackend b, int x, int y, int filled, int h) {
+        int band = Math.max(1, Math.min(16, filled / 4));
+        int from = (int) (time / 2 % 1 * (filled + band)) - band;
+        int x0 = Math.max(0, from), x1 = Math.min(filled, from + band);
+        if (x1 > x0) b.fill(x + x0, y, x1 - x0, h, 0x80FFF0B0);
+    }
+
     private void button(RenderBackend b, Font font, Rect r, String label, boolean enabled) {
         boolean hover = enabled && r.contains(mouseX, mouseY);
         Draw.sprite(b, !enabled ? "button_disabled" : hover ? "button_hover" : "button", r.x, r.y, r.w, r.h);
@@ -505,7 +516,7 @@ public final class GuideView implements WelcomeView {
     }
 
     /** Combined bar: stage 1 estimated, stage 2 real; -1 = indeterminate. */
-    private float targetFraction() {
+    float targetFraction() {
         float early = BootTiming.earlyWeight();
         return switch (progress.stage()) {
             case EARLY -> progress.fraction() < 0 ? -1 : early * progress.fraction();
@@ -514,8 +525,14 @@ public final class GuideView implements WelcomeView {
         };
     }
 
-    private String labelText(float target) {
+    /** The bar sits at its last percent while the final reload steps (shader packs and the like) run for tens of seconds. */
+    private boolean stalled(float target) {
+        return target >= ALMOST && progress.stage() != LoadProgress.Stage.DONE;
+    }
+
+    String labelText(float target) {
         if (progress.stage() == LoadProgress.Stage.DONE) return state.autoContinue ? "Ready." : "Ready. Press Continue.";
+        if (stalled(target)) return "Almost there...";
         String base = !progress.label().isEmpty() ? progress.label()
                 : progress.stage() == LoadProgress.Stage.EARLY ? "Starting " + content.variables().getOrDefault("pack_name", "the game") + "..." : "Loading resources...";
         return target < 0 ? base : base + " " + (int) (shownFraction * 100) + "%";

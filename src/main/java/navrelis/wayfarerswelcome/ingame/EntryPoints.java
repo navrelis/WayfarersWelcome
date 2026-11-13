@@ -9,13 +9,19 @@ import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
 import net.fabricmc.fabric.api.client.screen.v1.Screens;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.Font;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.components.Tooltip;
+import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.screens.PauseScreen;
 import net.minecraft.client.gui.screens.TitleScreen;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
 
 import java.lang.reflect.Method;
+import java.util.ArrayList;
 import java.util.List;
 
 /** Ways to reopen the guide: title and pause screen button, an unbound key, and /wayfarer. */
@@ -23,9 +29,8 @@ public final class EntryPoints {
     /** The id FancyMenu uses to find this button in its layouts. */
     public static final String FANCYMENU_ID = "wayfarerswelcome_guide_button";
 
-    private static final int BUTTON_W = 200;
-    private static final int MIN_MATCH_W = 150;
-    private static final int BUTTON_H = 20;
+    private static final int BUTTON_W = ButtonPlacement.TEXT_W;
+    private static final int BUTTON_H = ButtonPlacement.H;
 
     private static KeyMapping openKey;
     private static boolean commandPending;
@@ -66,26 +71,67 @@ public final class EntryPoints {
         if (buttons.isEmpty()) {
             return; // e.g. the pause screen without its menu (F3 + Esc)
         }
-        int bottom = 0;
-        AbstractWidget lowest = null; // the lowest visible full-height button (not the copyright text), the widest if several share the bottom
-        for (AbstractWidget b : buttons) {
-            if (!b.visible) continue;
-            int bBottom = b.getY() + b.getHeight();
-            bottom = Math.max(bottom, bBottom);
-            if (b.getHeight() >= BUTTON_H && (lowest == null || bBottom > lowest.getY() + lowest.getHeight()
-                    || bBottom == lowest.getY() + lowest.getHeight() && b.getWidth() > lowest.getWidth())) {
-                lowest = b;
+        GuideButton button = new GuideButton();
+        setFancyMenuId(button);
+        button.place(screen);
+        buttons.add(button);
+    }
+
+    /**
+     * The guide button: a text button, or a square icon button when the spot under the menu holds a row of small icon
+     * buttons (a pack's Discord, wiki, bug icons). FancyMenu adds its custom buttons after this screen's init, so the
+     * spot is worked out again every frame until something else (a FancyMenu layout) moves the button.
+     */
+    private static final class GuideButton extends Button {
+        private static final ResourceLocation ICON = ResourceLocation.fromNamespaceAndPath("wayfarerswelcome", "textures/guide_icon.png");
+        private static final int ICON_SIZE = 16;
+
+        private boolean icon;
+        private boolean placed;
+        private boolean moved; // by someone else: leave it where it is
+        private int placedX, placedY, placedW;
+
+        GuideButton() {
+            super(0, 0, BUTTON_W, BUTTON_H, Component.translatable("wayfarerswelcome.button.guide"), b -> WelcomeScreen.open(), DEFAULT_NARRATION);
+        }
+
+        void place(net.minecraft.client.gui.screens.Screen screen) {
+            if (moved) return;
+            if (placed && (getX() != placedX || getY() != placedY || getWidth() != placedW)) {
+                moved = true;
+                return;
+            }
+            List<ButtonPlacement.Box> others = new ArrayList<>();
+            for (GuiEventListener c : screen.children()) {
+                if (c instanceof AbstractWidget w && w != this && w.visible) {
+                    others.add(new ButtonPlacement.Box(w.getX(), w.getY(), w.getWidth(), w.getHeight()));
+                }
+            }
+            ButtonPlacement.Result r = ButtonPlacement.place(others, screen.width, screen.height);
+            icon = r.icon();
+            setTooltip(icon ? Tooltip.create(getMessage()) : null);
+            placedX = r.box().x();
+            placedY = r.box().y();
+            placedW = r.box().w();
+            setPosition(placedX, placedY);
+            setWidth(placedW);
+            placed = true;
+        }
+
+        @Override
+        protected void renderWidget(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
+            net.minecraft.client.gui.screens.Screen screen = Minecraft.getInstance().screen;
+            if (screen != null) place(screen);
+            super.renderWidget(g, mouseX, mouseY, partialTick);
+            if (icon) {
+                g.blit(ICON, getX() + (getWidth() - ICON_SIZE) / 2, getY() + (getHeight() - ICON_SIZE) / 2, 0, 0, ICON_SIZE, ICON_SIZE, ICON_SIZE, ICON_SIZE);
             }
         }
-        int y = Math.min(bottom + 4, height - BUTTON_H - 12);
-        // line up with that button (the pause screen's full-width one is 204 wide); 200 centred if it is a narrow one
-        boolean wide = lowest != null && lowest.getWidth() >= MIN_MATCH_W;
-        int w = wide ? lowest.getWidth() : BUTTON_W;
-        int x = wide ? lowest.getX() : width / 2 - w / 2;
-        Button button = Button.builder(Component.translatable("wayfarerswelcome.button.guide"), b -> WelcomeScreen.open())
-                .bounds(x, y, w, BUTTON_H).build();
-        setFancyMenuId(button);
-        buttons.add(button);
+
+        @Override
+        public void renderString(GuiGraphics g, Font font, int color) {
+            if (!icon) super.renderString(g, font, color);
+        }
     }
 
     /**
