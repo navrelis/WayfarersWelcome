@@ -36,7 +36,8 @@ final class EarlyConfig {
     private static boolean flag(Path welcomeJson, String key) {
         if (welcomeJson == null || !Files.isRegularFile(welcomeJson)) return true;
         try {
-            JsonElement root = JsonParser.parseString(Files.readString(welcomeJson, StandardCharsets.UTF_8));
+            // lenient like Content.read: a byte that is not UTF-8 elsewhere in the file must not undo a "false"
+            JsonElement root = JsonParser.parseString(new String(Files.readAllBytes(welcomeJson), StandardCharsets.UTF_8));
             if (!root.isJsonObject()) return true;
             JsonObject o = root.getAsJsonObject();
             JsonElement e = o.get(key);

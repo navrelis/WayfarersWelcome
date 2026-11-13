@@ -51,6 +51,21 @@ class EarlyConfigTest {
     }
 
     @Test
+    void switchesHoldInAFileNotInUtf8(@TempDir Path dir) throws Exception {
+        // a variable saved as Windows-1252 (0xE9 alone is not valid UTF-8) must not undo "false"
+        Path f = dir.resolve("welcome.json");
+        byte[] head = "{\"early_window\": false, \"early_window_software\": false, \"variables\": {\"x\": \"Caf".getBytes(StandardCharsets.UTF_8);
+        byte[] tail = "\"}}".getBytes(StandardCharsets.UTF_8);
+        byte[] all = new byte[head.length + 1 + tail.length];
+        System.arraycopy(head, 0, all, 0, head.length);
+        all[head.length] = (byte) 0xE9;
+        System.arraycopy(tail, 0, all, head.length + 1, tail.length);
+        Files.write(f, all);
+        assertFalse(EarlyConfig.enabled("Windows 11", null, f));
+        assertFalse(EarlyConfig.softwareEnabled(null, f));
+    }
+
+    @Test
     void windowSizeFromLaunchArguments() {
         assertArrayEquals(new int[] {854, 480}, EarlyConfig.windowSize(new String[0]));
         assertArrayEquals(new int[] {1280, 720}, EarlyConfig.windowSize(new String[] {"--username", "x", "--width", "1280", "--height", "720"}));
