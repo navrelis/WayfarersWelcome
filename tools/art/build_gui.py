@@ -19,6 +19,9 @@ sys.dont_write_bytecode = True
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 ASSETS = ROOT / "src/main/resources/assets/wayfarerswelcome"
+# Outside assets/: Minecraft parses every assets/<ns>/font/*.json as a font definition and rejects upper-case paths.
+FONT_OUT = ROOT / "src/main/resources/wayfarerswelcome/font"
+OLD_FONT = ASSETS / "font"
 SRC = HERE / "sources"
 FONT_SRC = HERE / "font_src/monogram"
 PREVIEW = HERE / "preview"
@@ -623,16 +626,17 @@ def build():
     out["icon.png"] = png_bytes(build_icon(read_png(SRC / "portrait_living.png")).a)
 
     atlas, meta = build_font()
-    out["font/atlas.png"] = png_bytes(atlas)
-    out["font/glyphs.json"] = (json.dumps(meta, indent=1, ensure_ascii=True) + "\n").encode()
-    out["font/LICENSE.txt"] = font_license().encode('utf8')
+    font = {"atlas.png": png_bytes(atlas),
+            "glyphs.json": (json.dumps(meta, indent=1, ensure_ascii=True) + "\n").encode(),
+            "LICENSE.txt": font_license().encode('utf8')}
 
     previews = {}
     previews["contact_sheet_x4.png"] = png_bytes(contact_sheet(arrays, SLICE, atlas, meta))
     previews["mock_screen_x2.png"] = png_bytes(mock_screen(arrays, SLICE, atlas, meta,
                                                            read_png(SRC / "night_scene_300x162.png"),
                                                            read_png(SRC / "wordmark_1x.png")))
-    return {str(ASSETS / k): v for k, v in out.items()} | {str(PREVIEW / k): v for k, v in previews.items()}
+    return ({str(ASSETS / k): v for k, v in out.items()} | {str(FONT_OUT / k): v for k, v in font.items()}
+            | {str(PREVIEW / k): v for k, v in previews.items()})
 
 
 def font_license():
@@ -653,6 +657,8 @@ def main():
     files = build()
     if '--check' in sys.argv:
         bad = [p for p, b in files.items() if not Path(p).is_file() or Path(p).read_bytes() != b]
+        if OLD_FONT.exists():
+            bad.append(f"{OLD_FONT} (old font location, must not exist)")
         for p in bad:
             print("DIFFERS:", p)
         print("check failed" if bad else f"check ok ({len(files)} files)")

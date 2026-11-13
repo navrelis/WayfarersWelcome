@@ -20,6 +20,8 @@ import org.slf4j.LoggerFactory;
 final class Assets {
     static final Logger LOG = LoggerFactory.getLogger("wayfarerswelcome");
     static final String ROOT = "/assets/wayfarerswelcome/";
+    /** Outside assets/: Minecraft would parse font/*.json there as a vanilla font definition. */
+    static final String FONT_ROOT = "/wayfarerswelcome/font/";
     private static final Set<String> WARNED = ConcurrentHashMap.newKeySet();
     private static Assets instance;
 
@@ -39,7 +41,7 @@ final class Assets {
     }
 
     private Assets() {
-        font = Font.load(json("font/glyphs.json"));
+        font = Font.load(json(FONT_ROOT + "glyphs.json"));
         JsonObject gui = json("textures/gui/gui.json");
         if (gui != null && gui.get("sprites") instanceof JsonObject all) {
             for (Map.Entry<String, JsonElement> e : all.entrySet()) {
@@ -89,15 +91,17 @@ final class Assets {
         return s != null ? s : new Sprite(ROOT + "textures/gui/" + name + ".png", null);
     }
 
+    /** A JSON file from the jar; path is absolute ("/...") or relative to ROOT. */
     static JsonObject json(String path) {
-        try (InputStream in = Assets.class.getResourceAsStream(ROOT + path)) {
+        if (!path.startsWith("/")) path = ROOT + path;
+        try (InputStream in = Assets.class.getResourceAsStream(path)) {
             if (in == null) {
-                warnOnce(path, "Missing " + ROOT + path + ", using fallback drawing");
+                warnOnce(path, "Missing " + path + ", using fallback drawing");
                 return null;
             }
             return JsonParser.parseString(new String(in.readAllBytes(), StandardCharsets.UTF_8)).getAsJsonObject();
         } catch (Exception e) {
-            warnOnce(path, "Unreadable " + ROOT + path + ", using fallback drawing: " + e);
+            warnOnce(path, "Unreadable " + path + ", using fallback drawing: " + e);
             return null;
         }
     }

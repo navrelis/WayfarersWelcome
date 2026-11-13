@@ -6,9 +6,9 @@ import java.util.HashMap;
 import java.util.Map;
 import navrelis.wayfarerswelcome.render.RenderBackend;
 
-/** Our bitmap font (font/atlas.png + glyphs.json). Without it, glyphs are drawn as boxes. */
+/** Our bitmap font (/wayfarerswelcome/font/atlas.png + glyphs.json). Without it, glyphs are drawn as boxes. */
 final class Font {
-    static final String ATLAS = Assets.ROOT + "font/atlas.png";
+    static final String ATLAS = Assets.FONT_ROOT + "atlas.png";
 
     record Glyph(int x, int y, int w, int h, int xoff, int yoff, int adv) {}
 
