@@ -1,5 +1,6 @@
 package navrelis.wayfarerswelcome.early;
 
+import java.util.function.Supplier;
 import org.lwjgl.system.APIUtil;
 import org.lwjgl.system.Configuration;
 import org.lwjgl.system.JNI;
@@ -53,12 +54,31 @@ final class Glfw {
         return APIUtil.apiGetFunctionAddress(LIB, name);
     }
 
+    /** Every GLFW call goes through here or {@link #get}, so none reaches GLFW once the game window took it over. */
+    private static void run(Runnable call) {
+        Handover.EARLY.enter();
+        try {
+            call.run();
+        } finally {
+            Handover.EARLY.exit();
+        }
+    }
+
+    private static <T> T get(Supplier<T> call) {
+        Handover.EARLY.enter();
+        try {
+            return call.get();
+        } finally {
+            Handover.EARLY.exit();
+        }
+    }
+
     static boolean init() {
-        return JNI.invokeI(INIT) != 0;
+        return get(() -> JNI.invokeI(INIT) != 0);
     }
 
     static void terminate() {
-        JNI.invokeV(TERMINATE);
+        run(() -> JNI.invokeV(TERMINATE));
     }
 
     /** Returns and clears this thread's last error (or the pre-init error); 0 if none. */
@@ -66,7 +86,7 @@ final class Glfw {
         try (MemoryStack stack = MemoryStack.stackPush()) {
             long ptr = stack.nmalloc(8, 8);
             MemoryUtil.memPutAddress(ptr, 0L);
-            int code = JNI.invokePI(ptr, GET_ERROR);
+            int code = get(() -> JNI.invokePI(ptr, GET_ERROR));
             long text = MemoryUtil.memGetAddress(ptr);
             if (description != null && text != 0L) description.append(MemoryUtil.memUTF8(text));
             return code;
@@ -74,59 +94,60 @@ final class Glfw {
     }
 
     static void defaultWindowHints() {
-        JNI.invokeV(DEFAULT_WINDOW_HINTS);
+        run(() -> JNI.invokeV(DEFAULT_WINDOW_HINTS));
     }
 
     static void windowHint(int hint, int value) {
-        JNI.invokeV(hint, value, WINDOW_HINT);
+        run(() -> JNI.invokeV(hint, value, WINDOW_HINT));
     }
 
     static long createWindow(int width, int height, String title) {
         try (MemoryStack stack = MemoryStack.stackPush()) {
             stack.nUTF8(title, true);
-            return JNI.invokePPPP(width, height, stack.getPointerAddress(), 0L, 0L, CREATE_WINDOW);
+            long text = stack.getPointerAddress();
+            return get(() -> JNI.invokePPPP(width, height, text, 0L, 0L, CREATE_WINDOW));
         }
     }
 
     static void destroyWindow(long window) {
-        JNI.invokePV(window, DESTROY_WINDOW);
+        run(() -> JNI.invokePV(window, DESTROY_WINDOW));
     }
 
     static void pollEvents() {
-        JNI.invokeV(POLL_EVENTS);
+        run(() -> JNI.invokeV(POLL_EVENTS));
     }
 
     static boolean windowShouldClose(long window) {
-        return JNI.invokePI(window, WINDOW_SHOULD_CLOSE) != 0;
+        return get(() -> JNI.invokePI(window, WINDOW_SHOULD_CLOSE) != 0);
     }
 
     static int windowAttrib(long window, int attrib) {
-        return JNI.invokePI(window, attrib, GET_WINDOW_ATTRIB);
+        return get(() -> JNI.invokePI(window, attrib, GET_WINDOW_ATTRIB));
     }
 
     static void makeContextCurrent(long window) {
-        JNI.invokePV(window, MAKE_CONTEXT_CURRENT);
+        run(() -> JNI.invokePV(window, MAKE_CONTEXT_CURRENT));
     }
 
     static void swapBuffers(long window) {
-        JNI.invokePV(window, SWAP_BUFFERS);
+        run(() -> JNI.invokePV(window, SWAP_BUFFERS));
     }
 
     static void swapInterval(int interval) {
-        JNI.invokeV(interval, SWAP_INTERVAL);
+        run(() -> JNI.invokeV(interval, SWAP_INTERVAL));
     }
 
     static void showWindow(long window) {
-        JNI.invokePV(window, SHOW_WINDOW);
+        run(() -> JNI.invokePV(window, SHOW_WINDOW));
     }
 
     static void setWindowPos(long window, int x, int y) {
-        JNI.invokePV(window, x, y, SET_WINDOW_POS);
+        run(() -> JNI.invokePV(window, x, y, SET_WINDOW_POS));
     }
 
     /** The window's HWND (Windows only). */
     static long win32Window(long window) {
-        return JNI.invokePP(window, fn("glfwGetWin32Window"));
+        return get(() -> JNI.invokePP(window, fn("glfwGetWin32Window")));
     }
 
     /** {width, height} of the framebuffer. */
@@ -143,18 +164,18 @@ final class Glfw {
         try (MemoryStack stack = MemoryStack.stackPush()) {
             long w = stack.nmalloc(4, 8);
             long h = w + 4;
-            JNI.invokePPPV(window, w, h, function);
+            run(() -> JNI.invokePPPV(window, w, h, function));
             return new int[] {MemoryUtil.memGetInt(w), MemoryUtil.memGetInt(h)};
         }
     }
 
     /** {x, y, width, height} of the primary monitor's work area, or null. */
     static int[] primaryWorkarea() {
-        long monitor = JNI.invokeP(GET_PRIMARY_MONITOR);
+        long monitor = get(() -> JNI.invokeP(GET_PRIMARY_MONITOR));
         if (monitor == 0L) return null;
         try (MemoryStack stack = MemoryStack.stackPush()) {
             long p = stack.nmalloc(4, 16);
-            JNI.invokePPPPPV(monitor, p, p + 4, p + 8, p + 12, GET_MONITOR_WORKAREA);
+            run(() -> JNI.invokePPPPPV(monitor, p, p + 4, p + 8, p + 12, GET_MONITOR_WORKAREA));
             int[] area = new int[4];
             for (int i = 0; i < 4; i++) area[i] = MemoryUtil.memGetInt(p + 4L * i);
             return area[2] > 0 && area[3] > 0 ? area : null;
@@ -163,11 +184,11 @@ final class Glfw {
 
     /** images: address of a GLFWimage array. */
     static void setWindowIcon(long window, int count, long images) {
-        JNI.invokePPV(window, count, images, SET_WINDOW_ICON);
+        run(() -> JNI.invokePPV(window, count, images, SET_WINDOW_ICON));
     }
 
     /** Returns the previous callback's address. */
     static long setCallback(long window, long callback, long setter) {
-        return JNI.invokePPP(window, callback, setter);
+        return get(() -> JNI.invokePPP(window, callback, setter));
     }
 }

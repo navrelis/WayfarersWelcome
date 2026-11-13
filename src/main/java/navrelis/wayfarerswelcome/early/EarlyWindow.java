@@ -41,7 +41,9 @@ import org.slf4j.LoggerFactory;
  * presenter, the backend and, while it runs, the shared {@link WelcomeView}. Minecraft 1.21.1 first touches GLFW in
  * {@code GLX._initGlfw}, right before it creates its own window; a mixin there calls {@link #handoff()}, which stops
  * this thread and joins it. The join gives the next user of the view a happens-before edge, and GLFW is fully
- * terminated again, so Minecraft initialises it from scratch on its own thread as in vanilla.
+ * terminated again, so Minecraft initialises it from scratch on its own thread as in vanilla. The join is bounded
+ * ({@link Handover}): if this thread is stuck (a hung driver call), the game starts anyway, stage 2 gets a fresh view,
+ * and this thread makes no further GLFW call.
  * <p>
  * The software path may run before Mixin is set up, and a class loaded then is never transformed. So it names no class
  * that a mod in the pack transforms: no {@code org.lwjgl.opengl} class and not LWJGL's {@code GLFW} class (see
@@ -53,6 +55,11 @@ public final class EarlyWindow {
     /** Small sizes first: the brand icon has a hand-drawn 16 px N, and the OS picks the size that fits (taskbar, title bar). */
     private static final String[] ICONS = {"icon_16.png", "icon_32.png", "icon_48.png", "icon.png"};
     private static final long FRAME_NANOS = 1_000_000_000L / 60, SOFTWARE_FRAME_NANOS = 1_000_000_000L / 30;
+    /**
+     * A healthy hand-over takes one frame (at most 33 ms) plus destroying the window and glfwTerminate, well under a
+     * second even on a slow PC. Five seconds is far beyond that and still short next to a modpack boot.
+     */
+    private static final long HANDOFF_TIMEOUT_MILLIS = 5_000, CALL_GRACE_MILLIS = 1_000;
 
     private static boolean enabled, mainReached;
     private static Thread thread;
@@ -129,16 +136,20 @@ public final class EarlyWindow {
         if (t != null) {
             long begin = System.nanoTime();
             stop = true;
-            boolean interrupted = false;
-            while (t.isAlive()) {
-                try {
-                    t.join();
-                } catch (InterruptedException e) {
-                    interrupted = true;
-                }
+            Handover.Result result = Handover.EARLY.takeOver(t, HANDOFF_TIMEOUT_MILLIS, CALL_GRACE_MILLIS);
+            long millis = (System.nanoTime() - begin) / 1_000_000;
+            if (result == Handover.Result.CLOSED) {
+                LOG.info("Early window handed over to the game window in {} ms", millis);
+            } else {
+                // The stuck thread keeps its view; stage 2 must not share it without the join's happens-before.
+                BootSession.replaceView();
+                Throwable where = new Throwable("Stack of the early window thread");
+                where.setStackTrace(t.getStackTrace());
+                LOG.error("Early window: its thread did not close within {} ms ({}), the game window opens anyway. The thread is "
+                        + "left as it is and makes no further GLFW call; GLFW may stay initialised by it and its window may stay "
+                        + "on screen. The boot guide starts again in the game window", millis,
+                        result == Handover.Result.TIMED_OUT_IN_CALL ? "stuck in a GLFW call" : "stuck outside GLFW", where);
             }
-            if (interrupted) Thread.currentThread().interrupt();
-            LOG.info("Early window handed over to the game window in {} ms", (System.nanoTime() - begin) / 1_000_000);
         }
         BootTiming.markWindowCreated();
     }
@@ -193,14 +204,18 @@ public final class EarlyWindow {
                 exit = loop(gl, null, null);
             }
         } catch (Throwable t) {
-            failed = true;
-            LOG.warn(software ? "Early window (software) failed" : "Early window failed, Minecraft loads normally", t);
+            if (Handover.EARLY.taken()) {
+                LOG.info("Early window: the thread is back after the game window took GLFW over; it ends without cleanup");
+            } else {
+                failed = true;
+                LOG.warn(software ? "Early window (software) failed" : "Early window failed, Minecraft loads normally", t);
+            }
         } finally {
             if (frames > 0) {
                 LOG.info("Early window: {} frames drawn in software, {} ms to draw and {} ms to show one on average",
                         frames, drawNanos / frames / 1_000_000, presentNanos / frames / 1_000_000);
             }
-            close(gl, gdi, callbacks, glfw);
+            if (!Handover.EARLY.taken()) close(gl, gdi, callbacks, glfw);
         }
         if (failed && software) fallBack();
         if (exit) {
