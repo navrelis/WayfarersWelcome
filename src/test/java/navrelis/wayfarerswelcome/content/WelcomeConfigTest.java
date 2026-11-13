@@ -30,6 +30,26 @@ class WelcomeConfigTest {
     }
 
     @Test
+    void aWrongTypeResetsOnlyThatKey() throws Exception {
+        Path f = dir.resolve("welcome.json");
+        Files.writeString(f, """
+                {"early_window": "yes", "first_launch_page": "about", "returning_page": 7, "sfx_volume": "loud",
+                 "variables": {"server_ip": "play.example.org", "wiki": {"a": 1}, "ram_minimum_gb": 6}}""");
+        WelcomeConfig c = WelcomeConfig.load(f);
+        WelcomeConfig d = WelcomeConfig.defaults();
+        assertEquals(d.earlyWindow(), c.earlyWindow());
+        assertEquals("about", c.firstLaunchPage());
+        assertEquals(d.returningPage(), c.returningPage());
+        assertEquals(d.sfxVolume(), c.sfxVolume());
+        assertEquals("play.example.org", c.variables().get("server_ip"));
+        assertEquals(d.variables().get("wiki"), c.variables().get("wiki"));
+        assertEquals("6", c.variables().get("ram_minimum_gb"));
+        Files.writeString(f, "{\"variables\": 3, \"sfx_volume\": 0.5}");
+        assertEquals(d.variables(), WelcomeConfig.load(f).variables());
+        assertEquals(0.5f, WelcomeConfig.load(f).sfxVolume());
+    }
+
+    @Test
     void shippedDefaultFileMatchesTheDefault() throws Exception {
         try (var in = WelcomeConfig.class.getResourceAsStream("/wayfarerswelcome/defaults/welcome.json")) {
             Path f = dir.resolve("shipped.json");
