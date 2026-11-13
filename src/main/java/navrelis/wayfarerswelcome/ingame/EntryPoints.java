@@ -24,7 +24,7 @@ public final class EntryPoints {
     public static final String FANCYMENU_ID = "wayfarerswelcome_guide_button";
 
     private static final int BUTTON_W = 200;
-    private static final int PAUSE_BUTTON_W = 204;
+    private static final int MIN_MATCH_W = 150;
     private static final int BUTTON_H = 20;
 
     private static KeyMapping openKey;
@@ -67,15 +67,23 @@ public final class EntryPoints {
             return; // e.g. the pause screen without its menu (F3 + Esc)
         }
         int bottom = 0;
+        AbstractWidget lowest = null; // the lowest visible full-height button (not the copyright text), the widest if several share the bottom
         for (AbstractWidget b : buttons) {
-            if (b.visible) {
-                bottom = Math.max(bottom, b.getY() + b.getHeight());
+            if (!b.visible) continue;
+            int bBottom = b.getY() + b.getHeight();
+            bottom = Math.max(bottom, bBottom);
+            if (b.getHeight() >= BUTTON_H && (lowest == null || bBottom > lowest.getY() + lowest.getHeight()
+                    || bBottom == lowest.getY() + lowest.getHeight() && b.getWidth() > lowest.getWidth())) {
+                lowest = b;
             }
         }
         int y = Math.min(bottom + 4, height - BUTTON_H - 12);
-        int w = screen instanceof PauseScreen ? PAUSE_BUTTON_W : BUTTON_W; // same width as the vanilla full-width button
+        // line up with that button (the pause screen's full-width one is 204 wide); 200 centred if it is a narrow one
+        boolean wide = lowest != null && lowest.getWidth() >= MIN_MATCH_W;
+        int w = wide ? lowest.getWidth() : BUTTON_W;
+        int x = wide ? lowest.getX() : width / 2 - w / 2;
         Button button = Button.builder(Component.translatable("wayfarerswelcome.button.guide"), b -> WelcomeScreen.open())
-                .bounds(width / 2 - w / 2, y, w, BUTTON_H).build();
+                .bounds(x, y, w, BUTTON_H).build();
         setFancyMenuId(button);
         buttons.add(button);
     }
