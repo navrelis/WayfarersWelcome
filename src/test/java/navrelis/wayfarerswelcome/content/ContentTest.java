@@ -202,4 +202,18 @@ class ContentTest {
         assertTrue(r.firstLaunchSeen && r.autoContinue);
         assertEquals("ram", r.lastPage);
     }
+
+    @Test
+    void playerStateSaveReplacesTheFileWithoutLeavingATempFile(@TempDir Path tmp) throws Exception {
+        Path f = tmp.resolve("player_state.json");
+        PlayerState s = new PlayerState();
+        s.lastPage = "first";
+        s.save(f);
+        s.lastPage = "second";
+        s.save(f);
+        assertEquals("second", PlayerState.load(f).lastPage);
+        try (var files = Files.list(tmp)) {
+            assertEquals(List.of("player_state.json"), files.map(p -> p.getFileName().toString()).toList());
+        }
+    }
 }

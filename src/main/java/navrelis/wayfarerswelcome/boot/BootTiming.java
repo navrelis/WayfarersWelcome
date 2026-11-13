@@ -105,8 +105,7 @@ public final class BootTiming {
         JsonObject root = new JsonObject();
         root.add("boots", arr);
         try {
-            Files.createDirectories(file.getParent());
-            Files.writeString(file, GSON.toJson(root), StandardCharsets.UTF_8);
+            ConfigDir.writeAtomic(file, GSON.toJson(root));
         } catch (IOException e) {
             LOG.warn("Could not write {}: {}", file, e.toString());
         }
