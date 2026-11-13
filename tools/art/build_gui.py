@@ -1,4 +1,4 @@
-"""Wayfarers Welcome art build: GUI sprites, background, wordmark, portrait, icon, bitmap font, previews.
+"""Wayfarers Welcome art build: GUI sprites, background, wordmark, portrait, N icon, bitmap font, previews.
 
     py -3.12 tools/art/build_gui.py            # write everything
     py -3.12 tools/art/build_gui.py --check    # exit 1 if any output differs from a fresh build
@@ -324,24 +324,16 @@ def sprite_ram(kind):
 
 
 # ----------------------------------------------------------------------------- icon
-def build_icon(portrait):
-    n = 128
-    im = Img(n, n)
-    ramp = ['BO', 'BH', 'BB', 'BB', 'BD', 'BO', 'L4', 'L3', 'L2', 'L2', 'L2', 'L1', 'L0', 'LO', 'P3', 'PS']
-    for y in range(n):
-        for x in range(n):
-            d = min(x, y, n - 1 - x, n - 1 - y)
-            if d >= 16:
-                continue
-            k = ramp[d]
-            if d == 9:  # gold stitching: dashes 3 on, 3 off along the sides, none in the corner squares
-                along = (x if min(y, n - 1 - y) == 9 else y)
-                k = 'ST' if (along // 3) % 2 == 0 and 12 <= along <= n - 13 else 'L2'
-            im.set(x, y, k)
-    for x, y in ((0, 0), (1, 0), (0, 1), (n - 1, 0), (n - 2, 0), (n - 1, 1),
-                 (0, n - 1), (1, n - 1), (0, n - 2), (n - 1, n - 1), (n - 2, n - 1), (n - 1, n - 2)):
-        im.clear(x, y)
-    im.a[16:112, 16:112] = np.repeat(np.repeat(portrait, 2, axis=0), 2, axis=1)
+def build_icon(n_x6):
+    """Mod icon: the Nytheria N (the pack's loading_n.png is an exact x6 of a 46x59 drawing) at the largest
+    integer scale that fits 128 px (x2), centred on a transparent 128x128 square. Nearest-neighbour only."""
+    native = n_x6[::6, ::6]
+    assert (np.repeat(np.repeat(native, 6, axis=0), 6, axis=1) == n_x6).all(), "loading_n.png is no longer an exact x6"
+    k = 128 // max(native.shape[:2])
+    big = np.repeat(np.repeat(native, k, axis=0), k, axis=1)
+    im = Img(128, 128)
+    oy, ox = (128 - big.shape[0]) // 2, (128 - big.shape[1]) // 2
+    im.a[oy:oy + big.shape[0], ox:ox + big.shape[1]] = big
     return im
 
 
@@ -623,7 +615,7 @@ def build():
     out["textures/background.png"] = (SRC / "night_scene_300x162.png").read_bytes()
     out["textures/wordmark.png"] = (SRC / "wordmark_1x.png").read_bytes()
     out["textures/portrait.png"] = (SRC / "portrait_living.png").read_bytes()
-    out["icon.png"] = png_bytes(build_icon(read_png(SRC / "portrait_living.png")).a)
+    out["icon.png"] = png_bytes(build_icon(read_png(SRC / "nytheria_n_x6.png")).a)
 
     atlas, meta = build_font()
     font = {"atlas.png": png_bytes(atlas),
