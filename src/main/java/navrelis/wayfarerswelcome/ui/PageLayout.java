@@ -9,7 +9,10 @@ import navrelis.wayfarerswelcome.content.Content;
 import navrelis.wayfarerswelcome.content.Span;
 import navrelis.wayfarerswelcome.render.RenderBackend;
 
-/** Page blocks laid out into positioned draw operations for one width. Coordinates are relative to the text area. */
+/**
+ * Page blocks laid out into positioned draw operations for one width and GUI scale (the body font's widths depend on the
+ * scale). Coordinates are relative to the text area. Headings use the pixel font, everything else the body font.
+ */
 final class PageLayout {
     static final int LINE = 12;
     private static final int KEY_PAD = 3;
@@ -17,7 +20,7 @@ final class PageLayout {
 
     sealed interface Op {}
 
-    record TextOp(float x, float y, String text, int color, String link) implements Op {}
+    record TextOp(float x, float y, String text, int color, String link, Font font) implements Op {}
 
     record SpriteOp(String name, float x, float y, float w, float h) implements Op {}
 
@@ -25,16 +28,17 @@ final class PageLayout {
 
     final List<Op> ops = new ArrayList<>();
     float height;
-    private final Font font;
+    private final Font heading, body;
     private float y;
 
-    private PageLayout(Font font) {
-        this.font = font;
+    private PageLayout(Font heading, Font body) {
+        this.heading = heading;
+        this.body = body;
     }
 
     /** A page body; tip is the tip shown by ::tip:: (may be null). */
-    static PageLayout page(Font font, List<Block> blocks, float width, List<Span> tip, Content content) {
-        PageLayout l = new PageLayout(font);
+    static PageLayout page(Font heading, Font body, List<Block> blocks, float width, List<Span> tip, Content content) {
+        PageLayout l = new PageLayout(heading, body);
         Block previous = null;
         for (Block block : blocks) {
             if (previous != null) l.y += previous instanceof Block.Bullet && block instanceof Block.Bullet ? 1 : 5;
@@ -46,9 +50,9 @@ final class PageLayout {
     }
 
     /** Plain wrapped text, e.g. the speech bubble. */
-    static PageLayout text(Font font, List<Span> spans, float width, int color) {
-        PageLayout l = new PageLayout(font);
-        l.wrap(spans, 0, width, color);
+    static PageLayout text(Font body, List<Span> spans, float width, int color) {
+        PageLayout l = new PageLayout(body, body);
+        l.wrap(body, spans, 0, width, color);
         l.height = l.y;
         return l;
     }
@@ -56,17 +60,17 @@ final class PageLayout {
     private void block(Block block, float width, List<Span> tip, Content content) {
         switch (block) {
             case Block.Heading h -> {
-                wrap(h.spans(), 0, width, Palette.HEADING);
+                wrap(heading, h.spans(), 0, width, Palette.HEADING);
                 if (h.level() == 1) {
                     ops.add(new SpriteOp("divider", 0, y, width, 5));
                     y += 5;
                 }
             }
-            case Block.Paragraph p -> wrap(p.spans(), 0, width, Palette.BODY);
+            case Block.Paragraph p -> wrap(body, p.spans(), 0, width, Palette.BODY);
             case Block.Bullet bl -> {
-                if (font.has('•')) ops.add(new TextOp(2, y, "•", Palette.HEADING, null));
+                if (body.has('•')) ops.add(new TextOp(2, y, "•", Palette.HEADING, null, body));
                 else ops.add(new FillOp(2, y + 5, 3, 3, Palette.HEADING, null));
-                wrap(bl.spans(), 10, width - 10, Palette.BODY);
+                wrap(body, bl.spans(), 10, width - 10, Palette.BODY);
             }
             case Block.Callout c -> box("callout", c.spans(), width, 0);
             case Block.Tip t -> {
@@ -86,7 +90,7 @@ final class PageLayout {
         int index = ops.size();
         float top = y;
         y += 4;
-        wrap(spans, 7 + gem, width - 12 - gem, Palette.BODY);
+        wrap(body, spans, 7 + gem, width - 12 - gem, Palette.BODY);
         y += 2;
         ops.add(index, new SpriteOp(sprite, 0, top, width, y - top));
         return index;
@@ -135,7 +139,7 @@ final class PageLayout {
     }
 
     /** Word wraps spans starting at the current y; leaves y below the last line. */
-    private void wrap(List<Span> spans, float x0, float width, int color) {
+    private void wrap(Font font, List<Span> spans, float x0, float width, int color) {
         List<Word> words = new ArrayList<>();
         Word word = null;
         boolean space = false;
@@ -149,7 +153,7 @@ final class PageLayout {
                     if (!first) words.add(word = new Word(true, true));
                     else if (word == null || space) words.add(word = new Word(space, false));
                     first = false;
-                    add(word, part, span);
+                    add(font, word, part, span);
                 }
                 space = false;
                 continue;
@@ -157,18 +161,18 @@ final class PageLayout {
             for (int i = 0; i < span.text().length(); i++) {
                 char c = span.text().charAt(i);
                 if (c == ' ') {
-                    if (word != null) add(word, text, span);
+                    if (word != null) add(font, word, text, span);
                     space = true;
                 } else {
                     if (word == null || space) {
-                        if (word != null) add(word, text, span);
+                        if (word != null) add(font, word, text, span);
                         words.add(word = new Word(space, false));
                         space = false;
                     }
                     text.append(c);
                 }
             }
-            if (word != null) add(word, text, span);
+            if (word != null) add(font, word, text, span);
         }
         if (words.isEmpty()) return;
         for (int i = 1; i < words.size(); i++) words.get(i).glue = isUnitAfterNumber(words.get(i - 1), words.get(i));
@@ -181,19 +185,22 @@ final class PageLayout {
             boolean join = w.keyJoin && !empty;
             float need = w.width - (join ? 2 * KEY_PAD : 0);
             for (int j = wi + 1; j < words.size() && words.get(j).glue; j++) need += font.spaceAdvance + words.get(j).width;
-            if (!empty && !w.glue && x + sp + need > width) {
+            float start = x + sp;
+            // keycap sprites start on a whole GUI pixel (body font widths are fractional)
+            if (!join && w.pieces.get(0).span.key()) start = (float) Math.ceil(start);
+            if (!empty && !w.glue && start + need > width) {
                 y += LINE;
-                x = 0;
-                sp = 0;
+                start = 0;
                 join = false;
             }
-            x += sp;
+            x = start;
             for (int i = 0; i < w.pieces.size(); i++) {
                 Piece p = w.pieces.get(i);
                 if (i == 0 && join) {
-                    x += joinKey(p.text, sp);
+                    x = joinKey(font, p.text) - x0;
                 } else {
-                    emit(p, x0 + x, color);
+                    if (p.span.key()) x = (float) Math.ceil(x);
+                    emit(font, p, x0 + x, color);
                     x += p.width;
                 }
             }
@@ -218,39 +225,50 @@ final class PageLayout {
         return !number.isEmpty() && Character.isDigit(number.charAt(number.length() - 1)) && UNITS.contains(unit);
     }
 
-    /** Appends a key part to the last keycap on this line (sp = the space between them); returns the added width. */
-    private float joinKey(String part, float sp) {
+    /** Appends a key part (after a space) to the last keycap on this line; returns the keycap's new right edge. */
+    private float joinKey(Font font, String part) {
         int i = ops.size() - 1;
         while (!(ops.get(i) instanceof SpriteOp s && s.name().equals("keycap"))) i--;
         SpriteOp cap = (SpriteOp) ops.get(i);
         TextOp t = (TextOp) ops.get(i + 1);
-        float added = sp + font.width(part);
-        ops.set(i, new SpriteOp(cap.name(), cap.x(), cap.y(), cap.w() + added, cap.h()));
-        ops.set(i + 1, new TextOp(t.x(), t.y(), t.text() + " " + part, t.color(), t.link()));
-        return added;
+        String joined = t.text() + " " + part;
+        float w = keyWidth(font, joined);
+        ops.set(i, new SpriteOp(cap.name(), cap.x(), cap.y(), w, cap.h()));
+        ops.set(i + 1, new TextOp(t.x(), t.y(), joined, t.color(), t.link(), t.font()));
+        return cap.x() + w;
     }
 
-    private void add(Word word, CharSequence text, Span span) {
+    /** A keycap's width: whole GUI pixels, so its nine-slice edges stay on the pixel grid. */
+    private static float keyWidth(Font font, String text) {
+        return (float) Math.ceil(font.width(text)) + 2 * KEY_PAD;
+    }
+
+    private void add(Font font, Word word, CharSequence text, Span span) {
         if (text.isEmpty()) return;
         String s = text.toString();
-        float w = span.key() ? font.width(s) + 2 * KEY_PAD : font.width(s);
+        float w = span.key() ? keyWidth(font, s) : font.width(s);
         word.pieces.add(new Piece(s, span, w));
         word.width += w;
         if (text instanceof StringBuilder sb) sb.setLength(0);
     }
 
-    private void emit(Piece p, float x, int color) {
+    private void emit(Font font, Piece p, float x, int color) {
         Span s = p.span;
         String link = s.link();
         if (s.key()) {
-            // 13 px cap from 1 px above the line; letters 1 px higher than body text so they clear its thick bottom edge
+            // 13 px cap from 1 px above the line; letters higher than body text so they clear its thick bottom edge
+            // (2 px for the pixel font, 1 px for the body font, whose capitals start higher in the line)
             ops.add(new SpriteOp("keycap", x, y - 1, p.width, LINE + 1));
-            ops.add(new TextOp(x + KEY_PAD, y - 2, p.text, Palette.CREAM, link));
+            ops.add(new TextOp(x + KEY_PAD, y - (font.texels > 1 ? 1 : 2), p.text, Palette.CREAM, link, font));
             return;
         }
         int c = link != null ? Palette.LINK : s.bold() ? Palette.EMPHASIS : s.italic() ? Palette.HEADING : color;
-        ops.add(new TextOp(x, y, p.text, c, link));
-        if (link != null) ops.add(new FillOp(x, y + font.ascent + 1, p.width, 1, c, link));
+        ops.add(new TextOp(x, y, p.text, c, link, font));
+        if (link != null) {
+            // the underline spans whole texels (screen pixels for the body font), like the glyphs
+            float k = font.texels, ux = Math.round(x * k) / k;
+            ops.add(new FillOp(ux, y + font.underlineOffset, Math.round((x + p.width) * k) / k - ux, font.underlineThickness, c, link));
+        }
     }
 
     /** Number of characters in text ops (for the type-on effect). */
@@ -283,7 +301,7 @@ final class PageLayout {
                     }
                     String s = t.text().length() <= limit - shown ? t.text() : t.text().substring(0, limit - shown);
                     int c = t.link() != null && t.link().equals(hovered) && t.color() == Palette.LINK ? Palette.LINK_HOVER : t.color();
-                    font.draw(b, s, ox + t.x(), oy + t.y(), c);
+                    t.font().draw(b, s, ox + t.x(), oy + t.y(), c);
                     shown += t.text().length();
                 }
                 case SpriteOp s -> {
@@ -300,7 +318,7 @@ final class PageLayout {
     /** The link url at a point relative to the layout origin, or null. */
     String linkAt(float x, float y) {
         for (Op op : ops) {
-            if (op instanceof TextOp t && t.link() != null && x >= t.x() && x < t.x() + font.width(t.text()) + 1 && y >= t.y() && y < t.y() + LINE) {
+            if (op instanceof TextOp t && t.link() != null && x >= t.x() && x < t.x() + t.font().width(t.text()) + 1 && y >= t.y() && y < t.y() + LINE) {
                 return t.link();
             }
         }

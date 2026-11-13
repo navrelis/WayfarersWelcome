@@ -30,7 +30,11 @@ class GuideViewTest {
     }
 
     private GuideView view(GuideView.Mode mode) {
-        Path config = dir.resolve("config");
+        return view(mode, "config");
+    }
+
+    private GuideView view(GuideView.Mode mode, String folder) {
+        Path config = dir.resolve(folder);
         Defaults.copyIfMissing(config, Defaults.ROOT);
         GuideView v = new GuideView(mode, Content.load(config));
         v.setProgress(new LoadProgress(LoadProgress.Stage.RESOURCES, 0.76f, "Loading resources"));
@@ -52,6 +56,58 @@ class GuideViewTest {
                 ImageIO.write(b.image, "png", out.resolve(mode.name().toLowerCase() + "_" + size[0] + "x" + size[1] + ".png").toFile());
                 assertEquals(List.of(), b.problems, mode + " " + size[0] + "x" + size[1]);
                 assertTrue(v.mascot.y() >= v.inner.y() && v.mascot.bottom() <= v.inner.bottom(), "mascot inside the page");
+            }
+        }
+    }
+
+    /** Every page, top and bottom, at a small and a large scale; previews in build/guide-preview/pages/. */
+    @Test
+    void everyPageDrawsOnWholePixels() throws Exception {
+        Path out = Path.of("build", "guide-preview", "pages");
+        Files.createDirectories(out);
+        for (int[] size : new int[][] {{854, 480}, {1920, 1080}}) {
+            GuideView v = view(GuideView.Mode.BOOT);
+            int pages = Content.load(dir.resolve("config")).pages().size();
+            for (int p = 0; p < pages; p++) {
+                for (boolean bottom : new boolean[] {false, true}) {
+                    ImageBackend b = new ImageBackend(size[0], size[1], 6);
+                    b.raster = false;
+                    for (int i = 0; i < 40; i++) v.render(b, -1, -1, 0.1f);
+                    if (bottom) v.keyPressed(269, 0); // end
+                    b.raster = true;
+                    v.render(b, -1, -1, 0);
+                    String name = v.pageIndex() + "_" + (bottom ? "bottom" : "top") + "_" + size[0] + "x" + size[1];
+                    ImageIO.write(b.image, "png", out.resolve(name + ".png").toFile());
+                    assertEquals(List.of(), b.problems, name);
+                }
+                v.keyPressed(262, 0); // next page
+            }
+        }
+    }
+
+    /** A new GUI scale with the same GUI size (a later guide-size setting) lays the text out again for the new font face. */
+    @Test
+    void relayoutWhenOnlyTheScaleChanges() {
+        // own config folders: both open on the first-launch page
+        GuideView v = view(GuideView.Mode.BOOT, "a"), fresh = view(GuideView.Mode.BOOT, "b");
+        ImageBackend small = new ImageBackend(800, 480, 0), big = new ImageBackend(1200, 720, 0), reference = new ImageBackend(1200, 720, 0);
+        assertEquals(small.guiWidth(), big.guiWidth());
+        assertEquals(small.guiHeight(), big.guiHeight());
+        small.raster = false;
+        reference.raster = false;
+        for (int i = 0; i < 40; i++) {
+            v.render(small, -1, -1, 0.1f);
+            fresh.render(reference, -1, -1, 0.1f);
+        }
+        reference.raster = true;
+        v.render(big, -1, -1, 0);
+        fresh.render(reference, -1, -1, 0);
+        assertEquals(List.of(), big.problems);
+        for (GuideView.Rect r : List.of(v.text, v.bubble, v.label)) {
+            for (int y = r.y() * 3; y < r.bottom() * 3; y++) {
+                for (int x = r.x() * 3; x < r.right() * 3; x++) {
+                    assertEquals(reference.image.getRGB(x, y), big.image.getRGB(x, y), "pixel " + x + "," + y + " in " + r);
+                }
             }
         }
     }

@@ -140,10 +140,16 @@ py -3.12 tools/mascot/build_mascot.py  [--check]   # chibi Wayfarer sprite sheet
 py -3.12 tools/sound/build_sfx.py      [--check]   # voice blips and page, tab, tip sounds (standard library only)
 ```
 
+The smooth body font (Inter) is baked by a single-file Java program, run with the JDK from the repository root (no other dependencies; details in `tools/font/README.md`):
+
+```
+java tools/font/BakeBodyFont.java      [--check]   # font/body/body_<scale>.png + .json for GUI scales 2 to 10
+```
+
 To judge a test run of the pack, `tools/realpack/rp.py check` reads the run's `logs/latest.log` and `config/wayfarerswelcome/boot_timing.json` and prints PASS or FAIL for each item: loader start, the early window's log lines in order, when the early window opened (seconds after the process started, 5 at most by default), any fallback line, the handover to the game window, the Sodium driver workaround (`--baseline OLD.log` also compares its messages with an earlier run), no LWJGL "Incompatible context", no class loading trouble, no warnings or errors from this mod, no mixin failure, the navy paint, "Ready" reached and the boot times. It only reads files and starts nothing. Its own tests run with `py -3.12 -m unittest` inside `tools/realpack/`.
 
 More detail is in `tools/art/README.md` and `tools/sound/README.md`. `tools/art/extract_sources.py` is a one-time helper that needs the NytheriaBrand checkout. You do not need it to build.
 
 ## Licence
 
-All rights reserved, Navrelis. The bitmap font is monogram by datagoblin (CC0). Its licence text ships in the jar.
+All rights reserved, Navrelis. The bitmap font is monogram by datagoblin (CC0). The body font is Inter by The Inter Project Authors (SIL Open Font License 1.1), baked into bitmap atlases. Both licence texts ship in the jar (`wayfarerswelcome/font/LICENSE.txt`, `wayfarerswelcome/font/body/OFL.txt`).

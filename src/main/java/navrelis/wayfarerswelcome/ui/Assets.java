@@ -22,10 +22,13 @@ final class Assets {
     static final String ROOT = "/assets/wayfarerswelcome/";
     /** Outside assets/: Minecraft would parse font/*.json there as a vanilla font definition. */
     static final String FONT_ROOT = "/wayfarerswelcome/font/";
+    /** Body font faces are baked for these GUI scales (tools/font/BakeBodyFont.java); below, body text uses the pixel font. */
+    static final int BODY_MIN_SCALE = 2, BODY_MAX_SCALE = 10;
     private static final Set<String> WARNED = ConcurrentHashMap.newKeySet();
     private static Assets instance;
 
     final Font font;
+    private final Map<Integer, Font> bodyFaces = new ConcurrentHashMap<>();
     final Map<String, Sprite> sprites = new HashMap<>();
     final Mascot mascot;
 
@@ -83,6 +86,20 @@ final class Assets {
             warnOnce("mascot.json", "Ignoring broken mascot.json: " + e);
             return null;
         }
+    }
+
+    /**
+     * The smooth body font (Inter) baked for this GUI scale, drawn 1:1 with screen pixels; above the largest baked scale its
+     * glyphs are scaled up. Scale 1, or a missing face: the pixel font.
+     */
+    Font body(int guiScale) {
+        if (guiScale < BODY_MIN_SCALE) return font;
+        int s = Math.min(guiScale, BODY_MAX_SCALE);
+        return bodyFaces.computeIfAbsent(s, k -> {
+            String base = FONT_ROOT + "body/body_" + k;
+            JsonObject o = json(base + ".json");
+            return o == null ? font : Font.load(o, base + ".png");
+        });
     }
 
     /** Sprite path from gui.json, or the conventional file name when gui.json does not list it. */

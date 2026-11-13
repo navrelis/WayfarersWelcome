@@ -60,7 +60,8 @@ public final class GuideView implements WelcomeView {
     private List<Span> tip;
     private List<Span> bubbleSpans = List.of();
     private PageLayout pageLayout, bubbleLayout;
-    private int pageLayoutWidth, bubbleLayoutWidth;
+    /** The width and GUI scale each layout was made for (body font widths depend on the scale). */
+    private int pageLayoutWidth, bubbleLayoutWidth, pageLayoutScale, bubbleLayoutScale;
     int scroll, tabScroll; // package-private for tests
     private float typed;
     /** Non-space bubble characters already voiced (one blip per 3). */
@@ -71,7 +72,7 @@ public final class GuideView implements WelcomeView {
     private float animTime, blinkIn = 3;
     private boolean oneShot;
 
-    private int lastW = -1, lastH = -1;
+    private int lastW = -1, lastH = -1, lastScale = -1;
     /** Wordmark size factor: whole screen pixels per texel (k / GUI scale). */
     private float wordmarkScale;
     Rect wordmark, frame, inner, tabs, text, track, divider, mascot, bubble, label, bar, check, prev, next, cont; // package-private for tests
@@ -286,6 +287,7 @@ public final class GuideView implements WelcomeView {
     private void layout(RenderBackend b, int w, int h) {
         lastW = w;
         lastH = h;
+        lastScale = b.guiScale();
         Font font = assets.font;
         int s = Math.max(1, b.guiScale());
         RenderBackend.Texture wm = Assets.texture(b, WORDMARK);
@@ -296,7 +298,7 @@ public final class GuideView implements WelcomeView {
             int ww = (int) Math.ceil(wm.width() * wordmarkScale), wh = (int) Math.ceil(wm.height() * wordmarkScale);
             wordmark = new Rect((w - ww) / 2, MARGIN, ww, wh);
         } else {
-            int ww = font.width("NYTHERIA");
+            int ww = (int) font.width("NYTHERIA");
             wordmark = new Rect((w - ww) / 2, MARGIN, ww, LINE);
         }
 
@@ -350,7 +352,7 @@ public final class GuideView implements WelcomeView {
     }
 
     private Rect checkLabel() {
-        return new Rect(check.right() + 3, check.y - 2, assets.font.width("Continue automatically"), LINE);
+        return new Rect(check.right() + 3, check.y - 2, (int) Math.ceil(assets.body(lastScale).width("Continue automatically")), LINE);
     }
 
     private int maxScroll() {
@@ -373,17 +375,19 @@ public final class GuideView implements WelcomeView {
             mouseY = my;
         }
         int w = b.guiWidth(), h = b.guiHeight();
-        if (w != lastW || h != lastH) layout(b, w, h);
-        Font font = assets.font;
-        if (pageLayout == null || pageLayoutWidth != text.w) {
-            pageLayout = PageLayout.page(font, page().blocks(), text.w, tip, content);
+        if (w != lastW || h != lastH || b.guiScale() != lastScale) layout(b, w, h);
+        Font font = assets.font, body = assets.body(lastScale);
+        if (pageLayout == null || pageLayoutWidth != text.w || pageLayoutScale != lastScale) {
+            pageLayout = PageLayout.page(font, body, page().blocks(), text.w, tip, content);
             pageLayoutWidth = text.w;
+            pageLayoutScale = lastScale;
             scroll = clamp(scroll, 0, maxScroll());
         }
         int bubbleTextW = bubble.w - BUBBLE_TEXT_X - 5;
-        if (bubbleLayout == null || bubbleLayoutWidth != bubbleTextW) {
-            bubbleLayout = PageLayout.text(font, bubbleSpans, bubbleTextW, Palette.BODY);
+        if (bubbleLayout == null || bubbleLayoutWidth != bubbleTextW || bubbleLayoutScale != lastScale) {
+            bubbleLayout = PageLayout.text(body, bubbleSpans, bubbleTextW, Palette.BODY);
             bubbleLayoutWidth = bubbleTextW;
+            bubbleLayoutScale = lastScale;
             // as tall as its text (at least room for the tail), centred in the strip
             int bh = Math.max(Math.min(STRIP_H, (int) Math.ceil(bubbleLayout.height) + 8), 24);
             bubble = new Rect(bubble.x, mascot.bottom() - STRIP_H + (STRIP_H - bh) / 2, bubble.w, bh);
@@ -407,7 +411,7 @@ public final class GuideView implements WelcomeView {
         Draw.sprite(b, "divider", divider.x, divider.y, divider.w, divider.h);
         drawMascot(b);
         if (!bubbleSpans.isEmpty()) drawBubble(b);
-        drawControls(b, font);
+        drawControls(b, font, body);
     }
 
     private void drawBackground(RenderBackend b, int w, int h) {
@@ -434,7 +438,7 @@ public final class GuideView implements WelcomeView {
             // the label is centred in the ribbon body (between the left edge and the notch), the same for every state
             int bodyW = r.w - 4 - 3 - 6;
             String name = fit(font, content.pages().get(i).tab(), bodyW - 4);
-            font.draw(b, name, r.x + 3 + (bodyW - font.width(name)) / 2, r.y + 2, selected ? Palette.INK : hover ? Palette.WHITE : Palette.CREAM, false);
+            font.draw(b, name, r.x + 3 + (bodyW - (int) font.width(name)) / 2, r.y + 2, selected ? Palette.INK : hover ? Palette.WHITE : Palette.CREAM, false);
         }
         b.popScissor();
         if (tabsOverflow()) {
@@ -476,11 +480,12 @@ public final class GuideView implements WelcomeView {
         b.fill(x, cy - TAIL + 1, 2, 2 * TAIL - 1, Palette.CREAM);
     }
 
-    private void drawControls(RenderBackend b, Font font) {
+    /** font: the pixel font (button labels); body: the body font (loading and checkbox labels). */
+    private void drawControls(RenderBackend b, Font font, Font body) {
         if (mode == Mode.BOOT) {
             float target = targetFraction();
             if (target >= 0) shownFraction = Math.max(shownFraction, shownFraction + (target - shownFraction) * Math.min(1, frameDt * 5));
-            font.draw(b, fit(font, labelText(target), label.w), label.x, label.y, Palette.INK, false);
+            body.draw(b, fit(body, labelText(target), label.w), label.x, label.y, Palette.INK, false);
             Draw.sprite(b, "progress_frame", bar.x, bar.y, bar.w, bar.h);
             int fw = bar.w - 4;
             if (target < 0) {
@@ -494,7 +499,7 @@ public final class GuideView implements WelcomeView {
             }
             Draw.sprite(b, state.autoContinue ? "checkbox_checked" : "checkbox", check.x, check.y, check.w, check.h);
             Rect cl = checkLabel();
-            font.draw(b, "Continue automatically", cl.x, cl.y, Palette.INK, false);
+            body.draw(b, "Continue automatically", cl.x, cl.y, Palette.INK, false);
         }
         button(b, font, prev, "<", true);
         button(b, font, next, ">", true);
@@ -512,7 +517,7 @@ public final class GuideView implements WelcomeView {
     private void button(RenderBackend b, Font font, Rect r, String label, boolean enabled) {
         boolean hover = enabled && r.contains(mouseX, mouseY);
         Draw.sprite(b, !enabled ? "button_disabled" : hover ? "button_hover" : "button", r.x, r.y, r.w, r.h);
-        font.draw(b, label, r.x + (r.w - font.width(label)) / 2, r.y + (r.h - LINE) / 2, enabled ? Palette.CREAM : Palette.CREAM_DISABLED, enabled);
+        font.draw(b, label, r.x + (r.w - (int) font.width(label)) / 2, r.y + (r.h - LINE) / 2, enabled ? Palette.CREAM : Palette.CREAM_DISABLED, enabled);
     }
 
     /** Combined bar: stage 1 estimated, stage 2 real; -1 = indeterminate. */
