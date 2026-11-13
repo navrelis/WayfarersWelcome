@@ -13,4 +13,9 @@ public final class BootSession {
         if (view == null) view = GuideView.boot();
         return view;
     }
+
+    /** The early window's thread was not joined in time and keeps its view: stage 2 starts from a new one. */
+    public static synchronized void replaceView() {
+        view = null;
+    }
 }
