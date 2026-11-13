@@ -88,6 +88,7 @@ Unknown keys are ignored. A missing key, or an unreadable file, falls back to th
 | `early_window` | `true` | Show the early window. Always off on macOS. |
 | `first_launch_page` | `"welcome"` | Page id shown on the first launch. Also the fallback when another page id is not found. If that is missing too, the first page is used. |
 | `returning_page` | `"random_tip"` | Page id shown on later launches. `"random_tip"` opens the page with the id `ingame_tips`, whose `::tip::` shows a random tip. So keep a page with that id, or set a real page id here. |
+| `sfx_volume` | `0.8` | Volume of the guide's own sounds, 0 to 1. It is multiplied with Minecraft's master volume, so muted stays muted. `0` means no guide sounds. Read once when the game starts. |
 | `variables` | see below | Values for `{name}` in pages and tips. Your values are added to the built-in ones, so you only need to list what you change. Only text, numbers and true/false values count. |
 
 Built-in variables and defaults:

@@ -1,0 +1,117 @@
+package navrelis.wayfarerswelcome.audio;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.List;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+
+/** Pure parts only: nothing here opens an audio line. */
+class SfxTest {
+    @TempDir
+    Path dir;
+
+    private float master(String options) throws IOException {
+        Path f = dir.resolve("options.txt");
+        Files.writeString(f, options);
+        return Sfx.masterVolume(f);
+    }
+
+    @Test
+    void masterVolumeFromOptions() throws IOException {
+        assertEquals(0.35f, master("version:3955\nsoundCategory_master:0.35\nsoundCategory_music:1.0\n"));
+        assertEquals(0f, master("soundCategory_master:0.0\n"));
+        assertEquals(1f, master("soundCategory_master:1.0"));
+        assertEquals(1f, master("soundCategory_master:7"), "clamped");
+        assertEquals(0f, master("soundCategory_master:-2"), "clamped");
+    }
+
+    @Test
+    void masterVolumeMissingOrMalformedMeansFull() throws IOException {
+        assertEquals(1f, Sfx.masterVolume(dir.resolve("nope.txt")), "no file");
+        assertEquals(1f, master(""), "empty file");
+        assertEquals(1f, master("soundCategory_music:0.0\n"), "no master key");
+        assertEquals(1f, master("soundCategory_master:loud\n"), "not a number");
+        assertEquals(1f, master("soundCategory_master:\n"), "empty value");
+        assertEquals(1f, master("soundCategory_master:NaN\n"), "NaN");
+        assertEquals(1f, master("\u0000\u0001garbage"), "binary junk");
+    }
+
+    @Test
+    void parsesTheShippedSounds() throws IOException {
+        for (String name : new String[] {"voice_0", "voice_1", "voice_2", "voice_3", "voice_4", "page", "tab", "tip"}) {
+            try (var in = Sfx.class.getResourceAsStream("/wayfarerswelcome/sounds/" + name + ".wav")) {
+                assertNotNull(in, name);
+                short[] pcm = Sfx.parseWav(in.readAllBytes());
+                assertTrue(pcm.length > Sfx.RATE / 30 && pcm.length < Sfx.RATE / 2, name + " has " + pcm.length + " samples");
+            }
+        }
+    }
+
+    @Test
+    void rejectsOtherWavs() {
+        assertThrows(IOException.class, () -> Sfx.parseWav(new byte[] {1, 2, 3}));
+        assertThrows(IOException.class, () -> Sfx.parseWav("RIFF....WAVEjunk".getBytes()));
+    }
+
+    private static Sfx.Playing play(short[] pcm, double step, float gain) {
+        return new Sfx.Playing(pcm, step, gain);
+    }
+
+    @Test
+    void volumeZeroSkipsTheSound() {
+        short[] pcm = {1, 2, 3};
+        assertNull(Sfx.newPlaying(pcm, 1f, 0f));
+        assertNotNull(Sfx.newPlaying(pcm, 1f, 0.01f));
+    }
+
+    @Test
+    void resampleStepChangesLengthAndInterpolates() {
+        short[] pcm = {0, 1000, 2000, 3000};
+        short[] out = new short[8];
+        // double speed: every other sample, finished after 2 frames
+        List<Sfx.Playing> a = new ArrayList<>(List.of(play(pcm, 2.0, 1f)));
+        Sfx.mix(a, out, 8);
+        assertArrayEquals(new short[] {0, 2000, 0, 0, 0, 0, 0, 0}, out);
+        assertTrue(a.isEmpty());
+        // half speed: interpolated midpoints
+        a = new ArrayList<>(List.of(play(pcm, 0.5, 1f)));
+        Sfx.mix(a, out, 8);
+        assertArrayEquals(new short[] {0, 500, 1000, 1500, 2000, 2500, 3000, 1500}, out);
+        assertTrue(a.isEmpty(), "past the end it is dropped");
+    }
+
+    @Test
+    void mixSumsScalesAndClamps() {
+        short[] loud = {30000, 30000, 30000}, quiet = {100, 200, 300};
+        short[] out = new short[3];
+        List<Sfx.Playing> a = new ArrayList<>(List.of(play(loud, 1, 1f), play(loud, 1, 1f)));
+        Sfx.mix(a, out, 3);
+        assertArrayEquals(new short[] {32767, 32767, 32767}, out);
+        a = new ArrayList<>(List.of(play(new short[] {-30000, -30000, -30000}, 1, 1f), play(new short[] {-30000, 0, 0}, 1, 1f)));
+        Sfx.mix(a, out, 3);
+        assertArrayEquals(new short[] {-32768, -30000, -30000}, out);
+        a = new ArrayList<>(List.of(play(quiet, 1, 0.5f), play(quiet, 1, 0.5f)));
+        Sfx.mix(a, out, 3);
+        assertArrayEquals(quiet, out);
+    }
+
+    @Test
+    void mixKeepsUnfinishedSoundsAcrossBlocks() {
+        short[] pcm = new short[10];
+        java.util.Arrays.fill(pcm, (short) 100);
+        List<Sfx.Playing> a = new ArrayList<>(List.of(play(pcm, 1, 1f)));
+        short[] out = new short[4];
+        Sfx.mix(a, out, 4);
+        assertEquals(1, a.size());
+        Sfx.mix(a, out, 4);
+        assertEquals(1, a.size());
+        Sfx.mix(a, out, 4);
+        assertTrue(a.isEmpty());
+        assertArrayEquals(new short[] {100, 100, 0, 0}, out);
+    }
+}

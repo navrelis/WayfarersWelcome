@@ -2,6 +2,7 @@
   "early_window": true,
   "first_launch_page": "welcome",
   "returning_page": "random_tip",
+  "sfx_volume": 0.8,
   "variables": {
     "server_ip": "nytheria.modded.fun",
     "discord": "https://discord.gg/kSp9d7YS2a",

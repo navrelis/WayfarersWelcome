@@ -47,6 +47,11 @@ public final class BootOverlay {
         }
     }
 
+    /** True while the boot guide is claimed and not finished or failed (the music is silenced meanwhile). */
+    public static boolean showing() {
+        return owner != null && !failed && !finished;
+    }
+
     private static boolean ours(Object overlay) {
         return overlay == owner && owner != null && !failed && !finished;
     }

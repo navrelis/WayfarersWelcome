@@ -12,7 +12,7 @@ import java.util.stream.Stream;
 import navrelis.wayfarerswelcome.render.RenderBackend;
 import org.junit.jupiter.api.Test;
 
-/** render, ui, content and boot (not boot.mc) run in preLaunch: they must not name Minecraft or Fabric API classes. */
+/** render, ui, content, boot (not boot.mc) and audio run in preLaunch: they must not name Minecraft or Fabric API classes. */
 class NoMinecraftClassesTest {
     private static final String[] FORBIDDEN = {"net/minecraft/", "com/mojang/", "net/fabricmc/fabric/"};
 
@@ -22,7 +22,7 @@ class NoMinecraftClassesTest {
         Path pkg = root.resolve("navrelis/wayfarerswelcome");
         List<String> bad = new ArrayList<>();
         int scanned = 0;
-        for (String sub : new String[] {"render", "ui", "content", "boot"}) {
+        for (String sub : new String[] {"render", "ui", "content", "boot", "audio"}) {
             try (Stream<Path> files = Files.list(pkg.resolve(sub))) {
                 for (Path f : files.filter(p -> p.toString().endsWith(".class")).toList()) {
                     scanned++;
