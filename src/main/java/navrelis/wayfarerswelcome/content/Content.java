@@ -1,5 +1,6 @@
 package navrelis.wayfarerswelcome.content;
 
+import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -31,7 +32,7 @@ public record Content(Path dir, WelcomeConfig config, Map<String, String> variab
             try (Stream<Path> files = Files.list(pageDir)) {
                 for (Path f : files.filter(p -> p.getFileName().toString().endsWith(".md")).sorted().toList()) {
                     try {
-                        pages.add(PageParser.parse(Files.readString(f, StandardCharsets.UTF_8), vars));
+                        pages.add(PageParser.parse(read(f), vars));
                     } catch (Exception e) {
                         pages.add(PageParser.errorPage(f.getFileName().toString(), e.getMessage() == null ? e.toString() : e.getMessage()));
                     }
@@ -46,11 +47,16 @@ public record Content(Path dir, WelcomeConfig config, Map<String, String> variab
         List<List<Span>> tips = List.of();
         try {
             Path tipFile = dir.resolve("tips.md");
-            if (Files.isRegularFile(tipFile)) tips = PageParser.parseTips(Files.readString(tipFile, StandardCharsets.UTF_8), vars);
+            if (Files.isRegularFile(tipFile)) tips = PageParser.parseTips(read(tipFile), vars);
         } catch (Exception ignored) {
             // no tips then
         }
         return new Content(dir, config, vars, pages, tips);
+    }
+
+    /** A text file as UTF-8; bytes that are not valid UTF-8 (a file saved as Windows-1252) become U+FFFD instead of failing. */
+    static String read(Path file) throws IOException {
+        return new String(Files.readAllBytes(file), StandardCharsets.UTF_8);
     }
 
     public static float allocatedGb() {

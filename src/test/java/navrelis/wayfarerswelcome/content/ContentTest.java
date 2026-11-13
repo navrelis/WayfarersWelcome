@@ -164,6 +164,32 @@ class ContentTest {
     }
 
     @Test
+    void filesNotInUtf8StillLoad(@TempDir Path tmp) throws Exception {
+        // an editor saving "café" as Windows-1252: 0xE9 alone is not valid UTF-8
+        byte[] e9 = {(byte) 0xE9};
+        Path dir = tmp.resolve("wayfarerswelcome");
+        Files.createDirectories(dir.resolve("pages"));
+        Files.write(dir.resolve("pages/a.md"), concat("---\nid: a\n---\nCaf", e9, "\n"));
+        Files.write(dir.resolve("tips.md"), concat("- Caf", e9, "\n"));
+        Files.write(dir.resolve("welcome.json"), concat("{\"early_window\": false, \"variables\": {\"cafe\": \"Caf", e9, "\"}}"));
+        Content c = Content.load(dir);
+        assertEquals("a", c.pages().get(0).id());
+        assertEquals(new Block.Paragraph(List.of(Span.plain("Caf�"))), c.pages().get(0).blocks().get(0));
+        assertEquals("Caf�", Inline.plain(c.tips().get(0)));
+        assertFalse(c.config().earlyWindow());
+        assertEquals("Caf�", c.variables().get("cafe"));
+    }
+
+    private static byte[] concat(String before, byte[] middle, String after) {
+        byte[] a = before.getBytes(java.nio.charset.StandardCharsets.UTF_8), c = after.getBytes(java.nio.charset.StandardCharsets.UTF_8);
+        byte[] out = new byte[a.length + middle.length + c.length];
+        System.arraycopy(a, 0, out, 0, a.length);
+        System.arraycopy(middle, 0, out, a.length, middle.length);
+        System.arraycopy(c, 0, out, a.length + middle.length, c.length);
+        return out;
+    }
+
+    @Test
     void playerStateRoundTrip(@TempDir Path tmp) {
         Path f = tmp.resolve("player_state.json");
         PlayerState s = PlayerState.load(f);

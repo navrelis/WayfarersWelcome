@@ -3,7 +3,6 @@ package navrelis.wayfarerswelcome.content;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
-import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.LinkedHashMap;
@@ -50,7 +49,7 @@ public record WelcomeConfig(boolean earlyWindow, String firstLaunchPage, String 
         WelcomeConfig d = defaults();
         if (!Files.isRegularFile(file)) return d;
         try {
-            JsonObject o = JsonParser.parseString(Files.readString(file, StandardCharsets.UTF_8)).getAsJsonObject();
+            JsonObject o = JsonParser.parseString(Content.read(file)).getAsJsonObject();
             Map<String, String> vars = new LinkedHashMap<>(d.variables);
             if (o.get("variables") instanceof JsonObject v) {
                 for (Map.Entry<String, JsonElement> e : v.entrySet()) {
