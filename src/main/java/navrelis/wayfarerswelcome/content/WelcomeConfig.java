@@ -12,8 +12,18 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 /** welcome.json. Unknown keys are ignored, missing keys keep their defaults. */
-public record WelcomeConfig(boolean earlyWindow, String firstLaunchPage, String returningPage, Map<String, String> variables) {
+public record WelcomeConfig(boolean earlyWindow, String firstLaunchPage, String returningPage, Map<String, String> variables, float sfxVolume) {
     private static final Logger LOG = LoggerFactory.getLogger("wayfarerswelcome");
+    public static final float DEFAULT_SFX_VOLUME = 0.8f;
+
+    public WelcomeConfig(boolean earlyWindow, String firstLaunchPage, String returningPage, Map<String, String> variables) {
+        this(earlyWindow, firstLaunchPage, returningPage, variables, DEFAULT_SFX_VOLUME);
+    }
+
+    /** Volumes live in 0..1; NaN counts as the default. */
+    public static float clampVolume(float v) {
+        return Float.isNaN(v) ? DEFAULT_SFX_VOLUME : Math.max(0f, Math.min(1f, v));
+    }
 
     public static WelcomeConfig defaults() {
         Map<String, String> vars = new LinkedHashMap<>();
@@ -26,7 +36,7 @@ public record WelcomeConfig(boolean earlyWindow, String firstLaunchPage, String 
         vars.put("ram_minimum_gb", "8");
         vars.put("author", "Navrelis");
         vars.put("pack_name", "Nytheria");
-        return new WelcomeConfig(true, "welcome", "random_tip", vars);
+        return new WelcomeConfig(true, "welcome", "random_tip", vars, DEFAULT_SFX_VOLUME);
     }
 
     /** config/wayfarerswelcome/welcome.json, after copying the defaults if the folder is new. */
@@ -51,7 +61,8 @@ public record WelcomeConfig(boolean earlyWindow, String firstLaunchPage, String 
                     o.has("early_window") ? o.get("early_window").getAsBoolean() : d.earlyWindow,
                     o.has("first_launch_page") ? o.get("first_launch_page").getAsString() : d.firstLaunchPage,
                     o.has("returning_page") ? o.get("returning_page").getAsString() : d.returningPage,
-                    vars);
+                    vars,
+                    o.has("sfx_volume") ? clampVolume(o.get("sfx_volume").getAsFloat()) : d.sfxVolume);
         } catch (Exception e) {
             LOG.warn("Ignoring unreadable {}: {}", file, e.toString());
             return d;

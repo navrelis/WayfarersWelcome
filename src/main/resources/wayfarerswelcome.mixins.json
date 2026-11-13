@@ -6,7 +6,8 @@
 	"client": [
 		"KeyboardHandlerMixin",
 		"LoadingOverlayMixin",
-		"MouseHandlerMixin"
+		"MouseHandlerMixin",
+		"MusicManagerMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1
