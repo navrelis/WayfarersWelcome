@@ -11,6 +11,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ConcurrentLinkedQueue;
 import java.util.concurrent.ThreadLocalRandom;
 import java.util.concurrent.locks.LockSupport;
@@ -32,14 +33,16 @@ import org.slf4j.LoggerFactory;
  */
 public final class Sfx {
     private static final Logger LOG = LoggerFactory.getLogger("wayfarerswelcome");
-    static final int RATE = 44100, MAX_VOICES = 8, BLOCK = 512, VOICE_VARIANTS = 5;
+    static final int RATE = 44100, MAX_VOICES = 8, BLOCK = 512, VOICE_VARIANTS = 5, LINE_FADE_FRAMES = RATE * 3 / 10;
     private static final long IDLE_CLOSE_NANOS = 2_000_000_000L, MASTER_REREAD_NANOS = 2_000_000_000L;
     private static final String PATH = "/wayfarerswelcome/sounds/";
 
-    private record Request(String name, float pitch) {}
+    /** line: a voice line on the same mixer; a line request without a name means stop the line. */
+    private record Request(String name, float pitch, boolean line) {}
 
     private static final ConcurrentLinkedQueue<Request> QUEUE = new ConcurrentLinkedQueue<>();
     private static Thread thread;
+    private static final Map<String, Float> LINE_SECONDS = new ConcurrentHashMap<>();
     private static volatile boolean disabled;
     private static volatile float playerVolume = 1f;
     private static volatile boolean playerMuted;
@@ -49,19 +52,19 @@ public final class Sfx {
     /** One speech blip: a random one of five, pitch 0.9 to 1.1. */
     public static void voice() {
         ThreadLocalRandom r = ThreadLocalRandom.current();
-        play("voice_" + r.nextInt(VOICE_VARIANTS), 0.9f + r.nextFloat() * 0.2f);
+        play(new Request("voice_" + r.nextInt(VOICE_VARIANTS), 0.9f + r.nextFloat() * 0.2f, false));
     }
 
     public static void page() {
-        play("page", 1f);
+        play(new Request("page", 1f, false));
     }
 
     public static void tab() {
-        play("tab", 1f);
+        play(new Request("tab", 1f, false));
     }
 
     public static void tip() {
-        play("tip", 1f);
+        play(new Request("tip", 1f, false));
     }
 
     /** The player's own volume (0..1) and mute switch; takes effect for the next sound. Any thread. */
@@ -70,10 +73,31 @@ public final class Sfx {
         playerMuted = muted;
     }
 
-    private static void play(String name, float pitch) {
+    /** A spoken line (sounds/NAME.wav): one at a time, a new line fades the old one out. Same volume as every sound. */
+    public static void line(String name) {
+        play(new Request(name, 1f, true));
+    }
+
+    /** Fades the current voice line out over about 0.3 s; nothing happens when no line plays. */
+    public static void stopLine() {
+        if (thread != null) play(new Request(null, 1f, true));
+    }
+
+    /** Length of sounds/NAME.wav in seconds, 0 if it cannot be read. */
+    public static float lineSeconds(String name) {
+        return LINE_SECONDS.computeIfAbsent(name, n -> {
+            try (InputStream in = Sfx.class.getResourceAsStream(PATH + n + ".wav")) {
+                return in == null ? 0f : parseWav(in.readAllBytes()).length / (float) RATE;
+            } catch (IOException | RuntimeException e) {
+                return 0f;
+            }
+        });
+    }
+
+    private static void play(Request request) {
         if (disabled) return;
         try {
-            QUEUE.add(new Request(name, pitch));
+            QUEUE.add(request);
             ensureThread();
             LockSupport.unpark(thread);
         } catch (Throwable t) {
@@ -110,9 +134,12 @@ public final class Sfx {
             long lastAudible = System.nanoTime();
             while (!disabled) {
                 for (Request r; (r = QUEUE.poll()) != null; ) {
+                    if (r.line) fadeOutLine(active);
+                    if (r.name == null) continue;
                     Playing p = newPlaying(load(r.name), r.pitch, volume());
                     if (p == null) continue;
-                    if (active.size() >= MAX_VOICES) active.remove(0);
+                    p.line = r.line;
+                    if (active.size() >= MAX_VOICES) dropOldestEffect(active);
                     active.add(p);
                 }
                 if (active.isEmpty()) {
@@ -126,6 +153,9 @@ public final class Sfx {
                     continue;
                 }
                 if (line == null) line = open();
+                for (Playing p : active) {
+                    if (p.line) p.gain = volume(); // volume and mute changes reach a line that is already speaking
+                }
                 mix(active, block, BLOCK);
                 for (int i = 0; i < BLOCK; i++) {
                     bytes[2 * i] = (byte) block[i];
@@ -228,8 +258,10 @@ public final class Sfx {
     static final class Playing {
         final short[] pcm;
         final double step;
-        final float gain;
+        float gain;
         double pos;
+        boolean line;
+        int fadeLeft, fadeTotal;
 
         Playing(short[] pcm, double step, float gain) {
             this.pcm = pcm;
@@ -241,17 +273,41 @@ public final class Sfx {
             return pos >= pcm.length;
         }
 
+        /** Fades out linearly over this many output samples, then ends. */
+        void startFade(int frames) {
+            if (fadeTotal > 0) return;
+            fadeTotal = fadeLeft = Math.max(1, frames);
+        }
+
         /** Linear interpolation between neighbouring samples. */
         float sample() {
             int i = (int) pos;
             float a = pcm[i], c = i + 1 < pcm.length ? pcm[i + 1] : 0f;
-            return (a + (c - a) * (float) (pos - i)) * gain;
+            return (a + (c - a) * (float) (pos - i)) * gain * (fadeTotal > 0 ? (float) fadeLeft / fadeTotal : 1f);
         }
     }
 
     /** null when the volume is 0 (the sound is skipped and no line is opened). */
     static Playing newPlaying(short[] pcm, float pitch, float volume) {
         return volume > 0f ? new Playing(pcm, pitch, volume) : null;
+    }
+
+    /** Starts the fade-out of the voice line that is playing, if any. */
+    static void fadeOutLine(List<Playing> active) {
+        for (Playing p : active) {
+            if (p.line) p.startFade(LINE_FADE_FRAMES);
+        }
+    }
+
+    /** Makes room for a new sound: the oldest one that is not a voice line goes. */
+    static void dropOldestEffect(List<Playing> active) {
+        for (int i = 0; i < active.size(); i++) {
+            if (!active.get(i).line) {
+                active.remove(i);
+                return;
+            }
+        }
+        active.remove(0);
     }
 
     /** Adds the next `frames` samples of every active sound, clamps to 16 bit, and drops the finished sounds. */
@@ -262,6 +318,7 @@ public final class Sfx {
                 if (p.done()) continue;
                 sum += p.sample();
                 p.pos += p.step;
+                if (p.fadeTotal > 0 && --p.fadeLeft <= 0) p.pos = p.pcm.length;
             }
             out[f] = (short) Math.max(Short.MIN_VALUE, Math.min(Short.MAX_VALUE, Math.round(sum)));
         }

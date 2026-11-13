@@ -29,6 +29,16 @@ class PlayerStateTest {
     }
 
     @Test
+    void voiceLinesDefaultOnAndRoundTrips() throws Exception {
+        assertTrue(new PlayerState().voiceLines);
+        assertTrue(load("{\"last_page\": \"x\"}").voiceLines, "old file");
+        PlayerState s = new PlayerState();
+        s.voiceLines = false;
+        s.save(dir.resolve("p.json"));
+        assertFalse(PlayerState.load(dir.resolve("p.json")).voiceLines);
+    }
+
+    @Test
     void settingsRoundTrip() throws Exception {
         Path f = dir.resolve("player_state.json");
         PlayerState s = new PlayerState();

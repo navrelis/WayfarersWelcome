@@ -20,3 +20,7 @@ py -3.12 tools/sound/build_sfx.py --check      # exit 1 if any output differs fr
 
 `preview/preview.wav` plays every sound once (with gaps), then a 2 s typing run: blips cycling every 60 ms with
 pitch varied by plus or minus 10 percent.
+
+## Voice lines
+
+`voice/greeting.mp3` and `voice/ready.mp3` are the Wayfarer's two spoken lines (ElevenLabs, voice "Maria Moody", model eleven_v4, 44.1 kHz mono). `convert_voice.py` turns them with ffmpeg into `voice_greeting.wav` (10.7 s) and `voice_ready.wav` (4.8 s): silence trimmed, 20 ms fade in, 100 ms fade out, -20 LUFS with a true peak of at most -3 dBFS, 16-bit mono 44100 Hz. `py -3.12 tools/sound/convert_voice.py` writes them, `--check` verifies them. They are not made by `build_sfx.py`.

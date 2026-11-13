@@ -162,4 +162,72 @@ class GuideSettingsTest {
             }
         }
     }
+
+    // ---- voice lines (the clock is faked; Sfx is muted and never plays in tests) ----
+
+    private GuideView speaker(double[] now) {
+        VoiceLines.resetRun();
+        GuideView v = view(GuideView.Mode.BOOT);
+        v.clock = () -> now[0];
+        return v;
+    }
+
+    @Test
+    void greetingStartsOnTheFirstFrameOnceAndEndsWithTheAudio() {
+        double[] now = {1000};
+        GuideView v = speaker(now);
+        ImageBackend b = frame(v, 1280, 720);
+        assertTrue(v.speaking());
+        now[0] += Sfx.lineSeconds("voice_greeting") - 0.5;
+        v.render(b, -1, -1, 0.1f);
+        assertTrue(v.speaking());
+        now[0] += 1;
+        v.render(b, -1, -1, 0.1f);
+        assertFalse(v.speaking(), "back to the normal tips");
+        GuideView second = view(GuideView.Mode.BOOT);
+        frame(second, 1280, 720);
+        assertFalse(second.speaking(), "a view made again (early window handoff) does not repeat it");
+    }
+
+    @Test
+    void readyLineAfterLoadingAndStoppedByContinue() {
+        double[] now = {1000};
+        GuideView v = speaker(now);
+        ImageBackend b = frame(v, 1280, 720);
+        v.setProgress(new LoadProgress(LoadProgress.Stage.DONE, 1, ""));
+        v.render(b, -1, -1, 0.1f);
+        assertTrue(v.speaking(), "the ready line replaces the greeting");
+        assertTrue(v.mouseClicked(v.cont.x() + 5, v.cont.y() + 5, 0));
+        assertTrue(v.wantsToClose());
+        assertFalse(v.speaking(), "Continue stops the line");
+    }
+
+    @Test
+    void voiceOffAndInGameStaySilent() throws Exception {
+        PlayerState s = new PlayerState();
+        s.voiceLines = false;
+        s.save(config.resolve("player_state.json"));
+        GuideView off = speaker(new double[] {0});
+        frame(off, 1280, 720);
+        assertFalse(off.speaking());
+        PlayerState.load(config.resolve("player_state.json")).voiceLines = true;
+        new PlayerState().save(config.resolve("player_state.json"));
+        VoiceLines.resetRun();
+        GuideView game = view(GuideView.Mode.INGAME);
+        frame(game, 1280, 720);
+        assertFalse(game.speaking());
+    }
+
+    @Test
+    void lineTextAlwaysFitsTheBubble() {
+        for (int[] size : new int[][] {{400, 240}, {800, 600}, {854, 480}, {1280, 720}, {2560, 1440}}) {
+            double[] now = {1000};
+            GuideView v = speaker(now);
+            ImageBackend b = frame(v, size[0], size[1]);
+            for (int i = 0; i < 130 && v.speaking(); i++) {
+                v.render(b, -1, -1, 0.1f);
+                assertFalse(v.bubbleClipped(), "line text clipped at " + size[0] + "x" + size[1] + " frame " + i);
+            }
+        }
+    }
 }

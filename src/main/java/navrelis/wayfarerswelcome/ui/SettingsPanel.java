@@ -12,7 +12,8 @@ import navrelis.wayfarerswelcome.render.RenderBackend;
  */
 final class SettingsPanel {
     static final int ROW_H = 16, KNOB_W = 6, KNOB_H = 14, TRACK_H = 10, TRACK_INSET = 2 + KNOB_W / 2, WHEEL_STEP = 5;
-    private static final int GAP = 5, MIN_SLIDER = 24, MAX_SLIDER = 120;
+    private static final String VOICE_LABEL = "Wayfarer's voice";
+    private static final int ROW_GAP = 6, GAP = 5, MIN_SLIDER = 24, MAX_SLIDER = 120;
     private static final int MUTED_VEIL = 0x80E9DCC0; // parchment, over the slider while the guide is muted
     private static final int DISABLED_TEXT = 0xFF8A7A60;
 
@@ -24,7 +25,8 @@ final class SettingsPanel {
     }
 
     /** Where everything sits for one page area and font. */
-    record Layout(Box heading, Box divider, Box soundLabel, Box mute, Box slider, Box value, Box sizeLabel, Box minus, Box sizeValue, Box plus) {}
+    record Layout(Box heading, Box divider, Box soundLabel, Box mute, Box slider, Box value, Box sizeLabel, Box minus, Box sizeValue, Box plus,
+            Box voiceLabel, Box voice, Box voiceValue) {}
 
     private final PlayerState state;
     private final Path stateFile;
@@ -105,8 +107,8 @@ final class SettingsPanel {
     static Layout layout(Font font, int ax, int ay, int aw, int maxScale) {
         Box heading = new Box(ax, ay, aw, PageLayout.LINE);
         Box divider = new Box(ax, ay + PageLayout.LINE + 2, aw, 5);
-        int row1 = divider.y() + divider.h() + 5, row2 = row1 + ROW_H + 8;
-        int labelW = (int) Math.ceil(Math.max(font.width("Guide sounds"), font.width("Guide size")));
+        int row1 = divider.y() + divider.h() + 5, row2 = row1 + ROW_H + ROW_GAP, row3 = row2 + ROW_H + ROW_GAP;
+        int labelW = (int) Math.ceil(Math.max(font.width(VOICE_LABEL), Math.max(font.width("Guide sounds"), font.width("Guide size"))));
         int cx = ax + labelW + 2 * GAP;
         int textY = (ROW_H - PageLayout.LINE) / 2;
 
@@ -121,9 +123,12 @@ final class SettingsPanel {
         Box minus = new Box(cx, row2, ROW_H, ROW_H);
         Box sizeValue = new Box(cx + ROW_H + GAP, row2, sizeW, ROW_H);
         Box plus = new Box(sizeValue.x() + sizeW + GAP, row2, ROW_H, ROW_H);
+        Box voice = new Box(cx, row3, ROW_H, ROW_H);
+        int onOffW = (int) Math.ceil(Math.max(font.width("On"), font.width("Off")));
         return new Layout(heading, divider,
                 new Box(ax, row1 + textY, labelW, PageLayout.LINE), mute, slider, value,
-                new Box(ax, row2 + textY, labelW, PageLayout.LINE), minus, sizeValue, plus);
+                new Box(ax, row2 + textY, labelW, PageLayout.LINE), minus, sizeValue, plus,
+                new Box(ax, row3 + textY, labelW, PageLayout.LINE), voice, new Box(cx + ROW_H + GAP, row3 + textY, onOffW, PageLayout.LINE));
     }
 
     // ---- input ----
@@ -141,6 +146,11 @@ final class SettingsPanel {
         if (l.slider.contains(x, y)) {
             dragging = true;
             setPercent(percentAt(x, l.slider.x(), l.slider.w()));
+            return true;
+        }
+        if (l.voice.contains(x, y)) {
+            state.voiceLines = !state.voiceLines;
+            changed();
             return true;
         }
         if (l.minus.contains(x, y)) {
@@ -236,6 +246,12 @@ final class SettingsPanel {
         body.draw(b, size, l.sizeValue.x() + (l.sizeValue.w() - (int) Math.ceil(body.width(size))) / 2, l.sizeValue.y() + (ROW_H - PageLayout.LINE) / 2, Palette.BODY, false);
         button(b, l.plus, canGrow(state.guideScale));
         sign(b, l.plus, true, canGrow(state.guideScale));
+
+        body.draw(b, VOICE_LABEL, l.voiceLabel.x(), l.voiceLabel.y(), Palette.BODY, false);
+        button(b, l.voice, true);
+        RenderBackend.Texture box = Draw.texture(b, state.voiceLines ? "checkbox_checked" : "checkbox");
+        if (box != null) Draw.image(b, box, l.voice.x() + (l.voice.w() - box.width()) / 2, l.voice.y() + (l.voice.h() - box.height()) / 2, box.width(), box.height());
+        body.draw(b, state.voiceLines ? "On" : "Off", l.voiceValue.x(), l.voiceValue.y(), Palette.BODY, false);
         b.popScissor();
     }
 

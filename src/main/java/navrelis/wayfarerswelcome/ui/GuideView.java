@@ -67,6 +67,10 @@ public final class GuideView implements WelcomeView {
     /** Non-space bubble characters already voiced (one blip per 3). */
     private int voiced;
     private boolean draggingThumb;
+    private final VoiceLines voice = new VoiceLines();
+    java.util.function.DoubleSupplier clock = () -> System.nanoTime() / 1e9; // seconds; package-private for tests
+    /** Typing speed (characters per second) while a voice line is shown: it ends together with the audio. */
+    private float lineSpeed;
     private final SettingsPanel settings;
     /** The settings panel replaces the page text while open (gear button). */
     private boolean settingsOpen;
@@ -116,6 +120,15 @@ public final class GuideView implements WelcomeView {
         return content.tips().isEmpty() ? null : content.tips().get(random.nextInt(content.tips().size()));
     }
 
+    boolean speaking() { // package-private for tests
+        return voice.active() != null;
+    }
+
+    /** True if the speech bubble's text is taller than the bubble. */
+    boolean bubbleClipped() {
+        return bubbleLayout != null && bubbleLayout.height + 8 > bubble.h;
+    }
+
     int pageIndex() { // package-private for tests
         return pageIndex;
     }
@@ -131,15 +144,51 @@ public final class GuideView implements WelcomeView {
         scroll = 0;
         tip = randomTip();
         pageLayout = null;
-        bubbleSpans = p.wayfarer();
-        bubbleLayout = null;
-        typed = 0;
-        voiced = 0;
+        if (voice.active() == null) showPageBubble();
         revealTab();
         if (tip != null && p.blocks().stream().anyMatch(b -> b instanceof Block.Tip)) Sfx.tip();
         play(p.mascot());
         state.lastPage = p.id();
         state.save(stateFile);
+    }
+
+    private void showPageBubble() {
+        bubbleSpans = page().wayfarer();
+        bubbleLayout = null;
+        typed = 0;
+        voiced = 0;
+    }
+
+    /** The boot guide's spoken lines: start the one that is due, move through the parts, go back to the page's text at the end. */
+    private void updateVoice() {
+        double now = clock.getAsDouble();
+        VoiceLines.Line due = voice.due(state.voiceLines, mode == Mode.BOOT, progress.stage() == LoadProgress.Stage.DONE);
+        if (due != null) {
+            float seconds = Sfx.lineSeconds(due.sound);
+            if (seconds > 0) {
+                Sfx.line(due.sound);
+                voice.begin(due, now, seconds);
+                lineSpeed = VoiceLines.charsPerSecond(due.chars(), seconds);
+                showLinePart();
+            }
+        } else if (voice.finished(now)) {
+            showPageBubble();
+        } else if (voice.active() != null && bubbleLayout != null && typed >= bubbleLayout.chars() && voice.nextPart()) {
+            showLinePart();
+        }
+    }
+
+    private void showLinePart() {
+        bubbleSpans = List.of(Span.plain(voice.text()));
+        bubbleLayout = null;
+        typed = 0;
+    }
+
+    /** The player pressed Continue (or auto-continue fired): the guide is going away, so is the voice. */
+    private void requestClose() {
+        close = true;
+        voice.stop();
+        Sfx.stopLine();
     }
 
     // ---- input ----
@@ -197,7 +246,7 @@ public final class GuideView implements WelcomeView {
             return true;
         }
         if (cont.contains(x, y) && continueEnabled()) {
-            close = true;
+            requestClose();
             return true;
         }
         return false;
@@ -258,7 +307,7 @@ public final class GuideView implements WelcomeView {
             case 262 -> turnPage(1); // right
             case 257, 335 -> { // enter
                 if (!continueEnabled()) return false;
-                close = true;
+                requestClose();
             }
             case 256 -> { // escape: the settings panel first
                 if (settingsOpen) {
@@ -266,7 +315,7 @@ public final class GuideView implements WelcomeView {
                     return true;
                 }
                 if (mode != Mode.INGAME) return false;
-                close = true;
+                requestClose();
             }
             default -> {
                 return false;
@@ -281,7 +330,7 @@ public final class GuideView implements WelcomeView {
         progress = p;
         if (p.stage() == LoadProgress.Stage.DONE && !wasDone) {
             play("happy");
-            if (state.autoContinue) close = true;
+            if (state.autoContinue) requestClose();
         }
     }
 
@@ -406,6 +455,7 @@ public final class GuideView implements WelcomeView {
             pageLayoutScale = lastScale;
             scroll = clamp(scroll, 0, maxScroll());
         }
+        updateVoice();
         int bubbleTextW = bubble.w - BUBBLE_TEXT_X - 5;
         if (bubbleLayout == null || bubbleLayoutWidth != bubbleTextW || bubbleLayoutScale != lastScale) {
             bubbleLayout = PageLayout.text(body, bubbleSpans, bubbleTextW, Palette.BODY);
@@ -415,9 +465,10 @@ public final class GuideView implements WelcomeView {
             int bh = Math.max(Math.min(STRIP_H, (int) Math.ceil(bubbleLayout.height) + 8), 24);
             bubble = new Rect(bubble.x, mascot.bottom() - STRIP_H + (STRIP_H - bh) / 2, bubble.w, bh);
         }
-        typed = Math.min(typed + dt * TYPE_SPEED, Float.MAX_VALUE);
+        boolean line = voice.active() != null;
+        typed = Math.min(typed + dt * (line ? lineSpeed : TYPE_SPEED), Float.MAX_VALUE);
         boolean typing = typed < bubbleLayout.chars();
-        if (typing) {
+        if (typing && !line) { // no blips under a voice line
             for (int n = bubbleLayout.nonSpace((int) typed); voiced + 3 <= n; voiced += 3) Sfx.voice();
         }
         updateMascot(dt, typing);

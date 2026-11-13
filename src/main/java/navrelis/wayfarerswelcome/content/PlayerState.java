@@ -28,6 +28,9 @@ public final class PlayerState {
     /** The guide's preferred GUI scale; 0 = automatic (the largest that fits). */
     @SerializedName("guide_scale")
     public int guideScale;
+    /** The Wayfarer's spoken lines in the boot guide (settings panel); off = the bubble shows its normal text. */
+    @SerializedName("voice_lines")
+    public boolean voiceLines = true;
 
     public static PlayerState load(Path file) {
         try {

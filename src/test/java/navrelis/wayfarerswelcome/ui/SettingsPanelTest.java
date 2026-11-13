@@ -14,7 +14,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
 class SettingsPanelTest {
-    private static final int AX = 130, AY = 60, AW = 250, AH = 90;
+    private static final int AX = 130, AY = 60, AW = 250, AH = 100;
 
     @TempDir
     Path dir;
@@ -121,7 +121,8 @@ class SettingsPanelTest {
             SettingsPanel.Layout l = SettingsPanel.layout(font, AX, AY, AW, max);
             List<SettingsPanel.Box> row1 = List.of(l.soundLabel(), l.mute(), l.slider(), l.value());
             List<SettingsPanel.Box> row2 = List.of(l.sizeLabel(), l.minus(), l.sizeValue(), l.plus());
-            for (List<SettingsPanel.Box> row : List.of(row1, row2)) {
+            List<SettingsPanel.Box> row3 = List.of(l.voiceLabel(), l.voice(), l.voiceValue());
+            for (List<SettingsPanel.Box> row : List.of(row1, row2, row3)) {
                 for (int i = 0; i < row.size(); i++) {
                     SettingsPanel.Box a = row.get(i);
                     assertTrue(a.x() >= AX && a.x() + a.w() <= AX + AW && a.y() >= AY && a.y() + a.h() <= AY + AH, "inside " + a + " max " + max);
@@ -196,6 +197,18 @@ class SettingsPanelTest {
         panel.mouseClicked(cx(l.plus()), cy(l.plus()));
         assertEquals(0, state.guideScale, "plus from max-1 goes back to Auto");
         assertEquals(4, GuiScale.pick(1920, 1080));
+    }
+
+    @Test
+    void voiceToggleFlipsAndSaves() {
+        SettingsPanel.Layout l = drawn(4);
+        assertTrue(state.voiceLines);
+        assertTrue(panel.mouseClicked(cx(l.voice()), cy(l.voice())));
+        assertFalse(state.voiceLines);
+        assertFalse(PlayerState.load(file).voiceLines);
+        assertTrue(panel.mouseClicked(cx(l.voice()), cy(l.voice())));
+        assertTrue(PlayerState.load(file).voiceLines);
+        assertTrue(l.minus().y() + l.minus().h() <= l.voice().y(), "third row below the second");
     }
 
     @Test

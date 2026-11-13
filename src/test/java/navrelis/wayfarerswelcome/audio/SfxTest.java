@@ -66,6 +66,39 @@ class SfxTest {
     }
 
     @Test
+    void aStoppedLineFadesOutOverAboutThreeTenthsOfASecond() {
+        short[] pcm = new short[Sfx.RATE * 2];
+        java.util.Arrays.fill(pcm, (short) 10000);
+        Sfx.Playing line = new Sfx.Playing(pcm, 1, 1f);
+        line.line = true;
+        Sfx.Playing blip = new Sfx.Playing(pcm, 1, 1f);
+        List<Sfx.Playing> active = new ArrayList<>(List.of(line, blip));
+        Sfx.fadeOutLine(active);
+        short[] out = new short[Sfx.LINE_FADE_FRAMES / 2];
+        Sfx.mix(active, out, out.length);
+        assertTrue(out[out.length - 1] < out[0] + 10000 && out[out.length - 1] > 10000, "line half faded, blip untouched: " + out[out.length - 1]);
+        Sfx.mix(active, new short[Sfx.LINE_FADE_FRAMES], Sfx.LINE_FADE_FRAMES);
+        assertEquals(List.of(blip), active, "the faded line is gone, the effect plays on");
+    }
+
+    @Test
+    void aNewSoundNeverEvictsTheVoiceLine() {
+        Sfx.Playing line = new Sfx.Playing(new short[10], 1, 1f);
+        line.line = true;
+        Sfx.Playing a = new Sfx.Playing(new short[10], 1, 1f);
+        List<Sfx.Playing> active = new ArrayList<>(List.of(line, a));
+        Sfx.dropOldestEffect(active);
+        assertEquals(List.of(line), active);
+    }
+
+    @Test
+    void shippedLinesHaveALength() {
+        assertTrue(Sfx.lineSeconds("voice_greeting") > 9 && Sfx.lineSeconds("voice_greeting") < 13);
+        assertTrue(Sfx.lineSeconds("voice_ready") > 3 && Sfx.lineSeconds("voice_ready") < 7);
+        assertEquals(0f, Sfx.lineSeconds("nope"));
+    }
+
+    @Test
     void parsesTheShippedSounds() throws IOException {
         for (String name : new String[] {"voice_0", "voice_1", "voice_2", "voice_3", "voice_4", "page", "tab", "tip"}) {
             try (var in = Sfx.class.getResourceAsStream("/wayfarerswelcome/sounds/" + name + ".wav")) {
