@@ -30,7 +30,7 @@ public record Content(Path dir, WelcomeConfig config, Map<String, String> variab
         Path pageDir = dir.resolve("pages");
         if (Files.isDirectory(pageDir)) {
             try (Stream<Path> files = Files.list(pageDir)) {
-                for (Path f : files.filter(p -> p.getFileName().toString().endsWith(".md")).sorted().toList()) {
+                for (Path f : files.filter(p -> p.getFileName().toString().endsWith(".md") && !p.getFileName().toString().startsWith(".")).sorted().toList()) {
                     try {
                         pages.add(PageParser.parse(read(f), vars));
                     } catch (Exception e) {

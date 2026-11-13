@@ -148,6 +148,16 @@ class ContentTest {
     }
 
     @Test
+    void hiddenFilesInPagesAreSkipped(@TempDir Path tmp) throws Exception {
+        Path dir = tmp.resolve("wayfarerswelcome");
+        Defaults.copyIfMissing(dir, "/test_defaults/");
+        Files.writeString(dir.resolve("pages/._a.md"), "binary junk from macOS");
+        Content c = Content.load(dir);
+        assertEquals(1, c.pages().size());
+        assertEquals("a", c.pages().get(0).id());
+    }
+
+    @Test
     void loadsContentWithErrorPageAndVariables(@TempDir Path tmp) throws Exception {
         Path dir = tmp.resolve("wayfarerswelcome");
         Defaults.copyIfMissing(dir, "/test_defaults/");
