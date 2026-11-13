@@ -67,6 +67,39 @@ class ButtonPlacementTest {
         assertClear(r, widgets, 426, 240);
     }
 
+    /** The pack's FancyMenu title_screen_layout (menu buttons, Discord/Wiki/Bug icon row, copyright) for a GUI size. */
+    private static List<Box> packTitle(int w, int h) {
+        int c = w / 2, m = Math.min(h / 2, h - 124);
+        return List.of(b(c - 100, m - 36, 200, 20), b(c - 100, m - 12, 200, 20), b(c - 100, m + 12, 200, 20),
+                b(c - 100, m + 36, 200, 20), b(c - 100, m + 64, 98, 20), b(c + 2, m + 64, 98, 20),
+                b(c - 46, m + 90, 20, 20), b(c - 22, m + 90, 20, 20), b(c + 2, m + 90, 20, 20), b(w - 198, h - 10, 196, 10));
+    }
+
+    @Test
+    void packTitleHasTheGuideIconCentredWithTheOtherThreeAtEveryGuiSize() {
+        int[][] sizes = {{320, 240}, {427, 241}, {480, 270}, {640, 360}, {683, 384}, {960, 540}, {1280, 720}};
+        for (int[] s : sizes) {
+            List<Box> widgets = packTitle(s[0], s[1]);
+            Box bug = widgets.get(8);
+            Result r = ButtonPlacement.place(widgets, s[0], s[1]);
+            String at = s[0] + "x" + s[1];
+            assertTrue(r.icon(), at);
+            assertEquals(b(bug.right() + 4, bug.y(), 20, 20), r.box(), at);
+            double centre = (widgets.get(6).x() + r.box().right()) / 2.0;
+            assertTrue(Math.abs(centre - s[0] / 2.0) <= 1, at + " centre " + centre);
+            assertClear(r, widgets, s[0], s[1]);
+        }
+    }
+
+    @Test
+    void theLowestIconRowWinsAndFarApartSquaresAreNoRow() {
+        List<Box> widgets = List.of(b(10, 10, 20, 20), b(34, 10, 20, 20), b(100, 100, 20, 20), b(130, 100, 20, 20), // gap 10: not a row
+                b(10, 60, 20, 20), b(34, 60, 20, 20), b(58, 60, 20, 20), b(10, 150, 16, 16), b(30, 151, 16, 16));
+        Result r = ButtonPlacement.place(widgets, 300, 200);
+        assertTrue(r.icon());
+        assertEquals(b(82, 60, 20, 20), r.box());
+    }
+
     @Test
     void iconRowAtTheScreenEdgeTakesTheLeftEnd() {
         List<Box> widgets = List.of(b(65, 100, 200, 20), b(250, 208, 20, 20), b(274, 208, 20, 20), b(298, 208, 20, 20));

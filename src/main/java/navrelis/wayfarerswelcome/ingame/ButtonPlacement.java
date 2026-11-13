@@ -9,9 +9,13 @@ import java.util.List;
  * rectangles so it can be unit tested. It never overlaps another widget unless the screen has no free spot at all.
  *
  * <ol>
+ *   <li>If the widgets contain a row of small square buttons (a modpack's Discord, wiki, bug icons: at least two of the
+ *       same size on one line, each at most {@value #ROW_GAP} px from the next), a square icon button of the same size
+ *       goes at the right end of the lowest such row, with the row's gap, else at its left end, whatever the free space
+ *       below.</li>
  *   <li>Default: one gap below the lowest widget, lined up with the lowest wide button (200 wide, centred otherwise).</li>
- *   <li>If that overlaps a row of small square buttons (a modpack's Discord, wiki, bug icons), a square icon button of
- *       the same size goes at the end of that row, with the row's gap.</li>
+ *   <li>If that overlaps small square buttons the first rule did not take as a row, a square icon button of the same
+ *       size goes at the end of their line, with its gap.</li>
  *   <li>Otherwise the free spot nearest to the default: under any widget, or above the topmost one.</li>
  *   <li>Last resort: the default.</li>
  * </ol>
@@ -23,6 +27,7 @@ public final class ButtonPlacement {
     static final int GAP = 4;
     static final int BOTTOM_MARGIN = 12;
     static final int MAX_ICON = 24;
+    static final int ROW_GAP = 8;
 
     public record Box(int x, int y, int w, int h) {
         int right() {
@@ -46,6 +51,16 @@ public final class ButtonPlacement {
 
     /** widgets: the visible widgets of the screen, without the guide button. */
     public static Result place(List<Box> widgets, int screenW, int screenH) {
+        List<Box> iconRow = lowestIconRow(widgets);
+        if (iconRow != null) {
+            Box left = iconRow.get(0), right = iconRow.get(iconRow.size() - 1);
+            int gap = Math.max(1, right.x() - iconRow.get(iconRow.size() - 2).right());
+            for (Box c : new Box[] {new Box(right.right() + gap, right.y(), right.w(), right.h()),
+                    new Box(left.x() - gap - left.w(), left.y(), left.w(), left.h())}) {
+                if (free(c, widgets, screenW, screenH)) return new Result(c, true);
+            }
+        }
+
         Box lowest = null; // the lowest full-height button (not the copyright text), the widest if several share the bottom
         int bottom = 0;
         for (Box b : widgets) {
@@ -89,6 +104,23 @@ public final class ButtonPlacement {
             }
         }
         return new Result(best != null ? best : def, false);
+    }
+
+    /** The lowest run of at least two same-size small squares on one line with gaps of 0..ROW_GAP, sorted by x; null if none. */
+    private static List<Box> lowestIconRow(List<Box> widgets) {
+        List<Box> sorted = widgets.stream().filter(ButtonPlacement::smallSquare)
+                .sorted(Comparator.comparingInt(Box::y).thenComparingInt(Box::w).thenComparingInt(Box::x)).toList();
+        List<Box> best = null, run = new ArrayList<>();
+        for (int i = 0; i <= sorted.size(); i++) {
+            Box b = i < sorted.size() ? sorted.get(i) : null;
+            Box last = run.isEmpty() ? null : run.get(run.size() - 1);
+            if (b == null || last != null && !(last.y() == b.y() && last.w() == b.w() && b.x() - last.right() >= 0 && b.x() - last.right() <= ROW_GAP)) {
+                if (run.size() >= 2 && (best == null || run.get(0).y() >= best.get(0).y())) best = run;
+                run = new ArrayList<>();
+            }
+            if (b != null) run.add(b);
+        }
+        return best;
     }
 
     private static boolean smallSquare(Box b) {
