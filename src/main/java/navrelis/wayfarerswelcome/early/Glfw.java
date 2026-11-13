@@ -1,28 +1,56 @@
 package navrelis.wayfarerswelcome.early;
 
-import org.lwjgl.glfw.GLFW;
+import org.lwjgl.system.APIUtil;
+import org.lwjgl.system.Configuration;
 import org.lwjgl.system.JNI;
+import org.lwjgl.system.Library;
 import org.lwjgl.system.MemoryStack;
 import org.lwjgl.system.MemoryUtil;
+import org.lwjgl.system.Platform;
+import org.lwjgl.system.SharedLibrary;
 
 /**
- * The GLFW calls of the early window, made straight through LWJGL's JNI entry points.
+ * The GLFW calls of the early window, made straight through LWJGL's JNI entry points with function pointers looked up
+ * here.
  * <p>
- * Ixeris mixes into {@link GLFW}'s Java methods: once Minecraft's main has started it turns glfwPollEvents on any
- * other thread into a no-op and sends window calls (create, destroy, show, ...) to its own main thread. The early
- * window lives on its own thread, so going through {@code GLFW.glfw*} would freeze it ("Not Responding") and destroy
- * it from the wrong thread. Calling the native function pointers directly keeps the early window invisible to Ixeris
- * and to any other mod that hooks the GLFW class.
+ * Ixeris mixes into LWJGL's {@code GLFW} class: once Minecraft's main has started it turns glfwPollEvents on any other
+ * thread into a no-op and sends window calls (create, destroy, show, ...) to its own main thread. The early window lives
+ * on its own thread, so going through {@code GLFW.glfw*} would freeze it ("Not Responding") and destroy it from the
+ * wrong thread. This class never names the {@code GLFW} class (not even {@code GLFW.Functions}, whose static init loads
+ * it): the early window may start before the mixins are set up, and a class loaded then can never be transformed, so
+ * touching {@code GLFW} early would break Ixeris's required mixins. The library is opened the same way LWJGL's GLFW class
+ * opens it (same name, same lookup), so it is the same glfw.dll Minecraft uses later.
  */
 final class Glfw {
+    private static final SharedLibrary LIB = Library.loadNative(Glfw.class, "org.lwjgl.glfw",
+            Configuration.GLFW_LIBRARY_NAME.get(Platform.mapLibraryNameBundled("glfw")), true);
+
+    private static final long INIT = fn("glfwInit"), TERMINATE = fn("glfwTerminate"), GET_ERROR = fn("glfwGetError"),
+            DEFAULT_WINDOW_HINTS = fn("glfwDefaultWindowHints"), WINDOW_HINT = fn("glfwWindowHint"),
+            CREATE_WINDOW = fn("glfwCreateWindow"), DESTROY_WINDOW = fn("glfwDestroyWindow"), POLL_EVENTS = fn("glfwPollEvents"),
+            WINDOW_SHOULD_CLOSE = fn("glfwWindowShouldClose"), GET_WINDOW_ATTRIB = fn("glfwGetWindowAttrib"),
+            MAKE_CONTEXT_CURRENT = fn("glfwMakeContextCurrent"), SWAP_BUFFERS = fn("glfwSwapBuffers"),
+            SWAP_INTERVAL = fn("glfwSwapInterval"), SHOW_WINDOW = fn("glfwShowWindow"), SET_WINDOW_POS = fn("glfwSetWindowPos"),
+            GET_FRAMEBUFFER_SIZE = fn("glfwGetFramebufferSize"), GET_WINDOW_SIZE = fn("glfwGetWindowSize"),
+            GET_PRIMARY_MONITOR = fn("glfwGetPrimaryMonitor"), GET_MONITOR_WORKAREA = fn("glfwGetMonitorWorkarea"),
+            SET_WINDOW_ICON = fn("glfwSetWindowIcon");
+
+    static final long SET_CURSOR_POS_CALLBACK = fn("glfwSetCursorPosCallback"),
+            SET_MOUSE_BUTTON_CALLBACK = fn("glfwSetMouseButtonCallback"), SET_SCROLL_CALLBACK = fn("glfwSetScrollCallback"),
+            SET_KEY_CALLBACK = fn("glfwSetKeyCallback");
+
     private Glfw() {}
 
+    private static long fn(String name) {
+        return APIUtil.apiGetFunctionAddress(LIB, name);
+    }
+
     static boolean init() {
-        return JNI.invokeI(GLFW.Functions.Init) != 0;
+        return JNI.invokeI(INIT) != 0;
     }
 
     static void terminate() {
-        JNI.invokeV(GLFW.Functions.Terminate);
+        JNI.invokeV(TERMINATE);
     }
 
     /** Returns and clears this thread's last error (or the pre-init error); 0 if none. */
@@ -30,7 +58,7 @@ final class Glfw {
         try (MemoryStack stack = MemoryStack.stackPush()) {
             long ptr = stack.nmalloc(8, 8);
             MemoryUtil.memPutAddress(ptr, 0L);
-            int code = JNI.invokePI(ptr, GLFW.Functions.GetError);
+            int code = JNI.invokePI(ptr, GET_ERROR);
             long text = MemoryUtil.memGetAddress(ptr);
             if (description != null && text != 0L) description.append(MemoryUtil.memUTF8(text));
             return code;
@@ -38,64 +66,69 @@ final class Glfw {
     }
 
     static void defaultWindowHints() {
-        JNI.invokeV(GLFW.Functions.DefaultWindowHints);
+        JNI.invokeV(DEFAULT_WINDOW_HINTS);
     }
 
     static void windowHint(int hint, int value) {
-        JNI.invokeV(hint, value, GLFW.Functions.WindowHint);
+        JNI.invokeV(hint, value, WINDOW_HINT);
     }
 
     static long createWindow(int width, int height, String title) {
         try (MemoryStack stack = MemoryStack.stackPush()) {
             stack.nUTF8(title, true);
-            return JNI.invokePPPP(width, height, stack.getPointerAddress(), 0L, 0L, GLFW.Functions.CreateWindow);
+            return JNI.invokePPPP(width, height, stack.getPointerAddress(), 0L, 0L, CREATE_WINDOW);
         }
     }
 
     static void destroyWindow(long window) {
-        JNI.invokePV(window, GLFW.Functions.DestroyWindow);
+        JNI.invokePV(window, DESTROY_WINDOW);
     }
 
     static void pollEvents() {
-        JNI.invokeV(GLFW.Functions.PollEvents);
+        JNI.invokeV(POLL_EVENTS);
     }
 
     static boolean windowShouldClose(long window) {
-        return JNI.invokePI(window, GLFW.Functions.WindowShouldClose) != 0;
+        return JNI.invokePI(window, WINDOW_SHOULD_CLOSE) != 0;
     }
 
     static int windowAttrib(long window, int attrib) {
-        return JNI.invokePI(window, attrib, GLFW.Functions.GetWindowAttrib);
+        return JNI.invokePI(window, attrib, GET_WINDOW_ATTRIB);
     }
 
     static void makeContextCurrent(long window) {
-        JNI.invokePV(window, GLFW.Functions.MakeContextCurrent);
+        JNI.invokePV(window, MAKE_CONTEXT_CURRENT);
     }
 
     static void swapBuffers(long window) {
-        JNI.invokePV(window, GLFW.Functions.SwapBuffers);
+        JNI.invokePV(window, SWAP_BUFFERS);
     }
 
     static void swapInterval(int interval) {
-        JNI.invokeV(interval, GLFW.Functions.SwapInterval);
+        JNI.invokeV(interval, SWAP_INTERVAL);
     }
 
     static void showWindow(long window) {
-        JNI.invokePV(window, GLFW.Functions.ShowWindow);
+        JNI.invokePV(window, SHOW_WINDOW);
     }
 
     static void setWindowPos(long window, int x, int y) {
-        JNI.invokePV(window, x, y, GLFW.Functions.SetWindowPos);
+        JNI.invokePV(window, x, y, SET_WINDOW_POS);
+    }
+
+    /** The window's HWND (Windows only). */
+    static long win32Window(long window) {
+        return JNI.invokePP(window, fn("glfwGetWin32Window"));
     }
 
     /** {width, height} of the framebuffer. */
     static int[] framebufferSize(long window) {
-        return size(window, GLFW.Functions.GetFramebufferSize);
+        return size(window, GET_FRAMEBUFFER_SIZE);
     }
 
     /** {width, height} of the window in screen coordinates. */
     static int[] windowSize(long window) {
-        return size(window, GLFW.Functions.GetWindowSize);
+        return size(window, GET_WINDOW_SIZE);
     }
 
     private static int[] size(long window, long function) {
@@ -109,11 +142,11 @@ final class Glfw {
 
     /** {x, y, width, height} of the primary monitor's work area, or null. */
     static int[] primaryWorkarea() {
-        long monitor = JNI.invokeP(GLFW.Functions.GetPrimaryMonitor);
+        long monitor = JNI.invokeP(GET_PRIMARY_MONITOR);
         if (monitor == 0L) return null;
         try (MemoryStack stack = MemoryStack.stackPush()) {
             long p = stack.nmalloc(4, 16);
-            JNI.invokePPPPPV(monitor, p, p + 4, p + 8, p + 12, GLFW.Functions.GetMonitorWorkarea);
+            JNI.invokePPPPPV(monitor, p, p + 4, p + 8, p + 12, GET_MONITOR_WORKAREA);
             int[] area = new int[4];
             for (int i = 0; i < 4; i++) area[i] = MemoryUtil.memGetInt(p + 4L * i);
             return area[2] > 0 && area[3] > 0 ? area : null;
@@ -122,7 +155,7 @@ final class Glfw {
 
     /** images: address of a GLFWimage array. */
     static void setWindowIcon(long window, int count, long images) {
-        JNI.invokePPV(window, count, images, GLFW.Functions.SetWindowIcon);
+        JNI.invokePPV(window, count, images, SET_WINDOW_ICON);
     }
 
     /** Returns the previous callback's address. */
