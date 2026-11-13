@@ -322,6 +322,49 @@ def sprite_ram(kind):
         im.set(x, y, 'PW')
     return im
 
+def masked_icon(w, h, inside, fill, outline):
+    """Icon from a boolean mask: the mask's edge pixels get the outline key, the rest fill(x, y) -> key."""
+    im = Img(w, h)
+    for y in range(h):
+        for x in range(w):
+            if not inside(x, y):
+                continue
+            edge = any(not inside(x + dx, y + dy) for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)))
+            im.set(x, y, outline if edge else fill(x, y))
+    return im
+
+
+def sprite_gear():
+    """11x11 brass cog for the settings button: ring with eight teeth and a hole, lit from the top left."""
+    def inside(x, y):
+        if not (0 <= x < 11 and 0 <= y < 11):
+            return False
+        dx, dy = x - 5, y - 5
+        r2 = dx * dx + dy * dy
+        if r2 <= 2:
+            return False
+        ax, ay = abs(dx), abs(dy)
+        return r2 <= 13 or (ax <= 1 and ay >= 4) or (ay <= 1 and ax >= 4) or (ax in (3, 4) and ay in (3, 4))
+    return masked_icon(11, 11, inside, lambda x, y: 'BH' if x + y < 9 else 'BB' if x + y < 11 else 'BD', 'BO')
+
+
+def sprite_speaker(on):
+    """13x11 brass loudspeaker for the dark journal buttons: box and horn, then cream sound waves (on) or a red cross (off)."""
+    def inside(x, y):
+        if x < 0 or x > 6:
+            return False
+        lo, hi = {5: (2, 8), 6: (1, 9)}.get(x, (3, 7))
+        return lo <= y <= hi
+    im = masked_icon(13, 11, inside, lambda x, y: 'BH' if y <= 4 else 'BB' if y <= 6 else 'BD', 'BO')
+    if on:
+        for x, y in ((8, 3), (9, 4), (9, 5), (9, 6), (8, 7), (10, 2), (11, 3), (12, 4), (12, 5), (12, 6), (11, 7), (10, 8)):
+            im.set(x, y, 'PW')
+    else:
+        for i in range(5):
+            im.set(8 + i, 3 + i, 'E2')
+            im.set(12 - i, 3 + i, 'E2')
+    return im
+
 
 # ----------------------------------------------------------------------------- font
 FONT_CHARS = ([chr(c) for c in range(32, 127)] + [chr(c) for c in range(0xA0, 0x100) if c != 0xAD]
@@ -598,6 +641,9 @@ def build():
     S['ram_ok'] = sprite_ram('ok')
     S['ram_warn'] = sprite_ram('warn')
     S['ram_bad'] = sprite_ram('bad')
+    S['gear'] = sprite_gear()
+    S['speaker_on'] = sprite_speaker(True)
+    S['speaker_off'] = sprite_speaker(False)
     SLICE = {'frame': [8, 8, 8, 8], 'page': [5, 5, 5, 5], 'tab': [3, 3, 6, 3], 'tab_hover': [3, 3, 6, 3],
              'tab_selected': [3, 3, 6, 3], 'button': [3, 3, 3, 3], 'button_hover': [3, 3, 3, 3],
              'button_disabled': [3, 3, 3, 3], 'progress_frame': [2, 2, 2, 2], 'speech': [4, 4, 4, 4],

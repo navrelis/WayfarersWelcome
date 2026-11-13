@@ -8,6 +8,7 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Locale;
+import navrelis.wayfarerswelcome.ui.GuiScale;
 
 /** The early window's rules that need no display: enable switch, window size, GUI scale, link check. */
 final class EarlyConfig {
@@ -70,9 +71,9 @@ final class EarlyConfig {
         return -1;
     }
 
-    /** Largest integer scale that keeps the GUI at least 400x240 GUI pixels, at least 1. */
+    /** The guide's GUI scale: the largest that keeps the GUI at least 400x240 GUI pixels, or the player's smaller preference. */
     static int guiScale(int framebufferWidth, int framebufferHeight) {
-        return Math.max(1, Math.min(framebufferWidth / 400, framebufferHeight / 240));
+        return GuiScale.pick(framebufferWidth, framebufferHeight);
     }
 
     /** GUI size for a framebuffer size and scale, rounded up like Minecraft. */

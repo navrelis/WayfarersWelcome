@@ -20,6 +20,14 @@ public final class PlayerState {
     public boolean autoContinue;
     @SerializedName("last_page")
     public String lastPage = "";
+    /** The guide's own sound volume 0..1 and mute switch (settings panel); Minecraft's volume is not touched. */
+    @SerializedName("sfx_volume")
+    public float sfxVolume = 1f;
+    @SerializedName("sfx_muted")
+    public boolean sfxMuted;
+    /** The guide's preferred GUI scale; 0 = automatic (the largest that fits). */
+    @SerializedName("guide_scale")
+    public int guideScale;
 
     public static PlayerState load(Path file) {
         try {
@@ -27,6 +35,8 @@ public final class PlayerState {
                 PlayerState s = GSON.fromJson(Files.readString(file, StandardCharsets.UTF_8), PlayerState.class);
                 if (s != null) {
                     if (s.lastPage == null) s.lastPage = "";
+                    if (Float.isNaN(s.sfxVolume) || s.sfxVolume < 0f || s.sfxVolume > 1f) s.sfxVolume = 1f;
+                    if (s.guideScale < 0) s.guideScale = 0;
                     return s;
                 }
             }

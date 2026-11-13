@@ -42,6 +42,30 @@ class SfxTest {
     }
 
     @Test
+    void effectiveVolumeMultipliesAllThree() {
+        assertEquals(1f, Sfx.effectiveVolume(1f, 1f, 1f, false));
+        assertEquals(0.5f * 0.5f * 0.5f, Sfx.effectiveVolume(0.5f, 0.5f, 0.5f, false), 1e-6f);
+        assertEquals(0.4f, Sfx.effectiveVolume(1f, 0.8f, 0.5f, false), 1e-6f);
+        assertEquals(0f, Sfx.effectiveVolume(0f, 1f, 1f, false), "MC master 0");
+        assertEquals(0f, Sfx.effectiveVolume(1f, 0f, 1f, false), "sfx_volume 0");
+        assertEquals(0f, Sfx.effectiveVolume(1f, 1f, 0f, false), "player volume 0");
+    }
+
+    @Test
+    void mutedIsZeroWhateverTheVolumes() {
+        assertEquals(0f, Sfx.effectiveVolume(1f, 1f, 1f, true));
+        assertNull(Sfx.newPlaying(new short[10], 1f, Sfx.effectiveVolume(1f, 1f, 1f, true)), "nothing plays, so no line opens");
+        assertNull(Sfx.newPlaying(new short[10], 1f, Sfx.effectiveVolume(1f, 1f, 0f, false)));
+        assertNotNull(Sfx.newPlaying(new short[10], 1f, Sfx.effectiveVolume(1f, 1f, 0.05f, false)));
+    }
+
+    @Test
+    void effectiveVolumeClampsOutOfRangeInputs() {
+        assertEquals(1f, Sfx.effectiveVolume(3f, 2f, 9f, false));
+        assertEquals(0f, Sfx.effectiveVolume(-1f, 1f, 1f, false));
+    }
+
+    @Test
     void parsesTheShippedSounds() throws IOException {
         for (String name : new String[] {"voice_0", "voice_1", "voice_2", "voice_3", "voice_4", "page", "tab", "tip"}) {
             try (var in = Sfx.class.getResourceAsStream("/wayfarerswelcome/sounds/" + name + ".wav")) {
