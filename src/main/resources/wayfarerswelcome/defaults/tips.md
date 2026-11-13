@@ -1,0 +1,73 @@
+- Press `L` to open the journal. Your first quest is *Find Me*.
+- Only the chapter *One Leaf* is open at the start. The others open through gate quests.
+- Quests never take your items. One stack of food can finish many quests.
+- Rewards are not paid out by themselves. Open a finished quest and click each reward.
+- Hold a shared key to open a wheel. A quick tap repeats your last pick.
+- `H` is the ability key. Artifacts, Cataclysm gear and Twilight Forest items share it.
+- Press `T` for chat and type the slash yourself. The slash key belongs to voice chat.
+- Press `K` to switch shaders on or off. They start off.
+- Press `O` to open the shader pack screen.
+- Shaders cost the most FPS. Switch them off first on a weaker PC.
+- Lower the render distance step by step if your frame rate drops.
+- Press `F11` to switch between full screen and a window.
+- Give the game 10 GB of memory. 8 GB is the minimum.
+- Do not give the game all of your RAM. Windows needs some too.
+- The first start is the slowest. Later starts are faster.
+- Back up your `saves` folder before every pack update.
+- Your own settings survive updates. The pack only changes options you never touched.
+- Point at an item and press `R` for its recipe or `U` for its uses.
+- Press `M` for the world map and `N` to add a waypoint.
+- Hold `C` to zoom.
+- Press `P` for the team and party screens.
+- Press `B` for your backpack or the storage terminal.
+- A grave keeps your items and XP when you die. Right-click it to collect them.
+- `/back` takes you to the place where you died.
+- Save a home with `/sethome`. You can have three.
+- Waystones cost XP points, not levels, and never more than 27 points.
+- Warp scrolls and warp plates cost nothing to use.
+- Touch every waystone you pass. It only shows in your list once activated.
+- You can sleep earlier than in vanilla, so a bed skips most of the night.
+- Hunger drains 35 % slower than in vanilla.
+- Hover over food to see its hunger and saturation values.
+- Right-click a ripe crop with a hoe to harvest it and replant it.
+- Sneak while chopping to break just one log.
+- A Nature's Compass finds any biome. It costs no XP and never breaks.
+- Chests in structures give every player their own loot.
+- Sneaking lets you break a loot chest, but that takes the loot from others.
+- Hostile mobs sometimes drop loot caches. Right-click one to open it.
+- A choice kit lets you take one of three items. Take the one you lack.
+- Press `Enter` to skip a line in a journal conversation.
+- The journal has four sections. Press `1` to `4` to switch.
+- Each player has their own difficulty multiplier. `/scaling` shows yours.
+- Builders who avoid fights keep a low difficulty multiplier.
+- A death starts a 5 minute penalty: more hunger and less damage. Eat first.
+- Vanilla Eyes of Ender do not work. The End has its own eyes.
+- The Ender Dragon has 600 HP, three times vanilla.
+- Too many player deaths heal a boss in some fights. Retreat and regroup.
+- Beds work in the Overworld, the Aether, the Otherside, Eternal Starlight and the Twilight Forest.
+- Respawn anchors do not work in the Overworld.
+- Open the Aether with a glowstone frame and a bucket of water.
+- Open the Twilight Forest with a diamond thrown into a plant-ringed pool.
+- Wardens always drop the Heart of the Deep, which lights the Otherside portal.
+- Claim your base with Open Parties and Claims. Up to 500 chunks per player.
+- PvP is allowed by default, even inside claims.
+- Voice chat reaches 48 blocks. A whisper reaches 24.
+- Give push to talk a key of its own in Controls.
+- No Ultimine key? Search "Ultimine" in Key Binds and pick a free one.
+- Hold the Ultimine key and break one block to mine up to 32 linked blocks.
+- Type `/polybind` to change how a shared key behaves.
+- Carry On lifts chests with an empty hand, but not Sophisticated Storage. Use Packing Tape.
+- Press the middle mouse button in an inventory to sort it.
+- Press `Left Alt` for build modes such as shapes, mirrors and arrays.
+- Type `/trashcan` to open a trash inventory.
+- `/rtp` sends you far from spawn, once every 10 minutes.
+- In the `F3` screen, watch the memory value. If it keeps hitting the top, give the game more.
+- Attach a spark report when you ask for help with lag.
+- Ask for help on Discord. Say which key or screen, and attach the crash log.
+- Press `Right Ctrl` to crawl.
+- The frame rate drops when you alt-tab. That is Dynamic FPS saving power.
+- Fly slower through new land. Fresh terrain is the heaviest work.
+- On a server, the shared map adds everyone's explored tiles to yours.
+- Strong dishes restore 14 hunger, such as Goulash and Baked Cod Stew.
+- Fishing: hold the use button and release to cast, then play the short minigame.
+- Look out for mimics in artifact campsites. A killed mimic drops an artifact.
