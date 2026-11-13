@@ -47,6 +47,11 @@ public final class BootOverlay {
         }
     }
 
+    /** From the Window constructor: true until the first overlay is claimed (the boot guide always shows unless it failed). */
+    public static boolean willShow() {
+        return !claimed && !failed;
+    }
+
     /** True while the boot guide is claimed and not finished or failed (the music is silenced meanwhile). */
     public static boolean showing() {
         return owner != null && !failed && !finished;
