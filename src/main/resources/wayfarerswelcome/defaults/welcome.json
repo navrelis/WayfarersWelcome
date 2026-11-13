@@ -1,5 +1,6 @@
 {
   "early_window": true,
+  "early_window_software": true,
   "first_launch_page": "welcome",
   "returning_page": "random_tip",
   "sfx_volume": 0.8,

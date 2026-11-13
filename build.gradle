@@ -17,6 +17,11 @@ dependencies {
 
 	testImplementation "org.junit.jupiter:junit-jupiter:5.10.2"
 	testRuntimeOnly "org.junit.platform:junit-platform-launcher"
+	// LWJGL natives for the early window tests (SoftBackend decodes with STB, Gdi calls through LWJGL's JNI)
+	def os = System.getProperty('os.name').toLowerCase()
+	def lwjglNatives = os.contains('win') ? 'natives-windows' : os.contains('mac') ? 'natives-macos' : 'natives-linux'
+	testRuntimeOnly "org.lwjgl:lwjgl:3.3.3:${lwjglNatives}"
+	testRuntimeOnly "org.lwjgl:lwjgl-stb:3.3.3:${lwjglNatives}"
 }
 
 test {

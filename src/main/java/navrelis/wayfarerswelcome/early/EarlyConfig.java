@@ -20,13 +20,26 @@ final class EarlyConfig {
     static boolean enabled(String osName, String property, Path welcomeJson) {
         String os = osName == null ? "" : osName.toLowerCase(Locale.ROOT);
         if (os.contains("mac") || os.contains("darwin")) return false;
-        if ("false".equalsIgnoreCase(property)) return false;
+        return !"false".equalsIgnoreCase(property) && flag(welcomeJson, "early_window");
+    }
+
+    /**
+     * Whether the early window may open at language adapter time, drawn in software (Windows). Off with
+     * -Dwayfarerswelcome.early.software=false or "early_window_software": false in welcome.json; the window then opens
+     * at Minecraft's main with OpenGL, as before.
+     */
+    static boolean softwareEnabled(String property, Path welcomeJson) {
+        return !"false".equalsIgnoreCase(property) && flag(welcomeJson, "early_window_software");
+    }
+
+    /** True unless the key is the boolean false in the file (missing or unreadable file: true). */
+    private static boolean flag(Path welcomeJson, String key) {
         if (welcomeJson == null || !Files.isRegularFile(welcomeJson)) return true;
         try {
             JsonElement root = JsonParser.parseString(Files.readString(welcomeJson, StandardCharsets.UTF_8));
             if (!root.isJsonObject()) return true;
             JsonObject o = root.getAsJsonObject();
-            JsonElement e = o.get("early_window");
+            JsonElement e = o.get(key);
             return e == null || !e.isJsonPrimitive() || !e.getAsJsonPrimitive().isBoolean() || e.getAsBoolean();
         } catch (Exception e) {
             return true;
