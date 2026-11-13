@@ -29,19 +29,19 @@ is a one-time helper that needs the read-only `../NytheriaBrand` checkout.
   (frame rect inset by 8 on every side).
 - `page` (13x13, slice 5): parchment with a shaded rim.
 - `tab`, `tab_hover`, `tab_selected` (20x16, slice `[3,3,6,3]`): plum ribbon, swallowtail on the right; the selected
-  one has a brass clasp on the left. Text colours that read well: `tab`/`tab_hover` cream `#FFF6DE`, `tab_selected` navy `#1A2042`.
+  one has a brass clasp on the left. Text colours the mod uses: `tab` cream `#FFF6DE`, `tab_hover` white, `tab_selected` ink `#2B2118`.
 - `button*` (7x20, slice 3): the Journal buttons. Text: cream `#FFF6DE`; disabled `#C9B080`.
 - `progress_frame` (6x10, slice 2) is a brass trough: draw `progress_fill` (plain, 4x6, uniform across x, so scale or
   tile as you like) at an inset of 2 px on all sides (bar height 10 gives a 6 px fill).
-- `speech` (12x12, slice 4): cream bubble, text navy `#1A2042`. `speech_tail` (10x8, plain, tip bottom-left): draw it
+- `speech` (12x12, slice 4): cream bubble, text ink `#2B2118`. `speech_tail` (10x8, plain, tip bottom-left): draw it
   so its first row overlaps the bubble's bottom outline row (that row is interior fill between two outline pixels).
-- `callout` (10x10, slice 3): note box for parchment, plum bar on the left; text navy.
+- `callout` (10x10, slice 3): note box for parchment, plum bar on the left; text ink `#2B2118`.
 - `keycap` (9x11, slice `[3,3,3,4]`): navy key, text cream, text line top at the key's top (cap height 7 fits inside).
 - `scroll_track` (6x8, slice 2), `scroll_thumb` (6x10, slice `[2,3,2,3]`).
 - `checkbox`, `checkbox_checked` (10x10): navy box, brass tick.
 - `divider` (11x5, slice `[5,0,5,0]`): rule with brass diamonds at both ends; draw it 5 px high.
 - `ram_ok`, `ram_warn`, `ram_bad` (9x9): green, amber, red status gems.
-- Suggested text colours on parchment: body `#1A2042`, headings `#7B3148`.
+- Text colours on parchment (`ui/Palette.java`): body `#2B2118`, headings and italic `#7B3148`, bold `#8C3B12`, links `#2F5D8A`.
 
 ## Font format (`font/glyphs.json`)
 `{"line_height": 12, "ascent": 10, "space_advance": 3, "glyphs": {"A": {"x","y","w","h","xoff","yoff","adv"}, ...}}`
