@@ -23,8 +23,24 @@ test {
 	useJUnitPlatform()
 }
 
+// index.txt lists the default config files in the jar, so the mod can copy them without scanning the jar
+def defaultsDir = file('src/main/resources/wayfarerswelcome/defaults')
+def defaultsIndex = layout.buildDirectory.dir('generated/defaultsIndex')
+tasks.register('defaultsIndex') {
+	inputs.files(fileTree(defaultsDir))
+	outputs.dir(defaultsIndex)
+	doLast {
+		def out = defaultsIndex.get().file('wayfarerswelcome/defaults/index.txt').asFile
+		out.parentFile.mkdirs()
+		def names = fileTree(defaultsDir).files.collect { defaultsDir.toPath().relativize(it.toPath()).toString().replace('\\', '/') }
+		out.text = names.findAll { it != 'index.txt' }.sort().join('\n') + '\n'
+	}
+}
+
 processResources {
 	inputs.property "version", project.version
+	from(defaultsIndex)
+	dependsOn tasks.named('defaultsIndex')
 
 	filesMatching("fabric.mod.json") {
 		expand "version": inputs.properties.version
