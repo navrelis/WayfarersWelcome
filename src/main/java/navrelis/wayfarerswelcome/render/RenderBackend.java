@@ -2,7 +2,7 @@ package navrelis.wayfarerswelcome.render;
 
 /** What the guide needs to draw itself. Coordinates are GUI pixels. Implementations: Minecraft GuiGraphics, raw GL (early window). */
 public interface RenderBackend {
-    /** PNG from the jar, e.g. "/assets/wayfarerswelcome/font/atlas.png"; nearest filtering; cached; null if missing. */
+    /** PNG from the jar, e.g. "/wayfarerswelcome/font/atlas.png"; nearest filtering; cached; null if missing. */
     Texture texture(String classpathPath);
 
     /** uv 0..1, argb tint. */

@@ -3,9 +3,13 @@ package navrelis.wayfarerswelcome.content;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
-/** Variables and the inline Markdown subset: **bold**, *italic*, `key`, [label](url). */
+/** Variables and the inline Markdown subset: **bold**, *italic*, `key`, [label](url), bare http(s) URLs. */
 public final class Inline {
+    private static final Pattern URL = Pattern.compile("https?://[^\\s<>\\[\\]{}`]+");
+
     private Inline() {}
 
     /** Replaces {name} with its value; unknown names stay literal; \{ is a literal brace. */
@@ -82,10 +86,22 @@ public final class Inline {
         return end > mid + 2 ? end : -1;
     }
 
+    /** Plain text outside a [label](url) link: bare http/https URLs become links to themselves. */
     private static void flush(StringBuilder text, boolean bold, boolean italic, String link, List<Span> out) {
         if (text.isEmpty()) return;
-        out.add(new Span(text.toString(), bold, italic, false, link));
+        String s = text.toString();
         text.setLength(0);
+        int start = 0;
+        Matcher m = link == null ? URL.matcher(s) : null;
+        while (m != null && m.find()) {
+            String url = m.group();
+            while (".,;:!?'\")".indexOf(url.charAt(url.length() - 1)) >= 0) url = url.substring(0, url.length() - 1);
+            if (url.endsWith("://")) continue;
+            if (m.start() > start) out.add(new Span(s.substring(start, m.start()), bold, italic, false, null));
+            out.add(new Span(url, bold, italic, false, url));
+            start = m.start() + url.length();
+        }
+        if (start < s.length()) out.add(new Span(s.substring(start), bold, italic, false, link));
     }
 
     /** Plain text of spans. */

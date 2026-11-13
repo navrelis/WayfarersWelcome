@@ -119,11 +119,14 @@ final class PageLayout {
 
     private static final class Word {
         final boolean spaceBefore;
+        /** Starts with the next space-separated part of the key span that ended the previous word. */
+        final boolean keyJoin;
         final List<Piece> pieces = new ArrayList<>();
         float width;
 
-        Word(boolean spaceBefore) {
+        Word(boolean spaceBefore, boolean keyJoin) {
             this.spaceBefore = spaceBefore;
+            this.keyJoin = keyJoin;
         }
     }
 
@@ -135,9 +138,16 @@ final class PageLayout {
         StringBuilder text = new StringBuilder();
         for (Span span : spans) {
             if (span.key()) {
-                if (word == null || space) words.add(word = new Word(space));
+                // a long key span may break at its spaces; parts on one line join into one keycap again
+                boolean first = true;
+                for (String part : span.text().trim().split(" +")) {
+                    if (part.isEmpty()) continue;
+                    if (!first) words.add(word = new Word(true, true));
+                    else if (word == null || space) words.add(word = new Word(space, false));
+                    first = false;
+                    add(word, part, span, bold);
+                }
                 space = false;
-                add(word, span.text(), span, bold);
                 continue;
             }
             for (int i = 0; i < span.text().length(); i++) {
@@ -148,7 +158,7 @@ final class PageLayout {
                 } else {
                     if (word == null || space) {
                         if (word != null) add(word, text, span, bold);
-                        words.add(word = new Word(space));
+                        words.add(word = new Word(space, false));
                         space = false;
                     }
                     text.append(c);
@@ -162,19 +172,38 @@ final class PageLayout {
         boolean empty = true;
         for (Word w : words) {
             float sp = w.spaceBefore && !empty ? font.spaceAdvance : 0;
-            if (!empty && x + sp + w.width > width) {
+            boolean join = w.keyJoin && !empty;
+            if (!empty && x + sp + w.width - (join ? 2 * KEY_PAD : 0) > width) {
                 y += LINE;
                 x = 0;
                 sp = 0;
+                join = false;
             }
             x += sp;
-            for (Piece p : w.pieces) {
-                emit(p, x0 + x, color, bold);
-                x += p.width;
+            for (int i = 0; i < w.pieces.size(); i++) {
+                Piece p = w.pieces.get(i);
+                if (i == 0 && join) {
+                    x += joinKey(p.text, sp);
+                } else {
+                    emit(p, x0 + x, color, bold);
+                    x += p.width;
+                }
             }
             empty = false;
         }
         y += LINE;
+    }
+
+    /** Appends a key part to the last keycap on this line (sp = the space between them); returns the added width. */
+    private float joinKey(String part, float sp) {
+        int i = ops.size() - 1;
+        while (!(ops.get(i) instanceof SpriteOp s && s.name().equals("keycap"))) i--;
+        SpriteOp cap = (SpriteOp) ops.get(i);
+        TextOp t = (TextOp) ops.get(i + 1);
+        float added = sp + font.width(part);
+        ops.set(i, new SpriteOp(cap.name(), cap.x(), cap.y(), cap.w() + added, cap.h()));
+        ops.set(i + 1, new TextOp(t.x(), t.y(), t.text() + " " + part, t.color(), t.bold(), t.link()));
+        return added;
     }
 
     private void add(Word word, CharSequence text, Span span, boolean bold) {

@@ -1,7 +1,6 @@
 package navrelis.wayfarerswelcome.ui;
 
 import java.nio.file.Path;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
 import java.util.function.Consumer;
@@ -22,6 +21,7 @@ public final class GuideView implements WelcomeView {
     private static final String BACKGROUND = Assets.ROOT + "textures/background.png";
     private static final String PORTRAIT = Assets.ROOT + "textures/portrait.png";
     private static final String MASCOT = Assets.ROOT + "textures/mascot/wayfarer.png";
+    static final String RANDOM_TIP = "random_tip", TIPS_PAGE = "ingame_tips";
 
     private record Rect(float x, float y, float w, float h) {
         boolean contains(double px, double py) {
@@ -70,20 +70,19 @@ public final class GuideView implements WelcomeView {
         this.content = content;
         this.stateFile = content.dir().resolve("player_state.json");
         this.state = PlayerState.load(stateFile);
-        String returning = content.config().returningPage();
-        if (mode == Mode.INGAME) {
-            openPage(index(state.lastPage), null);
-        } else if (!state.firstLaunchSeen) {
-            state.firstLaunchSeen = true;
-            openPage(index(content.config().firstLaunchPage()), null);
-        } else if (returning.equals("random_tip") && !content.tips().isEmpty()) {
-            List<Span> bubbleTip = new ArrayList<>();
-            bubbleTip.add(new Span("Tip: ", true, false, false, null));
-            bubbleTip.addAll(randomTip());
-            openPage(index(state.lastPage), bubbleTip);
-        } else {
-            openPage(index(returning), null);
-        }
+        boolean first = mode == Mode.BOOT && !state.firstLaunchSeen;
+        state.firstLaunchSeen |= mode == Mode.BOOT;
+        openPage(startPage(content, mode == Mode.INGAME ? state.lastPage : first ? null : content.config().returningPage()));
+    }
+
+    /**
+     * The page to open: wanted = a page id, "random_tip" (the tips page, whose ::tip:: shows a random tip) or null for
+     * first_launch_page. Unknown ids fall back to first_launch_page, then to the first page.
+     */
+    static int startPage(Content content, String wanted) {
+        int i = content.indexOf(RANDOM_TIP.equals(wanted) ? TIPS_PAGE : wanted == null ? "" : wanted);
+        if (i < 0) i = content.indexOf(content.config().firstLaunchPage());
+        return Math.max(0, i);
     }
 
     /** The boot guide (both stages share one). */
@@ -96,10 +95,6 @@ public final class GuideView implements WelcomeView {
         return new GuideView(Mode.INGAME, Content.load());
     }
 
-    private int index(String pageId) {
-        return Math.max(0, content.indexOf(pageId));
-    }
-
     private List<Span> randomTip() {
         return content.tips().isEmpty() ? null : content.tips().get(random.nextInt(content.tips().size()));
     }
@@ -108,13 +103,13 @@ public final class GuideView implements WelcomeView {
         return content.pages().get(pageIndex);
     }
 
-    private void openPage(int index, List<Span> bubbleOverride) {
+    private void openPage(int index) {
         pageIndex = Math.floorMod(index, content.pages().size());
         Page p = page();
         scroll = 0;
         tip = randomTip();
         pageLayout = null;
-        bubbleSpans = bubbleOverride != null ? bubbleOverride : p.wayfarer();
+        bubbleSpans = p.wayfarer();
         bubbleLayout = null;
         typed = 0;
         play(p.mascot());
@@ -131,7 +126,7 @@ public final class GuideView implements WelcomeView {
         if (button != 0 || lastW < 0) return false;
         for (int i = 0; i < content.pages().size(); i++) {
             if (tabs.contains(x, y) && tabRect(i).contains(x, y)) {
-                if (i != pageIndex) openPage(i, null);
+                if (i != pageIndex) openPage(i);
                 return true;
             }
         }
@@ -157,11 +152,11 @@ public final class GuideView implements WelcomeView {
             return true;
         }
         if (prev.contains(x, y)) {
-            openPage(pageIndex - 1, null);
+            openPage(pageIndex - 1);
             return true;
         }
         if (next.contains(x, y)) {
-            openPage(pageIndex + 1, null);
+            openPage(pageIndex + 1);
             return true;
         }
         if (cont.contains(x, y) && continueEnabled()) {
@@ -214,8 +209,8 @@ public final class GuideView implements WelcomeView {
             case 267 -> scroll = clamp(scroll + text.h - PageLayout.LINE, 0, maxScroll()); // page down
             case 268 -> scroll = 0; // home
             case 269 -> scroll = maxScroll(); // end
-            case 263 -> openPage(pageIndex - 1, null); // left
-            case 262 -> openPage(pageIndex + 1, null); // right
+            case 263 -> openPage(pageIndex - 1); // left
+            case 262 -> openPage(pageIndex + 1); // right
             case 257, 335 -> { // enter
                 if (!continueEnabled()) return false;
                 close = true;
@@ -369,7 +364,7 @@ public final class GuideView implements WelcomeView {
             boolean hover = !selected && tabs.contains(mouseX, mouseY) && r.contains(mouseX, mouseY);
             Draw.sprite(b, selected ? "tab_selected" : hover ? "tab_hover" : "tab", r.x, r.y, selected ? r.w : r.w - 4, r.h);
             String name = fit(font, content.pages().get(i).tab(), r.w - 14);
-            font.draw(b, name, r.x + (selected ? 6 : 4), r.y + 1, selected ? Palette.BODY : Palette.CREAM, false, !selected);
+            font.draw(b, name, r.x + (selected ? 6 : 4), r.y, selected ? Palette.BODY : Palette.CREAM, false, !selected);
         }
         b.popScissor();
     }
@@ -468,12 +463,15 @@ public final class GuideView implements WelcomeView {
         if (oneShot && a != null && animTime < total(a)) return;
         oneShot = false;
         Assets.Anim pageAnim = m.anims().get(page().mascot());
-        String steady = typing && m.anims().containsKey("talk") ? "talk" : pageAnim != null && pageAnim.loop() ? page().mascot() : "idle";
+        // talk only while the bubble types; a page's other looping animation (read) stays on
+        boolean pageLoop = pageAnim != null && pageAnim.loop() && !page().mascot().equals("talk");
+        String steady = typing && m.anims().containsKey("talk") ? "talk" : pageLoop ? page().mascot() : "idle";
         if (!steady.equals(anim)) {
             anim = steady;
             animTime = 0;
         }
-        if (anim.equals("idle") && (blinkIn -= dt) <= 0) {
+        // blink frames are drawn on the idle_0 pose (idle_1 moves the head), so wait for idle_0 or idle_2
+        if (anim.equals("idle") && (blinkIn -= dt) <= 0 && (frameName(m).equals("idle_0") || frameName(m).equals("idle_2"))) {
             blinkIn = 2.5f + random.nextFloat() * 4;
             play("blink");
         }
