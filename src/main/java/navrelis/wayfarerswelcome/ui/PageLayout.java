@@ -3,6 +3,7 @@ package navrelis.wayfarerswelcome.ui;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import java.util.Set;
 import navrelis.wayfarerswelcome.content.Block;
 import navrelis.wayfarerswelcome.content.Content;
 import navrelis.wayfarerswelcome.content.Span;
@@ -12,6 +13,7 @@ import navrelis.wayfarerswelcome.render.RenderBackend;
 final class PageLayout {
     static final int LINE = 12;
     private static final int KEY_PAD = 3;
+    private static final Set<String> UNITS = Set.of("GB", "MB", "%", "s", "ms", "fps", "FPS", "chunks", "blocks");
 
     sealed interface Op {}
 
@@ -121,6 +123,8 @@ final class PageLayout {
         final boolean spaceBefore;
         /** Starts with the next space-separated part of the key span that ended the previous word. */
         final boolean keyJoin;
+        /** A unit after a number ("10 GB"): never starts a line, the number moves down with it. */
+        boolean glue;
         final List<Piece> pieces = new ArrayList<>();
         float width;
 
@@ -167,13 +171,17 @@ final class PageLayout {
             if (word != null) add(word, text, span);
         }
         if (words.isEmpty()) return;
+        for (int i = 1; i < words.size(); i++) words.get(i).glue = isUnitAfterNumber(words.get(i - 1), words.get(i));
 
         float x = 0;
         boolean empty = true;
-        for (Word w : words) {
+        for (int wi = 0; wi < words.size(); wi++) {
+            Word w = words.get(wi);
             float sp = w.spaceBefore && !empty ? font.spaceAdvance : 0;
             boolean join = w.keyJoin && !empty;
-            if (!empty && x + sp + w.width - (join ? 2 * KEY_PAD : 0) > width) {
+            float need = w.width - (join ? 2 * KEY_PAD : 0);
+            for (int j = wi + 1; j < words.size() && words.get(j).glue; j++) need += font.spaceAdvance + words.get(j).width;
+            if (!empty && !w.glue && x + sp + need > width) {
                 y += LINE;
                 x = 0;
                 sp = 0;
@@ -192,6 +200,22 @@ final class PageLayout {
             empty = false;
         }
         y += LINE;
+    }
+
+    private static String plainText(Word w) {
+        StringBuilder sb = new StringBuilder();
+        for (Piece p : w.pieces) {
+            if (p.span.key()) return "";
+            sb.append(p.text);
+        }
+        return sb.toString();
+    }
+
+    private static boolean isUnitAfterNumber(Word before, Word word) {
+        if (!word.spaceBefore) return false;
+        String number = plainText(before);
+        String unit = plainText(word).replaceAll("[.,;:!?)]+$", "");
+        return !number.isEmpty() && Character.isDigit(number.charAt(number.length() - 1)) && UNITS.contains(unit);
     }
 
     /** Appends a key part to the last keycap on this line (sp = the space between them); returns the added width. */
