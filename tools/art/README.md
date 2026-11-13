@@ -8,7 +8,7 @@ py -3.12 tools/art/build_gui.py --check   # exit 1 if any output differs from a 
 Python 3.12 (`py -3.12`) with numpy and OpenCV (OpenCV only reads source PNGs; PNGs are written by a small
 zlib writer, so two runs are byte-identical). No Pillow, no extra packages, no randomness.
 
-## Outputs (all under `src/main/resources/assets/wayfarerswelcome/`)
+## Outputs (under `src/main/resources/assets/wayfarerswelcome/`, except the font)
 | File | What | Source |
 |---|---|---|
 | `textures/gui/*.png`, `gui.json` | 22 sprites, drawn procedurally in `build_gui.py` | palette from NytheriaBrand `brandkit/palette.py`; frame corner caps traced from the Wayfarer's Journal `book.png`; buttons derived from the Journal `widget/button*.png` (`sources/journal_button*.png`, owner's MIT code) |
@@ -16,7 +16,7 @@ zlib writer, so two runs are byte-identical). No Pillow, no extra packages, no r
 | `textures/wordmark.png` | 319x59 NYTHERIA C2 Moonlit wordmark | byte copy of `concepts/c2_moonlit/out/wordmark_1x.png` |
 | `textures/portrait.png` | 48x48 Wayfarer "living" portrait | byte copy of Nytheria Quests `portrait_living.png` |
 | `icon.png` | 128x128 portrait x2 in a brass and navy frame with gold stitching | built here from the portrait |
-| `font/atlas.png`, `glyphs.json`, `LICENSE.txt` | bitmap font, white on transparent | monogram by datagoblin (CC0), `font_src/monogram/` |
+| `atlas.png`, `glyphs.json`, `LICENSE.txt` in `src/main/resources/wayfarerswelcome/font/` (not under `assets/`: Minecraft would parse `font/*.json` as a font definition) | bitmap font, white on transparent | monogram by datagoblin (CC0), `font_src/monogram/` |
 
 `sources/` and `font_src/` are committed, so the build needs nothing outside this repo. `extract_sources.py`
 is a one-time helper that needs the read-only `../NytheriaBrand` and Nytheria Quests checkouts.

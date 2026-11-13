@@ -40,6 +40,24 @@ class ContentTest {
     }
 
     @Test
+    void bareUrlsBecomeLinks() {
+        assertEquals(List.of(Span.plain("Join: "), new Span("https://discord.gg/x", false, false, false, "https://discord.gg/x")),
+                Inline.parse("Join: {discord}", VARS));
+        assertEquals(List.of(
+                        new Span("Wiki: ", true, false, false, null),
+                        new Span("http://a.b/c?d=1", true, false, false, "http://a.b/c?d=1"),
+                        new Span(".", true, false, false, null),
+                        Span.plain(" and "),
+                        new Span("https://x.y", false, false, false, "https://x.y"),
+                        Span.plain(", done")),
+                Inline.parse("**Wiki: http://a.b/c?d=1.** and https://x.y, done"));
+        // inside a [label](url) link and in keys nothing changes; a scheme alone is no link
+        assertEquals(List.of(new Span("see https://x.y", false, false, false, "https://z")), Inline.parse("[see https://x.y](https://z)"));
+        assertEquals(List.of(new Span("https://x.y", false, false, true, null)), Inline.parse("`https://x.y`"));
+        assertEquals(List.of(Span.plain("ftp://x and https://.")), Inline.parse("ftp://x and https://."));
+    }
+
+    @Test
     void unclosedMarkersStayLiteral() {
         assertEquals(List.of(Span.plain("2 * 3 and [x] (y) `")), Inline.parse("2 * 3 and [x] (y) `"));
         assertEquals(List.of(Span.plain("**open")), Inline.parse("**open"));
