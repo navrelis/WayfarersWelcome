@@ -27,8 +27,8 @@ import org.slf4j.LoggerFactory;
  * The guide's own sound effects. No Minecraft classes: the guide runs before Minecraft's sound engine exists (early window,
  * boot overlay), so this plays through javax.sound.sampled on one daemon thread. Every method returns at once from any thread.
  *
- * Volume = Minecraft's master volume (options.txt) x sfx_volume (welcome.json). At 0 nothing is played and no audio line is
- * opened. Any Java Sound problem switches Sfx off for the rest of the run.
+ * Volume = Minecraft's master volume (options.txt) x sfx_volume (welcome.json) x the player's own volume (settings panel,
+ * {@link #setPlayerVolume}), 0 when the player muted the guide. At 0 nothing is played and no audio line is opened. Any Java Sound problem switches Sfx off for the rest of the run.
  */
 public final class Sfx {
     private static final Logger LOG = LoggerFactory.getLogger("wayfarerswelcome");
@@ -41,6 +41,8 @@ public final class Sfx {
     private static final ConcurrentLinkedQueue<Request> QUEUE = new ConcurrentLinkedQueue<>();
     private static Thread thread;
     private static volatile boolean disabled;
+    private static volatile float playerVolume = 1f;
+    private static volatile boolean playerMuted;
 
     private Sfx() {}
 
@@ -60,6 +62,12 @@ public final class Sfx {
 
     public static void tip() {
         play("tip", 1f);
+    }
+
+    /** The player's own volume (0..1) and mute switch; takes effect for the next sound. Any thread. */
+    public static void setPlayerVolume(float volume, boolean muted) {
+        playerVolume = WelcomeConfig.clampVolume(volume);
+        playerMuted = muted;
     }
 
     private static void play(String name, float pitch) {
@@ -164,10 +172,16 @@ public final class Sfx {
             }
         }
         if (sfx < 0) sfx = WelcomeConfig.load(ConfigDir.get().resolve("welcome.json")).sfxVolume();
-        return master * sfx;
+        return effectiveVolume(master, sfx, playerVolume, playerMuted);
     }
 
     // ---- pure parts (unit tests) ----
+
+    /** Minecraft master x welcome.json x the player's volume, each clamped to 0..1; 0 when muted. */
+    static float effectiveVolume(float master, float sfx, float player, boolean muted) {
+        if (muted) return 0f;
+        return WelcomeConfig.clampVolume(master) * WelcomeConfig.clampVolume(sfx) * WelcomeConfig.clampVolume(player);
+    }
 
     /** soundCategory_master from options.txt; 1 if the file or the key is missing or the value is not a number. */
     static float masterVolume(Path options) {

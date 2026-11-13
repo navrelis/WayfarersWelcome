@@ -8,6 +8,7 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Stream;
+import navrelis.wayfarerswelcome.ui.GuiScale;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
@@ -84,6 +85,18 @@ class EarlyConfigTest {
         assertEquals(1, EarlyConfig.guiScale(0, 0));
         assertEquals(427, EarlyConfig.guiSize(854, 2));
         assertEquals(480, EarlyConfig.guiSize(1920, 4));
+    }
+
+    @Test
+    void guiScaleHonoursThePlayersPreference() {
+        try {
+            GuiScale.setPreferred(3);
+            assertEquals(3, EarlyConfig.guiScale(1920, 1080));
+            assertEquals(2, EarlyConfig.guiScale(854, 480), "never larger than what fits");
+        } finally {
+            GuiScale.setPreferred(0);
+        }
+        assertEquals(4, EarlyConfig.guiScale(1920, 1080));
     }
 
     @Test

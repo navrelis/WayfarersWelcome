@@ -155,6 +155,15 @@
   },
   "ram_bad": {
    "file": "textures/gui/ram_bad.png"
+  },
+  "gear": {
+   "file": "textures/gui/gear.png"
+  },
+  "speaker_on": {
+   "file": "textures/gui/speaker_on.png"
+  },
+  "speaker_off": {
+   "file": "textures/gui/speaker_off.png"
   }
  }
 }
