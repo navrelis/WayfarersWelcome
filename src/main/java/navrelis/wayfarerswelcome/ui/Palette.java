@@ -1,8 +1,8 @@
 package navrelis.wayfarerswelcome.ui;
 
 /** Nytheria colours (ARGB). */
-final class Palette {
-    static final int NAVY = 0xFF1B2340;
+public final class Palette {
+    public static final int NAVY = 0xFF1B2340;
     static final int GOLD = 0xFFC9A24A;
     static final int PARCHMENT = 0xFFE9DCC0;
     static final int PLUM = 0xFF5B2A4E;
@@ -20,6 +20,11 @@ final class Palette {
     static final int LINK_HOVER = 0xFF7B3148;
 
     private Palette() {}
+
+    /** {r, g, b} in 0..1 of an ARGB colour, for GL clear colours. */
+    public static float[] rgb(int argb) {
+        return new float[] {(argb >> 16 & 0xFF) / 255f, (argb >> 8 & 0xFF) / 255f, (argb & 0xFF) / 255f};
+    }
 
     /** Fallback colour for a GUI sprite whose texture is missing. */
     static int fallback(String sprite) {
