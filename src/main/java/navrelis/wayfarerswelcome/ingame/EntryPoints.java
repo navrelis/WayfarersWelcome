@@ -1,6 +1,7 @@
 package navrelis.wayfarerswelcome.ingame;
 
 import com.mojang.blaze3d.platform.InputConstants;
+import com.mojang.blaze3d.systems.RenderSystem;
 import net.fabricmc.fabric.api.client.command.v2.ClientCommandManager;
 import net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
@@ -84,7 +85,10 @@ public final class EntryPoints {
      */
     private static final class GuideButton extends Button {
         private static final ResourceLocation ICON = ResourceLocation.fromNamespaceAndPath("wayfarerswelcome", "textures/guide_icon.png");
-        private static final int ICON_SIZE = 16;
+        private static final ResourceLocation FRAME = ResourceLocation.fromNamespaceAndPath("wayfarerswelcome", "textures/gui/icon_button.png");
+        private static final ResourceLocation FRAME_HOVER = ResourceLocation.fromNamespaceAndPath("wayfarerswelcome", "textures/gui/icon_button_hover.png");
+        private static final int ICON_TEX = 48;
+        private static final int FRAME_TEX = 60;
 
         private boolean icon;
         private boolean placed;
@@ -122,10 +126,17 @@ public final class EntryPoints {
         protected void renderWidget(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
             net.minecraft.client.gui.screens.Screen screen = Minecraft.getInstance().screen;
             if (screen != null) place(screen);
-            super.renderWidget(g, mouseX, mouseY, partialTick);
-            if (icon) {
-                g.blit(ICON, getX() + (getWidth() - ICON_SIZE) / 2, getY() + (getHeight() - ICON_SIZE) / 2, 0, 0, ICON_SIZE, ICON_SIZE, ICON_SIZE, ICON_SIZE);
+            if (!icon) {
+                super.renderWidget(g, mouseX, mouseY, partialTick);
+                return;
             }
+            // The pack's square icon-button frame (60x60 texture) and our 16x16-art icon (48x48 texture) at +2,+2.
+            int w = getWidth(), h = getHeight();
+            g.setColor(1.0F, 1.0F, 1.0F, alpha);
+            RenderSystem.enableBlend();
+            g.blit(isHoveredOrFocused() ? FRAME_HOVER : FRAME, getX(), getY(), w, h, 0, 0, FRAME_TEX, FRAME_TEX, FRAME_TEX, FRAME_TEX);
+            g.blit(ICON, getX() + 2, getY() + 2, w - 4, h - 4, 0, 0, ICON_TEX, ICON_TEX, ICON_TEX, ICON_TEX);
+            g.setColor(1.0F, 1.0F, 1.0F, 1.0F);
         }
 
         @Override

@@ -599,20 +599,46 @@ def mock_screen(S, sl, atlas, meta, background, wordmark):
     return up(cv, 2)
 
 
+# The Wayfarer's face in her hood, hand-pixelled in the style of the pack's icon_bug/icon_wiki (16x16 art pixels,
+# 1-pixel outline in the pack icons' outline colour, light from the top left). Colours from textures/mascot/wayfarer.png.
+GUIDE_ICON_PAL = {
+    'O': '#090B1A',  # outline (pack icons)
+    'G': '#3F7043', 'D': '#2C5534',  # hood, lit / shade
+    'H': '#FFD852', 'Y': '#E0A324', 'B': '#92501F',  # gold rim: highlight, base, shade
+    'R': '#3E1E0C', 'r': '#6B4A2A',  # hair, hair light
+    'S': '#EAD5A9', 's': '#DEC392',  # skin, skin shade
+    'E': '#2A1608', 'P': '#CD8F9B', 'm': '#B48E5F',  # eyes, blush, mouth
+}
+GUIDE_ICON = (
+    ".....OO.........",
+    "....OGGOOOO.....",
+    "...OGGGGGGGOO...",
+    "..OGGGGGGGGDDO..",
+    "..OGGHHYYYYGDO..",
+    ".OGGHRRRRRRYDDO.",
+    ".OGYRRrRRRRRYDO.",
+    ".OGYRSSRSSSRYDO.",
+    ".OGYSSSSSSSSYDO.",
+    ".OGYSESSSSESYDO.",
+    ".OGYSESSSSESBDO.",
+    ".ODYPSSSSSSPBDO.",
+    ".ODDYSSmmSsBDDO.",
+    "..ODDYssssBDDO..",
+    "...ODDYYBBDDO...",
+    "....OOOOOOOO....",
+)
+
+
 def guide_icon():
-    """16x16 icon for the square "Wayfarer's Guide" button: the mascot's hood and face (idle_0, 26x26 window),
-    area-averaged on premultiplied colour, alpha thresholded so the edge stays crisp."""
-    sheet = read_png(ASSETS / "textures/mascot/wayfarer.png")
-    crop = sheet[4:30, 6:32].astype(np.float32)
-    a = crop[..., 3:4] / 255.0
-    r = cv2.resize(np.concatenate([crop[..., :3] * a, a], axis=2), (16, 16), interpolation=cv2.INTER_AREA)
-    al = r[..., 3:4]
-    rgb = np.where(al > 1e-3, r[..., :3] / np.maximum(al, 1e-3), 0)
-    out = np.zeros((16, 16, 4), np.uint8)
-    out[..., :3] = np.clip(rgb + 0.5, 0, 255)
-    out[..., 3] = np.where(al[..., 0] >= 0.5, 255, 0)
-    out[out[..., 3] == 0] = 0
-    return out
+    """48x48 icon of the square "Wayfarer's Guide" button: GUIDE_ICON at 3 texels per art pixel, like the pack's
+    icon_*.png (drawn at 16x16 GUI px)."""
+    assert len(GUIDE_ICON) == 16 and all(len(r) == 16 for r in GUIDE_ICON)
+    a = np.zeros((16, 16, 4), np.uint8)
+    for y, row in enumerate(GUIDE_ICON):
+        for x, c in enumerate(row):
+            if c != '.':
+                a[y, x] = rgba(GUIDE_ICON_PAL[c])
+    return up(a, 3)
 
 
 # ----------------------------------------------------------------------------- build
@@ -663,6 +689,9 @@ def build():
     out["textures/background.png"] = (SRC / "night_scene_300x162.png").read_bytes()
     out["textures/wordmark.png"] = (SRC / "wordmark_1x.png").read_bytes()
     out["textures/guide_icon.png"] = png_bytes(guide_icon())
+    # The pack's own square icon-button frame (60x60, drawn at 20x20 GUI px), so ours matches its icon row.
+    out["textures/gui/icon_button.png"] = (SRC / "btn_square.png").read_bytes()
+    out["textures/gui/icon_button_hover.png"] = (SRC / "btn_square_hover.png").read_bytes()
     out["icon.png"] = (SRC / "icon_circle_128.png").read_bytes()
     for size in (16, 32, 48):
         out[f"icon_{size}.png"] = (SRC / f"icon_circle_{size}.png").read_bytes()

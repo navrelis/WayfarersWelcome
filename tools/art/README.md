@@ -14,7 +14,8 @@ zlib writer, so two runs are byte-identical). No Pillow, no extra packages, no r
 | `textures/gui/*.png`, `gui.json` | 22 sprites, drawn procedurally in `build_gui.py` | palette from NytheriaBrand `brandkit/palette.py`; frame corner caps traced from the Wayfarer's Journal `book.png`; buttons derived from the Journal `widget/button*.png` (`sources/journal_button*.png`, owner's MIT code) |
 | `textures/background.png` | 300x162 night landscape, no moon | `sources/night_scene_300x162.png` = NytheriaBrand `concepts/c2_moonlit/make.py night_scene()` (one-time export by `extract_sources.py`) |
 | `textures/wordmark.png` | 319x59 NYTHERIA C2 Moonlit wordmark | byte copy of `concepts/c2_moonlit/out/wordmark_1x.png` |
-| `textures/guide_icon.png` | 16x16 mascot head, the icon of the square "Wayfarer's Guide" button | cropped and downscaled from `textures/mascot/wayfarer.png` (frame idle_0) by `guide_icon()` |
+| `textures/guide_icon.png` | 48x48 (16x16 art pixels at 3 texels, drawn at 16x16 GUI px at +2,+2 inside the 20x20 button): the Wayfarer's face in her hood, the icon of the square "Wayfarer's Guide" button | hand-pixelled map `GUIDE_ICON` in `build_gui.py`, in the style of the pack's `icon_bug`/`icon_wiki` (outline `#090B1A`), colours from `textures/mascot/wayfarer.png` |
+| `textures/gui/icon_button.png`, `icon_button_hover.png` | 60x60 frame of the square button (drawn at 20x20 GUI px), so it matches the pack's Discord, Wiki, Bug icon buttons | byte copies of the pack's FancyMenu `assets/nytheria/btn_square.png`, `btn_square_hover.png` (owner's art) in `sources/` |
 | `icon.png` (128), `icon_16.png`, `icon_32.png`, `icon_48.png` | the mod icon (`fabric.mod.json` size map) and the early window icon (all four go to `glfwSetWindowIcon`, so Windows takes the small one for the title bar and taskbar): the Nytheria N on a night disc in a brass ring | byte copies of NytheriaBrand `kit/out/logo/icon_circle_{16,32,48,128}.png` in `sources/`. The 16 px one is a hand-drawn simplified N. The earlier bare N (pack `loading_n.png`) had no backing plate and was weak at 16 to 32 px |
 | `atlas.png`, `glyphs.json`, `LICENSE.txt` in `src/main/resources/wayfarerswelcome/font/` (not under `assets/`: Minecraft would parse `font/*.json` as a font definition) | bitmap font, white on transparent | monogram by datagoblin (CC0), `font_src/monogram/` |
 
@@ -61,6 +62,8 @@ says "CC0 monospace bitmap font"). The repo also contains an MIT `LICENSE` for i
 `font/LICENSE.txt`, which ships in the jar.
 
 ## Previews (`preview/`, committed)
+- `icon_row_preview.py` (not part of the build): the pack's Discord, Wiki, Bug buttons next to ours, normal and hovered,
+  to `build/icon_row_preview_x3.png` and `_x6.png`. Needs the pack copy `.test_instances/pack` (or its assets folder as argument).
 - `contact_sheet_x4.png`: every sprite at x4.
 - `mock_screen_x2.png`: the 480x270 guide screen at x2 with these parts, sample text in the font and an empty mascot
   slot (dotted box) bottom-left.
