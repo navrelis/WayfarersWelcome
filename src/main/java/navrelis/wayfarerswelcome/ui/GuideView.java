@@ -25,7 +25,7 @@ public final class GuideView implements WelcomeView {
     private static final float ALMOST = 0.99f; // combined bar fraction from which the label says "Almost there..."
     private static final String WORDMARK = Assets.ROOT + "textures/wordmark.png";
     private static final String BACKGROUND = Assets.ROOT + "textures/background.png";
-    private static final String MASCOT = Assets.ROOT + "textures/mascot/wayfarer.png";
+    static final String MASCOT = Assets.ROOT + "textures/mascot/wayfarer.png";
     static final String RANDOM_TIP = "random_tip", TIPS_PAGE = "ingame_tips";
 
     /** GUI pixels; every layout position is a whole GUI pixel so the pixel font stays even. */
@@ -63,14 +63,16 @@ public final class GuideView implements WelcomeView {
     /** The width and GUI scale each layout was made for (body font widths depend on the scale). */
     private int pageLayoutWidth, bubbleLayoutWidth, pageLayoutScale, bubbleLayoutScale;
     int scroll, tabScroll; // package-private for tests
-    private float typed;
+    float typed; // package-private for tests
     /** Non-space bubble characters already voiced (one blip per 3). */
     private int voiced;
     private boolean draggingThumb;
     private final VoiceLines voice = new VoiceLines();
     java.util.function.DoubleSupplier clock = () -> System.nanoTime() / 1e9; // seconds; package-private for tests
     /** Typing speed (characters per second) while a voice line is shown: it ends together with the audio. */
-    private float lineSpeed;
+    float lineSpeed; // package-private for tests
+    /** False while this view still has the launch intro to play (boot guide only, see {@link #withIntro}). */
+    private boolean introOver = true;
     private final SettingsPanel settings;
     /** The settings panel replaces the page text while open (gear button). */
     private boolean settingsOpen;
@@ -106,9 +108,27 @@ public final class GuideView implements WelcomeView {
         return Math.max(0, i);
     }
 
-    /** The boot guide (both stages share one). */
+    /** The boot guide (both stages share one), with the launch intro. */
     public static GuideView boot() {
-        return new GuideView(Mode.BOOT, Content.load());
+        return new GuideView(Mode.BOOT, Content.load()).withIntro();
+    }
+
+    /** Plays the launch intro first (boot guide only; once per run, see {@link Intro}). Package-private for tests. */
+    GuideView withIntro() {
+        introOver = mode != Mode.BOOT;
+        return this;
+    }
+
+    /** True while the intro covers the guide: input only skips it. */
+    boolean introRunning() { // package-private for tests
+        return !introOver && Intro.time(clock.getAsDouble()) < Intro.LENGTH;
+    }
+
+    /** The intro has ended (or was over already): the voice line types in the time the audio has left, a finished load may close. */
+    private void endIntro(double now) {
+        introOver = true;
+        if (voice.active() != null) lineSpeed = VoiceLines.charsPerSecond(voice.active().chars(), voice.left(now));
+        if (progress.stage() == LoadProgress.Stage.DONE && state.autoContinue) requestClose();
     }
 
     /** A fresh guide for the in-game screen; reads the pages again. */
@@ -122,6 +142,10 @@ public final class GuideView implements WelcomeView {
 
     boolean speaking() { // package-private for tests
         return voice.active() != null;
+    }
+
+    VoiceLines.Line voiceLine() { // package-private for tests
+        return voice.active();
     }
 
     /** True if the speech bubble's text is taller than the bubble. */
@@ -160,9 +184,9 @@ public final class GuideView implements WelcomeView {
     }
 
     /** The boot guide's spoken lines: start the one that is due, move through the parts, go back to the page's text at the end. */
-    private void updateVoice() {
-        double now = clock.getAsDouble();
-        VoiceLines.Line due = voice.due(state.voiceLines, mode == Mode.BOOT, progress.stage() == LoadProgress.Stage.DONE);
+    private void updateVoice(double now) {
+        // the greeting starts with the intro; the ready line waits for its end
+        VoiceLines.Line due = voice.due(state.voiceLines, mode == Mode.BOOT, progress.stage() == LoadProgress.Stage.DONE && introOver);
         if (due != null) {
             float seconds = Sfx.lineSeconds(due.sound);
             if (seconds > 0) {
@@ -197,6 +221,10 @@ public final class GuideView implements WelcomeView {
     public boolean mouseClicked(double x, double y, int button) {
         mouseX = x;
         mouseY = y;
+        if (lastW >= 0 && introRunning()) { // any click skips the intro and presses nothing
+            Intro.skip();
+            return true;
+        }
         if (button != 0 || lastW < 0) return false;
         for (int i = 0; i < content.pages().size(); i++) {
             if (tabs.contains(x, y) && tabRect(i).contains(x, y)) {
@@ -283,6 +311,7 @@ public final class GuideView implements WelcomeView {
     @Override
     public boolean mouseScrolled(double x, double y, double amount) {
         if (lastW < 0) return false;
+        if (introRunning()) return true; // the guide is not shown yet
         if (tabs.contains(x, y)) {
             tabScroll = clamp(tabScroll - (int) Math.round(amount * TAB_PITCH), 0, maxTabScroll());
         } else if (settingsOpen) {
@@ -296,6 +325,11 @@ public final class GuideView implements WelcomeView {
     @Override
     public boolean keyPressed(int key, int mods) {
         if (lastW < 0) return false;
+        if (introRunning()) { // Space, Enter or Esc skips the intro and does nothing else; other keys wait for the guide
+            if (key != 32 && key != 257 && key != 335 && key != 256) return false;
+            Intro.skip();
+            return true;
+        }
         switch (key) {
             case 265 -> scroll = clamp(scroll - LINE, 0, maxScroll()); // up
             case 264 -> scroll = clamp(scroll + LINE, 0, maxScroll()); // down
@@ -330,7 +364,7 @@ public final class GuideView implements WelcomeView {
         progress = p;
         if (p.stage() == LoadProgress.Stage.DONE && !wasDone) {
             play("happy");
-            if (state.autoContinue) requestClose();
+            if (state.autoContinue && introOver) requestClose(); // else when the intro ends
         }
     }
 
@@ -455,7 +489,10 @@ public final class GuideView implements WelcomeView {
             pageLayoutScale = lastScale;
             scroll = clamp(scroll, 0, maxScroll());
         }
-        updateVoice();
+        double now = clock.getAsDouble();
+        float intro = introOver ? Intro.LENGTH : Intro.time(now);
+        updateVoice(now);
+        if (!introOver && intro >= Intro.LENGTH) endIntro(now);
         int bubbleTextW = bubble.w - BUBBLE_TEXT_X - 5;
         if (bubbleLayout == null || bubbleLayoutWidth != bubbleTextW || bubbleLayoutScale != lastScale) {
             bubbleLayout = PageLayout.text(body, bubbleSpans, bubbleTextW, Palette.BODY);
@@ -466,14 +503,25 @@ public final class GuideView implements WelcomeView {
             bubble = new Rect(bubble.x, mascot.bottom() - STRIP_H + (STRIP_H - bh) / 2, bubble.w, bh);
         }
         boolean line = voice.active() != null;
-        typed = Math.min(typed + dt * (line ? lineSpeed : TYPE_SPEED), Float.MAX_VALUE);
+        if (introOver) typed = Math.min(typed + dt * (line ? lineSpeed : TYPE_SPEED), Float.MAX_VALUE); // the bubble waits for the guide
         boolean typing = typed < bubbleLayout.chars();
         if (typing && !line) { // no blips under a voice line
             for (int n = bubbleLayout.nonSpace((int) typed); voiced + 3 <= n; voiced += 3) Sfx.voice();
         }
         updateMascot(dt, typing);
 
-        drawBackground(b, w, h);
+        drawBackground(b, w, h, Palette.WHITE);
+        float guideIn = introOver ? 1 : Intro.guide(intro);
+        if (guideIn > 0) drawGuide(b, font, body);
+        if (!introOver) {
+            // the guide fades in under a fading copy of the background; the Wayfarer and her ribbon stay on top
+            if (guideIn > 0 && guideIn < 1) drawBackground(b, w, h, Intro.alpha(1 - guideIn) << 24 | 0xFFFFFF);
+            Intro.draw(b, intro, mascot, font);
+        }
+    }
+
+    /** Everything above the background; her own mascot and bubble wait until the intro is over. */
+    private void drawGuide(RenderBackend b, Font font, Font body) {
         RenderBackend.Texture wm = Assets.texture(b, WORDMARK);
         if (!Draw.image(b, wm, wordmark.x, wordmark.y, wm == null ? 0 : wm.width() * wordmarkScale, wm == null ? 0 : wm.height() * wordmarkScale)) {
             font.draw(b, "NYTHERIA", wordmark.x, wordmark.y, Palette.GOLD, true);
@@ -483,20 +531,23 @@ public final class GuideView implements WelcomeView {
         drawTabs(b, font);
         drawPage(b, font, body);
         Draw.sprite(b, "divider", divider.x, divider.y, divider.w, divider.h);
-        drawMascot(b);
-        if (!bubbleSpans.isEmpty()) drawBubble(b);
+        if (introOver) {
+            drawMascot(b);
+            if (!bubbleSpans.isEmpty()) drawBubble(b);
+        }
         drawControls(b, font, body);
     }
 
-    private void drawBackground(RenderBackend b, int w, int h) {
+    /** argb: the tint (white = as is; the intro fades the guide in under a see-through copy). */
+    private void drawBackground(RenderBackend b, int w, int h, int argb) {
         RenderBackend.Texture bg = Assets.texture(b, BACKGROUND);
         if (bg == null) {
-            b.fill(0, 0, w, h, Palette.NAVY);
+            b.fill(0, 0, w, h, argb & 0xFF000000 | Palette.NAVY & 0xFFFFFF);
             return;
         }
         int s = (int) Math.ceil(Math.max(w / (float) bg.width(), h / (float) bg.height()));
         int bw = bg.width() * s, bh = bg.height() * s;
-        b.blit(bg, (w - bw) / 2, (h - bh) / 2, bw, bh, 0, 0, 1, 1, Palette.WHITE);
+        b.blit(bg, (w - bw) / 2, (h - bh) / 2, bw, bh, 0, 0, 1, 1, argb);
     }
 
     private void drawTabs(RenderBackend b, Font font) {

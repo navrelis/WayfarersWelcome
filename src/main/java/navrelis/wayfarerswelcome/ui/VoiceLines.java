@@ -79,6 +79,11 @@ final class VoiceLines {
         return active;
     }
 
+    /** Seconds of the active line's audio left at now. */
+    double left(double now) {
+        return endsAt - now;
+    }
+
     /** True once, when the active line has run its length. */
     boolean finished(double now) {
         if (active == null || now < endsAt) return false;
