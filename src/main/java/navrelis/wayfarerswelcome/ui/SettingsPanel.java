@@ -106,18 +106,18 @@ final class SettingsPanel {
         Box heading = new Box(ax, ay, aw, PageLayout.LINE);
         Box divider = new Box(ax, ay + PageLayout.LINE + 2, aw, 5);
         int row1 = divider.y() + divider.h() + 5, row2 = row1 + ROW_H + 8;
-        int labelW = Math.max(font.width("Guide sounds"), font.width("Guide size"));
+        int labelW = (int) Math.ceil(Math.max(font.width("Guide sounds"), font.width("Guide size")));
         int cx = ax + labelW + 2 * GAP;
         int textY = (ROW_H - PageLayout.LINE) / 2;
 
-        int valueW = font.width("100%");
+        int valueW = (int) Math.ceil(font.width("100%"));
         int sliderX = cx + ROW_H + GAP;
         int sliderW = Math.max(MIN_SLIDER, Math.min(MAX_SLIDER, ax + aw - sliderX - GAP - valueW));
         Box mute = new Box(cx, row1, ROW_H, ROW_H);
         Box slider = new Box(sliderX, row1, sliderW, ROW_H);
         Box value = new Box(sliderX + sliderW + GAP, row1 + textY, valueW, PageLayout.LINE);
 
-        int sizeW = font.width(sizeLabel(0, maxScale)) + 2 * GAP;
+        int sizeW = (int) Math.ceil(font.width(sizeLabel(0, maxScale))) + 2 * GAP;
         Box minus = new Box(cx, row2, ROW_H, ROW_H);
         Box sizeValue = new Box(cx + ROW_H + GAP, row2, sizeW, ROW_H);
         Box plus = new Box(sizeValue.x() + sizeW + GAP, row2, ROW_H, ROW_H);
