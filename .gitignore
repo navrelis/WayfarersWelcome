@@ -30,3 +30,7 @@ replay_*.log
 *.hprof
 *.jfr
 logs/
+
+# real-pack test copy and game lock
+.test_instances/
+.game.lock
