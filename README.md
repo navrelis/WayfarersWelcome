@@ -4,7 +4,7 @@ A client-only Fabric mod for the Nytheria modpack (Minecraft 1.21.1, Fabric Load
 
 ## What it does
 
-1. **Early window.** Early in the boot, once the mod loader has started, a small window titled "Nytheria" opens with the guide (854x480, or the size the launcher asks for). The progress bar is an estimate, based on how long the last boots took. The window closes when the game window opens. Closing it by hand quits the game. It is off on macOS. You can also switch it off with `"early_window": false` in `welcome.json` or with the Java argument `-Dwayfarerswelcome.early=false`.
+1. **Early window.** Early in the boot, once the mod loader has started, a small window titled "Nytheria" opens with the guide (854x480, or the size the launcher asks for). The progress bar is an estimate, based on how long the last boots took. The window closes when the game window opens. Closing it by hand quits the game. On 64-bit Windows it opens right after Fabric has found the mods, drawn without OpenGL so graphics driver fixes such as Sodium's still apply to the game window. Elsewhere it opens a little later, when Minecraft starts. It is off on macOS. You can also switch it off with `"early_window": false` in `welcome.json` or with the Java argument `-Dwayfarerswelcome.early=false`.
 2. **Guide over the boot screen.** In the game window the same guide replaces the boot loading screen, now with the real loading bar. While the last reload steps run and the bar sits at 99 %, the label reads "Almost there..." and a light band slides over the bar. **Continue** (or Enter) stays locked until the game has loaded. Ticking **Continue automatically** skips the wait for a click (it is saved per player and off by default). Minecraft's menu music stays quiet while the guide is up and starts shortly after you continue.
 3. **Reopen in game.** Like a wiki, with the pages read again each time. Three ways:
    - A **Wayfarer's Guide** button on the title screen and in the pause menu. By default it sits just under the lowest button, as wide as that button. It never covers another button. If a pack has a row of small square icon buttons in that spot (Discord, wiki, bug report), it becomes a square icon button with the mascot's head, same size as the others, placed after the last icon of that row (before the first one if there is no room), and the tooltip says "Wayfarer's Guide". If that does not work either, it moves to the nearest free spot (under another button, or above the top one). FancyMenu adds its buttons late, so the spot is worked out again every frame until a FancyMenu layout moves the button. In FancyMenu the button has the identifier `wayfarerswelcome_guide_button`, so layouts can move or hide it.
@@ -34,7 +34,7 @@ config/wayfarerswelcome/
 - If your modpack ships its own `config/wayfarerswelcome/`, the jar defaults are not used. Do not ship `player_state.json`: it would mark the first launch as already seen. Do not ship `boot_timing.json` either, it only holds the times of the machine it was written on.
 - `player_state.json` stores three values: `first_launch_seen` (set on the first boot guide), `auto_continue` (the checkbox) and `last_page` (id of the page last opened). Delete the file to see the first-launch page again. An unreadable file is ignored.
 - `boot_timing.json` keeps `window_ms` (loader start to game window) and `load_ms` (game window to loaded) of the last 3 boots. The early progress bar uses them as its estimate. Delete the file to reset the estimate. An unreadable file is ignored.
-- Edits show the next time the guide opens: the boot guide reads the files at each game start, the in-game guide each time it opens. Two settings are read only once: `early_window` before the game starts, and `sfx_volume` when the first sound plays.
+- Edits show the next time the guide opens: the boot guide reads the files at each game start, the in-game guide each time it opens. Three settings are read only once: `early_window` and `early_window_software` before the game starts, and `sfx_volume` when the first sound plays.
 
 ## Page files
 
@@ -95,6 +95,7 @@ Unknown keys are ignored. A missing key, or an unreadable file, falls back to th
 | Key | Default | Meaning |
 |---|---|---|
 | `early_window` | `true` | Show the early window. Always off on macOS. |
+| `early_window_software` | `true` | 64-bit Windows: open the early window right after Fabric has found the mods, drawn without OpenGL. With `false` (or the Java argument `-Dwayfarerswelcome.early.software=false`) it opens later, when Minecraft starts, with OpenGL, as in earlier versions. |
 | `first_launch_page` | `"welcome"` | Page id shown on the first launch. Also the fallback when another page id is not found. If that is missing too, the first page is used. |
 | `returning_page` | `"random_tip"` | Page id shown on later launches. `"random_tip"` opens the page with the id `ingame_tips`, whose `::tip::` shows a random tip. So keep a page with that id, or set a real page id here. |
 | `sfx_volume` | `0.8` | Volume of the guide's own sounds, 0 to 1 (anything outside is clamped). It is multiplied with Minecraft's master volume from `options.txt`, so muted stays muted. `0` means no guide sounds. Read once, when the first sound plays. |
@@ -139,7 +140,7 @@ py -3.12 tools/mascot/build_mascot.py  [--check]   # chibi Wayfarer sprite sheet
 py -3.12 tools/sound/build_sfx.py      [--check]   # voice blips and page, tab, tip sounds (standard library only)
 ```
 
-To judge a test run of the pack, `tools/realpack/rp.py check` reads the run's `logs/latest.log` and `config/wayfarerswelcome/boot_timing.json` and prints PASS or FAIL for each item: loader start, when the early window opened, the handover to the game window, the Sodium driver workaround, no LWJGL "Incompatible context", no warnings or errors from this mod, no mixin failure, the navy paint, "Ready" reached and the boot times. It only reads files and starts nothing. Its own tests run with `py -3.12 -m unittest` inside `tools/realpack/`.
+To judge a test run of the pack, `tools/realpack/rp.py check` reads the run's `logs/latest.log` and `config/wayfarerswelcome/boot_timing.json` and prints PASS or FAIL for each item: loader start, the early window's log lines in order, when the early window opened (seconds after the process started, 5 at most by default), any fallback line, the handover to the game window, the Sodium driver workaround (`--baseline OLD.log` also compares its messages with an earlier run), no LWJGL "Incompatible context", no class loading trouble, no warnings or errors from this mod, no mixin failure, the navy paint, "Ready" reached and the boot times. It only reads files and starts nothing. Its own tests run with `py -3.12 -m unittest` inside `tools/realpack/`.
 
 More detail is in `tools/art/README.md` and `tools/sound/README.md`. `tools/art/extract_sources.py` is a one-time helper that needs the NytheriaBrand checkout. You do not need it to build.
 

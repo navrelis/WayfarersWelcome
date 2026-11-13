@@ -17,15 +17,15 @@ Press `L` for the journal. Your first quest is *Find Me* in the chapter *One Lea
 - The fire answers with a direction and a number of paces.
 - Follow it to a fallen spruce. The journal is in the chest under it, with flint and steel and three bread.
 
-> The journal lies 120 to 260 blocks from the fire. Bring torches, food and a weapon.
+> The journal lies about 120 to 260 blocks from the fire. Bring torches, food and a weapon.
 
-Opening the chest finishes *Under the Spruce*. That opens most of the book.
+Opening the chest finishes *Under the Spruce*. That opens *First Fire*, *The Marked Road* and more chapters.
 
 ## The first day
 
-- Chapter *First Fire* asks for wood, stone, iron and a lit campfire.
+- The chapter *First Fire* asks for wood, stone, iron and a lit campfire.
 - Quests never take your items.
-- Make a bed and sleep early. You can sleep from tick 11,500.
+- Make a bed and sleep early. You can sleep from tick 11,500, earlier than in vanilla.
 - Save your home with `/sethome`.
 
 > If `L` opens a small wheel, pick the journal.

@@ -1,16 +1,17 @@
 package navrelis.wayfarerswelcome.early;
 
-import static org.lwjgl.glfw.GLFW.*;
-
 import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.ByteBuffer;
 import java.nio.IntBuffer;
+import java.nio.file.Path;
 import java.util.List;
 import java.util.Locale;
 import navrelis.wayfarerswelcome.boot.BootSession;
 import navrelis.wayfarerswelcome.boot.BootTiming;
+import navrelis.wayfarerswelcome.content.ConfigDir;
+import navrelis.wayfarerswelcome.render.RenderBackend;
 import navrelis.wayfarerswelcome.ui.LoadProgress;
 import navrelis.wayfarerswelcome.ui.WelcomeView;
 import net.fabricmc.loader.api.FabricLoader;
@@ -19,7 +20,6 @@ import org.lwjgl.glfw.GLFWImage;
 import org.lwjgl.glfw.GLFWKeyCallback;
 import org.lwjgl.glfw.GLFWMouseButtonCallback;
 import org.lwjgl.glfw.GLFWScrollCallback;
-import org.lwjgl.opengl.GL;
 import org.lwjgl.stb.STBImage;
 import org.lwjgl.system.Callback;
 import org.lwjgl.system.MemoryStack;
@@ -30,46 +30,89 @@ import org.slf4j.LoggerFactory;
 /**
  * Stage 1: a small Nytheria window that shows the guide while mods initialise, before Minecraft has a window.
  * <p>
+ * Two ways to open it. On 64-bit Windows it opens at language adapter time ({@link #startSoftware()}, called by
+ * {@link EarlyStart}), a few seconds after the loader starts. That is before Sodium's preLaunch, which must run before
+ * the first OpenGL context of the process (its AMD and NVIDIA driver workarounds), so this window has no OpenGL: it is
+ * drawn by {@link SoftBackend} and shown with {@link Gdi}. Elsewhere, when that is switched off, or when it failed before
+ * Minecraft's main, it opens at Minecraft's main with OpenGL ({@link #start()}), after every preLaunch entrypoint.
+ * <p>
  * Threading: one daemon thread owns everything here, from glfwInit to glfwTerminate: the window (so Windows pumps its
- * messages on this thread and never marks it "Not Responding" while the main thread loads mods), the GL context, the
- * GL backend and, while it runs, the shared {@link WelcomeView}. Minecraft 1.21.1 first touches GLFW in
+ * messages on this thread and never marks it "Not Responding" while the main thread loads mods), the GL context or GDI
+ * presenter, the backend and, while it runs, the shared {@link WelcomeView}. Minecraft 1.21.1 first touches GLFW in
  * {@code GLX._initGlfw}, right before it creates its own window; a mixin there calls {@link #handoff()}, which stops
  * this thread and joins it. The join gives the next user of the view a happens-before edge, and GLFW is fully
  * terminated again, so Minecraft initialises it from scratch on its own thread as in vanilla.
+ * <p>
+ * The software path may run before Mixin is set up, and a class loaded then is never transformed. So it names no class
+ * that a mod in the pack transforms: no {@code org.lwjgl.opengl} class and not LWJGL's {@code GLFW} class (see
+ * {@link Glfw}); {@link GlBackend} and {@link DriverWorkarounds} are only used on the OpenGL path.
  */
 public final class EarlyWindow {
     private static final Logger LOG = LoggerFactory.getLogger("wayfarerswelcome");
     private static final String TITLE = "Nytheria";
     /** Small sizes first: the brand icon has a hand-drawn 16 px N, and the OS picks the size that fits (taskbar, title bar). */
     private static final String[] ICONS = {"icon_16.png", "icon_32.png", "icon_48.png", "icon.png"};
-    private static final long FRAME_NANOS = 1_000_000_000L / 60;
+    private static final long FRAME_NANOS = 1_000_000_000L / 60, SOFTWARE_FRAME_NANOS = 1_000_000_000L / 30;
 
-    private static boolean enabled;
+    private static boolean enabled, mainReached;
     private static Thread thread;
     private static volatile boolean stop;
 
     private final int[] size;
+    private final boolean software;
     private long window;
     private WelcomeView view;
     private int fbWidth = 1, fbHeight = 1, winWidth = 1, winHeight = 1, scale = 1;
     private double cursorX, cursorY;
     private int heldButton = -1;
     private Throwable callbackFailure;
+    private long frames, drawNanos, presentNanos;
+    private boolean presentFailed;
 
-    private EarlyWindow(int[] size) {
+    private EarlyWindow(int[] size, boolean software) {
         this.size = size;
+        this.software = software;
     }
 
-    /** preLaunch: decides whether the early window opens. */
+    /** preLaunch: decides whether the early window opens at Minecraft's main. */
     static synchronized void configure(boolean on) {
         enabled = on;
     }
 
+    /**
+     * Language adapter time, after {@link EarlyStart} made LWJGL and Gson visible: opens the window drawn in software,
+     * unless the early window or its software mode is switched off.
+     */
+    static synchronized void startSoftware() {
+        Path json = ConfigDir.get().resolve("welcome.json");
+        if (!EarlyConfig.enabled(System.getProperty("os.name"), System.getProperty("wayfarerswelcome.early"), json)) {
+            LOG.info("Early start: the early window is switched off");
+            return;
+        }
+        if (!EarlyConfig.softwareEnabled(System.getProperty("wayfarerswelcome.early.software"), json)) {
+            LOG.info("Early start: early_window_software is off, the window opens at Minecraft's main with OpenGL");
+            return;
+        }
+        if (thread != null) return;
+        BootTiming.markPreLaunch();
+        launch(true);
+        LOG.info("Early start: software early window thread started, {}", EarlyStart.sinceStart());
+    }
+
     /** Minecraft's main, after every preLaunch entrypoint (Sodium probes the graphics drivers in its preLaunch). */
     public static synchronized void start() {
-        if (!enabled || thread != null) return;
+        mainReached = true;
+        if (thread != null) {
+            LOG.info("Early window: already open since the language adapter, nothing to open at Minecraft's main");
+            return;
+        }
+        if (!enabled) return;
+        launch(false);
+    }
+
+    private static void launch(boolean software) {
         int[] size = EarlyConfig.windowSize(FabricLoader.getInstance().getLaunchArguments(true));
-        Thread t = new Thread(() -> new EarlyWindow(size).run(), "Wayfarers Welcome early window");
+        Thread t = new Thread(() -> new EarlyWindow(size, software).run(), "Wayfarers Welcome early window");
         t.setDaemon(true);
         thread = t;
         t.start();
@@ -101,21 +144,26 @@ public final class EarlyWindow {
     }
 
     private void run() {
-        boolean glfw = false, exit = false;
+        boolean glfw = false, exit = false, failed = false;
         GlBackend gl = null;
+        Gdi gdi = null;
         Callback[] callbacks = {};
         try {
-            DriverWorkarounds drivers = DriverWorkarounds.find();
+            DriverWorkarounds drivers = software ? null : DriverWorkarounds.find();
             if (!Glfw.init()) throw new IllegalStateException("glfwInit failed: " + lastError());
             glfw = true;
             Glfw.defaultWindowHints();
-            Glfw.windowHint(GLFW_VISIBLE, GLFW_FALSE);
-            Glfw.windowHint(GLFW_RESIZABLE, GLFW_TRUE);
-            Glfw.windowHint(GLFW_CLIENT_API, GLFW_OPENGL_API);
-            Glfw.windowHint(GLFW_CONTEXT_VERSION_MAJOR, 3);
-            Glfw.windowHint(GLFW_CONTEXT_VERSION_MINOR, 2);
-            Glfw.windowHint(GLFW_OPENGL_PROFILE, GLFW_OPENGL_CORE_PROFILE);
-            Glfw.windowHint(GLFW_OPENGL_FORWARD_COMPAT, GLFW_TRUE);
+            Glfw.windowHint(Glfw.VISIBLE, Glfw.FALSE);
+            Glfw.windowHint(Glfw.RESIZABLE, Glfw.TRUE);
+            if (software) {
+                Glfw.windowHint(Glfw.CLIENT_API, Glfw.NO_API); // no context, so no graphics driver is loaded yet
+            } else {
+                Glfw.windowHint(Glfw.CLIENT_API, Glfw.OPENGL_API);
+                Glfw.windowHint(Glfw.CONTEXT_VERSION_MAJOR, 3);
+                Glfw.windowHint(Glfw.CONTEXT_VERSION_MINOR, 2);
+                Glfw.windowHint(Glfw.OPENGL_PROFILE, Glfw.OPENGL_CORE_PROFILE);
+                Glfw.windowHint(Glfw.OPENGL_FORWARD_COMPAT, Glfw.TRUE);
+            }
             if (drivers != null) drivers.apply();
             try {
                 window = Glfw.createWindow(size[0], size[1], TITLE);
@@ -130,36 +178,62 @@ public final class EarlyWindow {
             }
             setIcon(window);
             callbacks = installCallbacks();
-            Glfw.makeContextCurrent(window);
-            GL.createCapabilities();
-            Glfw.swapInterval(1);
-            gl = new GlBackend();
             view = BootSession.view();
             view.setLinkOpener(EarlyWindow::openLink);
-            Glfw.showWindow(window);
-            LOG.info("Early window open ({}x{})", size[0], size[1]);
-            exit = loop(gl);
+            if (software) {
+                long hwnd = Glfw.win32Window(window);
+                if (hwnd == 0L) throw new IllegalStateException("glfwGetWin32Window failed: " + lastError());
+                gdi = new Gdi(hwnd);
+                LOG.info("Early window: window without OpenGL and GDI presenter ready, {}", EarlyStart.sinceStart());
+                exit = loop(null, new SoftBackend(), gdi);
+            } else {
+                Glfw.makeContextCurrent(window);
+                Glfw.swapInterval(1);
+                gl = new GlBackend();
+                exit = loop(gl, null, null);
+            }
         } catch (Throwable t) {
-            LOG.warn("Early window failed, Minecraft loads normally", t);
+            failed = true;
+            LOG.warn(software ? "Early window (software) failed" : "Early window failed, Minecraft loads normally", t);
         } finally {
-            close(gl, callbacks, glfw);
+            if (frames > 0) {
+                LOG.info("Early window: {} frames drawn in software, {} ms to draw and {} ms to show one on average",
+                        frames, drawNanos / frames / 1_000_000, presentNanos / frames / 1_000_000);
+            }
+            close(gl, gdi, callbacks, glfw);
         }
+        if (failed && software) fallBack();
         if (exit) {
             LOG.info("Early window closed by the player, exiting");
             System.exit(0);
         }
     }
 
-    /** Returns true if the player closed the window. */
-    private boolean loop(GlBackend gl) throws Throwable {
+    /** After the software window failed and was cleaned up: the OpenGL window takes over, unless the game window is next. */
+    private static synchronized void fallBack() {
+        if (thread != Thread.currentThread()) return; // handed over to the game window meanwhile
+        thread = null;
+        if (stop) return;
+        if (!mainReached) {
+            LOG.info("Early window: the OpenGL early window opens at Minecraft's main instead");
+        } else if (enabled) {
+            LOG.info("Early window: opening the OpenGL early window instead");
+            launch(false);
+        }
+    }
+
+    /** Returns true if the player closed the window. Exactly one of gl and soft is set; gdi goes with soft. */
+    private boolean loop(GlBackend gl, SoftBackend soft, Gdi gdi) throws Throwable {
+        long frameNanos = soft != null ? SOFTWARE_FRAME_NANOS : FRAME_NANOS;
         long last = System.nanoTime();
+        boolean shown = false;
         while (!stop) {
             Glfw.pollEvents();
             if (callbackFailure != null) throw callbackFailure;
             if (Glfw.windowShouldClose(window)) return true;
             int[] fb = Glfw.framebufferSize(window);
             int[] win = Glfw.windowSize(window);
-            if (fb[0] <= 0 || fb[1] <= 0 || Glfw.windowAttrib(window, GLFW_ICONIFIED) != 0) {
+            if (fb[0] <= 0 || fb[1] <= 0 || Glfw.windowAttrib(window, Glfw.ICONIFIED) != 0) {
                 Thread.sleep(50);
                 continue;
             }
@@ -171,12 +245,36 @@ public final class EarlyWindow {
             float delta = (now - last) / 1e9f;
             last = now;
             view.setProgress(new LoadProgress(LoadProgress.Stage.EARLY, BootTiming.estimateEarlyFraction(), "Starting mods..."));
-            gl.begin(fbWidth, fbHeight);
-            scale = gl.guiScale();
-            view.render(gl, (int) guiX(cursorX), (int) guiY(cursorY), delta);
-            gl.end();
-            Glfw.swapBuffers(window);
-            long spare = FRAME_NANOS - (System.nanoTime() - now);
+            RenderBackend b;
+            if (soft != null) {
+                soft.begin(fbWidth, fbHeight);
+                b = soft;
+            } else {
+                gl.begin(fbWidth, fbHeight);
+                b = gl;
+            }
+            scale = b.guiScale();
+            view.render(b, (int) guiX(cursorX), (int) guiY(cursorY), delta);
+            if (gl != null) gl.end();
+            if (!shown) {
+                Glfw.showWindow(window);
+                shown = true;
+                LOG.info("Early window open ({}x{}, {}), {}", size[0], size[1], soft != null ? "drawn in software" : "OpenGL",
+                        EarlyStart.sinceStart());
+            }
+            if (soft != null) {
+                long drawn = System.nanoTime();
+                if (!gdi.present(soft.pixels(), fbWidth, fbHeight) && !presentFailed) {
+                    presentFailed = true;
+                    LOG.warn("Early window: BitBlt failed at frame {}, trying again every frame", frames);
+                }
+                frames++;
+                drawNanos += drawn - now;
+                presentNanos += System.nanoTime() - drawn;
+            } else {
+                Glfw.swapBuffers(window);
+            }
+            long spare = frameNanos - (System.nanoTime() - now);
             if (spare > 1_000_000L) Thread.sleep(spare / 1_000_000L);
         }
         return false;
@@ -198,22 +296,22 @@ public final class EarlyWindow {
             if (heldButton >= 0) view.mouseDragged(guiX(x), guiY(y), heldButton, dx, dy);
         }));
         GLFWMouseButtonCallback button = GLFWMouseButtonCallback.create((w, b, action, mods) -> guarded(() -> {
-            if (action == GLFW_PRESS) {
+            if (action == Glfw.PRESS) {
                 heldButton = b;
                 view.mouseClicked(guiX(cursorX), guiY(cursorY), b);
-            } else if (action == GLFW_RELEASE) {
+            } else if (action == Glfw.RELEASE) {
                 if (heldButton == b) heldButton = -1;
                 view.mouseReleased(guiX(cursorX), guiY(cursorY), b);
             }
         }));
         GLFWScrollCallback scroll = GLFWScrollCallback.create((w, dx, dy) -> guarded(() -> view.mouseScrolled(guiX(cursorX), guiY(cursorY), dy)));
         GLFWKeyCallback key = GLFWKeyCallback.create((w, k, scancode, action, mods) -> guarded(() -> {
-            if (action != GLFW_RELEASE) view.keyPressed(k, mods);
+            if (action != Glfw.RELEASE) view.keyPressed(k, mods);
         }));
-        Glfw.setCallback(window, pos.address(), org.lwjgl.glfw.GLFW.Functions.SetCursorPosCallback);
-        Glfw.setCallback(window, button.address(), org.lwjgl.glfw.GLFW.Functions.SetMouseButtonCallback);
-        Glfw.setCallback(window, scroll.address(), org.lwjgl.glfw.GLFW.Functions.SetScrollCallback);
-        Glfw.setCallback(window, key.address(), org.lwjgl.glfw.GLFW.Functions.SetKeyCallback);
+        Glfw.setCallback(window, pos.address(), Glfw.SET_CURSOR_POS_CALLBACK);
+        Glfw.setCallback(window, button.address(), Glfw.SET_MOUSE_BUTTON_CALLBACK);
+        Glfw.setCallback(window, scroll.address(), Glfw.SET_SCROLL_CALLBACK);
+        Glfw.setCallback(window, key.address(), Glfw.SET_KEY_CALLBACK);
         return new Callback[] {pos, button, scroll, key};
     }
 
@@ -228,18 +326,24 @@ public final class EarlyWindow {
     }
 
     /** Releases everything in reverse order; each step runs even if an earlier one failed. */
-    private void close(GlBackend gl, Callback[] callbacks, boolean glfw) {
+    private void close(GlBackend gl, Gdi gdi, Callback[] callbacks, boolean glfw) {
         if (gl != null) {
             try {
                 gl.close();
-                GL.setCapabilities(null);
             } catch (Throwable t) {
                 LOG.warn("Early window: GL cleanup failed", t);
             }
         }
+        if (gdi != null) {
+            try {
+                gdi.close();
+            } catch (Throwable t) {
+                LOG.warn("Early window: GDI cleanup failed", t);
+            }
+        }
         try {
             if (window != 0L) {
-                Glfw.makeContextCurrent(0L);
+                if (!software) Glfw.makeContextCurrent(0L);
                 Glfw.destroyWindow(window);
                 window = 0L;
             }

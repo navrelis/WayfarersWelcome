@@ -25,8 +25,8 @@ The app ignores the pack's own memory file, so this step is yours. Do not give t
 
 ## Java arguments (optional)
 
-A tuned line of Java arguments cuts long pauses. Paste it into **Additional Arguments** in Profile Options. TickMender shows the line on the title screen with a Copy button, and the Installation page of the wiki has it too: {wiki}
+A tuned line of Java arguments can shorten long pauses. Paste it into **Additional Arguments** in Profile Options. TickMender shows the line on the title screen with a Copy button. The Installation page of the wiki has it too: {wiki}
 
 ## Why so much?
 
-The pack loads more than 400 mods and a large world generator. In play it uses 6 to 7 GB, and a resource reload late in a long session needs 9 to 10 GB.
+The pack loads more than 400 mods and a large world generator. In play it uses 6 to 7 GB. A resource reload late in a long session needs about 9 to 10 GB.
