@@ -139,7 +139,7 @@ class GuideSettingsTest {
         assertEquals(3, b.scale);
         assertTrue(v.frame.w() > oldWidth, "the book is laid out again in a larger GUI: " + v.frame.w() + " vs " + oldWidth);
         assertEquals(List.of(), b.problems);
-        assertEquals(1920 / 3, v.frame.w() + 2 * 6, 1, "fills the window width");
+        assertEquals(1920 / 3, v.frame.w() + 2 * v.frame.x(), 1, "centred in the window");
     }
 
     @Test

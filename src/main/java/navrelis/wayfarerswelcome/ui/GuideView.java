@@ -20,6 +20,9 @@ public final class GuideView implements WelcomeView {
     /** Window margin, book frame border, padding inside the page, the bottom strip's height, the speech bubble's tail. */
     private static final int MARGIN = 6, BORDER = 8, PAD = 4, STRIP_H = 56, TAIL = 5;
     private static final int BUBBLE_TEXT_X = 6; // text x inside the speech bubble
+    /** Characters per page line the book is made for, and the sentence (from the default pages) that measures the average character. */
+    private static final int MEASURE = 72;
+    private static final String MEASURE_SAMPLE = "The Wayfarer was an old traveller. She mapped this land with campfires along the road and wrote it all down in a journal.";
     private static final int TAB_H = 16, TAB_PITCH = TAB_H + 2, BUTTON_H = 16, CONTROLS_W = 142, LINE = PageLayout.LINE;
     private static final float TYPE_SPEED = 40; // characters per second
     private static final float ALMOST = 0.99f; // combined bar fraction from which the label says "Almost there..."
@@ -386,7 +389,7 @@ public final class GuideView implements WelcomeView {
 
     /**
      * Fit-to-window grid: wordmark centred under the top margin, the book frame below it filling the rest down to the
-     * bottom margin. Inside the page: tabs left, text and scrollbar right, a divider, then the bottom strip with the mascot,
+     * bottom margin and centred, at most as wide as {@link #frameWidth} (a comfortable line length). Inside the page: tabs left, text and scrollbar right, a divider, then the bottom strip with the mascot,
      * its speech bubble and the controls.
      */
     private void layout(RenderBackend b, int w, int h) {
@@ -407,8 +410,11 @@ public final class GuideView implements WelcomeView {
             wordmark = new Rect((w - ww) / 2, MARGIN, ww, LINE);
         }
 
+        Assets.Mascot m = assets.mascot;
+        int mw = m != null ? m.frameW() : 44, mh = m != null ? m.frameH() : 48;
         int fy = wordmark.bottom() + 2;
-        frame = new Rect(MARGIN, fy, w - 2 * MARGIN, h - MARGIN - fy);
+        int fw = Math.min(w - 2 * MARGIN, frameWidth(assets.body(s), mw));
+        frame = new Rect((w - fw) / 2, fy, fw, h - MARGIN - fy);
         inner = new Rect(frame.x + BORDER, frame.y + BORDER, frame.w - 2 * BORDER, frame.h - 2 * BORDER);
         int left = inner.x + PAD, right = inner.right() - PAD;
         int stripY = inner.bottom() - PAD - STRIP_H;
@@ -419,8 +425,6 @@ public final class GuideView implements WelcomeView {
         int tx = tabs.right() + 8;
         text = new Rect(tx, top + 1, track.x - 5 - tx, bottom - top - 1);
 
-        Assets.Mascot m = assets.mascot;
-        int mw = m != null ? m.frameW() : 44, mh = m != null ? m.frameH() : 48;
         mascot = new Rect(left, stripY + STRIP_H - mh, mw, mh);
         int ctrlX = right - CONTROLS_W;
         int bx = mascot.right() + TAIL + 2;
@@ -436,6 +440,18 @@ public final class GuideView implements WelcomeView {
         bubbleLayout = null;
         tabScroll = clamp(tabScroll, 0, maxTabScroll());
         revealTab();
+    }
+
+    /**
+     * The book width that gives the text column {@link #MEASURE} body characters per line (average character width of a
+     * sample sentence), but at least what the bottom strip needs: mascot, tail, a bubble of 120, gap and controls.
+     */
+    private static int frameWidth(Font body, int mascotW) {
+        int measure = (int) Math.ceil(MEASURE * body.width(MEASURE_SAMPLE) / MEASURE_SAMPLE.length());
+        int iw = 2 * PAD + mascotW + TAIL + 2 + 120 + 8 + CONTROLS_W; // inner width of the narrowest strip
+        // text column = inner - 2 PAD - tabs - 8 gap - 6 track - 5 gap; the tab width follows the inner width
+        while (iw - 2 * PAD - 19 - clamp(iw * 24 / 100, 76, 112) < measure) iw++;
+        return iw + 2 * BORDER;
     }
 
     private boolean tabsOverflow() {
