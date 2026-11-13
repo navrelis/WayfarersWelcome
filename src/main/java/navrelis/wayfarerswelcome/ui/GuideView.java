@@ -364,7 +364,7 @@ public final class GuideView implements WelcomeView {
             boolean hover = !selected && tabs.contains(mouseX, mouseY) && r.contains(mouseX, mouseY);
             Draw.sprite(b, selected ? "tab_selected" : hover ? "tab_hover" : "tab", r.x, r.y, selected ? r.w : r.w - 4, r.h);
             String name = fit(font, content.pages().get(i).tab(), r.w - 14);
-            font.draw(b, name, r.x + (selected ? 6 : 4), r.y + 1, selected ? Palette.BODY : Palette.CREAM, false, !selected);
+            font.draw(b, name, r.x + (selected ? 6 : 4), r.y, selected ? Palette.BODY : Palette.CREAM, false, !selected);
         }
         b.popScissor();
     }
