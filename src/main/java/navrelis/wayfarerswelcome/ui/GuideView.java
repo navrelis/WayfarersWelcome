@@ -109,6 +109,10 @@ public final class GuideView implements WelcomeView {
         return content.tips().isEmpty() ? null : content.tips().get(random.nextInt(content.tips().size()));
     }
 
+    int pageIndex() { // package-private for tests
+        return pageIndex;
+    }
+
     private Page page() {
         return content.pages().get(pageIndex);
     }
