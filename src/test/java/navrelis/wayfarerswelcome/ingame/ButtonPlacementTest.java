@@ -67,6 +67,31 @@ class ButtonPlacementTest {
         assertClear(r, widgets, 426, 240);
     }
 
+    private static final int[][] GUI_SIZES = {{320, 240}, {427, 241}, {480, 270}, {640, 360}, {683, 384}, {960, 540}, {1280, 720}};
+
+    /** The pack's FancyMenu pause_screen_layout: 204/98 wide buttons, config gear, Discord/Wiki/Bug icon row under them. */
+    private static List<Box> packPause(int w, int h) {
+        int l = (w - 204) / 2, y = (h - 196) / 2 + 56;
+        return List.of(b(l, y, 204, 20), b(l, y + 24, 98, 20), b(l + 106, y + 24, 98, 20), b(l, y + 48, 204, 20),
+                b(l, y + 72, 98, 20), b(l + 106, y + 72, 74, 20), b(l + 184, y + 72, 20, 20), b(l, y + 96, 204, 20),
+                b(l + 56, y + 120, 20, 20), b(l + 80, y + 120, 20, 20), b(l + 104, y + 120, 20, 20));
+    }
+
+    @Test
+    void packPauseHasTheGuideIconCentredWithTheOtherThreeAtEveryGuiSize() {
+        for (int[] s : GUI_SIZES) {
+            List<Box> widgets = packPause(s[0], s[1]);
+            Box bug = widgets.get(10);
+            Result r = ButtonPlacement.place(widgets, s[0], s[1]);
+            String at = s[0] + "x" + s[1];
+            assertTrue(r.icon(), at);
+            assertEquals(b(bug.right() + 4, bug.y(), 20, 20), r.box(), at);
+            double centre = (widgets.get(8).x() + r.box().right()) / 2.0;
+            assertTrue(Math.abs(centre - s[0] / 2.0) <= 1, at + " centre " + centre);
+            assertClear(r, widgets, s[0], s[1]);
+        }
+    }
+
     /** The pack's FancyMenu title_screen_layout (menu buttons, Discord/Wiki/Bug icon row, copyright) for a GUI size. */
     private static List<Box> packTitle(int w, int h) {
         int c = w / 2, m = Math.min(h / 2, h - 124);
@@ -77,8 +102,7 @@ class ButtonPlacementTest {
 
     @Test
     void packTitleHasTheGuideIconCentredWithTheOtherThreeAtEveryGuiSize() {
-        int[][] sizes = {{320, 240}, {427, 241}, {480, 270}, {640, 360}, {683, 384}, {960, 540}, {1280, 720}};
-        for (int[] s : sizes) {
+        for (int[] s : GUI_SIZES) {
             List<Box> widgets = packTitle(s[0], s[1]);
             Box bug = widgets.get(8);
             Result r = ButtonPlacement.place(widgets, s[0], s[1]);
