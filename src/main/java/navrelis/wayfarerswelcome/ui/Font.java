@@ -86,10 +86,15 @@ final class Font {
 
     /** Draws s with its line top at y; every glyph starts on a whole texel (a whole screen pixel for a body face). */
     void draw(RenderBackend b, String s, float x, float y, int argb) {
+        drawAt(b, s, x, y, argb, false);
+    }
+
+    /** fine: the origin snaps to a whole screen pixel instead (half a GUI pixel for the pixel font), for centred text. */
+    private void drawAt(RenderBackend b, String s, float x, float y, int argb, boolean fine) {
         RenderBackend.Texture tex = glyphs.isEmpty() ? null : Assets.texture(b, atlas);
         float tw = tex == null ? 1 : tex.width(), th = tex == null ? 1 : tex.height();
-        float k = texels;
-        float ox = Math.round(x * k), oy = Math.round(y * k), pen = 0;
+        float k = texels, snap = fine ? Math.max(k, b.guiScale()) : k;
+        float ox = Math.round(x * snap) * k / snap, oy = Math.round(y * snap) * k / snap, pen = 0;
         for (int i = 0; i < s.length(); i++) {
             char c = s.charAt(i);
             Glyph g = c == ' ' ? null : glyph(c);
@@ -105,7 +110,43 @@ final class Font {
 
     /** Text with an optional drop shadow. */
     void draw(RenderBackend b, String s, float x, float y, int argb, boolean shadow) {
-        if (shadow) draw(b, s, x + 1, y + 1, (argb & 0xFF000000) | ((argb & 0xFCFCFC) >> 2));
-        draw(b, s, x, y, argb);
+        drawAt(b, s, x, y, argb, shadow, false);
+    }
+
+    private void drawAt(RenderBackend b, String s, float x, float y, int argb, boolean shadow, boolean fine) {
+        if (shadow) drawAt(b, s, x + 1, y + 1, (argb & 0xFF000000) | ((argb & 0xFCFCFC) >> 2), fine);
+        drawAt(b, s, x, y, argb, fine);
+    }
+
+    /**
+     * The ink of s (only drawn pixels: no trailing advance, no shadow) relative to the pen start and the line top, GUI pixels:
+     * left, top, right, bottom. All zero for a text without ink.
+     */
+    float[] ink(String s) {
+        float l = Float.MAX_VALUE, t = Float.MAX_VALUE, r = -Float.MAX_VALUE, bt = -Float.MAX_VALUE, pen = 0;
+        for (int i = 0; i < s.length(); i++) {
+            char c = s.charAt(i);
+            Glyph g = c == ' ' ? null : glyph(c);
+            if (g != null && g.w > 0) {
+                l = Math.min(l, (Math.round(pen) + g.xoff) / (float) texels);
+                r = Math.max(r, (Math.round(pen) + g.xoff + g.w) / (float) texels);
+                t = Math.min(t, g.yoff / (float) texels);
+                bt = Math.max(bt, (g.yoff + g.h) / (float) texels);
+            }
+            pen += advanceTexels(c);
+        }
+        return r < l ? new float[4] : new float[] {l, t, r, bt};
+    }
+
+    /** Draws s with its ink centred in the box (the shadow, if any, hangs off the centred ink). */
+    void drawCentred(RenderBackend b, String s, float bx, float by, float bw, float bh, int argb, boolean shadow) {
+        float[] ink = ink(s);
+        drawAt(b, s, Draw.centre(b, bx, bw, ink[2] - ink[0]) - ink[0], Draw.centre(b, by, bh, ink[3] - ink[1]) - ink[1], argb, shadow, true);
+    }
+
+    /** Draws s with the left of its ink at x and the cap height of the font (the same for every text) centred in the band. */
+    void drawLeft(RenderBackend b, String s, float x, float by, float bh, int argb) {
+        float[] cap = ink("H");
+        drawAt(b, s, x - ink(s)[0], Draw.centre(b, by, bh, cap[3] - cap[1]) - cap[1], argb, false, true);
     }
 }

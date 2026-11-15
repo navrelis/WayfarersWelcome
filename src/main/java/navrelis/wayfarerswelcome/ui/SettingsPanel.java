@@ -234,7 +234,7 @@ final class SettingsPanel {
         button(b, l.mute, true);
         String icon = state.sfxMuted ? "speaker_off" : "speaker_on";
         RenderBackend.Texture t = Draw.texture(b, icon);
-        if (t != null) Draw.image(b, t, l.mute.x() + (l.mute.w() - t.width()) / 2, l.mute.y() + (l.mute.h() - t.height()) / 2, t.width(), t.height());
+        Draw.imageCentred(b, t, l.mute.x(), l.mute.y(), l.mute.w(), l.mute.h());
         slider(b, l.slider);
         String pct = percent() + "%";
         body.draw(b, pct, l.value.x() + l.value.w() - (int) Math.ceil(body.width(pct)), l.value.y(), state.sfxMuted ? DISABLED_TEXT : Palette.BODY, false);
@@ -250,7 +250,7 @@ final class SettingsPanel {
         body.draw(b, VOICE_LABEL, l.voiceLabel.x(), l.voiceLabel.y(), Palette.BODY, false);
         button(b, l.voice, true);
         RenderBackend.Texture box = Draw.texture(b, state.voiceLines ? "checkbox_checked" : "checkbox");
-        if (box != null) Draw.image(b, box, l.voice.x() + (l.voice.w() - box.width()) / 2, l.voice.y() + (l.voice.h() - box.height()) / 2, box.width(), box.height());
+        Draw.imageCentred(b, box, l.voice.x(), l.voice.y(), l.voice.w(), l.voice.h());
         body.draw(b, state.voiceLines ? "On" : "Off", l.voiceValue.x(), l.voiceValue.y(), Palette.BODY, false);
         b.popScissor();
     }
@@ -263,9 +263,8 @@ final class SettingsPanel {
     /** A 7 px minus or plus drawn from rectangles, centred on the button. */
     private static void sign(RenderBackend b, Box r, boolean plus, boolean enabled) {
         int c = enabled ? Palette.CREAM : Palette.CREAM_DISABLED;
-        int cx = r.x() + r.w() / 2, cy = r.y() + r.h() / 2;
-        b.fill(cx - 3, cy - 1, 7, 2, c);
-        if (plus) b.fill(cx - 1, cy - 3, 2, 7, c);
+        b.fill(Draw.centre(b, r.x(), r.w(), 7), Draw.centre(b, r.y(), r.h(), 2), 7, 2, c);
+        if (plus) b.fill(Draw.centre(b, r.x(), r.w(), 2), Draw.centre(b, r.y(), r.h(), 7), 2, 7, c);
     }
 
     private void slider(RenderBackend b, Box r) {

@@ -36,6 +36,18 @@ final class Draw {
         }
     }
 
+    /** Where a span of size inner starts to sit in the middle of [start, start + outer): a whole screen pixel (a half GUI pixel at most off). */
+    static float centre(RenderBackend b, float start, float outer, float inner) {
+        float scale = b.guiScale();
+        return Math.round((start + (outer - inner) / 2) * scale) / scale;
+    }
+
+    /** A whole texture centred in a box; false if missing. */
+    static boolean imageCentred(RenderBackend b, RenderBackend.Texture t, float x, float y, float w, float h) {
+        if (t == null) return false;
+        return image(b, t, centre(b, x, w, t.width()), centre(b, y, h, t.height()), t.width(), t.height());
+    }
+
     private static void fallback(RenderBackend b, String name, float x, float y, float w, float h) {
         int c = Palette.fallback(name);
         switch (name) {

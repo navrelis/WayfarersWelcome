@@ -23,7 +23,7 @@ public final class GuideView implements WelcomeView {
     /** Characters per page line the book is made for, and the sentence (from the default pages) that measures the average character. */
     private static final int MEASURE = 72;
     private static final String MEASURE_SAMPLE = "The Wayfarer was an old traveller. She mapped this land with campfires along the road and wrote it all down in a journal.";
-    private static final int TAB_H = 16, TAB_PITCH = TAB_H + 2, BUTTON_H = 16, CONTROLS_W = 142, LINE = PageLayout.LINE;
+    private static final int TAB_H = 16, TAB_PITCH = TAB_H + 2, BUTTON_H = 16, TAB_TEXT_X = 7, TAB_NOTCH = 6, CONTROLS_W = 142, LINE = PageLayout.LINE;
     private static final float TYPE_SPEED = 40; // characters per second
     private static final float ALMOST = 0.99f; // combined bar fraction from which the label says "Almost there..."
     private static final String WORDMARK = Assets.ROOT + "textures/wordmark.png";
@@ -576,10 +576,9 @@ public final class GuideView implements WelcomeView {
             // selected: light ribbon reaching into the page, ink text; hover: light ribbon, white; normal: dark ribbon, cream
             int rw = selected ? r.w : r.w - 4;
             Draw.sprite(b, selected ? "tab_selected" : hover ? "tab_hover" : "tab", r.x, r.y, rw, r.h);
-            // the label is centred in the ribbon body (between the left edge and the notch), the same for every state
-            int bodyW = r.w - 4 - 3 - 6;
-            String name = fit(font, content.pages().get(i).tab(), bodyW - 4);
-            font.draw(b, name, r.x + 3 + (bodyW - (int) font.width(name)) / 2, r.y + 2, selected ? Palette.INK : hover ? Palette.WHITE : Palette.CREAM, false);
+            // the label starts at one fixed inset (clear of the selected tab's gold bar) in every state and is centred vertically
+            String name = fit(font, content.pages().get(i).tab(), r.w - 4 - TAB_NOTCH - TAB_TEXT_X - 2);
+            font.drawLeft(b, name, r.x + TAB_TEXT_X, r.y + 1, r.h - 2, selected ? Palette.INK : hover ? Palette.WHITE : Palette.CREAM);
         }
         b.popScissor();
         if (tabsOverflow()) {
@@ -649,7 +648,7 @@ public final class GuideView implements WelcomeView {
         boolean gearHover = settingsOpen || gear.contains(mouseX, mouseY);
         Draw.sprite(b, gearHover ? "button_hover" : "button", gear.x, gear.y, gear.w, gear.h);
         RenderBackend.Texture gt = Draw.texture(b, "gear");
-        if (gt != null) Draw.image(b, gt, gear.x + (gear.w - gt.width()) / 2, gear.y + (gear.h - gt.height()) / 2, gt.width(), gt.height());
+        Draw.imageCentred(b, gt, gear.x, gear.y, gear.w, gear.h);
         button(b, font, prev, "<", true);
         button(b, font, next, ">", true);
         button(b, font, cont, mode == Mode.INGAME ? "Close" : "Continue", continueEnabled());
@@ -666,7 +665,7 @@ public final class GuideView implements WelcomeView {
     private void button(RenderBackend b, Font font, Rect r, String label, boolean enabled) {
         boolean hover = enabled && r.contains(mouseX, mouseY);
         Draw.sprite(b, !enabled ? "button_disabled" : hover ? "button_hover" : "button", r.x, r.y, r.w, r.h);
-        font.draw(b, label, r.x + (r.w - (int) font.width(label)) / 2, r.y + (r.h - LINE) / 2, enabled ? Palette.CREAM : Palette.CREAM_DISABLED, enabled);
+        font.drawCentred(b, label, r.x, r.y, r.w, r.h, enabled ? Palette.CREAM : Palette.CREAM_DISABLED, enabled);
     }
 
     /** Combined bar: stage 1 estimated, stage 2 real; -1 = indeterminate. */
