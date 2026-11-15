@@ -39,6 +39,19 @@ class PlayerStateTest {
     }
 
     @Test
+    void mascotSoundsDefaultOnAndRoundTrips() throws Exception {
+        assertTrue(new PlayerState().mascotSounds);
+        assertTrue(load("{\"voice_lines\": false}").mascotSounds, "old file without the key");
+        assertFalse(load("{\"mascot_sounds\": false}").mascotSounds);
+        PlayerState s = new PlayerState();
+        s.mascotSounds = false;
+        s.save(dir.resolve("p.json"));
+        PlayerState r = PlayerState.load(dir.resolve("p.json"));
+        assertFalse(r.mascotSounds);
+        assertTrue(r.voiceLines, "the two switches are independent");
+    }
+
+    @Test
     void settingsRoundTrip() throws Exception {
         Path f = dir.resolve("player_state.json");
         PlayerState s = new PlayerState();
