@@ -1,4 +1,5 @@
-"""Wayfarers Welcome sound effects: mascot voice blips, page turn, tab click, tip chime.
+"""Wayfarers Welcome sound effects: mascot voice blips, tab click, tip chime (the page turn is
+convert_sfx.py, from an ElevenLabs take).
 
     py -3.12 tools/sound/build_sfx.py              # write the WAV files
     py -3.12 tools/sound/build_sfx.py --preview    # also write tools/sound/preview/preview.wav
@@ -21,6 +22,7 @@ OUT = ROOT / "src/main/resources/wayfarerswelcome/sounds"
 PREVIEW = HERE / "preview/preview.wav"
 SR = 44100
 FADE = 0.005
+MIN_GAP = 0.110  # s between two voice blips, same as Sfx.VOICE_GAP_NANOS
 
 
 def peak_db(x):
@@ -50,33 +52,31 @@ def wav_bytes(x):
 
 
 # ----------------------------------------------------------------------------- voice blips
-# formants (Hz) per vowel, scaled up a little for a small, childlike voice
+# soft "mm/oo" murmur: low formants only, harmonics rolled off hard above about 2 kHz
 VOWELS = {
-    'a': ((800, 1250, 2600), (1.0, 0.55, 0.2)),
-    'e': ((520, 1900, 2700), (1.0, 0.5, 0.2)),
-    'i': ((320, 2250, 3000), (1.0, 0.4, 0.15)),
-    'o': ((520, 950, 2600), (1.0, 0.45, 0.15)),
-    'u': ((350, 800, 2500), (1.0, 0.3, 0.1)),
+    'u': ((300, 800, 2300), (1.0, 0.15, 0.03)),
+    'o': ((450, 850, 2400), (1.0, 0.30, 0.05)),
 }
 BANDWIDTH = (130, 180, 250)
+LOWPASS = 1800.0
+VOICE_PEAK = 0.20  # -14 dBFS
 # (vowel, f0 Hz, glide over the blip, duration s)
-VOICES = [('a', 400, +0.10, 0.056), ('e', 450, -0.08, 0.050), ('o', 370, +0.06, 0.064),
-          ('i', 490, -0.10, 0.048), ('u', 340, +0.12, 0.068)]
+VOICES = [('u', 220, +0.05, 0.056), ('o', 250, -0.04, 0.050), ('u', 270, +0.06, 0.060),
+          ('o', 240, +0.04, 0.046), ('u', 300, -0.05, 0.052)]
 
 
 def voice(vowel, f0, glide, dur):
-    """Additive 'vocal' blip: harmonics of a gliding f0 shaped by three formant resonances."""
+    """Additive murmur: harmonics of a slowly gliding f0 shaped by two low formants and a steep low-pass."""
     forms, gains = VOWELS[vowel]
     n = int(dur * SR)
-    top = 4200.0
-    kmax = int(top / (f0 * (1 + abs(glide)))) + 1
-    # harmonic weights follow the formant envelope at the harmonic's own frequency (f0 glide is small, so
-    # the weights are computed at the centre pitch) with a gentle 1/k tilt
+    kmax = int(2 * LOWPASS / f0)
+    # weights follow the formant envelope at the harmonic's own frequency (the glide is small, so the weights
+    # are computed at the centre pitch), a 1/k tilt and a 4th-order low-pass
     w = []
     for k in range(1, kmax + 1):
         f = k * f0
         a = sum(g / (1 + ((f - F) / b) ** 2) for F, g, b in zip(forms, gains, BANDWIDTH))
-        w.append(a / k ** 0.6)
+        w.append(a / k / (1 + (f / LOWPASS) ** 4))
     x, phase = [], 0.0
     for i in range(n):
         t = i / SR
@@ -84,32 +84,10 @@ def voice(vowel, f0, glide, dur):
         f = f0 * (1 + glide * (u - 0.3))
         phase += 2 * math.pi * f / SR
         s = sum(a * math.sin((k + 1) * phase) for k, a in enumerate(w))
-        env = min(1.0, t / 0.010) * math.exp(-2.0 * u)
-        x.append(s * env)
-    return finish(x, 0.40)
-
-
-# ----------------------------------------------------------------------------- page turn
-def page():
-    """Soft paper swish: noise through a band-pass whose centre sweeps up, with a gentle swell and a faint crinkle."""
-    rnd = random.Random(1201)
-    n = int(0.200 * SR)
-    low = band = 0.0
-    x = []
-    crinkle = 0.0
-    for i in range(n):
-        u = i / n
-        fc = 1500 + 2600 * u
-        f = 2 * math.sin(math.pi * fc / SR)
-        q = 0.9
-        v = rnd.uniform(-1, 1)
-        low += f * band
-        high = v - low - q * band
-        band += f * high
-        crinkle += 0.25 * (rnd.uniform(-1, 1) - crinkle)
-        swell = math.sin(math.pi * min(1.0, u * 1.15)) ** 1.5
-        x.append(band * swell * (0.75 + 0.25 * crinkle))
-    return finish(x, 0.35)
+        attack = math.sin(0.5 * math.pi * min(1.0, t / 0.010)) ** 2  # 10 ms raised-cosine attack
+        release = 1.0 if u < 0.35 else 0.5 + 0.5 * math.cos(math.pi * (u - 0.35) / 0.65)  # smooth tail to zero
+        x.append(s * attack * release)
+    return finish(x, VOICE_PEAK)
 
 
 # ----------------------------------------------------------------------------- tab click
@@ -142,7 +120,7 @@ def bell(freq, dur):
 
 
 def tip():
-    """Gentle two-note chime (G5 then D6), quiet."""
+    """Gentle two-note chime (G5 then D6), very quiet (-18 dBFS peak)."""
     n = int(0.250 * SR)
     x = [0.0] * n
     for start, freq, gain in ((0.0, 784.0, 1.0), (0.095, 1174.7, 0.8)):
@@ -150,13 +128,12 @@ def tip():
         o = int(start * SR)
         for i, v in enumerate(b):
             x[o + i] += v * gain
-    return finish(x, 0.25)
+    return finish(x, 0.125)
 
 
 # ----------------------------------------------------------------------------- build
 def build_sounds():
     out = {f"voice_{i}.wav": voice(*v) for i, v in enumerate(VOICES)}
-    out["page.wav"] = page()
     out["tab.wav"] = tab()
     out["tip.wav"] = tip()
     return out
@@ -181,20 +158,24 @@ def mix(dst, src, start):
         dst[start + i] += v
 
 
+def read_wav(path):
+    with wave.open(str(path), 'rb') as w:
+        return [v / 32768 for v, in struct.iter_unpack('<h', w.readframes(w.getnframes()))]
+
+
 def build_preview(snd):
-    """Each sound with gaps, then a 2 s typing run: voice blips cycling every 60 ms, pitch +-10 %."""
+    """Each sound with gaps (page.wav is read from convert_sfx.py's output), then a 2 s typing run: voice blips
+    every MIN_GAP (the gap Sfx.voice() enforces), pitch 0.95 to 1.05 as in Sfx.voice()."""
     gap = [0.0] * int(0.45 * SR)
     seq = []
+    snd = dict(snd, **{"page.wav": read_wav(OUT / "page.wav")})
     for name in ("voice_0.wav", "voice_1.wav", "voice_2.wav", "voice_3.wav", "voice_4.wav", "page.wav", "tab.wav", "tip.wav"):
         seq += snd[name] + gap
     rnd = random.Random(2024)
     run = []
-    for k in range(int(2.0 / 0.060)):
-        r = 1 + rnd.uniform(-0.10, 0.10)
-        mix(run, resample(snd[f"voice_{k % 5}.wav"], r), int(k * 0.060 * SR))
-    peak = max(abs(v) for v in run)
-    if peak > 0.5:
-        run = [v * 0.5 / peak for v in run]
+    for k in range(int(2.0 / MIN_GAP)):
+        r = 1 + rnd.uniform(-0.05, 0.05)
+        mix(run, resample(snd[f"voice_{k % 5}.wav"], r), int(k * MIN_GAP * SR))
     return seq + run + [0.0] * int(0.3 * SR)
 
 

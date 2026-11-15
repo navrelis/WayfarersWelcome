@@ -42,6 +42,25 @@ class SfxTest {
     }
 
     @Test
+    void voiceBlipsKeepAMinimumGap() {
+        long gap = Sfx.VOICE_GAP_NANOS;
+        assertTrue(Sfx.voiceDue(gap, 0), "exactly the gap");
+        assertFalse(Sfx.voiceDue(gap - 1, 0), "just under the gap");
+        assertFalse(Sfx.voiceDue(5, 5), "same instant");
+        assertTrue(Sfx.voiceDue(Long.MIN_VALUE + gap, Long.MIN_VALUE), "nanoTime may be negative");
+        assertTrue(Sfx.voiceDue(Long.MIN_VALUE + 5, Long.MAX_VALUE - gap + 5), "nanoTime wrapped around");
+        int played = 0;
+        long last = -gap;
+        for (long now = 0; now < 1_000_000_000L; now += 20_000_000L) { // a bubble asking every 20 ms for a second
+            if (Sfx.voiceDue(now, last)) {
+                last = now;
+                played++;
+            }
+        }
+        assertTrue(played <= 9, "at most nine blips a second, got " + played);
+    }
+
+    @Test
     void effectiveVolumeMultipliesAllThree() {
         assertEquals(1f, Sfx.effectiveVolume(1f, 1f, 1f, false));
         assertEquals(0.5f * 0.5f * 0.5f, Sfx.effectiveVolume(0.5f, 0.5f, 0.5f, false), 1e-6f);

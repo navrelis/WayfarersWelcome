@@ -36,6 +36,8 @@ public final class Sfx {
     private static final Logger LOG = LoggerFactory.getLogger("wayfarerswelcome");
     static final int RATE = 44100, MAX_VOICES = 8, BLOCK = 512, VOICE_VARIANTS = 5, LINE_FADE_FRAMES = RATE * 3 / 10;
     static final float VOICE_BOOST = 1.6f;
+    /** Least time between two speech blips: a fast bubble gives at most about nine a second. */
+    static final long VOICE_GAP_NANOS = 110_000_000L;
     private static final long IDLE_CLOSE_NANOS = 2_000_000_000L, MASTER_REREAD_NANOS = 2_000_000_000L;
     private static final String PATH = "/wayfarerswelcome/sounds/";
 
@@ -48,13 +50,17 @@ public final class Sfx {
     private static volatile boolean disabled;
     private static volatile float playerVolume = 1f;
     private static volatile boolean playerMuted;
+    private static volatile long lastVoice = System.nanoTime() - VOICE_GAP_NANOS;
 
     private Sfx() {}
 
-    /** One speech blip: a random one of five, pitch 0.9 to 1.1. */
+    /** One speech blip: a random one of five, pitch 0.95 to 1.05; skipped when the last one was under {@link #VOICE_GAP_NANOS} ago. */
     public static void voice() {
+        long now = System.nanoTime();
+        if (!voiceDue(now, lastVoice)) return;
+        lastVoice = now;
         ThreadLocalRandom r = ThreadLocalRandom.current();
-        play(new Request("voice_" + r.nextInt(VOICE_VARIANTS), 0.9f + r.nextFloat() * 0.2f, false));
+        play(new Request("voice_" + r.nextInt(VOICE_VARIANTS), 0.95f + r.nextFloat() * 0.1f, false));
     }
 
     public static void page() {
@@ -214,6 +220,11 @@ public final class Sfx {
     }
 
     // ---- pure parts (unit tests) ----
+
+    /** A blip may play when at least {@link #VOICE_GAP_NANOS} have passed since the last one (System.nanoTime values). */
+    static boolean voiceDue(long now, long last) {
+        return now - last >= VOICE_GAP_NANOS;
+    }
 
     /** Minecraft master x welcome.json x the player's volume, each clamped to 0..1; 0 when muted. */
     static float effectiveVolume(float master, float sfx, float player, boolean muted) {
