@@ -93,7 +93,3 @@ Ideas: the "Wayfarer's Guide" button on the title screen, the same button in the
 5. Gallery: add `01_boot.png`, `02_guide.png`, `03_settings.png` and any screenshots with the titles and descriptions above. Make one of them the featured image if you like.
 6. File: upload `build/libs/wayfarerswelcome-1.0.0.jar`, display name "Wayfarers Welcome 1.0.0", release type Release, Minecraft 1.21.1, Fabric, Java 21, the changelog above.
 7. Environment: Client. Submit for review.
-
-## Open point
-
-The description names the Nytheria modpack as plain text. No CurseForge URL for the pack is in `NytheriaBrand` or in the website content, so add the link in the editor by selecting the word "Nytheria" in the first paragraph.

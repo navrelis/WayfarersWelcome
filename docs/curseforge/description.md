@@ -1,6 +1,6 @@
 ![Wayfarers Welcome](desc/header_800.png)
 
-**Wayfarers Welcome** is the companion mod of the Nytheria modpack. While the game loads, it shows a welcome guide in the style of the Wayfarer's journal, with the Wayfarer as your small animated guide. You read about the pack, pick up tips and meet the Wayfarer while the game gets ready. Later you can open the same guide again from the pause menu, the title screen, a key or a command.
+**Wayfarers Welcome** is the companion mod of the [Nytheria modpack](https://www.curseforge.com/minecraft/modpacks/nytheria). While the game loads, it shows a welcome guide in the style of the Wayfarer's journal, with the Wayfarer as your small animated guide. You read about the pack, pick up tips and meet the Wayfarer while the game gets ready. Later you can open the same guide again from the pause menu, the title screen, a key or a command.
 
 ![](desc/divider_800x24.png)
 
@@ -18,7 +18,7 @@
 
 ![Installation](desc/section_installation.png)
 
-Wayfarers Welcome is made for the Nytheria modpack and comes with it, so there is nothing to set up. Just start the game.
+Wayfarers Welcome is made for the [Nytheria modpack](https://www.curseforge.com/minecraft/modpacks/nytheria) and comes with it, so there is nothing to set up. Just start the game.
 
 ### In game
 
