@@ -6,14 +6,14 @@ import navrelis.wayfarerswelcome.content.PlayerState;
 import navrelis.wayfarerswelcome.render.RenderBackend;
 
 /**
- * The guide's own settings, shown in the book's page area: the guide's sound volume (slider and mute) and the guide's GUI
- * size. It changes only the guide, never Minecraft's volume or GUI scale. Changes apply at once; the player state is saved
+ * The guide's own settings, shown in the book's page area: the guide's sound volume (slider and mute), the guide's GUI
+ * size, and the switches for the mascot's blips and the Wayfarer's voice lines. It changes only the guide, never Minecraft's volume or GUI scale. Changes apply at once; the player state is saved
  * when a slider drag ends or a button is clicked, not on every drag frame. Layout, input and drawing only: no Minecraft classes.
  */
 final class SettingsPanel {
     static final int ROW_H = 16, KNOB_W = 6, KNOB_H = 14, TRACK_H = 10, TRACK_INSET = 2 + KNOB_W / 2, WHEEL_STEP = 5;
-    private static final String VOICE_LABEL = "Wayfarer's voice";
-    private static final int ROW_GAP = 6, GAP = 5, MIN_SLIDER = 24, MAX_SLIDER = 120;
+    private static final String MASCOT_LABEL = "Mascot sounds", VOICE_LABEL = "Voice lines";
+    private static final int MAX_ROW_GAP = 6, MIN_ROW_GAP = 2, GAP = 5, MIN_SLIDER = 24, MAX_SLIDER = 120;
     private static final int MUTED_VEIL = 0x80E9DCC0; // parchment, over the slider while the guide is muted
     private static final int DISABLED_TEXT = 0xFF8A7A60;
 
@@ -26,7 +26,7 @@ final class SettingsPanel {
 
     /** Where everything sits for one page area and font. */
     record Layout(Box heading, Box divider, Box soundLabel, Box mute, Box slider, Box value, Box sizeLabel, Box minus, Box sizeValue, Box plus,
-            Box voiceLabel, Box voice, Box voiceValue) {}
+            Box mascotLabel, Box mascot, Box mascotValue, Box voiceLabel, Box voice, Box voiceValue) {}
 
     private final PlayerState state;
     private final Path stateFile;
@@ -102,13 +102,17 @@ final class SettingsPanel {
 
     /**
      * Rows of the panel inside the page area (ax, ay, aw): a heading with a divider, then one 16 px row per setting, label
-     * on the left and the controls in a column to the right of the widest label.
+     * on the left and the controls in a column to the right of the widest label. The gap between rows shrinks (6 to 2 px) when
+     * the area (height ah) is too short for four roomy rows, as at the largest scale of a small window.
      */
-    static Layout layout(Font font, int ax, int ay, int aw, int maxScale) {
+    static Layout layout(Font font, int ax, int ay, int aw, int ah, int maxScale) {
         Box heading = new Box(ax, ay, aw, PageLayout.LINE);
         Box divider = new Box(ax, ay + PageLayout.LINE + 2, aw, 5);
-        int row1 = divider.y() + divider.h() + 5, row2 = row1 + ROW_H + ROW_GAP, row3 = row2 + ROW_H + ROW_GAP;
-        int labelW = (int) Math.ceil(Math.max(font.width(VOICE_LABEL), Math.max(font.width("Guide sounds"), font.width("Guide size"))));
+        int row1 = divider.y() + divider.h() + 5;
+        int gap = Math.max(MIN_ROW_GAP, Math.min(MAX_ROW_GAP, (ay + ah - row1 - 4 * ROW_H) / 3));
+        int row2 = row1 + ROW_H + gap, row3 = row2 + ROW_H + gap, row4 = row3 + ROW_H + gap;
+        int labelW = (int) Math.ceil(Math.max(Math.max(font.width(VOICE_LABEL), font.width(MASCOT_LABEL)),
+                Math.max(font.width("Guide sounds"), font.width("Guide size"))));
         int cx = ax + labelW + 2 * GAP;
         int textY = (ROW_H - PageLayout.LINE) / 2;
 
@@ -123,12 +127,14 @@ final class SettingsPanel {
         Box minus = new Box(cx, row2, ROW_H, ROW_H);
         Box sizeValue = new Box(cx + ROW_H + GAP, row2, sizeW, ROW_H);
         Box plus = new Box(sizeValue.x() + sizeW + GAP, row2, ROW_H, ROW_H);
-        Box voice = new Box(cx, row3, ROW_H, ROW_H);
+        Box mascot = new Box(cx, row3, ROW_H, ROW_H);
+        Box voice = new Box(cx, row4, ROW_H, ROW_H);
         int onOffW = (int) Math.ceil(Math.max(font.width("On"), font.width("Off")));
         return new Layout(heading, divider,
                 new Box(ax, row1 + textY, labelW, PageLayout.LINE), mute, slider, value,
                 new Box(ax, row2 + textY, labelW, PageLayout.LINE), minus, sizeValue, plus,
-                new Box(ax, row3 + textY, labelW, PageLayout.LINE), voice, new Box(cx + ROW_H + GAP, row3 + textY, onOffW, PageLayout.LINE));
+                new Box(ax, row3 + textY, labelW, PageLayout.LINE), mascot, new Box(cx + ROW_H + GAP, row3 + textY, onOffW, PageLayout.LINE),
+                new Box(ax, row4 + textY, labelW, PageLayout.LINE), voice, new Box(cx + ROW_H + GAP, row4 + textY, onOffW, PageLayout.LINE));
     }
 
     // ---- input ----
@@ -146,6 +152,11 @@ final class SettingsPanel {
         if (l.slider.contains(x, y)) {
             dragging = true;
             setPercent(percentAt(x, l.slider.x(), l.slider.w()));
+            return true;
+        }
+        if (l.mascot.contains(x, y)) {
+            state.mascotSounds = !state.mascotSounds;
+            changed();
             return true;
         }
         if (l.voice.contains(x, y)) {
@@ -225,7 +236,7 @@ final class SettingsPanel {
             mouseX = mx;
             mouseY = my;
         }
-        Layout l = layout = layout(body, ax, ay, aw, this.maxScale);
+        Layout l = layout = layout(body, ax, ay, aw, ah, this.maxScale);
         b.pushScissor(ax - 2, ay, aw + 4, ah);
         heading.draw(b, "Settings", l.heading.x(), l.heading.y(), Palette.HEADING, false);
         Draw.sprite(b, "divider", l.divider.x(), l.divider.y(), l.divider.w(), l.divider.h());
@@ -247,12 +258,17 @@ final class SettingsPanel {
         button(b, l.plus, canGrow(state.guideScale));
         sign(b, l.plus, true, canGrow(state.guideScale));
 
-        body.draw(b, VOICE_LABEL, l.voiceLabel.x(), l.voiceLabel.y(), Palette.BODY, false);
-        button(b, l.voice, true);
-        RenderBackend.Texture box = Draw.texture(b, state.voiceLines ? "checkbox_checked" : "checkbox");
-        Draw.imageCentred(b, box, l.voice.x(), l.voice.y(), l.voice.w(), l.voice.h());
-        body.draw(b, state.voiceLines ? "On" : "Off", l.voiceValue.x(), l.voiceValue.y(), Palette.BODY, false);
+        checkboxRow(b, body, MASCOT_LABEL, l.mascotLabel, l.mascot, l.mascotValue, state.mascotSounds);
+        checkboxRow(b, body, VOICE_LABEL, l.voiceLabel, l.voice, l.voiceValue, state.voiceLines);
         b.popScissor();
+    }
+
+    /** A label, a checkbox button and its On/Off text. */
+    private void checkboxRow(RenderBackend b, Font body, String label, Box labelBox, Box box, Box valueBox, boolean on) {
+        body.draw(b, label, labelBox.x(), labelBox.y(), Palette.BODY, false);
+        button(b, box, true);
+        Draw.imageCentred(b, Draw.texture(b, on ? "checkbox_checked" : "checkbox"), box.x(), box.y(), box.w(), box.h());
+        body.draw(b, on ? "On" : "Off", valueBox.x(), valueBox.y(), Palette.BODY, false);
     }
 
     private void button(RenderBackend b, Box r, boolean enabled) {

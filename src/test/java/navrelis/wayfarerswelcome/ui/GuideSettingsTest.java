@@ -128,7 +128,7 @@ class GuideSettingsTest {
         int oldWidth = v.frame.w();
         clickGear(v);
         frame(v, 1920, 1080);
-        SettingsPanel.Layout l = SettingsPanel.layout(Assets.get().body(4), v.text.x(), v.text.y(), v.text.w(), 4);
+        SettingsPanel.Layout l = SettingsPanel.layout(Assets.get().body(4), v.text.x(), v.text.y(), v.text.w(), v.text.h(), 4);
         assertTrue(v.mouseClicked(l.minus().x() + 8, l.minus().y() + 8, 0));
         v.mouseReleased(0, 0, 0);
         assertEquals(3, GuiScale.pick(1920, 1080), "applied at once");
@@ -155,8 +155,8 @@ class GuideSettingsTest {
                 b = new ImageBackend(size[0], size[1], 6);
                 v.render(b, v.gear.x() + 8, v.gear.y() + 8, 0);
                 assertEquals(List.of(), b.problems, mode + " " + size[0] + "x" + size[1]);
-                SettingsPanel.Layout l = SettingsPanel.layout(Assets.get().body(b.scale), v.text.x(), v.text.y(), v.text.w(), GuiScale.maxFor(size[0], size[1]));
-                assertTrue(l.plus().y() + l.plus().h() <= v.text.bottom(), "the last row fits the page area at " + size[0] + "x" + size[1]);
+                SettingsPanel.Layout l = SettingsPanel.layout(Assets.get().body(b.scale), v.text.x(), v.text.y(), v.text.w(), v.text.h(), GuiScale.maxFor(size[0], size[1]));
+                assertTrue(l.voice().y() + l.voice().h() <= v.text.bottom(), "the last row fits the page area at " + size[0] + "x" + size[1]);
                 assertTrue(l.value().x() + l.value().w() <= v.text.right(), "nothing past the right edge");
                 ImageIO.write(b.image, "png", out.resolve(mode.name().toLowerCase() + "_" + size[0] + "x" + size[1] + ".png").toFile());
             }

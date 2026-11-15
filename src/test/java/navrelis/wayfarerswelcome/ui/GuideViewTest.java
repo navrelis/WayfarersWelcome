@@ -228,4 +228,19 @@ class GuideViewTest {
         java.util.Set<String> happy = frames(v, b, 0.6f);
         assertTrue(happy.containsAll(List.of("happy_0", "happy_2", "happy_4")), "happy " + happy);
     }
+
+    @Test
+    void blipsComeEveryThirdCharacterAndOnlyWhileOn() {
+        int[] played = {0};
+        assertEquals(0, GuideView.blips(0, 2, true, () -> played[0]++));
+        assertEquals(0, played[0]);
+        assertEquals(9, GuideView.blips(0, 10, true, () -> played[0]++));
+        assertEquals(3, played[0], "one blip per 3 characters");
+        assertEquals(9, GuideView.blips(9, 11, true, () -> played[0]++), "nothing new yet");
+        assertEquals(3, played[0]);
+        assertEquals(18, GuideView.blips(9, 19, false, () -> played[0]++), "off: the count advances, nothing plays");
+        assertEquals(3, played[0]);
+        assertEquals(21, GuideView.blips(18, 21, true, () -> played[0]++), "back on mid-bubble: no burst, only the new blip");
+        assertEquals(4, played[0]);
+    }
 }

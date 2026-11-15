@@ -14,7 +14,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
 class SettingsPanelTest {
-    private static final int AX = 130, AY = 60, AW = 250, AH = 100;
+    private static final int AX = 130, AY = 60, AW = 250, AH = 120;
 
     @TempDir
     Path dir;
@@ -42,7 +42,7 @@ class SettingsPanelTest {
         ImageBackend b = new ImageBackend(1920, 1080, 6);
         b.raster = false;
         panel.draw(b, font, font, AX, AY, AW, AH, max, -1, -1);
-        return SettingsPanel.layout(font, AX, AY, AW, max);
+        return SettingsPanel.layout(font, AX, AY, AW, AH, max);
     }
 
     private static double cx(SettingsPanel.Box b) {
@@ -118,11 +118,12 @@ class SettingsPanelTest {
     @Test
     void controlsAreInsideTheAreaInOrderAndDoNotOverlap() {
         for (int max : new int[] {1, 2, 4, 6}) {
-            SettingsPanel.Layout l = SettingsPanel.layout(font, AX, AY, AW, max);
+            SettingsPanel.Layout l = SettingsPanel.layout(font, AX, AY, AW, AH, max);
             List<SettingsPanel.Box> row1 = List.of(l.soundLabel(), l.mute(), l.slider(), l.value());
             List<SettingsPanel.Box> row2 = List.of(l.sizeLabel(), l.minus(), l.sizeValue(), l.plus());
-            List<SettingsPanel.Box> row3 = List.of(l.voiceLabel(), l.voice(), l.voiceValue());
-            for (List<SettingsPanel.Box> row : List.of(row1, row2, row3)) {
+            List<SettingsPanel.Box> row3 = List.of(l.mascotLabel(), l.mascot(), l.mascotValue());
+            List<SettingsPanel.Box> row4 = List.of(l.voiceLabel(), l.voice(), l.voiceValue());
+            for (List<SettingsPanel.Box> row : List.of(row1, row2, row3, row4)) {
                 for (int i = 0; i < row.size(); i++) {
                     SettingsPanel.Box a = row.get(i);
                     assertTrue(a.x() >= AX && a.x() + a.w() <= AX + AW && a.y() >= AY && a.y() + a.h() <= AY + AH, "inside " + a + " max " + max);
@@ -131,7 +132,11 @@ class SettingsPanelTest {
             }
             assertTrue(l.divider().y() + l.divider().h() <= l.mute().y(), "heading above the first row");
             assertTrue(l.mute().y() + l.mute().h() <= l.minus().y(), "rows do not overlap");
+            assertTrue(l.minus().y() + l.minus().h() <= l.mascot().y(), "rows do not overlap");
+            assertTrue(l.mascot().y() + l.mascot().h() <= l.voice().y(), "rows do not overlap");
             assertEquals(l.mute().x(), l.minus().x(), "controls in one column");
+            assertEquals(l.mute().x(), l.mascot().x(), "controls in one column");
+            assertEquals(l.mute().x(), l.voice().x(), "controls in one column");
         }
     }
 
@@ -201,15 +206,29 @@ class SettingsPanelTest {
     }
 
     @Test
-    void voiceToggleFlipsAndSaves() {
+    void voiceToggleFlipsOnlyVoiceLinesAndSaves() {
         SettingsPanel.Layout l = drawn(4);
         assertTrue(state.voiceLines);
         assertTrue(panel.mouseClicked(cx(l.voice()), cy(l.voice())));
         assertFalse(state.voiceLines);
+        assertTrue(state.mascotSounds);
         assertFalse(PlayerState.load(file).voiceLines);
+        assertTrue(PlayerState.load(file).mascotSounds);
         assertTrue(panel.mouseClicked(cx(l.voice()), cy(l.voice())));
         assertTrue(PlayerState.load(file).voiceLines);
-        assertTrue(l.minus().y() + l.minus().h() <= l.voice().y(), "third row below the second");
+    }
+
+    @Test
+    void mascotToggleFlipsOnlyMascotSoundsAndSaves() {
+        SettingsPanel.Layout l = drawn(4);
+        assertTrue(state.mascotSounds);
+        assertTrue(panel.mouseClicked(cx(l.mascot()), cy(l.mascot())));
+        assertFalse(state.mascotSounds);
+        assertTrue(state.voiceLines);
+        assertFalse(PlayerState.load(file).mascotSounds);
+        assertTrue(PlayerState.load(file).voiceLines);
+        assertTrue(panel.mouseClicked(cx(l.mascot()), cy(l.mascot())));
+        assertTrue(PlayerState.load(file).mascotSounds);
     }
 
     @Test
@@ -247,7 +266,7 @@ class SettingsPanelTest {
                 b.fill(0, 0, gw, gh, Palette.NAVY);
                 Draw.sprite(b, "page", 20, 20, gw - 40, gh - 40);
                 int w = Math.min(260, gw - 60);
-                p.draw(b, font, Assets.get().body(b.scale), 30, 30, w, 90, GuiScale.maxFor(size[0], size[1]), gw / 2, 50);
+                p.draw(b, font, Assets.get().body(b.scale), 30, 30, w, 120, GuiScale.maxFor(size[0], size[1]), gw / 2, 50);
                 assertEquals(List.of(), b.problems, size[0] + "x" + size[1]);
                 ImageIO.write(b.image, "png", out.resolve("panel_" + size[0] + "x" + size[1] + (muted ? "_muted" : "") + ".png").toFile());
             }

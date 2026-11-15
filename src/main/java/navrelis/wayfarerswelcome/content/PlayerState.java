@@ -33,6 +33,9 @@ public final class PlayerState {
     /** The Wayfarer's spoken lines in the boot guide (settings panel); off = the bubble shows its normal text. */
     @SerializedName("voice_lines")
     public boolean voiceLines = true;
+    /** The mascot's blips while the speech bubble types (settings panel); off = the bubble still types, silently. */
+    @SerializedName("mascot_sounds")
+    public boolean mascotSounds = true;
 
     public static PlayerState load(Path file) {
         try {

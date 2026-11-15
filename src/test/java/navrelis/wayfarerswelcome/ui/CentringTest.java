@@ -220,7 +220,7 @@ class CentringTest {
                     Font body = Assets.get().body(scale);
                     panel.draw(b, Assets.get().font, body, 130, 40, 250, 120, 4, -1, -1);
                     assertEquals(List.of(), b.problems);
-                    SettingsPanel.Layout l = SettingsPanel.layout(body, 130, 40, 250, 4);
+                    SettingsPanel.Layout l = SettingsPanel.layout(body, 130, 40, 250, 120, 4);
                     String tag = (muted ? "speaker off" : "speaker on") + ", voice " + (voice ? "on" : "off");
                     check("settings " + tag + " icon", scale, margins(b.image, scale, l.mute().x(), l.mute().y(), l.mute().w(), l.mute().h(), textureColours(muted ? "speaker_off" : "speaker_on")));
                     check("settings " + tag + " checkbox", scale, margins(b.image, scale, l.voice().x(), l.voice().y(), l.voice().w(), l.voice().h(), textureColours(voice ? "checkbox_checked" : "checkbox")));

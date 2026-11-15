@@ -522,7 +522,7 @@ public final class GuideView implements WelcomeView {
         if (introOver) typed = Math.min(typed + dt * (line ? lineSpeed : TYPE_SPEED), Float.MAX_VALUE); // the bubble waits for the guide
         boolean typing = typed < bubbleLayout.chars();
         if (typing && !line) { // no blips under a voice line
-            for (int n = bubbleLayout.nonSpace((int) typed); voiced + 3 <= n; voiced += 3) Sfx.voice();
+            voiced = blips(voiced, bubbleLayout.nonSpace((int) typed), state.mascotSounds, Sfx::voice);
         }
         updateMascot(dt, typing);
 
@@ -699,6 +699,12 @@ public final class GuideView implements WelcomeView {
         anim = name;
         animTime = 0;
         oneShot = !m.anims().get(name).loop();
+    }
+
+    /** One blip per 3 typed characters; the count advances even when the blips are off, so switching them on mid-bubble does not burst. */
+    static int blips(int voiced, int nonSpace, boolean on, Runnable blip) {
+        for (; voiced + 3 <= nonSpace; voiced += 3) if (on) blip.run();
+        return voiced;
     }
 
     private void updateMascot(float dt, boolean typing) {
