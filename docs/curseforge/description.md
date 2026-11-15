@@ -36,7 +36,8 @@ Click the gear button next to the page arrows to open the settings. They change 
 
 - **Guide sounds.** A volume slider and a mute switch for the guide's own sounds.
 - **Guide size.** Make the guide smaller or larger, or leave it on Auto. The guide never grows past what fits your window.
-- **Wayfarer's voice.** Turn the two spoken lines on or off.
+- **Mascot sounds.** Turn the soft sounds while the speech bubble types on or off.
+- **Voice lines.** Turn the Wayfarer's two spoken lines on or off.
 
 ![](desc/divider_800x24.png)
 
@@ -57,7 +58,7 @@ Wayfarers Welcome is a client-side mod. You do not need it on a server, and it d
 No. It does not change how long Minecraft needs to load. It gives you something to read while you wait, so the wait feels shorter. The guide replaces the loading screen instead of adding to it, and the early window runs on its own thread.
 
 **Can I turn the voice off?**
-Yes. Click the gear button and switch "Wayfarer's voice" off. In the same panel you can mute all of the guide's sounds or lower their volume.
+Yes. Click the gear button and switch "Voice lines" off for the two spoken lines. "Mascot sounds" does the same for the soft sounds of the speech bubble. In the same panel you can mute all of the guide's sounds or lower their volume.
 
 **Can I open the guide again after the game has loaded?**
 Yes. Use the "Wayfarer's Guide" button in the pause menu or on the title screen, the "Open Wayfarer's Guide" key (unbound until you pick one), or the `/wayfarer` command.
