@@ -60,7 +60,7 @@ Wayfarers Welcome 1.0.0, the first release.
 - The Wayfarer, a small animated mascot with a speech bubble, a short launch intro and two spoken lines.
 - Pages to read while you wait: welcome, memory, FPS tips, first days, in-game tips, server and links. Later starts open on a random tip.
 - Open the guide again in game from a button on the title screen and pause menu, an unbound key, or the /wayfarer command.
-- Settings (gear button): guide sound volume and mute, guide size, Wayfarer's voice on or off.
+- Settings (gear button): guide sound volume and mute, guide size, mascot sounds on or off, voice lines on or off.
 - Menu music stays off while the guide is up. The guide's sounds follow Minecraft's master volume.
 ```
 
@@ -72,7 +72,7 @@ Upload the images from `docs/curseforge/gallery/` in this order. Each row is the
 |---|---|---|
 | `01_boot.png` | The guide while the game loads | The welcome guide with the Wayfarer and a loading bar takes the place of the boot loading screen. |
 | `02_guide.png` | Pages to read | Pick a page from the list while you wait: memory, FPS tips, first days and more. |
-| `03_settings.png` | Settings | The gear button opens guide volume, mute, guide size and the Wayfarer's voice. |
+| `03_settings.png` | Settings | The gear button opens guide volume, mute, guide size, mascot sounds and voice lines. |
 
 Owner screenshots, if you add them, use this pattern (replace the text in angle brackets, then delete what you do not use):
 
