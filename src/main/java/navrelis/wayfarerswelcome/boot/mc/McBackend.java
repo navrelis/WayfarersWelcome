@@ -13,7 +13,9 @@ import java.io.InputStream;
 import java.util.ArrayDeque;
 import java.util.Deque;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.Map;
+import navrelis.wayfarerswelcome.render.Downscale;
 import navrelis.wayfarerswelcome.render.RenderBackend;
 import navrelis.wayfarerswelcome.ui.GuiScale;
 import net.minecraft.client.Minecraft;
@@ -32,6 +34,16 @@ import org.slf4j.LoggerFactory;
 public final class McBackend implements RenderBackend {
     private static final Logger LOG = LoggerFactory.getLogger("wayfarerswelcome");
     private static final Map<String, Tex> TEXTURES = new HashMap<>();
+
+    /** Downscaled copies, least recently used first; the eldest is closed (GL texture freed) past 48. Closing is only safe once no batched quad uses it. */
+    private static final Map<String, Tex> SCALED = new LinkedHashMap<>(16, 0.75f, true) {
+        @Override
+        protected boolean removeEldestEntry(Map.Entry<String, Tex> eldest) {
+            if (size() <= 48) return false;
+            eldest.getValue().texture.close();
+            return true;
+        }
+    };
 
     private record Tex(int id, int width, int height, DynamicTexture texture) implements Texture {}
 
@@ -95,6 +107,38 @@ public final class McBackend implements RenderBackend {
             LOG.warn("Could not load {}: {}", path, e.toString());
         }
         TEXTURES.put(path, t);
+        return t;
+    }
+
+    @Override
+    public Texture texture(String path, int pixelW, int pixelH) {
+        if (!(texture(path) instanceof Tex full)) return null;
+        if (pixelW >= full.width && pixelH >= full.height) return full;
+        int tw = Math.max(1, Math.min(pixelW, full.width)), th = Math.max(1, Math.min(pixelH, full.height));
+        String key = path + "@" + tw + "x" + th;
+        Tex t = SCALED.get(key);
+        if (t != null) return t;
+        NativeImage source = full.texture.getPixels();
+        if (source == null) return full;
+        int[] argb = new int[full.width * full.height];
+        for (int y = 0; y < full.height; y++) {
+            for (int x = 0; x < full.width; x++) {
+                int abgr = source.getPixelRGBA(x, y);
+                argb[y * full.width + x] = abgr & 0xFF00FF00 | (abgr & 0xFF) << 16 | abgr >> 16 & 0xFF;
+            }
+        }
+        int[] small = Downscale.area(argb, full.width, full.height, tw, th);
+        NativeImage image = new NativeImage(tw, th, false);
+        for (int y = 0; y < th; y++) {
+            for (int x = 0; x < tw; x++) {
+                int p = small[y * tw + x];
+                image.setPixelRGBA(x, y, p & 0xFF00FF00 | (p & 0xFF) << 16 | p >> 16 & 0xFF);
+            }
+        }
+        DynamicTexture texture = new DynamicTexture(image);
+        t = new Tex(texture.getId(), tw, th, texture);
+        if (SCALED.size() >= 48) flush(); // quads already batched may still use the one about to be closed
+        SCALED.put(key, t);
         return t;
     }
 

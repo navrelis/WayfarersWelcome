@@ -129,6 +129,13 @@ final class Assets {
         return t;
     }
 
+    /** The texture drawn at pixelW x pixelH screen pixels: downscaled when that is smaller than the image, else the full one. */
+    static RenderBackend.Texture texture(RenderBackend b, String path, int pixelW, int pixelH) {
+        RenderBackend.Texture t = b.texture(path, pixelW, pixelH);
+        if (t == null) warnOnce(path, "Missing texture " + path + ", using fallback drawing");
+        return t;
+    }
+
     static void warnOnce(String key, String message) {
         if (WARNED.add(key)) LOG.warn(message);
     }

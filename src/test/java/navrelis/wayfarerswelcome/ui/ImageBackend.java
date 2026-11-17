@@ -6,9 +6,11 @@ import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Deque;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import javax.imageio.ImageIO;
+import navrelis.wayfarerswelcome.render.Downscale;
 import navrelis.wayfarerswelcome.render.RenderBackend;
 
 /**
@@ -33,6 +35,12 @@ final class ImageBackend implements RenderBackend {
     /** False: only check, do not draw (fast warm-up frames). */
     boolean raster = true;
     private final Map<String, Tex> textures = new HashMap<>();
+    private final Map<String, Tex> scaled = new LinkedHashMap<>(16, 0.75f, true) {
+        @Override
+        protected boolean removeEldestEntry(Map.Entry<String, Tex> eldest) {
+            return size() > 48;
+        }
+    };
     private final Deque<int[]> scissors = new ArrayDeque<>();
 
     ImageBackend(int framebufferWidth, int framebufferHeight, int margin) {
@@ -43,6 +51,11 @@ final class ImageBackend implements RenderBackend {
         this.margin = margin;
     }
 
+    /** Seeds a texture that is not on the classpath. */
+    void register(String path, BufferedImage img) {
+        textures.put(path, new Tex(path, img));
+    }
+
     @Override
     public Texture texture(String path) {
         return textures.computeIfAbsent(path, p -> {
@@ -51,6 +64,19 @@ final class ImageBackend implements RenderBackend {
             } catch (Exception e) {
                 return null;
             }
+        });
+    }
+
+    @Override
+    public Texture texture(String path, int pixelW, int pixelH) {
+        if (!(texture(path) instanceof Tex full)) return null;
+        if (pixelW >= full.width() && pixelH >= full.height()) return full;
+        int tw = Math.max(1, Math.min(pixelW, full.width())), th = Math.max(1, Math.min(pixelH, full.height()));
+        return scaled.computeIfAbsent(path + "@" + tw + "x" + th, k -> {
+            int[] argb = Downscale.area(full.image.getRGB(0, 0, full.width(), full.height(), null, 0, full.width()), full.width(), full.height(), tw, th);
+            BufferedImage out = new BufferedImage(tw, th, BufferedImage.TYPE_INT_ARGB);
+            out.setRGB(0, 0, tw, th, argb, 0, tw);
+            return new Tex(path, out);
         });
     }
 
