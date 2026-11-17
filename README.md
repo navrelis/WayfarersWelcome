@@ -13,7 +13,7 @@ A client-only Fabric mod for the Nytheria modpack (Minecraft 1.21.1, Fabric Load
 
    In the in-game guide the **Close** button or Esc closes it. Left and right arrows turn the page, up, down, Page Up, Page Down, Home and End scroll.
 
-4. **Wiki.** A Wiki tab after the pages holds the Nytheria website pages and all 427 mod pages, bundled in the jar (`wayfarerswelcome/wiki/`), with search, links followed inside the guide (other sites open the browser) and back/forward on the < and > buttons or Alt+Left/Right. The Wayfarer reads the page summary.
+4. **Wiki.** A Wiki tab after the pages opens a full-window view that looks like the Nytheria website: a header with section menus, search (with a results dropdown, Ctrl+K) and back/forward arrows, hero banners, an "On this page" list, and mod pages with a details card. It holds the website pages and all 427 mod pages, bundled in the jar (`wayfarerswelcome/wiki/`). Links between pages are followed inside the wiki (other sites open the browser). Back and forward also work on Alt+Left/Right and the mouse side buttons. **< Guide** returns to the book. The Wayfarer sits at the bottom right and says the page summary in a bubble; it hides by itself, on a click or key, or when you scroll, and a click on her shows it again.
 
 The first launch opens `first_launch_page`. Later launches open `returning_page`. In game the guide reopens on the page the player read last.
 

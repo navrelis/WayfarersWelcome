@@ -12,7 +12,7 @@
 - **The Wayfarer.** A small animated mascot waves, points, reads and talks in a speech bubble that types out its text. A short intro greets you at launch, and any click skips it.
 - **Spoken lines.** The Wayfarer says a greeting at the start and a short line when the game is ready.
 - **Pages to read.** A list of pages to pick from: a welcome, the pack, memory settings, tips for more FPS, a note from the author, your first days, in-game tips, the SMP server, hosting and links. On later starts the guide opens on a random tip.
-- **The wiki.** A Wiki tab in the guide holds the pages of the Nytheria website and all 427 mod pages, offline. Search them, follow links inside the guide and go back and forward with the arrow buttons. During the boot and in game.
+- **The wiki.** The Wiki tab opens a full-window view that looks like the Nytheria website, with section menus, hero banners and an "On this page" list. It holds all website pages and 427 mod pages, offline, during the boot and in game. Search from the header (Ctrl+K), follow links inside the wiki and go back and forward with the header arrows or Alt+Left and Alt+Right. "< Guide" returns to the book, and the Wayfarer says the summary of each page in a bubble.
 - **Quiet and polite.** Menu music stays off while the guide is up and returns shortly after you continue. The guide's sounds follow Minecraft's master volume.
 
 ![](desc/divider_800x24.png)

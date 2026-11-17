@@ -54,11 +54,12 @@ Left out on purpose: Adventure and RPG (it adds no gameplay), Performance (it do
 ```
 Wayfarers Welcome 1.1.0, the in-game wiki.
 
-- A Wiki tab in the guide, during the boot and in game. It holds the pages of the Nytheria website and all 427 mod pages, offline, inside the guide.
-- Search the whole wiki from the field above the page list.
-- Links between pages are followed inside the guide. Links to other sites open your browser.
-- Go back and forward with the < and > buttons or Alt+Left and Alt+Right.
-- The Wayfarer reads the summary of the page you open.
+- The Wiki tab opens a full-window view that looks like the Nytheria website, during the boot and in game. It has a header with section menus, hero banners and an "On this page" list. Offline, with all website pages and 427 mod pages.
+- Mod pages have a details card with type, version and authors.
+- Search from the header, with a results dropdown. Ctrl+K jumps to the search.
+- Links between pages are followed inside the wiki. Links to other sites open your browser.
+- Go back and forward with the header arrows, Alt+Left and Alt+Right, or the mouse side buttons. "< Guide" returns to the guide book.
+- The Wayfarer sits at the bottom right and says the summary of each page in a bubble. It hides by itself, on a click or key, or when you scroll. Click her to show it again.
 - Images in the wiki are scaled down smoothly instead of losing pixel rows.
 ```
 
