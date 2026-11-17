@@ -236,6 +236,8 @@ class WikiPanelTest {
         assertEquals("Short.", WikiPanel.bubbleText("Short.", 50));
         assertEquals("One two three. Four five.", WikiPanel.bubbleText("One two three. Four five. Six seven eight nine ten.", 30));
         assertEquals("Alpha beta...", WikiPanel.bubbleText("Alpha beta gamma delta epsilon", 17));
+        assertEquals("Who can edit or break a waystone...", WikiPanel.bubbleText("Who can edit or break a waystone, and where wild ones generate", 38), "no comma before the dots");
+        assertEquals("Alpha beta...", WikiPanel.bubbleText("Alpha beta; - : gamma delta", 19), "a run of separators goes");
         assertEquals("", WikiPanel.bubbleText(null, 10));
     }
 }

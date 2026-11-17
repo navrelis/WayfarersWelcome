@@ -249,7 +249,7 @@ final class WikiPanel {
         return m == null ? "" : m.summary();
     }
 
-    /** One or two sentences of a summary for the speech bubble: whole sentences up to about {@code max} characters, else cut at a word. */
+    /** One or two sentences of a summary for the speech bubble: whole sentences up to about {@code max} characters, else cut at a word (trailing punctuation dropped) and "...". */
     static String bubbleText(String summary, int max) {
         String s = summary == null ? "" : summary.strip();
         if (s.length() <= max) return s;
@@ -259,7 +259,10 @@ final class WikiPanel {
         }
         if (end > 0) return s.substring(0, end);
         int cut = s.lastIndexOf(' ', max - 3);
-        return s.substring(0, cut > 0 ? cut : max - 3) + "...";
+        String head = s.substring(0, cut > 0 ? cut : max - 3);
+        int end2 = head.length();
+        while (end2 > 0 && ",;:- ".indexOf(head.charAt(end2 - 1)) >= 0) end2--; // no ",..."
+        return head.substring(0, end2) + "...";
     }
 
     // ---- page ----
