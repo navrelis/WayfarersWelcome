@@ -100,7 +100,7 @@ image) also ends the paragraph before it.
 | Ordered list | `1. item` | the first number is the start; later numbers are counted, not read |
 | Task list | `- [ ] open`, `- [x] done` | |
 | Nested lists | indent by 2 spaces per level (`  - sub`) | up to 3 levels; deeper items are shown at level 3. A list item holds inline text only (continuation lines indented by 2 spaces per level join the item) |
-| Table | GFM: header row, separator row `|:---|:---:|---:|`, body rows | alignment left, centre, right; `\|` is a literal bar; a row with fewer cells is padded, extra cells are dropped |
+| Table | GFM: header row, separator row `|:---|:---:|---:|`, body rows | alignment left, centre, right; `\|` is a literal bar; a row with fewer cells is padded, extra cells are dropped. Cells wrap to fit the column; a table whose columns would get narrower than 22 GUI px is drawn stacked (each row as `Header: value` lines) |
 | Blockquote | `> text` on every line | holds paragraphs only |
 | Fenced code | three backticks, optional language, three backticks | shown verbatim, wrapped at the column edge; the language is ignored |
 | Rule | `---` alone (after the front matter) | |
