@@ -26,7 +26,6 @@ public final class GuideView implements WelcomeView {
     private static final String MEASURE_SAMPLE = "The Wayfarer was an old traveller. She mapped this land with campfires along the road and wrote it all down in a journal.";
     private static final int WIKI_NAV_MAX = 150;
     private static final int TAB_H = 16, TAB_PITCH = TAB_H + 2, BUTTON_H = 16, TAB_TEXT_X = 7, TAB_NOTCH = 6, CONTROLS_W = 142, LINE = PageLayout.LINE;
-    private static final int BUBBLE_SUMMARY = 150; // characters of a wiki page summary the speech bubble shows at most
     private static final float TYPE_SPEED = 40; // characters per second
     private static final float ALMOST = 0.99f; // combined bar fraction from which the label says "Almost there..."
     private static final String WORDMARK = Assets.ROOT + "textures/wordmark.png";
@@ -67,6 +66,8 @@ public final class GuideView implements WelcomeView {
     private int pageIndex;
     private List<Span> tip;
     private List<Span> bubbleSpans = List.of();
+    /** The wiki page text the bubble is showing (cut to fit the bubble each time it is laid out), or null for any other text. */
+    private String wikiSummary;
     private PageLayout pageLayout, bubbleLayout;
     /** The width and GUI scale each layout was made for (body font widths depend on the scale). */
     private int pageLayoutWidth, bubbleLayoutWidth, pageLayoutScale, bubbleLayoutScale;
@@ -168,6 +169,11 @@ public final class GuideView implements WelcomeView {
         return bubbleLayout != null && bubbleLayout.height + 8 > bubble.h;
     }
 
+    /** Characters in the speech bubble's laid-out text (0 before the first layout). */
+    int bubbleChars() { // package-private for tests
+        return bubbleLayout == null ? 0 : bubbleLayout.chars();
+    }
+
     int pageIndex() { // package-private for tests
         return pageIndex;
     }
@@ -192,6 +198,7 @@ public final class GuideView implements WelcomeView {
     }
 
     private void showPageBubble() {
+        wikiSummary = null;
         bubbleSpans = page().wayfarer();
         bubbleLayout = null;
         typed = 0;
@@ -218,6 +225,7 @@ public final class GuideView implements WelcomeView {
     }
 
     private void showLinePart() {
+        wikiSummary = null;
         bubbleSpans = List.of(Span.plain(voice.text()));
         bubbleLayout = null;
         typed = 0;
@@ -526,7 +534,7 @@ public final class GuideView implements WelcomeView {
 
                 @Override
                 public void opened(String title, String summary, boolean byHistory) {
-                    wikiOpened(summary, byHistory);
+                    wikiOpened(title, summary, byHistory);
                 }
 
                 @Override
@@ -563,11 +571,12 @@ public final class GuideView implements WelcomeView {
     }
 
     /** A wiki page was opened: its summary in the bubble (unless the Wayfarer is speaking) and the sound. */
-    private void wikiOpened(String summary, boolean byHistory) {
+    private void wikiOpened(String title, String summary, boolean byHistory) {
         settingsOpen = false;
         wikiOpen = true;
         if (voice.active() == null) {
-            bubbleSpans = List.of(Span.plain(WikiPanel.bubbleText(summary, BUBBLE_SUMMARY)));
+            wikiSummary = summary == null || summary.isBlank() ? title : summary.strip();
+            bubbleSpans = List.of(Span.plain(wikiSummary)); // cut to fit when it is laid out
             bubbleLayout = null;
             typed = 0;
             voiced = 0;
@@ -647,6 +656,7 @@ public final class GuideView implements WelcomeView {
         if (!introOver && intro >= Intro.LENGTH) endIntro(now);
         int bubbleTextW = bubble.w - BUBBLE_TEXT_X - 5;
         if (bubbleLayout == null || bubbleLayoutWidth != bubbleTextW || bubbleLayoutScale != lastScale) {
+            if (wikiSummary != null) bubbleSpans = List.of(Span.plain(fitSummary(body, bubbleTextW)));
             bubbleLayout = PageLayout.text(body, bubbleSpans, bubbleTextW, Palette.BODY);
             bubbleLayoutWidth = bubbleTextW;
             bubbleLayoutScale = lastScale;
@@ -669,6 +679,19 @@ public final class GuideView implements WelcomeView {
             // the guide fades in under a fading copy of the background; the Wayfarer and her ribbon stay on top
             if (guideIn > 0 && guideIn < 1) drawBackground(b, w, h, Intro.alpha(1 - guideIn) << 24 | 0xFFFFFF);
             Intro.draw(b, intro, mascot, font);
+        }
+    }
+
+    /**
+     * The wiki summary shortened until it fits the bubble at this width and scale: whole sentences first, else a word and
+     * "..." ({@link WikiPanel#bubbleText}).
+     */
+    private String fitSummary(Font body, int width) {
+        int max = wikiSummary.length();
+        while (true) {
+            String text = WikiPanel.bubbleText(wikiSummary, max);
+            if (max <= 4 || Math.ceil(PageLayout.text(body, List.of(Span.plain(text)), width, Palette.BODY).height) + 8 <= STRIP_H) return text;
+            max = Math.min(max - 1, text.length() - 1);
         }
     }
 
