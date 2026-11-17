@@ -60,8 +60,16 @@ class GuideViewWikiTest {
         frames(2);
     }
 
+    private static double cy(GuideView.Rect r) {
+        return r.y() + r.h() / 2.0;
+    }
+
+    private void click(GuideView.Rect r) {
+        assertTrue(v.mouseClicked(cx(r), cy(r), 0));
+    }
+
     private void clickGuideButton() {
-        assertTrue(v.mouseClicked(cx(v.tabs), v.tabs.y() + WikiPanel.BUTTON_H / 2.0, 0));
+        click(v.wiki.header.guide);
         frames(2);
     }
 
@@ -95,32 +103,34 @@ class GuideViewWikiTest {
     }
 
     @Test
-    void previousAndNextAreBackAndForwardInWikiMode() {
+    void theHeaderArrowsAreBackAndForward() {
         open();
         v.openWiki(null);
         frames(2);
+        int page = v.pageIndex();
         assertFalse(v.wiki.canBack());
         assertFalse(v.wiki.canForward());
-        v.mouseClicked(cx(v.prev), v.prev.y() + 1, 0); // disabled: nothing happens
-        v.mouseClicked(cx(v.next), v.next.y() + 1, 0);
+        click(v.wiki.header.back); // nothing to go back to: nothing happens
+        click(v.wiki.header.forward);
         assertEquals(WikiPanel.HOME, v.wiki.slug());
-        assertEquals(0, v.pageIndex(), "the guide page did not turn either"); // the page it started on
+        assertEquals(page, v.pageIndex(), "the guide page did not turn either");
+        assertTrue(v.wikiOpen);
 
         assertTrue(v.openWiki(new WikiLinks.Target("waystones", "")));
         frames(2);
         assertEquals("waystones", v.wiki.slug());
         assertTrue(v.wiki.canBack());
         assertFalse(v.wiki.canForward());
-        v.mouseClicked(cx(v.prev), v.prev.y() + 1, 0);
+        click(v.wiki.header.back);
         assertEquals(WikiPanel.HOME, v.wiki.slug());
         assertTrue(v.wiki.canForward());
         assertFalse(v.wiki.canBack());
-        v.mouseClicked(cx(v.next), v.next.y() + 1, 0);
+        click(v.wiki.header.forward);
         assertEquals("waystones", v.wiki.slug());
 
         v.keyPressed(LEFT, ALT); // Alt+Left, like a browser
         assertEquals(WikiPanel.HOME, v.wiki.slug());
-        assertEquals(0, v.pageIndex());
+        assertEquals(page, v.pageIndex());
     }
 
     @Test
@@ -128,7 +138,7 @@ class GuideViewWikiTest {
         open();
         v.openWiki(null);
         frames(2);
-        v.mouseClicked(cx(v.tabs), v.tabs.y() + WikiPanel.BUTTON_H + WikiPanel.GAP + WikiPanel.BUTTON_H / 2.0, 0);
+        click(v.wiki.header.search);
         assertTrue(v.wiki.field.focused());
         for (char c : "way".toCharArray()) v.charTyped(c);
         assertEquals("way", v.wiki.field.text());
@@ -164,24 +174,74 @@ class GuideViewWikiTest {
     }
 
     @Test
-    void theWheelScrollsTheColumnOverTheColumnAndThePageOverThePage() {
+    void theWayfarerStandsBottomRightWithHerBubbleToHerLeft() {
+        open();
+        v.openWiki(new WikiLinks.Target("waystones", ""));
+        frames(2);
+        GuideView.Rect m = v.wikiMascot, bubble = v.bubble;
+        assertTrue(m.right() <= b.guiWidth() - WikiPanel.SCROLL_W && m.bottom() <= b.guiHeight(), "bottom right, clear of the scroll bar");
+        assertTrue(m.y() >= SiteHeader.H, "never over the header");
+        assertTrue(bubble.right() <= m.x(), "the bubble is to her left");
+        assertTrue(bubble.y() >= SiteHeader.H && bubble.bottom() <= b.guiHeight());
+        assertTrue(v.bubbleChars() > 0);
+        // the smallest window: still under the header
+        b = new ImageBackend(854, 480, 0);
+        frames(1);
+        assertTrue(v.wikiMascot.y() >= SiteHeader.H && v.bubble.y() >= SiteHeader.H);
+    }
+
+    @Test
+    void theBubbleHidesWhenThePageScrollsOrAfterAWhileAndHerClickBringsItBack() {
         open();
         assertTrue(v.openWiki(new WikiLinks.Target("dimension-overworld", "")));
-        frames(3);
-        assertNotNull(v.wiki);
-        double colX = cx(v.tabs), colY = v.tabs.y() + 80;
-        double pageX = v.text.right() - 20, pageY = v.text.y() + 40;
-
-        assertTrue(v.mouseScrolled(colX, colY, -2));
-        assertTrue(v.wiki.navScroll > 0, "the column scrolled");
-        assertEquals(0, v.wiki.scroll, "the page did not");
-
-        int column = v.wiki.navScroll;
-        assertTrue(v.mouseScrolled(pageX, pageY, -2));
-        assertEquals(column, v.wiki.navScroll, "the column did not");
-        assertTrue(v.wiki.scroll > 0, "the page scrolled");
+        frames(2);
+        assertFalse(v.bubbleHidden, "a newly opened page shows its summary even though the page settled its scroll");
+        assertTrue(v.mouseScrolled(b.guiWidth() / 2.0, b.guiHeight() / 2.0, -2));
+        assertTrue(v.wiki.scroll > 0, "the wheel scrolls the page");
         assertEquals(v.wiki.scroll, v.getScroll());
         assertEquals(0, v.scroll, "the guide's own page is untouched");
+        frames(1);
+        assertTrue(v.bubbleHidden, "scrolling hides the bubble");
+        click(v.wikiMascot);
+        frames(1);
+        assertFalse(v.bubbleHidden, "a click on her shows it again");
+        frames((int) ((GuideView.BUBBLE_HIDE + 8) / 0.1f)); // the bubble types for a few seconds, then 10 s
+        assertTrue(v.bubbleHidden, "it goes after a while");
+        v.openWiki(new WikiLinks.Target("waystones", ""));
+        frames(1);
+        assertFalse(v.bubbleHidden, "another page brings it back");
+    }
+
+    @Test
+    void atBootTheEmberButtonShowsTheLoadAndThenContinues() {
+        Path config = dir.resolve("config");
+        Defaults.copyIfMissing(config, Defaults.ROOT);
+        var state = new navrelis.wayfarerswelcome.content.PlayerState();
+        state.firstLaunchSeen = true;
+        state.voiceLines = false;
+        state.autoContinue = false;
+        state.save(config.resolve("player_state.json"));
+        content = Content.load(config);
+        v = new GuideView(GuideView.Mode.BOOT, content);
+        b = new ImageBackend(1280, 720, 0);
+        v.setProgress(new LoadProgress(LoadProgress.Stage.RESOURCES, 0.5f, ""));
+        frames(1);
+        assertTrue(v.openWiki(null));
+        frames(30);
+        SiteHeader.Action a = v.wikiAction();
+        assertFalse(a.enabled());
+        assertTrue(a.label().startsWith("Loading ") && a.label().endsWith("%"), a.label());
+        assertTrue(a.fraction() > 0 && a.fraction() < 1, "the progress line under the header");
+        click(v.wiki.header.close);
+        assertFalse(v.wantsToClose(), "nothing to continue to yet");
+        v.setProgress(new LoadProgress(LoadProgress.Stage.DONE, 1, ""));
+        frames(1);
+        assertEquals(new SiteHeader.Action("Continue", true, 1), v.wikiAction());
+        click(v.wiki.header.close);
+        assertTrue(v.wantsToClose());
+
+        v = new GuideView(GuideView.Mode.INGAME, content);
+        assertEquals(new SiteHeader.Action("Close", true, -1), v.wikiAction());
     }
 
     /** Every page and mod of the real bundle: the summary in the bubble fits it (whole sentences or a word and "...") and is not empty. */

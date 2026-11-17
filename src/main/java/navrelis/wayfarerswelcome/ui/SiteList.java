@@ -21,7 +21,7 @@ final class SiteList {
         }
     }
 
-    static final int PAD = 3, ROW = 13, GROUP = 12, RESULT = 22, RADIUS = 3;
+    static final int PAD = 3, ROW = 13, GROUP = 12, RESULT = 26, RADIUS = 3;
 
     final List<Row> rows;
     final GuideView.Rect box;
@@ -109,9 +109,9 @@ final class SiteList {
                     int ink = selected || r == hover ? t.heading() : t.text2();
                     float labelW = r.label().isEmpty() ? 0 : label.width(r.label()) + 6;
                     if (r.kind() == Kind.RESULT) {
-                        body.drawLeft(b, GuideView.fit(body, r.title(), iw - 8 - labelW), in + 4, y + 1, h / 2f, ink);
-                        if (r.sub() != null) body.drawLeft(b, GuideView.fit(body, r.sub(), iw - 8), in + 4, y + h / 2f - 1, h / 2f, t.muted());
-                        if (labelW > 0) label.drawLeft(b, r.label(), in + iw - 4 - label.width(r.label()), y + 1, h / 2f, t.muted());
+                        body.drawLeft(b, GuideView.fit(body, r.title(), iw - 8 - labelW), in + 4, y + 2, 11, ink);
+                        if (r.sub() != null) body.drawLeft(b, GuideView.fit(body, r.sub(), iw - 8), in + 4, y + 13, 11, t.muted());
+                        if (labelW > 0) label.drawLeft(b, r.label(), in + iw - 4 - label.width(r.label()), y + 2, 11, t.muted());
                     } else {
                         body.drawLeft(b, GuideView.fit(body, r.title(), iw - 8), in + 4, y, h, ink);
                     }

@@ -19,6 +19,8 @@ import navrelis.wayfarerswelcome.render.RenderBackend;
 final class SitePage {
     static final int GUTTER = 8, GAP = 14, RAIL_W = 100, MIN_ARTICLE = 200, BAR_H = 20, HERO_PAD = 14, ICON_BOX = 38;
     static final float HERO_ASPECT_MIN = 100, HERO_MAX = 180;
+    /** How far under the top of the view a heading counts as reached (anchors scroll it to 6). */
+    static final int ACTIVE_TOP = 24;
 
     /** The fonts of one GUI scale. */
     record Fonts(Font body, Font title, Font nav, Font label) {
@@ -137,9 +139,20 @@ final class SitePage {
 
         if (mod != null) arrangeMod(f);
         else arrangeHero(f, viewHeight);
-        layout.layout(colW, guiScale);
+        relayout();
+    }
+
+    /** Lays the article out again (a spoiler opened or closed): the document height and the "On this page" entries follow. */
+    void relayout() {
+        layout.layout(colW, scale);
         docH = articleTop + (int) Math.ceil(layout.height()) + 64; // room under the text for the Wayfarer
-        arrangeRail(f);
+        arrangeRail(fonts);
+    }
+
+    /** The section bar's page menu (document coordinates), or null when the page has no section bar. */
+    GuideView.Rect sectionMenuRect() {
+        for (Hit h : hits) if (h.kind() == Kind.SECTION_MENU) return h.rect();
+        return null;
     }
 
     private void arrangeHero(Fonts f, int viewHeight) {
@@ -156,7 +169,8 @@ final class SitePage {
         if (!home) {
             crumbY = y;
             int x = colX;
-            List<String[]> crumbs = new ArrayList<>(List.of(new String[] {"Home", WikiPanel.HOME}));
+            List<String[]> crumbs = new ArrayList<>();
+            crumbs.add(new String[] {"Home", WikiPanel.HOME});
             if (section != null) crumbs.add(new String[] {section.name(), section.pages().get(0)});
             for (String[] c : crumbs) {
                 int cw = (int) Math.ceil(f.body().width(c[0]));
@@ -284,11 +298,16 @@ final class SitePage {
         return y < 0 ? -1 : Math.max(0, (int) y + articleTop - 6);
     }
 
-    /** The heading the reader is at: the last one above a third of the view, or null above the first. */
+    /**
+     * The heading the reader is at: the last one that has reached the top of the view (where a click in "On this page"
+     * puts it), or null above the first. At the end of the page, where the last headings cannot reach the top, the last
+     * one in the upper half.
+     */
     WikiLayout.Heading activeHeading(int scroll) {
+        float line = scroll > 0 && scroll >= maxScroll() ? viewH / 2f : ACTIVE_TOP;
         WikiLayout.Heading active = null;
         for (WikiLayout.Heading h : layout.headings()) {
-            if (articleTop + h.y() - scroll <= viewH / 3f) active = h;
+            if (articleTop + h.y() - scroll <= line) active = h;
         }
         return active;
     }
