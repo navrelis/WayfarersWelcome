@@ -16,7 +16,7 @@ class WikiPanelTest {
     private static final WikiSearch SEARCH = WikiSearch.of(INDEX);
     private static final int BACKSPACE = 259, LEFT = 263, RIGHT = 262, ENTER = 257, ESCAPE = 256, DOWN = 264, END = 269, KEY_K = 75, CTRL = 2, ALT = 4;
 
-    private final List<String> events = new ArrayList<>();
+    private final List<String> events = new ArrayList<>(), slugs = new ArrayList<>();
     private SiteHeader.Action action = new SiteHeader.Action("Close", true, -1);
     private WikiPanel panel;
 
@@ -33,13 +33,14 @@ class WikiPanelTest {
     private WikiPanel.Listener listener() {
         return new WikiPanel.Listener() {
             @Override
-            public void toGuide() {
-                events.add("guide");
+            public void settings() {
+                events.add("settings");
             }
 
             @Override
-            public void opened(String title, String summary, boolean byHistory) {
+            public void opened(String slug, String title, String summary, boolean byHistory) {
                 events.add((byHistory ? "history:" : "open:") + title);
+                slugs.add(slug);
             }
 
             @Override
@@ -76,20 +77,25 @@ class WikiPanelTest {
         return r.y() + r.h() / 2.0;
     }
 
+    private void enter() {
+        panel.open("guide-basics", null); // the fixture has no home page: its first page
+    }
+
     @Test
-    void enterOpensTheFirstPageWhenThereIsNoHome() {
-        panel.enter();
+    void openingAPageTellsTheGuideItsSlug() {
+        enter();
         assertEquals("guide-basics", panel.slug());
         assertEquals(List.of("open:Guide Basics"), events);
-        events.clear();
-        panel.enter(); // coming back from the guide: the same page
-        assertEquals("guide-basics", panel.slug());
-        assertEquals(List.of("open:Guide Basics"), events);
+        assertEquals(List.of("guide-basics"), slugs);
+        panel.follow("wiki:callouts");
+        assertEquals(List.of("guide-basics", "callouts"), slugs);
+        assertTrue(panel.back());
+        assertEquals(List.of("guide-basics", "callouts", "guide-basics"), slugs, "history reports the slug too");
     }
 
     @Test
     void linksNavigateAndHistoryRestoresTheScroll() {
-        panel.enter();
+        enter();
         show();
         assertTrue(panel.maxScroll() > 50);
         panel.scroll = 50;
@@ -113,7 +119,7 @@ class WikiPanelTest {
 
     @Test
     void anAnchorScrollsToItsHeading() {
-        panel.enter();
+        enter();
         panel.follow("wiki:callouts#the-lore-box");
         show();
         assertEquals("callouts", panel.slug());
@@ -125,7 +131,7 @@ class WikiPanelTest {
 
     @Test
     void unknownPagesAreIgnoredAndAddressesGoToTheBrowser() {
-        panel.enter();
+        enter();
         events.clear();
         assertFalse(panel.open("no-such-page", null));
         panel.follow("wiki:no-such-page");
@@ -145,7 +151,7 @@ class WikiPanelTest {
 
     @Test
     void headerAndColumnsFitAWideAndASmallWindow() {
-        panel.enter();
+        enter();
         for (int[] s : new int[][] {{640, 360, 2}, {427, 240, 3}}) {
             show(s[0], s[1], s[2]);
             SiteHeader h = panel.header;
@@ -178,7 +184,7 @@ class WikiPanelTest {
 
     @Test
     void aSectionMenuOpensClosesAndOpensAPage() {
-        panel.enter();
+        enter();
         show();
         Rect guides = panel.header.menuRect(0);
         assertNotNull(guides);
@@ -208,7 +214,7 @@ class WikiPanelTest {
 
     @Test
     void theFoldedMenuListsEverySection() {
-        panel.enter();
+        enter();
         show(240, 200, 2);
         assertTrue(panel.header.level >= 1, "a narrow bar folds its menus");
         Rect menu = panel.header.menuRect(-1);
@@ -220,7 +226,7 @@ class WikiPanelTest {
 
     @Test
     void searchShowsResultsUnderThePillAndOpensThem() {
-        panel.enter();
+        enter();
         show();
         assertTrue(panel.keyPressed(KEY_K, CTRL), "Ctrl+K: the search");
         assertTrue(panel.field.focused());
@@ -240,7 +246,7 @@ class WikiPanelTest {
 
     @Test
     void searchPillClickFocusesAndTheModLabelShows() {
-        panel.enter();
+        enter();
         show();
         Rect pill = panel.header.search;
         panel.mouseClicked(cx(pill), cy(pill), 0);
@@ -258,7 +264,7 @@ class WikiPanelTest {
 
     @Test
     void enterInTheFieldOpensTheFirstResult() {
-        panel.enter();
+        enter();
         panel.field.setFocused(true);
         panel.paste("lore");
         assertTrue(panel.keyPressed(ENTER, 0));
@@ -269,7 +275,7 @@ class WikiPanelTest {
 
     @Test
     void aClickedResultClearsTheField() {
-        panel.enter();
+        enter();
         show();
         panel.field.setFocused(true);
         panel.paste("lore");
@@ -296,7 +302,7 @@ class WikiPanelTest {
 
     @Test
     void nothingFoundShowsAnInfoRow() {
-        panel.enter();
+        enter();
         show();
         panel.field.setFocused(true);
         panel.paste("zzzzqqq");
@@ -309,7 +315,7 @@ class WikiPanelTest {
 
     @Test
     void theOnThisPageEntryFollowsTheScroll() {
-        panel.enter();
+        enter();
         show();
         SitePage p = panel.page;
         List<WikiLayout.Heading> headings = p.layout.headings();
@@ -341,7 +347,7 @@ class WikiPanelTest {
 
     @Test
     void theSectionBarGoesToThePreviousAndNextPage() {
-        panel.enter();
+        enter();
         show();
         SitePage p = panel.page;
         assertNull(p.prev);
@@ -392,7 +398,7 @@ class WikiPanelTest {
 
     @Test
     void aNarrowBarOpensItsSearchAsAField() {
-        panel.enter();
+        enter();
         show(240, 200, 2);
         assertEquals(2, panel.header.level, "240 wide: the search is an icon");
         Rect icon = panel.header.search;
@@ -417,7 +423,7 @@ class WikiPanelTest {
 
     @Test
     void historyKeysAndMouseButtons() {
-        panel.enter();
+        enter();
         show();
         panel.follow("wiki:callouts");
         assertTrue(panel.keyPressed(BACKSPACE, 0), "Backspace goes back when not typing");
@@ -440,7 +446,7 @@ class WikiPanelTest {
 
     @Test
     void scrollKeysWheelAndThumb() {
-        panel.enter();
+        enter();
         show();
         assertTrue(panel.maxScroll() > 0);
         panel.keyPressed(DOWN, 0);
@@ -460,7 +466,7 @@ class WikiPanelTest {
 
     @Test
     void theWheelScrollsAnOpenDropdownFirst() {
-        panel.enter();
+        enter();
         show(240, 90, 2);
         Rect menu = panel.header.menuRect(-1);
         panel.mouseClicked(cx(menu), cy(menu), 0);
@@ -473,14 +479,14 @@ class WikiPanelTest {
 
     @Test
     void theHeaderButtons() {
-        panel.enter();
+        enter();
         show();
         events.clear();
-        Rect guide = panel.header.guide;
-        panel.mouseClicked(cx(guide), cy(guide), 0);
+        Rect gear = panel.header.gear;
+        panel.mouseClicked(cx(gear), cy(gear), 0);
         Rect close = panel.header.close;
         panel.mouseClicked(cx(close), cy(close), 0);
-        assertEquals(List.of("guide", "close"), events);
+        assertEquals(List.of("settings", "close"), events);
         action = new SiteHeader.Action("Loading 40%", false, 0.4f);
         events.clear();
         panel.mouseClicked(cx(close), cy(close), 0);
@@ -489,6 +495,99 @@ class WikiPanelTest {
         Rect logo = panel.header.logo;
         panel.mouseClicked(cx(logo), cy(logo), 0);
         assertEquals("guide-basics", panel.slug(), "the logo: home (here the first page)");
+    }
+
+    @Test
+    void theBandShiftsThePageTopAndItsHitTests() {
+        enter();
+        show();
+        int h0 = panel.viewH(), track0 = panel.scrollTrack().y();
+        assertEquals(360 - SiteHeader.H, h0);
+        panel.setBand(20);
+        show();
+        assertEquals(h0 - 20, panel.viewH(), "the page is shorter by the band");
+        assertEquals(track0 + 20, panel.scrollTrack().y());
+        assertEquals(panel.viewH() - 2, panel.scrollTrack().h());
+        SitePage p = panel.page;
+        int top = SiteHeader.H + 20;
+        Rect next = null;
+        for (int x = 0; x < 640 && next == null; x++) {
+            SitePage.Hit h = p.hitAt(x, top + p.barY + SitePage.BAR_H / 2.0, top, 0);
+            if (h != null && h.kind() == SitePage.Kind.NEXT) next = h.rect();
+        }
+        assertNotNull(next);
+        assertTrue(panel.mouseClicked(cx(next), top + cy(next), 0), "the click under the band lands on the page");
+        assertEquals("lists-and-tables", panel.slug());
+        panel.setBand(0);
+        show();
+        assertEquals(track0, panel.scrollTrack().y());
+        assertEquals(h0, panel.viewH());
+    }
+
+    @Test
+    void clicksInTheBandAreNotTheWikis() {
+        enter();
+        panel.setBand(18);
+        show();
+        events.clear();
+        for (int y : new int[] {SiteHeader.H, SiteHeader.H + 9, SiteHeader.H + 17}) {
+            for (double x : new double[] {10, 320, 630}) assertFalse(panel.mouseClicked(x, y, 0), "in the band at " + x + "," + y);
+        }
+        assertEquals(List.of(), events);
+        assertEquals("guide-basics", panel.slug());
+        assertTrue(panel.mouseClicked(320, SiteHeader.H + 18, 0), "the first row under the band is the page's");
+        assertTrue(panel.mouseClicked(320, SiteHeader.H - 1, 0), "the header is the wiki's");
+        panel.field.setFocused(true);
+        panel.mouseClicked(320, SiteHeader.H + 5, 0);
+        assertTrue(panel.field.focused(), "a click in the band leaves the search alone");
+    }
+
+    @Test
+    void theGearIsKeptAtEveryHeaderLevel() {
+        enter();
+        boolean[] seen = new boolean[3];
+        for (int w = 640; w >= 240; w -= 8) {
+            show(w, 240, 2);
+            SiteHeader h = panel.header;
+            seen[h.level] = true;
+            Rect gear = h.gear, close = h.close;
+            String at = "width " + w + " level " + h.level;
+            assertEquals(SiteHeader.BUTTON_H, gear.w(), at);
+            assertEquals(SiteHeader.BUTTON_H, gear.h(), at);
+            assertEquals(close.x() - 4, gear.right(), at + ": left of the ember button");
+            assertTrue(gear.x() >= h.search.right(), at + ": right of the search");
+            assertTrue(h.hits.stream().anyMatch(x -> x.part() == SiteHeader.Part.SETTINGS && x.rect() == gear), at);
+            events.clear();
+            panel.mouseClicked(cx(gear), cy(gear), 0);
+            assertEquals(List.of("settings"), events, at);
+        }
+        assertTrue(seen[0] && seen[1] && seen[2], "the widths covered all three levels");
+        show(240, 240, 2);
+        panel.field.setFocused(true);
+        show(240, 240, 2);
+        assertTrue(panel.header.searchWide, "the focused field widens");
+        assertEquals(SiteHeader.BUTTON_H, panel.header.gear.w(), "the gear stays");
+        events.clear();
+        panel.mouseClicked(cx(panel.header.gear), cy(panel.header.gear), 0);
+        assertEquals(List.of("settings"), events);
+    }
+
+    @Test
+    void theGearIconHasEightTeethARingAndAHole() {
+        float s = 4, body = 3.3f * s, tip = 4.6f * s, hole = 1.6f * s, tooth = 0.95f * s;
+        assertFalse(SiteHeader.gearPixel(0.5f, 0.5f, body, tip, hole, tooth), "the hole");
+        assertTrue(SiteHeader.gearPixel(2.5f * s, 0.5f, body, tip, hole, tooth), "the ring");
+        int teeth = 0;
+        boolean was = false;
+        float r = (body + tip) / 2;
+        for (int i = 0; i < 360 * 4; i++) {
+            double a = Math.toRadians(22.5 + i / 4.0); // starts in a gap
+            boolean on = SiteHeader.gearPixel((float) (r * Math.cos(a)), (float) (r * Math.sin(a)), body, tip, hole, tooth);
+            if (on && !was) teeth++;
+            was = on;
+        }
+        assertEquals(8, teeth);
+        assertFalse(SiteHeader.gearPixel(tip + 1, 0, body, tip, hole, tooth), "nothing beyond the teeth");
     }
 
     @Test

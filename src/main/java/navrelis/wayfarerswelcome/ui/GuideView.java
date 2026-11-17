@@ -559,12 +559,12 @@ public final class GuideView implements WelcomeView {
         if (wiki == null) {
             wiki = new WikiPanel(wikiBundle.get(), null, new WikiPanel.Listener() {
                 @Override
-                public void toGuide() {
+                public void settings() {
                     closeWiki();
                 }
 
                 @Override
-                public void opened(String title, String summary, boolean byHistory) {
+                public void opened(String slug, String title, String summary, boolean byHistory) {
                     wikiOpened(title, summary, byHistory);
                 }
 
@@ -595,7 +595,10 @@ public final class GuideView implements WelcomeView {
         wikiOpen = true;
         settingsOpen = false;
         if (target == null) {
-            if (!was) w.enter();
+            if (!was) {
+                WikiIndex index = wikiBundle.get();
+                w.open(w.slug() != null ? w.slug() : index.page(WikiPanel.HOME) != null ? WikiPanel.HOME : index.pages().get(0).slug(), null);
+            }
             return true;
         }
         if (w.open(target.slug(), target.anchor())) return true;

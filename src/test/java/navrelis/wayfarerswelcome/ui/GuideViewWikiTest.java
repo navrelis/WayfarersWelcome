@@ -69,7 +69,7 @@ class GuideViewWikiTest {
     }
 
     private void clickGuideButton() {
-        click(v.wiki.header.guide);
+        click(v.wiki.header.gear);
         frames(2);
     }
 
