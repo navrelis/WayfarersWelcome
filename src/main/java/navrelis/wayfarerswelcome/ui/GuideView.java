@@ -11,6 +11,7 @@ import navrelis.wayfarerswelcome.content.Content;
 import navrelis.wayfarerswelcome.content.Page;
 import navrelis.wayfarerswelcome.content.PlayerState;
 import navrelis.wayfarerswelcome.content.Span;
+import navrelis.wayfarerswelcome.content.wiki.WikiIndex;
 import navrelis.wayfarerswelcome.render.RenderBackend;
 
 /** The Wayfarer's Journal guide, drawn only through RenderBackend. */
@@ -24,6 +25,7 @@ public final class GuideView implements WelcomeView {
     private static final int MEASURE = 72;
     private static final String MEASURE_SAMPLE = "The Wayfarer was an old traveller. She mapped this land with campfires along the road and wrote it all down in a journal.";
     private static final int TAB_H = 16, TAB_PITCH = TAB_H + 2, BUTTON_H = 16, TAB_TEXT_X = 7, TAB_NOTCH = 6, CONTROLS_W = 142, LINE = PageLayout.LINE;
+    private static final int BUBBLE_SUMMARY = 150; // characters of a wiki page summary the speech bubble shows at most
     private static final float TYPE_SPEED = 40; // characters per second
     private static final float ALMOST = 0.99f; // combined bar fraction from which the label says "Almost there..."
     private static final String WORDMARK = Assets.ROOT + "textures/wordmark.png";
@@ -79,6 +81,10 @@ public final class GuideView implements WelcomeView {
     /** False while this view still has the launch intro to play (boot guide only, see {@link #withIntro}). */
     private boolean introOver = true;
     private final SettingsPanel settings;
+    /** The wiki reader (made when the guide first opens it); it replaces the tab column and the page text while open. */
+    private WikiPanel wiki;
+    private boolean wikiOpen;
+    java.util.function.Supplier<WikiIndex> wikiBundle = WikiPanel::bundle; // package-private for tests
     /** The settings panel replaces the page text while open (gear button). */
     private boolean settingsOpen;
 
@@ -231,13 +237,19 @@ public final class GuideView implements WelcomeView {
             return true;
         }
         if (button != 0 || lastW < 0) return false;
-        for (int i = 0; i < content.pages().size(); i++) {
-            if (tabs.contains(x, y) && tabRect(i).contains(x, y)) {
-                if (i != pageIndex || settingsOpen) {
-                    openPage(i);
-                    Sfx.tab();
+        if (wikiOpen) {
+            if (wiki.mouseClicked(x, y, button)) return true;
+        } else {
+            for (int i = 0; i < tabCount(); i++) {
+                if (tabs.contains(x, y) && tabRect(i).contains(x, y)) {
+                    if (i == content.pages().size()) {
+                        openWiki(null);
+                    } else if (i != pageIndex || settingsOpen) {
+                        openPage(i);
+                        Sfx.tab();
+                    }
+                    return true;
                 }
-                return true;
             }
         }
         if (settingsOpen) {
@@ -249,11 +261,15 @@ public final class GuideView implements WelcomeView {
             dragTo(y);
             return true;
         }
-        if (text.contains(x, y) && pageLayout != null) {
+        if (wikiOpen && !settingsOpen && wiki.pageClicked(x, y)) return true;
+        if (!wikiOpen && text.contains(x, y) && pageLayout != null) {
             String link = pageLayout.linkAt((float) (x - text.x), (float) (y - text.y + scroll));
             if (link != null) {
                 pendingWikiTarget = WikiLinks.route(link).orElse(null);
-                if (link.startsWith("https://") || link.startsWith("http://")) linkOpener.accept(link); // until the wiki screen takes wiki links
+                boolean web = link.startsWith("https://") || link.startsWith("http://");
+                WikiLinks.Target t = pendingWikiTarget;
+                if (t != null && !t.samePage() && openWiki(t)) return true;
+                if (web) linkOpener.accept(link); // other addresses, and wiki addresses the bundle does not have
                 return true;
             }
         }
@@ -272,11 +288,13 @@ public final class GuideView implements WelcomeView {
             return true;
         }
         if (prev.contains(x, y)) {
-            turnPage(-1);
+            if (wikiOpen) wiki.back();
+            else turnPage(-1);
             return true;
         }
         if (next.contains(x, y)) {
-            turnPage(1);
+            if (wikiOpen) wiki.forward();
+            else turnPage(1);
             return true;
         }
         if (cont.contains(x, y) && continueEnabled()) {
@@ -311,19 +329,21 @@ public final class GuideView implements WelcomeView {
     private void dragTo(double y) {
         int thumb = thumbHeight();
         int range = track.h - thumb;
-        if (range > 0) scroll = clamp((int) Math.round((y - track.y - thumb / 2.0) / range * maxScroll()), 0, maxScroll());
+        if (range > 0) setScroll(clamp((int) Math.round((y - track.y - thumb / 2.0) / range * maxScroll()), 0, maxScroll()));
     }
 
     @Override
     public boolean mouseScrolled(double x, double y, double amount) {
         if (lastW < 0) return false;
         if (introRunning()) return true; // the guide is not shown yet
-        if (tabs.contains(x, y)) {
+        if (wikiOpen && wiki.mouseScrolled(x, y, amount)) {
+            // the wiki column scrolled
+        } else if (!wikiOpen && tabs.contains(x, y)) {
             tabScroll = clamp(tabScroll - (int) Math.round(amount * TAB_PITCH), 0, maxTabScroll());
         } else if (settingsOpen) {
             settings.mouseScrolled(x, y, amount); // the hidden page text does not scroll
         } else {
-            scroll = clamp(scroll - (int) Math.round(amount * LINE * 3), 0, maxScroll());
+            setScroll(clamp(getScroll() - (int) Math.round(amount * LINE * 3), 0, maxScroll()));
         }
         return true;
     }
@@ -336,15 +356,22 @@ public final class GuideView implements WelcomeView {
             Intro.skip();
             return true;
         }
+        if (wikiOpen && wiki.keyPressed(key, mods)) return true;
         switch (key) {
-            case 265 -> scroll = clamp(scroll - LINE, 0, maxScroll()); // up
-            case 264 -> scroll = clamp(scroll + LINE, 0, maxScroll()); // down
-            case 266 -> scroll = clamp(scroll - text.h + LINE, 0, maxScroll()); // page up
-            case 267 -> scroll = clamp(scroll + text.h - LINE, 0, maxScroll()); // page down
-            case 268 -> scroll = 0; // home
-            case 269 -> scroll = maxScroll(); // end
-            case 263 -> turnPage(-1); // left
-            case 262 -> turnPage(1); // right
+            case 265 -> setScroll(clamp(getScroll() - LINE, 0, maxScroll())); // up
+            case 264 -> setScroll(clamp(getScroll() + LINE, 0, maxScroll())); // down
+            case 266 -> setScroll(clamp(getScroll() - text.h + LINE, 0, maxScroll())); // page up
+            case 267 -> setScroll(clamp(getScroll() + text.h - LINE, 0, maxScroll())); // page down
+            case 268 -> setScroll(0); // home
+            case 269 -> setScroll(maxScroll()); // end
+            case 263 -> { // left
+                if (wikiOpen) return false;
+                turnPage(-1);
+            }
+            case 262 -> { // right
+                if (wikiOpen) return false;
+                turnPage(1);
+            }
             case 257, 335 -> { // enter
                 if (!continueEnabled()) return false;
                 requestClose();
@@ -366,7 +393,12 @@ public final class GuideView implements WelcomeView {
 
     @Override
     public boolean charTyped(int codepoint) {
-        return false; // no text field on screen yet
+        return wikiOpen && wiki.charTyped(codepoint);
+    }
+
+    @Override
+    public boolean paste(String text) {
+        return wikiOpen && wiki.paste(text);
     }
 
     @Override
@@ -446,6 +478,7 @@ public final class GuideView implements WelcomeView {
         gear = new Rect(prev.x - 18, cont.y, BUTTON_H, BUTTON_H);
         pageLayout = null;
         bubbleLayout = null;
+        wikiPanel().place(tabs, text);
         tabScroll = clamp(tabScroll, 0, maxTabScroll());
         revealTab();
     }
@@ -462,12 +495,89 @@ public final class GuideView implements WelcomeView {
         return iw + 2 * BORDER;
     }
 
+    /** The page tabs, and the Wiki tab after them when the jar has a wiki bundle. */
+    private int tabCount() {
+        return content.pages().size() + (wikiPanel().available() ? 1 : 0);
+    }
+
+    private WikiPanel wikiPanel() {
+        if (wiki == null) {
+            wiki = new WikiPanel(wikiBundle.get(), null, new WikiPanel.Listener() {
+                @Override
+                public void toGuide() {
+                    closeWiki();
+                }
+
+                @Override
+                public void opened(String title, String summary, boolean byHistory) {
+                    wikiOpened(summary, byHistory);
+                }
+
+                @Override
+                public void external(String url) {
+                    linkOpener.accept(url);
+                }
+            });
+        }
+        return wiki;
+    }
+
+    /** Opens the wiki reader at a page (null: where it was left, or its home); false when the bundle has no such page. */
+    boolean openWiki(WikiLinks.Target target) {
+        WikiPanel w = wikiPanel();
+        if (!w.available()) return false;
+        boolean was = wikiOpen;
+        wikiOpen = true;
+        settingsOpen = false;
+        if (target == null) {
+            if (!was) w.enter();
+            return true;
+        }
+        if (w.open(target.slug(), target.anchor())) return true;
+        wikiOpen = was;
+        return false;
+    }
+
+    private void closeWiki() {
+        wikiOpen = false;
+        wiki.field.setFocused(false);
+        if (voice.active() == null) showPageBubble();
+        Sfx.tab();
+    }
+
+    /** A wiki page was opened: its summary in the bubble (unless the Wayfarer is speaking) and the sound. */
+    private void wikiOpened(String summary, boolean byHistory) {
+        settingsOpen = false;
+        wikiOpen = true;
+        if (voice.active() == null) {
+            bubbleSpans = List.of(Span.plain(WikiPanel.bubbleText(summary, BUBBLE_SUMMARY)));
+            bubbleLayout = null;
+            typed = 0;
+            voiced = 0;
+        }
+        if (byHistory) Sfx.page();
+        else Sfx.tab();
+    }
+
+    int getScroll() {
+        return wikiOpen ? wiki.scroll : scroll;
+    }
+
+    private void setScroll(int v) {
+        if (wikiOpen) wiki.scroll = v;
+        else scroll = v;
+    }
+
+    private float contentHeight() {
+        return wikiOpen ? wiki.contentHeight() : pageLayout == null ? 0 : pageLayout.height;
+    }
+
     private boolean tabsOverflow() {
-        return content.pages().size() * TAB_PITCH - 2 > tabs.h;
+        return tabCount() * TAB_PITCH - 2 > tabs.h;
     }
 
     private int maxTabScroll() {
-        return Math.max(0, content.pages().size() * TAB_PITCH - 2 - tabs.h);
+        return Math.max(0, tabCount() * TAB_PITCH - 2 - tabs.h);
     }
 
     /** Scrolls the tab column so the selected tab is fully visible. */
@@ -486,11 +596,11 @@ public final class GuideView implements WelcomeView {
     }
 
     private int maxScroll() {
-        return pageLayout == null || text == null ? 0 : Math.max(0, (int) Math.ceil(pageLayout.height) - text.h);
+        return text == null ? 0 : Math.max(0, (int) Math.ceil(contentHeight()) - text.h);
     }
 
     private int thumbHeight() {
-        return pageLayout == null || pageLayout.height <= 0 ? track.h : Math.max(10, (int) (track.h * Math.min(1, text.h / pageLayout.height)));
+        return contentHeight() <= 0 ? track.h : Math.max(10, (int) (track.h * Math.min(1, text.h / contentHeight())));
     }
 
     // ---- drawing ----
@@ -513,6 +623,7 @@ public final class GuideView implements WelcomeView {
             pageLayoutScale = lastScale;
             scroll = clamp(scroll, 0, maxScroll());
         }
+        if (wikiOpen) wiki.prepare(lastScale);
         double now = clock.getAsDouble();
         float intro = introOver ? Intro.LENGTH : Intro.time(now);
         updateVoice(now);
@@ -575,8 +686,12 @@ public final class GuideView implements WelcomeView {
     }
 
     private void drawTabs(RenderBackend b, Font font) {
+        if (wikiOpen) {
+            wiki.drawNav(b, font, assets.body(lastScale), (int) mouseX, (int) mouseY, frameDt);
+            return;
+        }
         b.pushScissor(tabs.x, tabs.y, tabs.w, tabs.h);
-        for (int i = 0; i < content.pages().size(); i++) {
+        for (int i = 0; i < tabCount(); i++) {
             Rect r = tabRect(i);
             if (r.bottom() <= tabs.y || r.y >= tabs.bottom()) continue;
             boolean selected = i == pageIndex;
@@ -585,7 +700,7 @@ public final class GuideView implements WelcomeView {
             int rw = selected ? r.w : r.w - 4;
             Draw.sprite(b, selected ? "tab_selected" : hover ? "tab_hover" : "tab", r.x, r.y, rw, r.h);
             // the label starts at one fixed inset (clear of the selected tab's gold bar) in every state and is centred vertically
-            String name = fit(font, content.pages().get(i).tab(), r.w - 4 - TAB_NOTCH - TAB_TEXT_X - 2);
+            String name = fit(font, i < content.pages().size() ? content.pages().get(i).tab() : "Wiki", r.w - 4 - TAB_NOTCH - TAB_TEXT_X - 2);
             font.drawLeft(b, name, r.x + TAB_TEXT_X, r.y + 1, r.h - 2, selected ? Palette.INK : hover ? Palette.WHITE : Palette.CREAM);
         }
         b.popScissor();
@@ -602,14 +717,18 @@ public final class GuideView implements WelcomeView {
             settings.draw(b, font, body, text.x, text.y, text.w, text.h, GuiScale.lastMax(), (int) mouseX, (int) mouseY);
             return;
         }
-        String hovered = text.contains(mouseX, mouseY) ? pageLayout.linkAt((float) (mouseX - text.x), (float) (mouseY - text.y + scroll)) : null;
-        b.pushScissor(text.x - 2, text.y, text.w + 4, text.h);
-        pageLayout.draw(b, text.x, text.y - scroll, Integer.MAX_VALUE, hovered, text.y, text.bottom());
-        b.popScissor();
+        if (wikiOpen) {
+            wiki.drawPage(b, (int) mouseX, (int) mouseY);
+        } else {
+            String hovered = text.contains(mouseX, mouseY) ? pageLayout.linkAt((float) (mouseX - text.x), (float) (mouseY - text.y + scroll)) : null;
+            b.pushScissor(text.x - 2, text.y, text.w + 4, text.h);
+            pageLayout.draw(b, text.x, text.y - scroll, Integer.MAX_VALUE, hovered, text.y, text.bottom());
+            b.popScissor();
+        }
         if (maxScroll() > 0) {
             Draw.sprite(b, "scroll_track", track.x, track.y, track.w, track.h);
             int th = thumbHeight();
-            Draw.sprite(b, "scroll_thumb", track.x, track.y + (track.h - th) * scroll / maxScroll(), track.w, th);
+            Draw.sprite(b, "scroll_thumb", track.x, track.y + (track.h - th) * getScroll() / maxScroll(), track.w, th);
         }
     }
 
@@ -657,8 +776,8 @@ public final class GuideView implements WelcomeView {
         Draw.sprite(b, gearHover ? "button_hover" : "button", gear.x, gear.y, gear.w, gear.h);
         RenderBackend.Texture gt = Draw.texture(b, "gear");
         Draw.imageCentred(b, gt, gear.x, gear.y, gear.w, gear.h);
-        button(b, font, prev, "<", true);
-        button(b, font, next, ">", true);
+        button(b, font, prev, "<", !wikiOpen || wiki.canBack());
+        button(b, font, next, ">", !wikiOpen || wiki.canForward());
         button(b, font, cont, mode == Mode.INGAME ? "Close" : "Continue", continueEnabled());
     }
 
@@ -771,7 +890,7 @@ public final class GuideView implements WelcomeView {
 
     // ---- helpers ----
 
-    private static String fit(Font font, String s, float width) {
+    static String fit(Font font, String s, float width) {
         if (font.width(s) <= width) return s;
         while (!s.isEmpty() && font.width(s + "..") > width) s = s.substring(0, s.length() - 1);
         return s + "..";

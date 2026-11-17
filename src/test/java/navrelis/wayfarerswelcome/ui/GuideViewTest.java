@@ -131,7 +131,7 @@ class GuideViewTest {
         assertTrue(v.mouseScrolled(bx, by, -1));
         assertEquals(18, v.tabScroll, "one notch down = one tab");
         for (int i = 0; i < 20; i++) v.mouseScrolled(bx, by, -1);
-        assertEquals(Content.load(dir.resolve("config")).pages().size() * 18 - 2 - v.tabs.h(), v.tabScroll, "stops at the last tab");
+        assertEquals((Content.load(dir.resolve("config")).pages().size() + 1) * 18 - 2 - v.tabs.h(), v.tabScroll, "stops at the last tab (the Wiki tab comes after the pages)");
         assertEquals(0, v.scroll, "tab scrolling leaves the text alone");
     }
 
