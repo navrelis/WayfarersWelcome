@@ -200,14 +200,6 @@ final class TextField {
 
     // ---- drawing ----
 
-    /** Draws the field in the box (GUI pixels) and remembers the box for clicks. */
-    void render(RenderBackend b, Font font, int bx, int by, int bw, int bh, float dt) {
-        layout(bx, by, bw, bh, font::width);
-        Draw.sprite(b, "callout", x, y, w, h);
-        if (focused) Draw.outline(b, x, y, w, h, Palette.GOLD);
-        drawText(b, font, Palette.BODY, PLACEHOLDER, dt);
-    }
-
     /** Only the text, caret and placeholder in the box, in these colours (the box is drawn by the caller); remembers the box for clicks. */
     void renderText(RenderBackend b, Font font, int bx, int by, int bw, int bh, float dt, int ink, int placeholderInk) {
         layout(bx, by, bw, bh, font::width);

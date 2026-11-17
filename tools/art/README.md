@@ -5,13 +5,13 @@ py -3.12 tools/art/build_gui.py           # write all outputs
 py -3.12 tools/art/build_gui.py --check   # exit 1 if any output differs from a fresh build
 ```
 
-Python 3.12 (`py -3.12`) with numpy and OpenCV (OpenCV only reads source PNGs; PNGs are written by a small
+Python 3.12 (`py -3.12`) with numpy and OpenCV (PNGs are written by a small
 zlib writer, so two runs are byte-identical). No Pillow, no extra packages, no randomness.
 
 ## Outputs (under `src/main/resources/assets/wayfarerswelcome/`, except the font)
 | File | What | Source |
 |---|---|---|
-| `textures/gui/*.png`, `gui.json` | 22 sprites, drawn procedurally in `build_gui.py` | palette from NytheriaBrand `brandkit/palette.py`; frame corner caps traced from the Wayfarer's Journal `book.png`; buttons derived from the Journal `widget/button*.png` (`sources/journal_button*.png`, owner's MIT code) |
+| `textures/gui/*.png`, `gui.json` | 3 sprites (`keycap`, `checkbox`, `checkbox_checked`), drawn procedurally in `build_gui.py` | palette from NytheriaBrand `brandkit/palette.py` |
 | `textures/background.png` | 300x162 night landscape, no moon | `sources/night_scene_300x162.png` = NytheriaBrand `concepts/c2_moonlit/make.py night_scene()` (one-time export by `extract_sources.py`) |
 | `textures/wordmark.png` | 319x59 NYTHERIA C2 Moonlit wordmark | byte copy of `concepts/c2_moonlit/out/wordmark_1x.png` |
 | `textures/guide_icon.png` | 48x48 (16x16 art pixels at 3 texels, drawn at 16x16 GUI px at +2,+2 inside the 20x20 button): the Wayfarer's face in her hood, the icon of the square "Wayfarer's Guide" button | hand-pixelled map `GUIDE_ICON` in `build_gui.py`, in the style of the pack's `icon_bug`/`icon_wiki` (outline `#090B1A`), colours from `textures/mascot/wayfarer.png` |
@@ -24,25 +24,9 @@ is a one-time helper that needs the read-only `../NytheriaBrand` checkout.
 
 ## Sprite notes for the code
 - Sprites with a `slice` are nine-slice `[left, top, right, bottom]`. Every nine-slice edge is **1 px wide on the
-  stretch axis**, so stretching and tiling give the same picture. Gold stitching on the frame is therefore a solid
-  thread line, not dashes.
-- `frame` (17x17, slice 8): the binding only, centre transparent. Draw `page` in the frame's inner rect
-  (frame rect inset by 8 on every side).
-- `page` (13x13, slice 5): parchment with a shaded rim.
-- `tab`, `tab_hover`, `tab_selected` (20x16, slice `[3,3,6,3]`): plum ribbon, swallowtail on the right; the selected
-  one has a brass clasp on the left. Text colours the mod uses: `tab` cream `#FFF6DE`, `tab_hover` white, `tab_selected` ink `#2B2118`.
-- `button*` (7x20, slice 3): the Journal buttons. Text: cream `#FFF6DE`; disabled `#C9B080`.
-- `progress_frame` (6x10, slice 2) is a brass trough: draw `progress_fill` (plain, 4x6, uniform across x, so scale or
-  tile as you like) at an inset of 2 px on all sides (bar height 10 gives a 6 px fill).
-- `speech` (12x12, slice 4): cream bubble, text ink `#2B2118`. `speech_tail` (10x8, plain, tip bottom-left): draw it
-  so its first row overlaps the bubble's bottom outline row (that row is interior fill between two outline pixels).
-- `callout` (10x10, slice 3): note box for parchment, plum bar on the left; text ink `#2B2118`.
+  stretch axis**, so stretching and tiling give the same picture.
 - `keycap` (9x11, slice `[3,3,3,4]`): navy key, text cream, text line top at the key's top (cap height 7 fits inside).
-- `scroll_track` (6x8, slice 2), `scroll_thumb` (6x10, slice `[2,3,2,3]`).
-- `checkbox`, `checkbox_checked` (10x10): navy box, brass tick.
-- `divider` (11x5, slice `[5,0,5,0]`): rule with brass diamonds at both ends; draw it 5 px high.
-- `ram_ok`, `ram_warn`, `ram_bad` (9x9): green, amber, red status gems.
-- Text colours on parchment (`ui/Palette.java`): body `#2B2118`, headings and italic `#7B3148`, bold `#8C3B12`, links `#2F5D8A`.
+- `checkbox`, `checkbox_checked` (10x10): navy box, brass tick (task lists).
 
 ## Font format (`font/glyphs.json`)
 `{"line_height": 12, "ascent": 10, "space_advance": 3, "glyphs": {"A": {"x","y","w","h","xoff","yoff","adv"}, ...}}`
@@ -65,5 +49,3 @@ says "CC0 monospace bitmap font"). The repo also contains an MIT `LICENSE` for i
 - `icon_row_preview.py` (not part of the build): the pack's Discord, Wiki, Bug buttons next to ours, normal and hovered,
   to `build/icon_row_preview_x3.png` and `_x6.png`. Needs the pack copy `.test_instances/pack` (or its assets folder as argument).
 - `contact_sheet_x4.png`: every sprite at x4.
-- `mock_screen_x2.png`: the 480x270 guide screen at x2 with these parts, sample text in the font and an empty mascot
-  slot (dotted box) bottom-left.

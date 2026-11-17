@@ -194,11 +194,11 @@ class TextFieldTest {
         ImageBackend b = new ImageBackend(854, 480, 0);
         Font font = Assets.get().body(b.scale);
         field.setText("search me");
-        field.render(b, font, 20, 20, 120, 16, 0f);
-        field.render(b, font, 20, 20, 120, 16, 0.6f); // caret off
+        field.renderText(b, font, 20, 20, 120, 16, 0f, 0xFFFFFFFF, 0xFF888888);
+        field.renderText(b, font, 20, 20, 120, 16, 0.6f, 0xFFFFFFFF, 0xFF888888); // caret off
         field.setFocused(false);
         field.setText("");
-        field.render(b, font, 20, 20, 120, 16, 0.1f); // placeholder
+        field.renderText(b, font, 20, 20, 120, 16, 0.1f, 0xFFFFFFFF, 0xFF888888); // placeholder
         assertEquals(List.of(), b.problems);
     }
 }

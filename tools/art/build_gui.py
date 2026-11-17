@@ -3,7 +3,7 @@
     py -3.12 tools/art/build_gui.py            # write everything
     py -3.12 tools/art/build_gui.py --check    # exit 1 if any output differs from a fresh build
 
-Python 3.12 with numpy + OpenCV (cv2 only reads source PNGs). No Pillow, no randomness: two runs give
+Python 3.12 with numpy. No Pillow, no randomness: two runs give
 byte-identical files. Inputs are in tools/art/sources/ and tools/art/font_src/ (see README.md).
 Everything is drawn at native size (1 texel = 1 Minecraft GUI pixel); the previews scale by whole numbers."""
 import json
@@ -12,7 +12,6 @@ import sys
 import zlib
 from pathlib import Path
 
-import cv2
 import numpy as np
 
 sys.dont_write_bytecode = True
@@ -28,15 +27,9 @@ PREVIEW = HERE / "preview"
 
 # Wayfarer palette (subset of NytheriaBrand brandkit/palette.py PAL, same hex values).
 PAL = {
-    'P0': '#F3E2BD', 'P1': '#EAD5A9', 'P2': '#DEC392', 'P3': '#CBA977', 'PS': '#B48E5F', 'PW': '#FFF6DE',
+    'PW': '#FFF6DE',
     'LO': '#090B1A', 'L0': '#11152E', 'L1': '#1A2042', 'L2': '#232A55', 'L3': '#2A3261', 'L4': '#3A4586',
-    'ST': '#C9B080', 'STd': '#8E7A58',
-    'BO': '#3E1E0C', 'BD': '#92501F', 'BB': '#E0A324', 'BH': '#FFD852', 'BW': '#FFF0B0',
-    'E0': '#7A2410', 'E1': '#B33A1E', 'E2': '#E2622B', 'E3': '#FF9A3C',
-    'PL': '#BC71C2', 'PLn': '#AB5EA3', 'PLd': '#7B3148', 'PLo': '#3A1424', 'PLm': '#9A4E8C', 'PLh': '#E2A6E0',
-    'N3': '#212850', 'N4': '#2A3261', 'N6': '#5563A6',
-    # status greens (only the RAM "ok" icon; the Wayfarer palette has none)
-    'GO': '#1F4A2A', 'GD': '#3C8A45', 'GB': '#62B65A', 'GH': '#A4DC8C',
+    'BB': '#E0A324', 'BH': '#FFD852',
 }
 
 
@@ -71,11 +64,6 @@ def png_bytes(a):
             + chunk(b'IDAT', zlib.compress(raw, 9)) + chunk(b'IEND', b''))
 
 
-def read_png(path):
-    bgr = cv2.imread(str(path), cv2.IMREAD_UNCHANGED)
-    return np.ascontiguousarray(bgr[:, :, [2, 1, 0, 3]])
-
-
 # ----------------------------------------------------------------------------- nine-slice helpers
 def edge_dist(x, y, w, h):
     return x, y, w - 1 - x, h - 1 - y
@@ -96,146 +84,6 @@ def ring(w, h, fn, corner_clear=True):
 
 
 # ----------------------------------------------------------------------------- GUI sprites
-CAP = [  # brass corner cap, top-left, 8x8. ' ' transparent, '.' leave the leather under it
-    [' ', 'BO', 'BO', 'BO', 'BO', 'BO', 'BO', 'BO'],
-    ['BO', 'BH', 'BH', 'BH', 'BH', 'BH', 'BH', 'BO'],
-    ['BO', 'BH', 'BW', 'BB', 'BB', 'BD', 'BO', '.'],
-    ['BO', 'BH', 'BB', 'BB', 'BD', 'BO', '.', '.'],
-    ['BO', 'BH', 'BB', 'BD', 'BO', '.', '.', '.'],
-    ['BO', 'BH', 'BD', 'BO', '.', '.', '.', '.'],
-    ['BO', 'BH', 'BO', '.', '.', '.', '.', '.'],
-    ['BO', 'BO', '.', '.', '.', '.', '.', '.'],
-]
-FR_TOP = ['LO', 'L4', 'L3', 'L2', 'ST', 'L2', 'L1', 'L0']     # outer -> inner
-FR_LEFT = FR_TOP
-FR_BOTTOM = ['LO', 'L0', 'L1', 'L1', 'STd', 'L1', 'L1', 'L0']
-FR_RIGHT = ['LO', 'L0', 'L1', 'L2', 'STd', 'L2', 'L1', 'L0']
-
-
-def sprite_frame():
-    n = 17
-    im = Img(n, n)
-    for y in range(n):
-        for x in range(n):
-            dl, dt, dr, db = edge_dist(x, y, n, n)
-            d = min(dl, dt, dr, db)
-            if d >= 8:
-                continue
-            if d == dt:
-                k = FR_TOP[dt]
-            elif d == dl:
-                k = FR_LEFT[dl]
-            elif d == db:
-                k = FR_BOTTOM[db]
-            else:
-                k = FR_RIGHT[dr]
-            im.set(x, y, k)
-    for fx, fy in ((False, False), (True, False), (False, True), (True, True)):
-        for cy in range(8):
-            for cx in range(8):
-                k = CAP[cy][cx]
-                if k == '.':
-                    continue
-                x = n - 1 - cx if fx else cx
-                y = n - 1 - cy if fy else cy
-                if k == ' ':
-                    im.clear(x, y)
-                else:
-                    im.set(x, y, k)
-    return im
-
-
-def sprite_page():
-    ramp = ['PS', 'P3', 'P3', 'P2', 'P1']
-    return ring(13, 13, lambda x, y, dl, dt, dr, db: ramp[min(min(dl, dt, dr, db), 5)] if min(dl, dt, dr, db) < 5 else 'P0',
-                corner_clear=False)
-
-
-def sprite_tab(kind):
-    w, h = 20, 16
-    body, hi, lo = {'normal': ('PLm', 'PL', 'PLd'), 'hover': ('PLn', 'PLh', 'PLm'),
-                    'selected': ('PL', 'PLh', 'PLm')}[kind]
-    im = Img(w, h)
-    for y in range(h):
-        t = abs(y - 7.5)
-        depth = max(0, int(5.5 - t))
-        right = w - 1 - depth
-        for x in range(right + 1):
-            if x == 0 or y == 0 or y == h - 1 or x == right:
-                k = 'PLo'
-            elif y == 1:
-                k = hi
-            elif y == h - 2:
-                k = lo
-            else:
-                k = body
-            im.set(x, y, k)
-    im.clear(0, 0)
-    im.clear(0, h - 1)
-    if kind == 'selected':
-        for y in range(1, h - 1):
-            im.set(1, y, 'BH')
-            im.set(2, y, 'BB' if y < h - 2 else 'BD')
-    return im
-
-
-def journal_button(name):
-    src = read_png(SRC / name)
-    cols = [0, 1, 2, 100, 197, 198, 199]
-    im = Img(7, 20)
-    im.a[:] = src[:, cols]
-    return im
-
-
-def sprite_progress_frame():
-    def f(x, y, dl, dt, dr, db):
-        d = min(dl, dt, dr, db)
-        if d == 0:
-            return 'BO'
-        if d == 1:
-            return 'BH' if (dt == 1 or dl == 1) else 'BD'
-        return 'LO' if y == 2 else 'L0'
-    return ring(6, 10, f)
-
-
-def sprite_progress_fill():
-    im = Img(4, 6)
-    for y, k in enumerate(['BW', 'BH', 'BB', 'BB', 'BD', 'BD']):
-        im.rect(0, y, 4, 1, k)
-    return im
-
-
-def sprite_speech():
-    def f(x, y, dl, dt, dr, db):
-        d = min(dl, dt, dr, db)
-        return 'LO' if d == 0 else 'P2' if d == 1 else 'PW'
-    return ring(12, 12, f)
-
-
-def sprite_speech_tail():
-    w, h = 10, 8
-    im = Img(w, h)
-    for y in range(h):
-        f = 1 - y / (h - 1)
-        left = int(round(2 * f))
-        right = int(round(9 * f))
-        for x in range(left, right + 1):
-            edge = x == left or x == right or y == h - 1
-            if y == 0:
-                edge = x == left or x == right
-            im.set(x, y, 'LO' if edge else 'PW')
-    return im
-
-
-def sprite_callout():
-    def f(x, y, dl, dt, dr, db):
-        if x <= 1:
-            return 'PLd' if x == 0 else 'PL'
-        d = min(dt, dr, db)
-        return 'P3' if d == 0 else 'P2' if x == 2 or d == 1 else 'P1'
-    return ring(10, 10, f)
-
-
 def sprite_keycap():
     w, h = 9, 11
     im = Img(w, h)
@@ -257,21 +105,6 @@ def sprite_keycap():
     return im
 
 
-def sprite_scroll_track():
-    return ring(6, 8, lambda x, y, dl, dt, dr, db: 'LO' if min(dl, dt, dr, db) == 0 else 'L0')
-
-
-def sprite_scroll_thumb():
-    def f(x, y, dl, dt, dr, db):
-        d = min(dl, dt, dr, db)
-        if d == 0:
-            return 'LO'
-        if d == 1:
-            return 'ST' if (dt == 1 or dl == 1) else 'STd'
-        return 'STd'
-    return ring(6, 10, f)
-
-
 def sprite_checkbox(checked):
     def f(x, y, dl, dt, dr, db):
         d = min(dl, dt, dr, db)
@@ -285,84 +118,6 @@ def sprite_checkbox(checked):
         for cy, xs in enumerate(((5,), (4, 5), (0, 3, 4), (0, 1, 2, 3), (1, 2), (2,))):
             for cx in xs:
                 im.set(2 + cx, 2 + cy, 'BH' if cy < 2 else 'BB')
-    return im
-
-
-def sprite_divider():
-    im = Img(11, 5)
-    for ox in (0, 6):
-        for y in range(5):
-            for x in range(5):
-                d = abs(x - 2) + abs(y - 2)
-                if d <= 2:
-                    im.set(ox + x, y, 'BO' if d == 2 else 'BH' if d == 0 else 'BB')
-    im.set(5, 2, 'PS')
-    im.set(5, 3, 'P3')
-    return im
-
-
-def sprite_ram(kind):
-    base, hi, glyph = {'ok': ('GD', 'GB', [(2, 4), (3, 5), (4, 4), (5, 3), (6, 2)]),
-                       'warn': ('BB', 'BH', [(4, 2), (4, 3), (4, 4), (4, 6)]),
-                       'bad': ('E1', 'E2', [(2, 2), (3, 3), (4, 4), (5, 5), (6, 6), (6, 2), (5, 3), (3, 5), (2, 6)])}[kind]
-    outline = {'ok': 'GO', 'warn': 'BO', 'bad': 'E0'}[kind]
-    inside = np.zeros((9, 9), bool)
-    for y in range(9):
-        for x in range(9):
-            inside[y, x] = (x - 4) ** 2 + (y - 4) ** 2 <= 4.3 ** 2
-    im = Img(9, 9)
-    for y in range(9):
-        for x in range(9):
-            if not inside[y, x]:
-                continue
-            edge = any(not (0 <= x + dx < 9 and 0 <= y + dy < 9 and inside[y + dy, x + dx])
-                       for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)))
-            im.set(x, y, outline if edge else hi if y < 4 else base)
-    for x, y in glyph:
-        im.set(x, y, 'PW')
-    return im
-
-def masked_icon(w, h, inside, fill, outline):
-    """Icon from a boolean mask: the mask's edge pixels get the outline key, the rest fill(x, y) -> key."""
-    im = Img(w, h)
-    for y in range(h):
-        for x in range(w):
-            if not inside(x, y):
-                continue
-            edge = any(not inside(x + dx, y + dy) for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)))
-            im.set(x, y, outline if edge else fill(x, y))
-    return im
-
-
-def sprite_gear():
-    """11x11 brass cog for the settings button: ring with eight teeth and a hole, lit from the top left."""
-    def inside(x, y):
-        if not (0 <= x < 11 and 0 <= y < 11):
-            return False
-        dx, dy = x - 5, y - 5
-        r2 = dx * dx + dy * dy
-        if r2 <= 2:
-            return False
-        ax, ay = abs(dx), abs(dy)
-        return r2 <= 13 or (ax <= 1 and ay >= 4) or (ay <= 1 and ax >= 4) or (ax in (3, 4) and ay in (3, 4))
-    return masked_icon(11, 11, inside, lambda x, y: 'BH' if x + y < 9 else 'BB' if x + y < 11 else 'BD', 'BO')
-
-
-def sprite_speaker(on):
-    """13x11 brass loudspeaker for the dark journal buttons: box and horn, then cream sound waves (on) or a red cross (off)."""
-    def inside(x, y):
-        if x < 0 or x > 6:
-            return False
-        lo, hi = {5: (2, 8), 6: (1, 9)}.get(x, (3, 7))
-        return lo <= y <= hi
-    im = masked_icon(13, 11, inside, lambda x, y: 'BH' if y <= 4 else 'BB' if y <= 6 else 'BD', 'BO')
-    if on:
-        for x, y in ((8, 3), (9, 4), (9, 5), (9, 6), (8, 7), (10, 2), (11, 3), (12, 4), (12, 5), (12, 6), (11, 7), (10, 8)):
-            im.set(x, y, 'PW')
-    else:
-        for i in range(5):
-            im.set(8 + i, 3 + i, 'E2')
-            im.set(12 - i, 3 + i, 'E2')
     return im
 
 
@@ -452,24 +207,6 @@ def blit(canvas, im, x, y):
     reg[m] = sub[m]
 
 
-def nine(canvas, spr, sl, x, y, w, h):
-    l, t, r, b = sl
-    sh, sw = spr.shape[:2]
-
-    def axis(n, ns, a, c):
-        idx = []
-        for i in range(n):
-            if i < a:
-                idx.append(i)
-            elif i >= n - c:
-                idx.append(ns - (n - i))
-            else:
-                idx.append(a + (i - a) * (ns - a - c) // max(1, n - a - c))
-        return np.array(idx)
-    xs, ys = axis(w, sw, l, r), axis(h, sh, t, b)
-    blit(canvas, spr[ys][:, xs], x, y)
-
-
 def up(a, k):
     return np.repeat(np.repeat(a, k, axis=0), k, axis=1)
 
@@ -510,93 +247,6 @@ def contact_sheet(sprites, sl, atlas, meta):
             x += cw
         y += hh
     return sheet
-
-
-def wrap(meta, s, width):
-    lines, cur = [], ''
-    for word in s.split(' '):
-        t = (cur + ' ' + word).strip()
-        if text_width(meta, t) <= width:
-            cur = t
-        else:
-            lines.append(cur)
-            cur = word
-    lines.append(cur)
-    return lines
-
-
-def mock_screen(S, sl, atlas, meta, background, wordmark):
-    W, H = 480, 270
-    cv = np.zeros((H, W, 4), np.uint8)
-    bg = up(background, 2)
-    oy, ox = (bg.shape[0] - H) // 2, (bg.shape[1] - W) // 2
-    cv[:] = bg[oy:oy + H, ox:ox + W]
-    blit(cv, wordmark, (W - 319) // 2, 4)
-    fx, fy, fw, fh = 96, 68, 376, 194
-    nine(cv, S['frame'], sl['frame'], fx, fy, fw, fh)
-    px, py, pw, ph = fx + 8, fy + 8, fw - 16, fh - 16
-    nine(cv, S['page'], sl['page'], px, py, pw, ph)
-    T = lambda x, y, s, k: draw_text(cv, atlas, meta, x, y, s, k)
-    # ribbon tab list (left column of the page)
-    tabs = ["Welcome", "About the pack", "Recommended RAM", "FPS tips", "From the author", "SMP server", "Wiki and links"]
-    for i, t in enumerate(tabs):
-        kind = 'tab_selected' if i == 0 else 'tab_hover' if i == 3 else 'tab'
-        tx, ty, tw = px + 5, py + 8 + i * 17, 112 + (6 if i == 0 else 0)
-        nine(cv, S[kind], sl[kind], tx, ty, tw, 16)
-        T(tx + (7 if i == 0 else 5), ty + 4, t, 'L1' if kind == 'tab_selected' else 'PW')
-    cx0 = px + 130
-    cw = pw - 130 - 16
-    T(cx0, py + 8, "Welcome, Wayfarer", 'PLd')
-    nine(cv, S['divider'], sl['divider'], cx0, py + 21, cw, 5)
-    y = py + 30
-    para = "Nytheria is loading in the background. Read on while the world wakes up, or reopen this guide any time."
-    for line in wrap(meta, para, cw):
-        T(cx0, y, line, 'L1')
-        y += meta['line_height'] - 1
-    y += 3
-    nine(cv, S['callout'], sl['callout'], cx0, y, cw, 27)
-    for j, line in enumerate(wrap(meta, "Tip: 6 GB of RAM is a good start for Nytheria.", cw - 12)):
-        T(cx0 + 8, y + 3 + j * 10, line, 'L1')
-    y += 32
-    T(cx0, y + 1, "Reopen the guide:", 'L1')
-    kx = cx0 + text_width(meta, "Reopen the guide:") + 4
-    for key_label in ("G", "Esc"):
-        kw = text_width(meta, key_label) + 6
-        nine(cv, S['keycap'], sl['keycap'], kx, y - 1, kw, 11)
-        T(kx + 3, y - 1, key_label, 'PW')
-        kx += kw + 3
-    y += 14
-    rx = cx0
-    for kind, label in (('ram_ok', "8 GB"), ('ram_warn', "4 GB"), ('ram_bad', "2 GB")):
-        blit(cv, S[kind], rx, y)
-        T(rx + 12, y + 1, label, 'L1')
-        rx += 12 + text_width(meta, label) + 8
-    # scrollbar on the right edge of the page
-    sx = px + pw - 9
-    nine(cv, S['scroll_track'], sl['scroll_track'], sx, py + 8, 6, ph - 44)
-    nine(cv, S['scroll_thumb'], sl['scroll_thumb'], sx, py + 10, 6, 48)
-    # bottom rows: checkbox, loading bar, buttons
-    blit(cv, S['checkbox_checked'], px + 8, py + 128)
-    T(px + 22, py + 129, "Go to the main menu automatically once loaded", 'L1')
-    T(px + 8, py + 141, "Loading Nytheria... 62%", 'L1')
-    nine(cv, S['progress_frame'], sl['progress_frame'], px + 8, py + ph - 22, 150, 10)
-    nine(cv, S['progress_fill'], [0, 0, 0, 0], px + 10, py + ph - 20, int(146 * 0.62), 6)
-    for i, (kind, label, col) in enumerate((('button_disabled', "Continue", 'ST'), ('button', "Open wiki", 'PW'))):
-        bx = px + 168 + i * 90
-        nine(cv, S[kind], sl[kind], bx, py + ph - 27, 86, 20)
-        T(bx + 43 - text_width(meta, label) // 2, py + ph - 21, label, col)
-    # mascot slot (empty) with its speech bubble
-    nine(cv, S['speech'], sl['speech'], 8, 132, 84, 52)
-    blit(cv, S['speech_tail'], 18, 183)
-    for j, line in enumerate(wrap(meta, "Welcome, traveller! Take your time.", 72)):
-        T(14, 139 + j * 10, line, 'L1')
-    for x in range(6, 90, 4):
-        cv[198, x] = rgba('N6')
-        cv[262, x] = rgba('N6')
-    for yy in range(198, 263, 4):
-        cv[yy, 6] = rgba('N6')
-        cv[yy, 88] = rgba('N6')
-    return up(cv, 2)
 
 
 # The Wayfarer's face in her hood, hand-pixelled in the style of the pack's icon_bug/icon_wiki (16x16 art pixels,
@@ -645,36 +295,10 @@ def guide_icon():
 def build():
     out = {}
     S = {}
-    S['frame'] = sprite_frame()
-    S['page'] = sprite_page()
-    S['tab'] = sprite_tab('normal')
-    S['tab_hover'] = sprite_tab('hover')
-    S['tab_selected'] = sprite_tab('selected')
-    S['button'] = journal_button('journal_button.png')
-    S['button_hover'] = journal_button('journal_button_highlighted.png')
-    S['button_disabled'] = journal_button('journal_button_disabled.png')
-    S['progress_frame'] = sprite_progress_frame()
-    S['progress_fill'] = sprite_progress_fill()
-    S['speech'] = sprite_speech()
-    S['speech_tail'] = sprite_speech_tail()
-    S['callout'] = sprite_callout()
     S['keycap'] = sprite_keycap()
-    S['scroll_track'] = sprite_scroll_track()
-    S['scroll_thumb'] = sprite_scroll_thumb()
     S['checkbox'] = sprite_checkbox(False)
     S['checkbox_checked'] = sprite_checkbox(True)
-    S['divider'] = sprite_divider()
-    S['ram_ok'] = sprite_ram('ok')
-    S['ram_warn'] = sprite_ram('warn')
-    S['ram_bad'] = sprite_ram('bad')
-    S['gear'] = sprite_gear()
-    S['speaker_on'] = sprite_speaker(True)
-    S['speaker_off'] = sprite_speaker(False)
-    SLICE = {'frame': [8, 8, 8, 8], 'page': [5, 5, 5, 5], 'tab': [3, 3, 6, 3], 'tab_hover': [3, 3, 6, 3],
-             'tab_selected': [3, 3, 6, 3], 'button': [3, 3, 3, 3], 'button_hover': [3, 3, 3, 3],
-             'button_disabled': [3, 3, 3, 3], 'progress_frame': [2, 2, 2, 2], 'speech': [4, 4, 4, 4],
-             'callout': [3, 3, 3, 3], 'keycap': [3, 3, 3, 4], 'scroll_track': [2, 2, 2, 2],
-             'scroll_thumb': [2, 3, 2, 3], 'divider': [5, 0, 5, 0]}
+    SLICE = {'keycap': [3, 3, 3, 4]}
     sprites_json = {}
     arrays = {}
     for name, im in S.items():
@@ -703,9 +327,6 @@ def build():
 
     previews = {}
     previews["contact_sheet_x4.png"] = png_bytes(contact_sheet(arrays, SLICE, atlas, meta))
-    previews["mock_screen_x2.png"] = png_bytes(mock_screen(arrays, SLICE, atlas, meta,
-                                                           read_png(SRC / "night_scene_300x162.png"),
-                                                           read_png(SRC / "wordmark_1x.png")))
     return ({str(ASSETS / k): v for k, v in out.items()} | {str(FONT_OUT / k): v for k, v in font.items()}
             | {str(PREVIEW / k): v for k, v in previews.items()})
 

@@ -1,110 +1,5 @@
 {
  "sprites": {
-  "frame": {
-   "file": "textures/gui/frame.png",
-   "slice": [
-    8,
-    8,
-    8,
-    8
-   ]
-  },
-  "page": {
-   "file": "textures/gui/page.png",
-   "slice": [
-    5,
-    5,
-    5,
-    5
-   ]
-  },
-  "tab": {
-   "file": "textures/gui/tab.png",
-   "slice": [
-    3,
-    3,
-    6,
-    3
-   ]
-  },
-  "tab_hover": {
-   "file": "textures/gui/tab_hover.png",
-   "slice": [
-    3,
-    3,
-    6,
-    3
-   ]
-  },
-  "tab_selected": {
-   "file": "textures/gui/tab_selected.png",
-   "slice": [
-    3,
-    3,
-    6,
-    3
-   ]
-  },
-  "button": {
-   "file": "textures/gui/button.png",
-   "slice": [
-    3,
-    3,
-    3,
-    3
-   ]
-  },
-  "button_hover": {
-   "file": "textures/gui/button_hover.png",
-   "slice": [
-    3,
-    3,
-    3,
-    3
-   ]
-  },
-  "button_disabled": {
-   "file": "textures/gui/button_disabled.png",
-   "slice": [
-    3,
-    3,
-    3,
-    3
-   ]
-  },
-  "progress_frame": {
-   "file": "textures/gui/progress_frame.png",
-   "slice": [
-    2,
-    2,
-    2,
-    2
-   ]
-  },
-  "progress_fill": {
-   "file": "textures/gui/progress_fill.png"
-  },
-  "speech": {
-   "file": "textures/gui/speech.png",
-   "slice": [
-    4,
-    4,
-    4,
-    4
-   ]
-  },
-  "speech_tail": {
-   "file": "textures/gui/speech_tail.png"
-  },
-  "callout": {
-   "file": "textures/gui/callout.png",
-   "slice": [
-    3,
-    3,
-    3,
-    3
-   ]
-  },
   "keycap": {
    "file": "textures/gui/keycap.png",
    "slice": [
@@ -114,56 +9,11 @@
     4
    ]
   },
-  "scroll_track": {
-   "file": "textures/gui/scroll_track.png",
-   "slice": [
-    2,
-    2,
-    2,
-    2
-   ]
-  },
-  "scroll_thumb": {
-   "file": "textures/gui/scroll_thumb.png",
-   "slice": [
-    2,
-    3,
-    2,
-    3
-   ]
-  },
   "checkbox": {
    "file": "textures/gui/checkbox.png"
   },
   "checkbox_checked": {
    "file": "textures/gui/checkbox_checked.png"
-  },
-  "divider": {
-   "file": "textures/gui/divider.png",
-   "slice": [
-    5,
-    0,
-    5,
-    0
-   ]
-  },
-  "ram_ok": {
-   "file": "textures/gui/ram_ok.png"
-  },
-  "ram_warn": {
-   "file": "textures/gui/ram_warn.png"
-  },
-  "ram_bad": {
-   "file": "textures/gui/ram_bad.png"
-  },
-  "gear": {
-   "file": "textures/gui/gear.png"
-  },
-  "speaker_on": {
-   "file": "textures/gui/speaker_on.png"
-  },
-  "speaker_off": {
-   "file": "textures/gui/speaker_off.png"
   }
  }
 }

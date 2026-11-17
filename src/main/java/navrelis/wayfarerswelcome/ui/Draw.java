@@ -50,20 +50,8 @@ final class Draw {
 
     private static void fallback(RenderBackend b, String name, float x, float y, float w, float h) {
         int c = Palette.fallback(name);
-        switch (name) {
-            case "frame" -> {
-                b.fill(x, y, w, 8, c);
-                b.fill(x, y + h - 8, w, 8, c);
-                b.fill(x, y + 8, 8, h - 16, c);
-                b.fill(x + w - 8, y + 8, 8, h - 16, c);
-                outline(b, x + 3, y + 3, w - 6, h - 6, Palette.GOLD);
-            }
-            case "divider", "progress_fill", "speech_tail", "ram_ok", "ram_warn", "ram_bad" -> b.fill(x, y, w, h, c);
-            default -> {
-                b.fill(x, y, w, h, c);
-                outline(b, x, y, w, h, darker(c));
-            }
-        }
+        b.fill(x, y, w, h, c);
+        outline(b, x, y, w, h, darker(c));
     }
 
     static void outline(RenderBackend b, float x, float y, float w, float h, int c) {
