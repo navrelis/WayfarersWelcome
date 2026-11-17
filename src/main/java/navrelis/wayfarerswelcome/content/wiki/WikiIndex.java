@@ -44,8 +44,36 @@ public final class WikiIndex {
         }
     };
 
+    /** Pages that are not files of the bundle (the guide's own pages, see {@link #withPages}): never evicted. */
+    private final Map<String, WikiDoc> given = new HashMap<>();
+    /** The bundle a {@link #withPages} copy reads its other documents from (sharing its cache), or null. */
+    private final WikiIndex base;
+
     private WikiIndex(String root) {
+        this(root, null);
+    }
+
+    private WikiIndex(String root, WikiIndex base) {
         this.root = root;
+        this.base = base;
+    }
+
+    /**
+     * This bundle with more pages in front: their own section first, then the bundle's sections; docs holds each new page's
+     * document by slug. The bundle itself is not changed.
+     */
+    public WikiIndex withPages(Section section, List<PageInfo> infos, Map<String, WikiDoc> docs) {
+        WikiIndex out = new WikiIndex(root, this);
+        out.sections.add(section);
+        out.sections.addAll(sections);
+        out.pages.addAll(infos);
+        out.pages.addAll(pages);
+        out.mods.addAll(mods);
+        out.pageBySlug.putAll(pageBySlug);
+        for (PageInfo p : infos) out.pageBySlug.put(p.slug(), p);
+        out.modBySlug.putAll(modBySlug);
+        out.given.putAll(docs);
+        return out;
     }
 
     /** Whether the jar has a bundle at all: a lookup, nothing is read (the index is a 200 KB parse, see {@link #load()}). */
@@ -127,6 +155,8 @@ public final class WikiIndex {
 
     /** The parsed page of a slug ("getting-started", "mods/sodium"), cached; null when there is no such file. */
     public synchronized WikiDoc document(String slug) {
+        if (given.containsKey(slug)) return given.get(slug);
+        if (base != null) return base.document(slug);
         WikiDoc doc = docs.get(slug);
         if (doc == null && !docs.containsKey(slug)) {
             String text = text(slug);
