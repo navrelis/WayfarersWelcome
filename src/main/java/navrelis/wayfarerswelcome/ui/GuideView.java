@@ -24,6 +24,7 @@ public final class GuideView implements WelcomeView {
     /** Characters per page line the book is made for, and the sentence (from the default pages) that measures the average character. */
     private static final int MEASURE = 72;
     private static final String MEASURE_SAMPLE = "The Wayfarer was an old traveller. She mapped this land with campfires along the road and wrote it all down in a journal.";
+    private static final int WIKI_NAV_MAX = 150;
     private static final int TAB_H = 16, TAB_PITCH = TAB_H + 2, BUTTON_H = 16, TAB_TEXT_X = 7, TAB_NOTCH = 6, CONTROLS_W = 142, LINE = PageLayout.LINE;
     private static final int BUBBLE_SUMMARY = 150; // characters of a wiki page summary the speech bubble shows at most
     private static final float TYPE_SPEED = 40; // characters per second
@@ -82,9 +83,12 @@ public final class GuideView implements WelcomeView {
     private boolean introOver = true;
     private final SettingsPanel settings;
     /** The wiki reader (made when the guide first opens it); it replaces the tab column and the page text while open. */
-    private WikiPanel wiki;
-    private boolean wikiOpen;
+    WikiPanel wiki; // package-private for tests
+    boolean wikiOpen; // package-private for tests
     java.util.function.Supplier<WikiIndex> wikiBundle = WikiPanel::bundle; // package-private for tests
+    java.util.function.BooleanSupplier wikiPresent = WikiIndex::bundled; // package-private for tests
+    private Rect wikiNavRect, wikiTextRect;
+    private Boolean wikiListed;
     /** The settings panel replaces the page text while open (gear button). */
     private boolean settingsOpen;
 
@@ -478,7 +482,12 @@ public final class GuideView implements WelcomeView {
         gear = new Rect(prev.x - 18, cont.y, BUTTON_H, BUTTON_H);
         pageLayout = null;
         bubbleLayout = null;
-        wikiPanel().place(tabs, text);
+        // the wiki's page titles are longer than the guide's tab labels: a wider column, a narrower page
+        Rect wikiNav = new Rect(tabs.x, tabs.y, Math.min(WIKI_NAV_MAX, tabs.w * 4 / 3), tabs.h);
+        int wx = wikiNav.right() + 8;
+        wikiNavRect = wikiNav;
+        wikiTextRect = new Rect(wx, text.y, track.x - 5 - wx, text.h);
+        if (wiki != null) wiki.place(wikiNavRect, wikiTextRect);
         tabScroll = clamp(tabScroll, 0, maxTabScroll());
         revealTab();
     }
@@ -497,7 +506,14 @@ public final class GuideView implements WelcomeView {
 
     /** The page tabs, and the Wiki tab after them when the jar has a wiki bundle. */
     private int tabCount() {
-        return content.pages().size() + (wikiPanel().available() ? 1 : 0);
+        return content.pages().size() + (wikiAvailable() ? 1 : 0);
+    }
+
+    /** The Wiki tab shows when the jar has a bundle; the index itself is only parsed when the wiki is first opened (every host lays out first). */
+    private boolean wikiAvailable() {
+        if (wiki != null) return wiki.available();
+        if (wikiListed == null) wikiListed = wikiPresent.getAsBoolean();
+        return wikiListed;
     }
 
     private WikiPanel wikiPanel() {
@@ -518,6 +534,7 @@ public final class GuideView implements WelcomeView {
                     linkOpener.accept(url);
                 }
             });
+            if (wikiNavRect != null) wiki.place(wikiNavRect, wikiTextRect);
         }
         return wiki;
     }
