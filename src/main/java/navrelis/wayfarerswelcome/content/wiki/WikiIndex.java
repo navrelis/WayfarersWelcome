@@ -48,6 +48,11 @@ public final class WikiIndex {
         this.root = root;
     }
 
+    /** Whether the jar has a bundle at all: a lookup, nothing is read (the index is a 200 KB parse, see {@link #load()}). */
+    public static boolean bundled() {
+        return WikiIndex.class.getResource(ROOT + "index.json") != null;
+    }
+
     /** The bundle in the jar; empty when it is missing or broken (logged). */
     public static WikiIndex load() {
         return load(ROOT);

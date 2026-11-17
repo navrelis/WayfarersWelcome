@@ -45,7 +45,7 @@ final class WikiPanel {
     }
 
     static final String HOME = "index", TITLE_ID = "wiki-page-title";
-    static final int BUTTON_H = 16, ROW_H = 16, PITCH = 18, HEADER_H = 14, RESULT_H = 28, HERO_H = 48, SEARCH_MAX = 30, GAP = 2;
+    static final int BUTTON_H = 16, ROW_H = 16, PITCH = 18, HEADER_H = 14, RESULT_H = 28, HERO_MIN = 28, HERO_MAX = 72, SEARCH_MAX = 30, GAP = 2;
     private static final int TEXT_X = 7, NOTCH = 6, SEARCH_LENGTH = 60;
     private static final List<Row> PREPARING = List.of(new Row(Kind.INFO, "", "Preparing the search...", null, null));
     private static final List<Row> NOTHING = List.of(new Row(Kind.INFO, "", "Nothing found.", null, null));
@@ -67,7 +67,7 @@ final class WikiPanel {
 
     private WikiLayout layout;
     private String layoutSlug;
-    private int layoutScale = -1, pendingScroll;
+    private int layoutScale = -1, layoutHero, pendingScroll;
     private String pendingAnchor;
     private boolean reveal;
 
@@ -84,6 +84,11 @@ final class WikiPanel {
     static synchronized WikiIndex bundle() {
         if (bundle == null) bundle = WikiIndex.load();
         return bundle;
+    }
+
+    /** True while a query waits for the search index to be built. */
+    boolean searching() {
+        return !field.text().isBlank() && search == null;
     }
 
     boolean available() {
@@ -273,10 +278,12 @@ final class WikiPanel {
     void prepare(int guiScale) {
         String slug = slug();
         if (slug == null) return;
-        if (layout == null || layoutScale != guiScale || !slug.equals(layoutSlug)) {
-            layout = new WikiLayout(withTitle(slug, guiScale), index);
+        int hero = heroHeight();
+        if (layout == null || layoutScale != guiScale || layoutHero != hero || !slug.equals(layoutSlug)) {
+            layout = new WikiLayout(withTitle(slug, guiScale, hero), index);
             layoutSlug = slug;
             layoutScale = guiScale;
+            layoutHero = hero;
         }
         layout.layout(text.w(), guiScale);
         if (pendingAnchor != null) {
@@ -292,15 +299,20 @@ final class WikiPanel {
     }
 
     /** The page with its hero image and title on top (the title is a level 2 heading: pixel font, wrapped, with the divider). */
-    private WikiDoc withTitle(String slug, int guiScale) {
+    /** About a third of the page area (a small window gets a small hero), within HERO_MIN..HERO_MAX. */
+    private int heroHeight() {
+        return Math.max(HERO_MIN, Math.min(HERO_MAX, text.h() / 3));
+    }
+
+    private WikiDoc withTitle(String slug, int guiScale, int heroH) {
         WikiDoc doc = index.document(slug);
         List<WikiBlock> blocks = new ArrayList<>();
         WikiIndex.PageInfo info = index.page(slug);
         if (info != null && info.hero() != null && info.hero().w() > 0 && info.hero().h() > 0) {
             WikiIndex.Image hero = info.hero();
-            int guiW = Math.round(HERO_H * hero.w() / (float) hero.h());
+            int guiW = Math.round(heroH * hero.w() / (float) hero.h());
             String path = hero.path().startsWith(index.root()) ? hero.path().substring(index.root().length()) : hero.path();
-            blocks.add(new WikiBlock.Image(path, guiW * guiScale, HERO_H * guiScale, "", ""));
+            blocks.add(new WikiBlock.Image(path, guiW * guiScale, heroH * guiScale, "", ""));
         }
         blocks.add(new WikiBlock.Heading(2, TITLE_ID, List.of(new WikiSpan(title(slug), 0, null))));
         blocks.addAll(doc.blocks());
@@ -449,7 +461,8 @@ final class WikiPanel {
         int ink = selected ? Palette.INK : hover ? Palette.WHITE : Palette.CREAM;
         int labelW = w - 4 - NOTCH - TEXT_X - 2;
         if (r.kind() == Kind.RESULT) {
-            font.draw(b, GuideView.fit(font, r.title(), labelW), x + TEXT_X, y + 2, ink);
+            if (r.sub() == null) font.drawLeft(b, GuideView.fit(font, r.title(), labelW), x + TEXT_X, y + 1, h - 2, ink);
+            else font.draw(b, GuideView.fit(font, r.title(), labelW), x + TEXT_X, y + 2, ink);
             if (r.sub() != null) body.draw(b, GuideView.fit(body, r.sub(), labelW), x + TEXT_X, y + 13, selected ? Palette.INK : Palette.CREAM_DISABLED, false);
         } else {
             font.drawLeft(b, GuideView.fit(font, r.title(), labelW), x + TEXT_X, y + 1, h - 2, ink);
