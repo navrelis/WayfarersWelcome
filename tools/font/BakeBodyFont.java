@@ -27,13 +27,18 @@ import javax.imageio.ImageIO;
  * screen pixels at that scale). Pure Java (JDK only): glyph outlines from the TTF, filled with Java2D's antialiasing at a
  * whole-pixel origin, so every glyph is drawn 1:1 with screen pixels. Scale 1 uses the pixel font (too small for Inter).
  *
+ * It also bakes the five Archivo display faces of the wiki (the website's headings, see DISPLAY): font/display/<role>_<s>.png
+ * + .json, same format, from the static instances tools/font/source/Archivo-*.ttf (tools/font/make_archivo_instances.py).
+ *
  * Run from the repository root: java tools/font/BakeBodyFont.java [--check]
  * --check: bakes in memory and fails unless the committed files are byte-identical.
  */
 public class BakeBodyFont {
     static final Path SOURCE = Path.of("tools/font/source");
-    static final Path OUT = Path.of("src/main/resources/wayfarerswelcome/font/body");
+    static final Path OUT = Path.of("src/main/resources/wayfarerswelcome/font");
     static final int MIN_SCALE = 2, MAX_SCALE = 10;
+    /** Display faces are baked up to here (their atlases are big); above, the largest is scaled up like the body face above 10. */
+    static final int DISPLAY_MAX_SCALE = 6;
     /** A GUI line is 12 GUI pixels (PageLayout.LINE). */
     static final int LINE = 12;
     /** x-height in screen pixels per GUI scale: a whole number of pixels, about 5.2 GUI pixels (the pixel font has 5). */
@@ -41,25 +46,45 @@ public class BakeBodyFont {
     /** Inter Regular thickened by this stroke (in em) reads about like Inter Medium: steadier on the parchment. */
     static final double EMBOLDEN = 0.02;
 
+    /**
+     * A display role: file/role name, TTF instance, size relative to the body face, line height relative to its size,
+     * letter spacing in em, uppercase (lowercase letters draw as capitals, so the face needs no extra drawing code).
+     */
+    record Role(String name, String ttf, double size, double line, double tracking, boolean upper) {}
+
+    static final List<Role> DISPLAY = List.of(
+            new Role("title", "Archivo-Title.ttf", 2.8, 1.12, 0, false),
+            new Role("h2", "Archivo-H2.ttf", 1.6, 1.18, 0, false),
+            new Role("h3", "Archivo-H3.ttf", 1.2, 1.25, 0, false),
+            new Role("nav", "Archivo-Nav.ttf", 0.9, 1.35, 0.01, false),
+            new Role("label", "Archivo-Label.ttf", 0.7, 1.45, 0.12, true));
+
     public static void main(String[] args) throws Exception {
         boolean check = Arrays.asList(args).contains("--check");
         Font inter = Font.createFont(Font.TRUETYPE_FONT, SOURCE.resolve("Inter-VF.ttf").toFile());
         Map<String, byte[]> files = new LinkedHashMap<>();
         for (int s = MIN_SCALE; s <= MAX_SCALE; s++) bake(inter, s, files);
-        files.put("OFL.txt", license());
+        files.put("body/OFL.txt", license("OFL-Inter.txt"));
+        for (Role r : DISPLAY) {
+            Font archivo = Font.createFont(Font.TRUETYPE_FONT, SOURCE.resolve(r.ttf).toFile());
+            for (int s = MIN_SCALE; s <= DISPLAY_MAX_SCALE; s++) bakeDisplay(inter, archivo, r, s, files);
+        }
+        files.put("display/OFL.txt", license("OFL-Archivo.txt"));
         List<String> bad = new ArrayList<>();
         for (Map.Entry<String, byte[]> f : files.entrySet()) {
             Path p = OUT.resolve(f.getKey());
             if (check) {
                 if (!Files.exists(p) || !Arrays.equals(Files.readAllBytes(p), f.getValue())) bad.add(p.toString());
             } else {
-                Files.createDirectories(OUT);
+                Files.createDirectories(p.getParent());
                 Files.write(p, f.getValue());
             }
         }
         if (check) {
-            try (var listing = Files.list(OUT)) {
-                listing.map(p -> p.getFileName().toString()).filter(n -> !files.containsKey(n)).forEach(n -> bad.add(OUT.resolve(n) + " (not baked)"));
+            for (String dir : new String[] {"body", "display"}) {
+                try (var listing = Files.list(OUT.resolve(dir))) {
+                    listing.map(p -> dir + "/" + p.getFileName()).filter(n -> !files.containsKey(n)).forEach(n -> bad.add(OUT.resolve(n) + " (not baked)"));
+                }
             }
             if (!bad.isEmpty()) {
                 System.err.println("Out of date, run java tools/font/BakeBodyFont.java:\n  " + String.join("\n  ", bad));
@@ -80,6 +105,13 @@ public class BakeBodyFont {
         return cs;
     }
 
+    /** Headings need letters and punctuation only: no Latin-1 symbols (keeps the atlases small). */
+    static List<Character> displayCharset() {
+        List<Character> cs = new ArrayList<>();
+        for (char c : charset()) if (c < 0x80 || c == 0xA0 || c >= 0xC0 && c != 0xD7 && c != 0xF7 || c > 0xFF) cs.add(c);
+        return cs;
+    }
+
     record Glyph(char c, BufferedImage image, int xoff, int yoff, double adv) {
         int w() {
             return image == null ? 0 : image.getWidth();
@@ -90,18 +122,35 @@ public class BakeBodyFont {
         }
     }
 
-    static void bake(Font inter, int scale, Map<String, byte[]> files) throws Exception {
+    /** The body face's size in pixels at a GUI scale. */
+    static float bodySize(Font inter, int scale) {
         FontRenderContext frc = new FontRenderContext(null, true, true);
         double xHeightEm = inter.deriveFont(1000f).createGlyphVector(frc, "x").getVisualBounds().getHeight() / 1000;
-        int xHeight = (int) Math.floor(X_HEIGHT_PER_SCALE * scale);
-        float size = (float) (xHeight / xHeightEm);
-        Font f = inter.deriveFont(size);
-        double stroke = EMBOLDEN * size;
-        int lineH = LINE * scale;
+        return (float) (Math.floor(X_HEIGHT_PER_SCALE * scale) / xHeightEm);
+    }
+
+    static void bake(Font inter, int scale, Map<String, byte[]> files) throws Exception {
+        float size = bodySize(inter, scale);
+        bake(inter, "body/body_" + scale, scale, size, EMBOLDEN * size, LINE * scale, false, 0,
+                "Inter (SIL OFL 1.1, see OFL.txt) baked by tools/font/BakeBodyFont.java", charset(), files);
+    }
+
+    /** One Archivo role at a GUI scale: size relative to the body face, whole GUI pixels of line height. */
+    static void bakeDisplay(Font inter, Font archivo, Role r, int scale, Map<String, byte[]> files) throws Exception {
+        float size = (float) (bodySize(inter, scale) * r.size);
+        int lineH = (int) Math.ceil(size * r.line / scale) * scale;
+        bake(archivo, "display/" + r.name + "_" + scale, scale, size, 0, lineH, r.upper, r.tracking,
+                "Archivo (SIL OFL 1.1, see OFL.txt) " + r.name + " face baked by tools/font/BakeBodyFont.java", displayCharset(), files);
+    }
+
+    static void bake(Font face, String file, int scale, float size, double stroke, int lineH, boolean upper, double tracking, String comment, List<Character> chars,
+            Map<String, byte[]> files) throws Exception {
+        FontRenderContext frc = new FontRenderContext(null, true, true);
+        Font f = face.deriveFont(size);
         double capH = f.createGlyphVector(frc, "H").getVisualBounds().getHeight();
         double descH = f.createGlyphVector(frc, "g").getVisualBounds().getMaxY();
         List<Glyph> glyphs = new ArrayList<>();
-        for (char c : charset()) glyphs.add(glyph(f, frc, c, stroke));
+        for (char c : chars) glyphs.add(glyph(f, frc, upper && f.canDisplay(Character.toUpperCase(c)) ? Character.toUpperCase(c) : c, c, stroke, size * tracking));
         // capitals and descenders centred in the line, then lowered until no glyph (brackets, accents) starts above the
         // line top, as far as its bottom stays in the line: the guide's scissors cut at line tops
         int baseline = (int) Math.round((lineH + capH - descH) / 2);
@@ -115,7 +164,7 @@ public class BakeBodyFont {
         var lm = f.getLineMetrics("Hg", frc);
         int ulThickness = Math.max(1, (int) Math.round(lm.getUnderlineThickness() + stroke));
         int ulOffset = Math.min(baseline + (int) Math.round(lm.getUnderlineOffset()), lineH - ulThickness);
-        double space = q(f.createGlyphVector(frc, " ").getGlyphMetrics(0).getAdvance() + stroke);
+        double space = q(f.createGlyphVector(frc, " ").getGlyphMetrics(0).getAdvance() + stroke + size * tracking);
 
         // shelf packing in character order, 1 px gap
         int area = 0;
@@ -152,7 +201,7 @@ public class BakeBodyFont {
 
         StringBuilder json = new StringBuilder();
         json.append("{\n");
-        json.append("  \"_comment\": \"Inter (SIL OFL 1.1, see OFL.txt) baked by tools/font/BakeBodyFont.java; metrics in screen pixels at GUI scale ").append(scale).append("\",\n");
+        json.append("  \"_comment\": \"").append(comment).append("; metrics in screen pixels at GUI scale ").append(scale).append("\",\n");
         json.append("  \"scale\": ").append(scale).append(",\n");
         json.append("  \"size\": ").append(num(q(size))).append(",\n");
         json.append("  \"line_height\": ").append(lineH).append(",\n");
@@ -169,14 +218,14 @@ public class BakeBodyFont {
                     .append(i + 1 < glyphs.size() ? "},\n" : "}\n");
         }
         json.append("  }\n}\n");
-        files.put("body_" + scale + ".png", png(atlas));
-        files.put("body_" + scale + ".json", json.toString().getBytes(StandardCharsets.UTF_8));
+        files.put(file + ".png", png(atlas));
+        files.put(file + ".json", json.toString().getBytes(StandardCharsets.UTF_8));
     }
 
     /** One glyph at a whole-pixel pen origin: coverage image cropped to its ink (null if none), offsets from the pen and the baseline. */
-    static Glyph glyph(Font f, FontRenderContext frc, char c, double stroke) {
-        GlyphVector gv = f.createGlyphVector(frc, String.valueOf(c));
-        double adv = q(gv.getGlyphMetrics(0).getAdvance() + stroke);
+    static Glyph glyph(Font f, FontRenderContext frc, char outlineOf, char c, double stroke, double tracking) {
+        GlyphVector gv = f.createGlyphVector(frc, String.valueOf(outlineOf));
+        double adv = q(gv.getGlyphMetrics(0).getAdvance() + stroke + tracking);
         Shape outline = gv.getOutline(0, 0);
         Area ink = new Area(outline);
         if (stroke > 0) ink.add(new Area(new BasicStroke((float) stroke, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND).createStrokedShape(outline)));
@@ -235,7 +284,7 @@ public class BakeBodyFont {
         return out.toByteArray();
     }
 
-    static byte[] license() throws Exception {
-        return Files.readAllBytes(SOURCE.resolve("OFL-Inter.txt"));
+    static byte[] license(String name) throws Exception {
+        return Files.readAllBytes(SOURCE.resolve(name));
     }
 }
