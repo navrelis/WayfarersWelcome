@@ -70,10 +70,10 @@ final class ImageBackend implements RenderBackend {
     @Override
     public Texture texture(String path, int pixelW, int pixelH) {
         if (!(texture(path) instanceof Tex full)) return null;
-        if (pixelW >= full.width() && pixelH >= full.height()) return full;
-        int tw = Math.max(1, Math.min(pixelW, full.width())), th = Math.max(1, Math.min(pixelH, full.height()));
+        if (pixelW == full.width() && pixelH == full.height()) return full;
+        int tw = Math.max(1, pixelW), th = Math.max(1, pixelH);
         return scaled.computeIfAbsent(path + "@" + tw + "x" + th, k -> {
-            int[] argb = Downscale.area(full.image.getRGB(0, 0, full.width(), full.height(), null, 0, full.width()), full.width(), full.height(), tw, th);
+            int[] argb = Downscale.resample(full.image.getRGB(0, 0, full.width(), full.height(), null, 0, full.width()), full.width(), full.height(), tw, th);
             BufferedImage out = new BufferedImage(tw, th, BufferedImage.TYPE_INT_ARGB);
             out.setRGB(0, 0, tw, th, argb, 0, tw);
             return new Tex(path, out);

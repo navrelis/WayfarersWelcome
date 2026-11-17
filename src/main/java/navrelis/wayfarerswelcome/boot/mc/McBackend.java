@@ -35,7 +35,7 @@ public final class McBackend implements RenderBackend {
     private static final Logger LOG = LoggerFactory.getLogger("wayfarerswelcome");
     private static final Map<String, Tex> TEXTURES = new HashMap<>();
 
-    /** Downscaled copies, least recently used first; the eldest is closed (GL texture freed) past 48. Closing is only safe once no batched quad uses it. */
+    /** Resampled copies, least recently used first; the eldest is closed (GL texture freed) past 48. Closing is only safe once no batched quad uses it. */
     private static final Map<String, Tex> SCALED = new LinkedHashMap<>(16, 0.75f, true) {
         @Override
         protected boolean removeEldestEntry(Map.Entry<String, Tex> eldest) {
@@ -113,8 +113,8 @@ public final class McBackend implements RenderBackend {
     @Override
     public Texture texture(String path, int pixelW, int pixelH) {
         if (!(texture(path) instanceof Tex full)) return null;
-        if (pixelW >= full.width && pixelH >= full.height) return full;
-        int tw = Math.max(1, Math.min(pixelW, full.width)), th = Math.max(1, Math.min(pixelH, full.height));
+        if (pixelW == full.width && pixelH == full.height) return full;
+        int tw = Math.max(1, pixelW), th = Math.max(1, pixelH);
         String key = path + "@" + tw + "x" + th;
         Tex t = SCALED.get(key);
         if (t != null) return t;
@@ -127,7 +127,7 @@ public final class McBackend implements RenderBackend {
                 argb[y * full.width + x] = abgr & 0xFF00FF00 | (abgr & 0xFF) << 16 | abgr >> 16 & 0xFF;
             }
         }
-        int[] small = Downscale.area(argb, full.width, full.height, tw, th);
+        int[] small = Downscale.resample(argb, full.width, full.height, tw, th);
         NativeImage image = new NativeImage(tw, th, false);
         for (int y = 0; y < th; y++) {
             for (int x = 0; x < tw; x++) {
