@@ -235,7 +235,7 @@ final class WikiPanel {
         scale = guiScale;
         this.measure = measure;
         SiteHeader.Action action = listener.action();
-        header.layout(w, guiScale, fonts.nav(), fonts.body(), "Close".equals(action.label()) ? "Close" : "Loading 100%");
+        header.layout(w, guiScale, fonts.nav(), fonts.body(), "Close".equals(action.label()) ? "Close" : "Loading 100%", field.focused());
         if (slug == null) return;
         if (page == null) page = new SitePage(index, slug, index.document(slug));
         page.arrange(w, viewH(), guiScale, fonts, measure);
@@ -572,7 +572,8 @@ final class WikiPanel {
         if (action.fraction() >= 0) {
             float px = 1f / b.guiScale();
             int lineH = Math.max(1, Math.round(b.guiScale() * 0.75f));
-            b.fill(0, SiteHeader.H - lineH * px, width * Math.min(1, action.fraction()), lineH * px, t.accent());
+            int lineW = Math.round(width * b.guiScale() * Math.min(1, action.fraction())); // whole screen pixels
+            b.fill(0, SiteHeader.H - lineH * px, lineW * px, lineH * px, t.accent());
         }
         overlay.run();
         if (list != null) list.draw(b, t, fonts.body(), fonts.label(), page == null ? null : page.slug, mx, my);

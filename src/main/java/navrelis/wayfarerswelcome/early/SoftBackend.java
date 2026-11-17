@@ -124,9 +124,19 @@ public final class SoftBackend implements RenderBackend {
     public void fill(float x, float y, float w, float h, int argb) {
         int[] clip = clip(Math.round(x * scale), Math.round(y * scale), Math.round((x + w) * scale), Math.round((y + h) * scale));
         if (clip == null || argb >>> 24 == 0) return;
+        if (argb >>> 24 == 255) {
+            for (int py = clip[1]; py < clip[3]; py++) java.util.Arrays.fill(pixels, py * width + clip[0], py * width + clip[2], argb);
+            return;
+        }
+        // the same arithmetic as blend(), with the source's part hoisted out of the pixel loop
+        int a = argb >>> 24, ia = 255 - a, sr = ((argb >>> 16) & 0xFF) * a, sg = ((argb >>> 8) & 0xFF) * a, sb = (argb & 0xFF) * a;
         for (int py = clip[1]; py < clip[3]; py++) {
             int dst = py * width;
-            for (int px = clip[0]; px < clip[2]; px++) pixels[dst + px] = blend(argb, pixels[dst + px]);
+            for (int px = clip[0]; px < clip[2]; px++) {
+                int d = pixels[dst + px];
+                pixels[dst + px] = 0xFF000000 | ((sr + ((d >>> 16) & 0xFF) * ia) / 255) << 16 | ((sg + ((d >>> 8) & 0xFF) * ia) / 255) << 8
+                        | (sb + (d & 0xFF) * ia) / 255;
+            }
         }
     }
 

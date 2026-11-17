@@ -26,20 +26,27 @@ final class SiteHeader {
     final List<Hit> hits = new ArrayList<>();
     /** 0: everything; 1: menus folded into "Menu"; 2: also the search as an icon and no wordmark. */
     int level;
+    /** Level 2 with the search field focused: the field takes the room of the menu and the arrows. */
+    boolean searchWide;
     GuideView.Rect logo, search, back, forward, guide, close;
     private int width = -1, scale = -1;
     private String closeWidest = "";
+    private boolean searchOpen;
 
     SiteHeader(List<String> sections) {
         this.sections = sections;
     }
 
-    /** Lays the bar out for this window width (cheap when unchanged). closeWidest: the longest label the ember button will show. */
-    void layout(int w, int guiScale, Font nav, Font body, String closeWidest) {
-        if (w == width && guiScale == scale && closeWidest.equals(this.closeWidest)) return;
+    /**
+     * Lays the bar out for this window width (cheap when unchanged). closeWidest: the longest label the ember button will show.
+     * searchOpen: the search field has focus (a level 2 bar then widens the icon into the field).
+     */
+    void layout(int w, int guiScale, Font nav, Font body, String closeWidest, boolean searchOpen) {
+        if (w == width && guiScale == scale && closeWidest.equals(this.closeWidest) && searchOpen == this.searchOpen) return;
         width = w;
         scale = guiScale;
         this.closeWidest = closeWidest;
+        this.searchOpen = searchOpen;
         for (level = 0; level < 2; level++) if (place(nav, body)) return;
         place(nav, body);
     }
@@ -62,8 +69,14 @@ final class SiteHeader {
         search = new GuideView.Rect(guide.x() - 6 - searchW, y, searchW, BUTTON_H);
         forward = new GuideView.Rect(search.x() - 4 - ARROW_W, y, ARROW_W, BUTTON_H);
         back = new GuideView.Rect(forward.x() - ARROW_W, y, ARROW_W, BUTTON_H);
-        hits.add(new Hit(Part.BACK, 0, back));
-        hits.add(new Hit(Part.FORWARD, 0, forward));
+        searchWide = level == 2 && searchOpen;
+        if (searchWide) {
+            int from = logo.right() + 8;
+            search = new GuideView.Rect(from, y, guide.x() - 6 - from, BUTTON_H);
+        } else {
+            hits.add(new Hit(Part.BACK, 0, back));
+            hits.add(new Hit(Part.FORWARD, 0, forward));
+        }
         hits.add(new Hit(Part.SEARCH, 0, search));
         hits.add(new Hit(Part.GUIDE, 0, guide));
         hits.add(new Hit(Part.CLOSE, 0, close));
@@ -71,7 +84,7 @@ final class SiteHeader {
         // the menus, centred in the room between the logo and the tools (like the site's hub nav)
         int from = logo.right() + 8, to = back.x() - 6;
         List<Integer> widths = new ArrayList<>();
-        List<String> labels = level == 0 ? sections : List.of("Menu");
+        List<String> labels = searchWide ? List.of() : level == 0 ? sections : List.of("Menu");
         int total = 0;
         for (String s : labels) {
             int iw = itemWidth(nav, s);
@@ -135,8 +148,10 @@ final class SiteHeader {
             }
         }
 
-        arrow(b, t, back, 'l', canBack, mx, my);
-        arrow(b, t, forward, 'r', canForward, mx, my);
+        if (!searchWide) {
+            arrow(b, t, back, 'l', canBack, mx, my);
+            arrow(b, t, forward, 'r', canForward, mx, my);
+        }
         drawSearch(b, t, body, label, field, mx, my, dt);
 
         // "< Guide": a ghost button
@@ -176,8 +191,9 @@ final class SiteHeader {
         int bg = field.focused() ? t.surface() : SiteDraw.over(0xD60B0E1F, t.background());
         SiteDraw.framed(b, r.x(), r.y(), r.w(), r.h(), r.h() / 2f, hover && !field.focused() ? t.surface2() : bg,
                 SiteDraw.over(field.focused() ? t.accent() : SiteList.lineStrong(t), t.background()));
-        magnifier(b, r.x() + (level < 2 ? 6 : (r.w() - 5) / 2), r.y() + (r.h() - 5) / 2, field.focused() ? t.accent() : t.muted(), bg);
-        if (level == 2) return;
+        boolean icon = level == 2 && !searchWide;
+        magnifier(b, r.x() + (icon ? (r.w() - 5) / 2 : 6), r.y() + (r.h() - 5) / 2, field.focused() ? t.accent() : t.muted(), bg);
+        if (icon) return;
         if (field.focused() || !field.text().isEmpty()) {
             field.renderText(b, body, r.x() + 9, r.y(), r.w() - 11, r.h(), dt, t.text(), t.muted());
             return;

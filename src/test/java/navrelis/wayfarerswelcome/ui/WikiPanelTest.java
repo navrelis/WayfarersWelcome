@@ -349,6 +349,40 @@ class WikiPanelTest {
     }
 
     @Test
+    void theDetailsCardShowsTheModVersion() {
+        WikiIndex real = WikiPanel.bundle();
+        assertEquals("21.1.46", real.mod("waystones").version());
+        SitePage p = new SitePage(real, "mods/waystones", real.document("mods/waystones"));
+        p.arrange(640, 336, 2, SitePage.Fonts.of(2), GuideView.measure(Assets.get().body(2)));
+        assertTrue(p.facts.stream().anyMatch(f -> f.label().equals("VERSION") && f.lines().equals(List.of("21.1.46"))), "VERSION in the card: " + p.facts);
+    }
+
+    @Test
+    void aNarrowBarOpensItsSearchAsAField() {
+        panel.enter();
+        show(240, 200, 2);
+        assertEquals(2, panel.header.level, "240 wide: the search is an icon");
+        Rect icon = panel.header.search;
+        assertEquals(SiteHeader.ICON, icon.w());
+        assertTrue(panel.mouseClicked(cx(icon), cy(icon), 0));
+        assertTrue(panel.field.focused(), "the icon focuses the field");
+        show(240, 200, 2);
+        Rect field = panel.header.search;
+        assertTrue(panel.header.searchWide);
+        assertTrue(field.w() > 60 && field.x() >= SiteHeader.GUTTER && field.right() <= 240 - SiteHeader.GUTTER, "the field has room: " + field);
+        assertTrue(panel.header.hits.stream().noneMatch(h -> h.part() == SiteHeader.Part.MENU || h.part() == SiteHeader.Part.BACK), "menu and arrows make room");
+        for (char c : "lore".toCharArray()) panel.charTyped(c);
+        SiteList list = panel.dropdown();
+        assertNotNull(list, "results drop down under the field");
+        assertTrue(list.box.x() >= SiteHeader.GUTTER && list.box.right() <= 240 - SiteHeader.GUTTER);
+        assertTrue(panel.keyPressed(ESCAPE, 0));
+        assertTrue(panel.keyPressed(ESCAPE, 0));
+        assertFalse(panel.field.focused());
+        show(240, 200, 2);
+        assertFalse(panel.header.searchWide, "the icon again");
+    }
+
+    @Test
     void historyKeysAndMouseButtons() {
         panel.enter();
         show();

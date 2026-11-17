@@ -49,7 +49,7 @@ final class SitePage {
     /** prev/next in the section (null at the ends); position: 1-based place in the section. */
     final String prev, next;
     final int position;
-    private final List<Fact> facts = new ArrayList<>();
+    final List<Fact> facts = new ArrayList<>();
     private final List<String[]> factSource = new ArrayList<>();
 
     // ---- arrangement ----
@@ -248,6 +248,7 @@ final class SitePage {
             if (source.isEmpty()) {
                 source.add(new String[] {"Type", typeName(mod.type())});
                 if (!runsOn(mod.environment()).isEmpty()) source.add(new String[] {"Runs on", runsOn(mod.environment())});
+                if (!mod.version().isEmpty()) source.add(new String[] {"Version", mod.version()});
                 source.add(new String[] {"Category", mod.category()});
                 if (!mod.authors().isEmpty()) source.add(new String[] {"Authors", String.join(", ", mod.authors())});
             }

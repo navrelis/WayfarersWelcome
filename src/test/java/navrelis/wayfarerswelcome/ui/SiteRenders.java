@@ -18,13 +18,13 @@ import org.junit.jupiter.api.io.TempDir;
 
 /**
  * Offline renders of the full-window wiki (website look, real bundle): home, Waystones at the top and halfway, the
- * Waystones mod page, a section menu open, a search open, and the boot guide's wiki while loading, at four window sizes.
+ * Waystones mod page, a section menu open, a search open, and the boot guide's wiki while loading, at five window sizes (the last one is narrow: the search is an icon that opens a field).
  * Opt-in; the variable names the output folder (PowerShell):
  * <pre>$env:WAYFARERSWELCOME_SITE_RENDERS = "C:\some\folder"; .\gradlew.bat cleanTest test --tests "*SiteRenders" --console=plain</pre>
  */
 @EnabledIfEnvironmentVariable(named = "WAYFARERSWELCOME_SITE_RENDERS", matches = ".+")
 class SiteRenders {
-    private static final int[][] SIZES = {{1280, 720, 2}, {854, 480, 2}, {1920, 1080, 3}, {2560, 1440, 4}};
+    private static final int[][] SIZES = {{1280, 720, 2}, {854, 480, 2}, {1920, 1080, 3}, {2560, 1440, 4}, {240, 320, 1}};
 
     @TempDir
     Path dir;

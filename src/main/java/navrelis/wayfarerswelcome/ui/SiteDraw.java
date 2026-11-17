@@ -104,11 +104,18 @@ final class SiteDraw {
     static void hgradient(RenderBackend b, float x0, float y, float x1, float h, int argb, float a0, float a1) {
         int s = b.guiScale();
         int left = Math.round(x0 * s), right = Math.round(x1 * s);
-        // two screen columns per fill: invisible steps, half the fills
+        // two screen columns per step, and neighbouring steps of the same 8-bit alpha are one fill (a tall fill per column is slow)
+        int start = left, run = 0;
         for (int px = left; px < right; px += 2) {
             float f = right - left <= 1 ? 0 : (px - left) / (float) (right - left - 1);
-            b.fill(px / (float) s, y, Math.min(2, right - px) / (float) s, h, alpha(argb, a0 + (a1 - a0) * f));
+            int c = alpha(argb, a0 + (a1 - a0) * f);
+            if (px > left && c != run) {
+                b.fill(start / (float) s, y, (px - start) / (float) s, h, run);
+                start = px;
+            }
+            run = c;
         }
+        if (start < right) b.fill(start / (float) s, y, (right - start) / (float) s, h, run);
     }
 
     /** Words of s wrapped to width; a word wider than the width is cut with "..". At most maxLines lines (the last one cut with "..."). */

@@ -28,8 +28,8 @@ public final class WikiIndex {
 
     public record PageInfo(String slug, String title, String section, int order, String summary, String icon, Image hero) {}
 
-    public record Mod(String slug, String name, List<String> authors, String category, String type, String environment, String summary,
-            boolean custom, boolean key, Image icon) {}
+    public record Mod(String slug, String name, List<String> authors, String category, String type, String environment, String version,
+            String summary, boolean custom, boolean key, Image icon) {}
 
     private final String root;
     private final List<Section> sections = new ArrayList<>();
@@ -86,7 +86,7 @@ public final class WikiIndex {
             for (JsonElement e : array(o, "mods")) {
                 JsonObject m = e.getAsJsonObject();
                 Mod mod = new Mod(string(m, "slug"), string(m, "name"), strings(m, "authors"), string(m, "category"), string(m, "type"),
-                        string(m, "environment"), string(m, "summary"), bool(m, "custom"), bool(m, "key"), index.image(m.get("icon")));
+                        string(m, "environment"), string(m, "version"), string(m, "summary"), bool(m, "custom"), bool(m, "key"), index.image(m.get("icon")));
                 index.mods.add(mod);
                 index.modBySlug.put(mod.slug(), mod);
             }
