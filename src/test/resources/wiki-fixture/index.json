@@ -1,0 +1,23 @@
+{
+  "format": 1,
+  "built": "2026-11-17",
+  "source": "https://nytheria.pages.dev",
+  "sections": [
+    {"name": "Guides", "icon": "pickaxe", "pages": ["guide-basics", "lists-and-tables"]},
+    {"name": "Story & quests", "icon": "book", "pages": ["callouts"]}
+  ],
+  "pages": [
+    {"slug": "guide-basics", "title": "Guide Basics", "section": "Guides", "order": 0,
+     "summary": "Headings, text styles, keys, links, images and code in one page.", "icon": "sun",
+     "hero": {"path": "img/shots/tiny.png", "w": 32, "h": 16}},
+    {"slug": "lists-and-tables", "title": "Lists & Tables", "section": "Guides", "order": 10,
+     "summary": "Bullet, ordered and task lists, nested, and tables with alignment.", "icon": "list", "hero": null},
+    {"slug": "callouts", "title": "Callouts", "section": "Story & quests", "order": 0,
+     "summary": "Tip, note, warning, lore and spoiler boxes, a quote and a rule.", "icon": "lore", "hero": null}
+  ],
+  "mods": [
+    {"slug": "test-mod", "name": "Test Mod", "authors": ["Navrelis", "Someone Else"], "category": "Tools & Quality of Life",
+     "type": "mod", "environment": "client", "summary": "A small mod that exists only in the test fixture.",
+     "custom": true, "key": false, "icon": {"path": "img/shots/tiny.png", "w": 32, "h": 16}}
+  ]
+}
