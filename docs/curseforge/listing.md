@@ -22,7 +22,7 @@ CurseForge lists these for Minecraft mods (checked on the Mods browse page on 20
 |---|---|---|
 | Main | Utility & QoL | A guide you can open any time, which makes the long start and the first days easier. |
 | Additional | Map and Information | Its job is to show information: pages, tips and links, in game and while loading. |
-| Additional | Cosmetic | It restyles the boot loading screen with the journal look and an animated mascot. |
+| Additional | Cosmetic | It restyles the boot loading screen with the look of the Nytheria website and an animated mascot. |
 
 Left out on purpose: Adventure and RPG (it adds no gameplay), Performance (it does not speed up loading), Server Utility (client only).
 
@@ -54,11 +54,12 @@ Left out on purpose: Adventure and RPG (it adds no gameplay), Performance (it do
 ```
 Wayfarers Welcome 1.1.0, the in-game wiki.
 
-- The Wiki tab opens a full-window view that looks like the Nytheria website, during the boot and in game. It has a header with section menus, hero banners and an "On this page" list. Offline, with all website pages and 427 mod pages.
+- The whole guide is now a full-window view that looks like the Nytheria website, during the boot and in game, and the book is gone. It has a header with section menus, hero banners and an "On this page" list. Offline, with all website pages and 427 mod pages. The guide pages are in the Guide menu.
+- At boot a strip under the header shows the loading bar and the "Continue automatically" switch. Continue is the button at the top right. The settings are in a card under the gear button in the header.
 - Mod pages have a details card with type, version and authors.
 - Search from the header, with a results dropdown. Ctrl+K jumps to the search.
 - Links between pages are followed inside the wiki. Links to other sites open your browser.
-- Go back and forward with the header arrows, Alt+Left and Alt+Right, or the mouse side buttons. "< Guide" returns to the guide book.
+- Go back and forward with the header arrows, Alt+Left and Alt+Right, or the mouse side buttons.
 - The Wayfarer sits at the bottom right and says the summary of each page in a bubble. It hides by itself, on a click or key, or when you scroll. Click her to show it again.
 - Images in the wiki are scaled down smoothly instead of losing pixel rows.
 ```
@@ -84,9 +85,9 @@ Upload the images from `docs/curseforge/gallery/` in this order. Each row is the
 
 | File | Title | Description |
 |---|---|---|
-| `01_boot.png` | The guide while the game loads | The welcome guide with the Wayfarer and a loading bar takes the place of the boot loading screen. |
-| `02_guide.png` | Pages to read | Pick a page from the list while you wait: memory, FPS tips, first days and more. |
-| `03_settings.png` | Settings | The gear button opens guide volume, mute, guide size, mascot sounds and voice lines. |
+| `01_boot.png` | The guide while the game loads | The welcome guide with the Wayfarer and a loading strip takes the place of the boot loading screen. |
+| `02_guide.png` | Pages to read | Pick a page from the Guide menu while you wait: memory, FPS tips, first days and more. |
+| `03_settings.png` | Settings | The gear button in the header opens guide volume, mute, guide size, mascot sounds and voice lines. |
 
 Owner screenshots, if you add them, use this pattern (replace the text in angle brackets, then delete what you do not use):
 

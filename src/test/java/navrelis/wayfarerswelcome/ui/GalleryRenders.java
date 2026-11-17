@@ -29,7 +29,7 @@ class GalleryRenders {
     private static final int FB_W = 1920, FB_H = 1080, SCALE = 4;
     private static final Path OUT = Path.of("docs", "curseforge", "gallery");
     /** The in-game shots open on the Links page: a heading, a list and links. */
-    private static final String INGAME_PAGE = "guide/links";
+    private static final String INGAME_PAGE = "guide/performance";
 
     @TempDir
     Path dir;
