@@ -5,14 +5,6 @@ section: Mods
 ---
 Optimizes particle rendering and lets you configure or disable particle types that hurt performance.
 
-| | |
-|---|---|
-| Author | fzzyhmstrs |
-| Category | Performance |
-| Type | Mod |
-| Environment | Client |
-| Version | 0.3.3+1.21 |
-
 ## Mentioned in {#mentioned-in}
 
 - [Atmosphere & Visuals](wiki:atmosphere-and-visuals)

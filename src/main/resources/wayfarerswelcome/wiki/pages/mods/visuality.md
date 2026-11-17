@@ -5,14 +5,6 @@ section: Mods
 ---
 Adds small visual improvements through a handful of new particle effects.
 
-| | |
-|---|---|
-| Author | PinkGoosik |
-| Category | Visuals, Animation & Camera |
-| Type | Mod |
-| Environment | Client |
-| Version | 0.7.7+1.21 |
-
 ## Mentioned in {#mentioned-in}
 
 - [Atmosphere & Visuals](wiki:atmosphere-and-visuals)

@@ -5,14 +5,6 @@ section: Mods
 ---
 Checks the memory allocated to the game on launch and warns if it is too low to run the pack well.
 
-| | |
-|---|---|
-| Author | someaddon |
-| Category | Performance |
-| Type | Mod |
-| Environment | Client & Server |
-| Version | 1.21-6.0 |
-
 ## Mentioned in {#mentioned-in}
 
 - [Installation](wiki:installation)

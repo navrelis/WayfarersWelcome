@@ -5,14 +5,6 @@ section: Mods
 ---
 Adds chimney blocks that produce smoke, working as a decorative alternative to campfires.
 
-| | |
-|---|---|
-| Author | mortuusars |
-| Category | Building & Decoration |
-| Type | Mod |
-| Environment | Client & Server |
-| Version | 1.3.5 |
-
 ## Mentioned in {#mentioned-in}
 
 - [Atmosphere & Visuals](wiki:atmosphere-and-visuals)

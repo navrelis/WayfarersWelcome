@@ -5,14 +5,6 @@ section: Mods
 ---
 Continues Bygone Nether with three large Nether structures, new Nether mobs and gear such as the Cutlass and the Warped Ender Pearl.
 
-| | |
-|---|---|
-| Author | Fuzs |
-| Category | World Generation & Biomes |
-| Type | Mod |
-| Environment | Client & Server |
-| Version | 21.1.3 |
-
 ### What it adds {#what-it-adds}
 
 Eternal Nether is Fuzs' continuation of Bygone Nether. It adds three structures:

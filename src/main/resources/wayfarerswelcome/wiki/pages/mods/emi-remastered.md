@@ -5,14 +5,6 @@ section: Mods
 ---
 The pack's recipe and item viewer: search any item and see how to make it, what it is used for, where it drops and where ores generate.
 
-| | |
-|---|---|
-| Authors | Emi, navrelis |
-| Category | Recipes & Information |
-| Type | Mod |
-| Environment | Client & Server |
-| Version | 2.1.0+1.21.1 |
-
 ### What it adds {#what-it-adds}
 
 EMI Remastered is the recipe viewer of Nytheria. It is EMI with its add-ons built in: chest loot and mob drops, ore generation, enchantments, villager professions, status effects and the Let's Do recipes. When your inventory or another container screen is open, an item list appears at the side of the screen.

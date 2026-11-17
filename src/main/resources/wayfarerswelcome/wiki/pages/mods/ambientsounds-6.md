@@ -5,14 +5,6 @@ section: Mods
 ---
 Adds extra ambient background sounds for biomes, weather and caves to make the world feel more alive.
 
-| | |
-|---|---|
-| Author | CreativeMD |
-| Category | Atmosphere & Sound |
-| Type | Mod |
-| Environment | Client |
-| Version | 6.3.11 |
-
 ## Mentioned in {#mentioned-in}
 
 - [Atmosphere & Visuals](wiki:atmosphere-and-visuals)

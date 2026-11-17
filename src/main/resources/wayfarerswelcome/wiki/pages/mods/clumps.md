@@ -5,14 +5,6 @@ section: Mods
 ---
 Merges nearby experience orbs into a single orb, reducing lag and cutting down on entity clutter.
 
-| | |
-|---|---|
-| Author | Jaredlll08 |
-| Category | Performance |
-| Type | Mod |
-| Environment | Client & Server |
-| Version | 19.0.0.1 |
-
 ## Mentioned in {#mentioned-in}
 
 - [Performance & Shaders](wiki:performance-and-shaders)

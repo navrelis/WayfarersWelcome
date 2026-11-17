@@ -5,14 +5,6 @@ section: Mods
 ---
 Adds pillager camps and large Bastille fortresses, guarded by new illagers: the Archer, the Legioner and the Skirmisher.
 
-| | |
-|---|---|
-| Author | Faboslav |
-| Category | Structures & Dungeons |
-| Type | Mod |
-| Environment | Client & Server |
-| Version | 1.0.13 |
-
 ### What it adds {#what-it-adds}
 
 It Takes a Pillage adds two pillager structures to the Overworld:

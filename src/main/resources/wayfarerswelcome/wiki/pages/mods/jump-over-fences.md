@@ -5,14 +5,6 @@ section: Mods
 ---
 Lets players jump over fences instead of being blocked by them.
 
-| | |
-|---|---|
-| Author | Kreezxil |
-| Category | Tools & Quality of Life |
-| Type | Mod |
-| Environment | Client & Server |
-| Version | 1.6.1 |
-
 ## Mentioned in {#mentioned-in}
 
 - [Building & Decoration](wiki:building-and-decoration)

@@ -5,14 +5,6 @@ section: Mods
 ---
 Adds lightweight inventory-sorting shortcuts for chests and the player inventory.
 
-| | |
-|---|---|
-| Author | BlayTheNinth |
-| Category | Tools & Quality of Life |
-| Type | Mod |
-| Environment | Client & Server |
-| Version | 21.1.20 |
-
 ## Mentioned in {#mentioned-in}
 
 - [Controls](wiki:controls)

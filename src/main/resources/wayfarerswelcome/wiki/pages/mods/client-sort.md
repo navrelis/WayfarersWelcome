@@ -5,14 +5,6 @@ section: Mods
 ---
 Adds a configurable button to quickly sort inventories and containers.
 
-| | |
-|---|---|
-| Author | NotRyken |
-| Category | Tools & Quality of Life |
-| Type | Mod |
-| Environment | Client & Server |
-| Version | 3.89.2 |
-
 ## Mentioned in {#mentioned-in}
 
 - [Commands](wiki:commands)

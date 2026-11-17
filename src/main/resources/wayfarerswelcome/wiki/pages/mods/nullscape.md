@@ -5,14 +5,6 @@ section: Mods
 ---
 Reshapes the End with new terrain and biomes such as Crystal Peaks, Shadowlands and Void Barrens, and raises the End's height.
 
-| | |
-|---|---|
-| Author | Starmute |
-| Category | World Generation & Biomes |
-| Type | Mod |
-| Environment | Client & Server |
-| Version | 1.2.14 |
-
 ### What it adds {#what-it-adds}
 
 Nullscape (by Stardust Labs) changes the End. It adds three End biomes, **Crystal Peaks**, **Shadowlands** and **Void Barrens**, reworks the vanilla End biomes, and adds features such as **dragon skeletons** and **rifts**. It also raises the height of the End to 384 blocks, so there is much more room for tall terrain.

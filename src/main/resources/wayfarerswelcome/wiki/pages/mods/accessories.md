@@ -5,14 +5,6 @@ section: Mods
 ---
 The shared accessory-slot system of the pack: extra equipment slots for rings, necklaces, belts, charms and more, with its own screen and cosmetic slots.
 
-| | |
-|---|---|
-| Author | Blodhgarm |
-| Category | Armor, Gear & Accessories |
-| Type | Mod |
-| Environment | Client & Server |
-| Version | 1.1.0-beta.54+1.21.1 |
-
 :::note In Nytheria
 Equipping by right-click works only while not crouching, unused slots are hidden, and cosmetic accessories are shown (`config/accessories.json5`).
 :::

@@ -5,14 +5,6 @@ section: Mods
 ---
 Navrelis' remaster of BetterNether: more than 20 new Nether biomes, plants, mobs, cincinnasite and ruby gear, and new structures.
 
-| | |
-|---|---|
-| Author | Navrelis |
-| Category | Made for Nytheria |
-| Type | Mod |
-| Environment | Client & Server |
-| Version | 30.5.7 |
-
 ### What it adds {#what-it-adds}
 
 BetterNether: Remastered is Navrelis' maintained version of BetterNether (originally by paulevs and Bulldog83), made for Nytheria. It adds more than 20 Nether biomes, for example the **Bone Reef**, **Crimson Glowing Woods**, **Flooded Deltas**, **Gravel Desert**, **Magma Land**, **Nether Jungle**, **Nether Mushroom Forest**, **Nether Swampland**, **Soul Plain**, **Upside Down Forest** and **Wart Forest**. It also brings:

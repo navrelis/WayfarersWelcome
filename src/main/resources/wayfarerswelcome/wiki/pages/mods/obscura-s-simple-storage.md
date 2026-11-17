@@ -5,14 +5,6 @@ section: Mods
 ---
 Navrelis' optimised fork of Tom's Simple Storage (version 5): connect chests into one network and use them from a searchable terminal.
 
-| | |
-|---|---|
-| Author | Navrelis |
-| Category | Made for Nytheria |
-| Type | Mod |
-| Environment | Client & Server |
-| Version | v5.1.1 |
-
 :::note In Nytheria
 Wireless terminal range 32 blocks, advanced wireless 128 blocks; a level 1 beacon gives the whole dimension and a level 3 beacon any dimension; connector scan range 16 and up to 2048 cables; Create belts are blocked (`config/toms_storage.json`, which version 5 migrates to the new mod id `obscuras_storage`). The Tidy button moves 8 stacks per tick, runs at most 30 seconds and has a 30-second cooldown.
 :::

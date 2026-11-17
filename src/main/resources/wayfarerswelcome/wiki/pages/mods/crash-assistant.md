@@ -5,14 +5,6 @@ section: Mods
 ---
 Shows a helpful window after a crash with the relevant logs and a one-click way to upload and share them.
 
-| | |
-|---|---|
-| Author | KostromDan |
-| Category | Tools & Quality of Life |
-| Type | Mod |
-| Environment | Client & Server |
-| Version | 1.11.12 |
-
 ## Mentioned in {#mentioned-in}
 
 - [Troubleshooting](wiki:troubleshooting)

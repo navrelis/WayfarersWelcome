@@ -5,14 +5,6 @@ section: Mods
 ---
 Improves how chunks are generated and loaded, reducing world-generation stutter.
 
-| | |
-|---|---|
-| Author | ishlandmc |
-| Category | Performance |
-| Type | Mod |
-| Environment | Client & Server |
-| Version | 0.4.0-alpha.0.30+1.21.1 |
-
 ## Mentioned in {#mentioned-in}
 
 - [BetterEnd Remastered](wiki:mod-betterend-remastered)

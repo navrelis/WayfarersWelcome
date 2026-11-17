@@ -5,14 +5,6 @@ section: Mods
 ---
 Navrelis' fix for the Xaero radar and map icons: players show their own skin head, and modded mobs get real icons instead of dots.
 
-| | |
-|---|---|
-| Author | Navrelis |
-| Category | Made for Nytheria |
-| Type | Mod |
-| Environment | Client |
-| Version | 2.0.0 |
-
 :::note In Nytheria
 In the pack's check, almost every living mob type has a radar icon (423 of 425). It replaces the older Xaero's Minimap Icons Reforged resource pack.
 :::

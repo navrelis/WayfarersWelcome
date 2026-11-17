@@ -9,6 +9,7 @@ import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
@@ -24,13 +25,19 @@ final class Assets {
     static final String FONT_ROOT = "/wayfarerswelcome/font/";
     /** Body font faces are baked for these GUI scales (tools/font/BakeBodyFont.java); below, body text uses the pixel font. */
     static final int BODY_MIN_SCALE = 2, BODY_MAX_SCALE = 10;
+    /** Display faces (Archivo) are baked for these GUI scales (tools/font/BakeBodyFont.java); above, the largest is scaled up. */
+    static final int DISPLAY_MIN_SCALE = 2, DISPLAY_MAX_SCALE = 6;
     private static final Set<String> WARNED = ConcurrentHashMap.newKeySet();
     private static Assets instance;
 
     final Font font;
     private final Map<Integer, Font> bodyFaces = new ConcurrentHashMap<>();
+    private final Map<String, Font> displayFaces = new ConcurrentHashMap<>();
     final Map<String, Sprite> sprites = new HashMap<>();
     final Mascot mascot;
+
+    /** The website's display faces (Archivo): page title, section and subsection headings, navigation, small uppercase labels. */
+    enum Display { TITLE, H2, H3, NAV, LABEL }
 
     record Sprite(String path, int[] slice) {}
 
@@ -97,6 +104,21 @@ final class Assets {
         int s = Math.min(guiScale, BODY_MAX_SCALE);
         return bodyFaces.computeIfAbsent(s, k -> {
             String base = FONT_ROOT + "body/body_" + k;
+            JsonObject o = json(base + ".json");
+            return o == null ? font : Font.load(o, base + ".png");
+        });
+    }
+
+    /**
+     * The Archivo face of a role baked for this GUI scale (widths in GUI pixels like body, one texel per screen pixel); above the
+     * largest baked scale its glyphs are scaled up. Scale 1, or a missing face: the pixel font. LABEL draws lowercase letters as
+     * tracked capitals.
+     */
+    Font display(Display size, int guiScale) {
+        if (guiScale < DISPLAY_MIN_SCALE) return font;
+        int s = Math.min(guiScale, DISPLAY_MAX_SCALE);
+        return displayFaces.computeIfAbsent(size.name().toLowerCase(Locale.ROOT) + "_" + s, k -> {
+            String base = FONT_ROOT + "display/" + k;
             JsonObject o = json(base + ".json");
             return o == null ? font : Font.load(o, base + ".png");
         });

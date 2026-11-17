@@ -5,14 +5,6 @@ section: Mods
 ---
 Adds eight tough bosses with their own structures and gear across the Overworld, Nether and End. It runs through the Sporran compatibility layer.
 
-| | |
-|---|---|
-| Author | mcl_ender |
-| Category | Mobs & Bosses |
-| Type | Mod |
-| Environment | Client & Server |
-| Version | 3.33 |
-
 :::note In Nytheria
 Boss health is the mod default (`health_multiplier = 1.0`, `config/cataclysm-common.toml`). It is installed through Sporran together with Curios API and Lionfish API.
 :::

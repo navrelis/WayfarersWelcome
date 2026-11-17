@@ -5,14 +5,6 @@ section: Mods
 ---
 Redesigns Nether fortresses with new layouts and loot rooms.
 
-| | |
-|---|---|
-| Authors | YUNGNICKYOUNG, EveCommander |
-| Category | Structures & Dungeons |
-| Type | Mod |
-| Environment | Client & Server |
-| Version | 1.21.1-Fabric-3.1.5 |
-
 ## Mentioned in {#mentioned-in}
 
 - [The Nether](wiki:dimension-nether)

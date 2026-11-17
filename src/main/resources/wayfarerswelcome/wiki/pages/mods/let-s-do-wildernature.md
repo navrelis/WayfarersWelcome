@@ -5,14 +5,6 @@ section: Mods
 ---
 Adds new wildlife such as squirrels and deer, plus a bounty board with challenges and rewards.
 
-| | |
-|---|---|
-| Author | satisfy |
-| Category | Mobs & Bosses |
-| Type | Mod |
-| Environment | Client & Server |
-| Version | 1.1.4 |
-
 ## Mentioned in {#mentioned-in}
 
 - [Animals, Pets & Mounts](wiki:animals-and-taming)

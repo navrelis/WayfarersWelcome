@@ -5,14 +5,6 @@ section: Mods
 ---
 Per-player difficulty scaling from active play time, kills and gear. It runs on the server and is optional on clients.
 
-| | |
-|---|---|
-| Author | Navrelis |
-| Category | Made for Nytheria |
-| Type | Mod |
-| Environment | Client & Server |
-| Version | 2.0.0 |
-
 :::note In Nytheria
 Settings are in `config/player_difficulty.json` (client part: `config/player_difficulty-client.json`).
 :::

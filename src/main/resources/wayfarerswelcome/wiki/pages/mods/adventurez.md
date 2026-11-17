@@ -5,14 +5,6 @@ section: Mods
 ---
 Adds around two dozen new creatures to all three dimensions, including bosses like the Blackstone Golem and The Eye, a rideable dragon and new gear.
 
-| | |
-|---|---|
-| Author | Globox_Z |
-| Category | Mobs & Bosses |
-| Type | Mod |
-| Environment | Client & Server |
-| Version | 1.5.2 |
-
 :::note In Nytheria
 Blackstone Golem and The Eye can be summoned and dragons can be hatched; the Piglin Beast has a 1-in-30 chance to appear when you mine gold ore in the Nether; AdventureZ's own egg option for re-summoned dragons is off (`resummoned_ender_dragon_drops_egg: false`, `config/adventurez.json5`), but [YUNG's Better End Island (Fabric)](wiki:mods/yung-s-better-end-island-fabric) places a new Dragon Egg after every dragon kill, so re-summoned dragons still leave an egg.
 :::

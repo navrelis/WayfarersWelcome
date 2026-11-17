@@ -5,14 +5,6 @@ section: Mods
 ---
 Removes the vanilla camera limit while riding in a boat, allowing full 360-degree look-around.
 
-| | |
-|---|---|
-| Author | AsOne2020 |
-| Category | Visuals, Animation & Camera |
-| Type | Mod |
-| Environment | Client & Server |
-| Version | 1.0.6 |
-
 ## Mentioned in {#mentioned-in}
 
 - [Exploration & Travel](wiki:exploration-and-travel)

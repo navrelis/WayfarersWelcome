@@ -5,14 +5,6 @@ section: Mods
 ---
 Adds eight Nether biomes and nine hard Nether structures such as the Forbidden Castle, the Sanctum and the Nether Reactor.
 
-| | |
-|---|---|
-| Author | Starmute |
-| Category | World Generation & Biomes |
-| Type | Mod |
-| Environment | Client & Server |
-| Version | 5.4.3 |
-
 ### What it adds {#what-it-adds}
 
 Incendium (by Stardust Labs) adds eight Nether biomes: **Ash Barrens**, **Infernal Dunes**, **Inverted Forest**, **Quartz Flats**, **Toxic Heap**, **Volcanic Deltas**, **Weeping Valley** and **Withered Forest**. It also adds nine structures: the **Forbidden Castle**, the **Sanctum**, the **Nether Reactor**, a **Piglin Village**, the **Quartz Kitchen**, the **Infernal Altar**, the **Abandoned Tower**, the **Ruined Lab** and **Pipelines**. The structures hold harder enemies and better loot than vanilla Nether structures, along with special items.

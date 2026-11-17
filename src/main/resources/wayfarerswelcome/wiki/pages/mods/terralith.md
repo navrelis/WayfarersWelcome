@@ -5,14 +5,6 @@ section: Mods
 ---
 Reshapes the Overworld with nearly 100 biomes, including cave biomes and floating Skylands, using only vanilla blocks.
 
-| | |
-|---|---|
-| Authors | Starmute, catter1 |
-| Category | World Generation & Biomes |
-| Type | Mod |
-| Environment | Unknown |
-| Version | 2.6.2 |
-
 :::note In Nytheria
 Custom structures, Skylands and terrain slabs are enabled; the intro message, Terralith's recipe changes and the `vanilla_stone_gen` module are off (`config/terralith.json`).
 :::

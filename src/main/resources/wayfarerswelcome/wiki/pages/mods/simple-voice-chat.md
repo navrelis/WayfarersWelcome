@@ -5,14 +5,6 @@ section: Mods
 ---
 Adds proximity voice chat: nearby players hear you, and groups let you talk across the world.
 
-| | |
-|---|---|
-| Author | henkelmax |
-| Category | Multiplayer & Social |
-| Type | Mod |
-| Environment | Client & Server |
-| Version | 1.21.1-2.6.22 |
-
 :::note In Nytheria
 Port 24454, voice range 48 blocks, whisper range 24 blocks, groups enabled, recording allowed (`config/voicechat/voicechat-server.properties`). Players without the mod are not kicked (`force_voice_chat` is false).
 :::

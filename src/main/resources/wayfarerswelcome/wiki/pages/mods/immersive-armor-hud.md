@@ -5,14 +5,6 @@ section: Mods
 ---
 Shows armor durability on the hotbar in a vanilla-friendly way instead of only in the inventory screen.
 
-| | |
-|---|---|
-| Author | Txni |
-| Category | UI & HUD |
-| Type | Mod |
-| Environment | Client & Server |
-| Version | 1.0.1 |
-
 ## Mentioned in {#mentioned-in}
 
 - [Armor & Accessories](wiki:armor-and-accessories)

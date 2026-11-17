@@ -5,14 +5,6 @@ section: Mods
 ---
 Replaces the Eyes of Ender with 16 different eyes found all over the world; the End portal needs 12 of them.
 
-| | |
-|---|---|
-| Authors | jack_bagel, gilvoisard |
-| Category | Dimensions |
-| Type | Mod |
-| Environment | Client & Server |
-| Version | 6.0.2 |
-
 :::note In Nytheria
 Vanilla Eyes of Ender cannot be used or thrown (`USE_EYE_OF_ENDER=false`, `THROW_EYE_OF_ENDER=false`), frames never generate with an eye, placed eyes can be removed, the Cryptic and Evil Eyes are obtainable, and thrown eyes break 10 % of the time (`config/EndRemastered-Fabric/endrem.json`).
 :::

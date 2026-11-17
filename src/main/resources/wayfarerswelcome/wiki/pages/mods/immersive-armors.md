@@ -5,14 +5,6 @@ section: Mods
 ---
 Adds ten armor sets made from vanilla materials, each with its own set effects.
 
-| | |
-|---|---|
-| Author | Conczin |
-| Category | Armor, Gear & Accessories |
-| Type | Mod |
-| Environment | Client & Server |
-| Version | 1.7.6+1.21.1 |
-
 ### What it adds {#what-it-adds}
 
 Immersive Armors adds ten armor sets: **Bone**, **Wither**, **Warrior**, **Heavy**, **Robe**, **Slime**, **Divine**, **Prismarine**, **Wooden** and **Steampunk**. They are crafted from vanilla materials such as bones, iron blocks, slime balls, prismarine shards, blaze powder, gold and clockwork parts. Depending on the set, the pieces give effects like:

@@ -1471,13 +1471,6 @@ class Emitter:
 
     def mod_file(self, mod):
         parts = [guard(escape_text(mod.blurb)) or "No description available."]
-        facts = [("Authors" if len(mod.authors) > 1 else "Author", ", ".join(mod.authors)),
-                 ("Category", mod.category), ("Type", TYPE_LABELS.get(mod.type, mod.type.title())),
-                 ("Environment", ENV_LABELS.get(mod.environment, "Unknown"))]
-        if mod.version:
-            facts.append(("Version", mod.version))
-        rows = ["| | |", "|---|---|"] + [f"| {k} | {escape_text(v, True)} |" for k, v in facts if v]
-        parts.append("\n".join(rows))
         if mod.notes:
             parts.append(":::note In Nytheria\n" + "\n\n".join(self.blocks(mod.notes, 1, True)) + "\n:::")
         parts.extend(self.blocks(mod.details))
@@ -1578,7 +1571,7 @@ class Emitter:
         for m in site.mods:
             has_icon = bool(m.icon) and m.icon in self.images
             mods.append({"slug": m.slug, "name": one_line(m.name), "authors": [one_line(a) for a in m.authors],
-                         "category": m.category, "type": m.type, "environment": m.environment,
+                         "category": m.category, "type": m.type, "environment": m.environment, "version": one_line(m.version),
                          "summary": one_line(m.blurb), "custom": m.made_for_nytheria, "key": m.key,
                          "icon": self.image_obj(m.icon) if has_icon else None})
         lines = ["{", '  "format": 1,', f'  "built": {dump(self.built_date())},', f'  "source": {dump(site.site_url)},',

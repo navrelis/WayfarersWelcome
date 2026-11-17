@@ -5,14 +5,6 @@ section: Mods
 ---
 Fixes a cause of lag from large numbers of dropped item entities.
 
-| | |
-|---|---|
-| Author | someaddon |
-| Category | Performance |
-| Type | Mod |
-| Environment | Client & Server |
-| Version | 1.21-3.7 |
-
 ## Mentioned in {#mentioned-in}
 
 - [Performance & Shaders](wiki:performance-and-shaders)

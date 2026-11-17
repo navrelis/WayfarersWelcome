@@ -5,14 +5,6 @@ section: Mods
 ---
 Lets server admins create ranks, similar to Discord roles, and manage command permissions per rank.
 
-| | |
-|---|---|
-| Authors | FTB, FTBTeam |
-| Category | Multiplayer & Social |
-| Type | Mod |
-| Environment | Unknown |
-| Version | 2101.1.5 |
-
 ## Mentioned in {#mentioned-in}
 
 - [Get a Server](wiki:running-a-server)

@@ -5,14 +5,6 @@ section: Mods
 ---
 Adds thousands of decorative variants of vanilla blocks, made at seven themed workbenches.
 
-| | |
-|---|---|
-| Authors | terrariumearth, AlexNijjar |
-| Category | Building & Decoration |
-| Type | Mod |
-| Environment | Client & Server |
-| Version | 4.0.2 |
-
 ### What it adds {#what-it-adds}
 
 Chipped adds close to 7,000 decorative block variants based on vanilla materials: stone, bricks, deepslate, basalt, blackstone, planks, logs, leaves, glass, wool, concrete, terracotta, lanterns, doors, trapdoors and many more. Styles include bricks, tiles, pillars, carvings, borders, scales and "remnants". The variants are made at seven themed workbenches instead of a crafting table: the **Botanist Workbench**, **Carpenters Table**, **Glassblower**, **Mason Table**, **Loom Table**, **Alchemy Bench** and **Tinkering Table**. Each one handles its own group of materials, for example the Carpenters Table for wood and the Glassblower for glass.

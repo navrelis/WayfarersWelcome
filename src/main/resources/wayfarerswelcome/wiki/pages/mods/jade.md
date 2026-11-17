@@ -5,14 +5,6 @@ section: Mods
 ---
 Shows a small panel with information about the block or entity you are looking at.
 
-| | |
-|---|---|
-| Author | Snownee |
-| Category | Recipes & Information |
-| Type | Mod |
-| Environment | Unknown |
-| Version | 15.10.6+fabric |
-
 ### What it adds {#what-it-adds}
 
 Jade shows a small panel at the top of the screen for the block or creature under your crosshair. It shows the name and the mod it comes from, and extra details depending on the target: health, a furnace's progress, the growth of a crop, what a container holds, a mob's breeding cooldown and more. [Jade Addons (Fabric)](wiki:mods/jade-addons-fabric) and [Jade Additional Entities](wiki:mods/jade-additional-entities) add information for more mods.

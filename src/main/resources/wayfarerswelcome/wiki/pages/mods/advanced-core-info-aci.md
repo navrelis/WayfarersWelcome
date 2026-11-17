@@ -5,14 +5,6 @@ section: Mods
 ---
 Shared core library used by the Advanced Loot Info and Advanced Worldgen Info mods.
 
-| | |
-|---|---|
-| Author | yanny7777 |
-| Category | Libraries & APIs |
-| Type | Mod |
-| Environment | Client & Server |
-| Version | 1.5.0 |
-
 ## Links {#links}
 
 - [CurseForge](https://www.curseforge.com/minecraft/mc-mods/advanced-core-info)

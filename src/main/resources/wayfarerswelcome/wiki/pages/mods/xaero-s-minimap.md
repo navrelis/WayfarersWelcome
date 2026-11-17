@@ -5,14 +5,6 @@ section: Mods
 ---
 Adds a minimap with nearby terrain, players, mobs and items, plus waypoints and a death waypoint.
 
-| | |
-|---|---|
-| Author | xaero96 |
-| Category | Exploration & Navigation |
-| Type | Mod |
-| Environment | Client & Server |
-| Version | 26.6.0 |
-
 :::note In Nytheria
 Hostile mobs are hidden on the radar, waypoint coordinates are hidden, a death waypoint is created and removed when you reach it, cave mode switches on automatically, claims are drawn on the map and discovered waystones become waypoints (`config/xaero/minimap/profiles/default.cfg`).
 :::

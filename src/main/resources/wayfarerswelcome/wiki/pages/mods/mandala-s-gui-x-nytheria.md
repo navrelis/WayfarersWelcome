@@ -5,13 +5,6 @@ section: Mods
 ---
 Nytheria's custom interface resource pack: a merged, recolored edit of Mandala's GUI packs that gives menus and inventory screens their own look.
 
-| | |
-|---|---|
-| Authors | Navrelis, cesarzorak |
-| Category | Made for Nytheria |
-| Type | Resource Pack |
-| Environment | Unknown |
-
 ## Mentioned in {#mentioned-in}
 
 - [Atmosphere & Visuals](wiki:atmosphere-and-visuals)

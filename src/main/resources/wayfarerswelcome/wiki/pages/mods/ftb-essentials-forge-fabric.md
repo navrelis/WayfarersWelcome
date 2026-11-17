@@ -5,14 +5,6 @@ section: Mods
 ---
 Adds everyday commands for homes, teleporting and convenience: /sethome, /home, /back, /spawn, /tpa, /rtp, /warp and more.
 
-| | |
-|---|---|
-| Authors | FTB, FTBTeam |
-| Category | Multiplayer & Social |
-| Type | Mod |
-| Environment | Unknown |
-| Version | 2101.1.10 |
-
 :::note In Nytheria
 `/enderchest` is disabled; homes max 3; all teleports have a 3 s warm-up; cooldowns: `/back` 30 s, `/home`, `/spawn`, `/tpa`, `/warp` 10 s, `/rtp` 600 s; `/rtp` range 500-17,500 blocks and blocked in the End (`config/ftbessentials.snbt`, `defaultconfigs/ftbessentials-server.snbt`).
 :::

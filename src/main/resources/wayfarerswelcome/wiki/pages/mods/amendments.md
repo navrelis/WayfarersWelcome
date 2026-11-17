@@ -5,14 +5,6 @@ section: Mods
 ---
 Small additions to vanilla blocks: wall lanterns, hanging flower pots, ceiling banners, dye and potion cauldrons, skull piles, carpet stairs and more.
 
-| | |
-|---|---|
-| Authors | plantspookable, MehVahdJukaar |
-| Category | Building & Decoration |
-| Type | Mod |
-| Environment | Client & Server |
-| Version | 1.21-2.2.7 |
-
 ### What it adds {#what-it-adds}
 
 Amendments by MehVahdJukaar changes how many vanilla blocks and items can be used, instead of adding a new theme. Examples:

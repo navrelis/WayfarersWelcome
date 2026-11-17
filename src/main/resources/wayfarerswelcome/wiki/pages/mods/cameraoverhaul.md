@@ -5,14 +5,6 @@ section: Mods
 ---
 Highly configurable camera mod that adds extra camera motion and rotation effects during gameplay.
 
-| | |
-|---|---|
-| Author | Mirsario |
-| Category | Visuals, Animation & Camera |
-| Type | Mod |
-| Environment | Client |
-| Version | 2.1.2-fabric+mc.1.21-1.21.2 |
-
 ## Mentioned in {#mentioned-in}
 
 - [Atmosphere & Visuals](wiki:atmosphere-and-visuals)

@@ -5,14 +5,6 @@ section: Mods
 ---
 Adds the Aether, a dimension of floating islands with its own materials, moas, accessories, three dungeons and three bosses.
 
-| | |
-|---|---|
-| Authors | TheAetherTeam, KatiePayn |
-| Category | Dimensions |
-| Type | Mod |
-| Environment | Client & Server |
-| Version | 1.5.11 |
-
 ### What it adds {#what-it-adds}
 
 The Aether is a dimension of floating islands high above the clouds. It has its own progression:

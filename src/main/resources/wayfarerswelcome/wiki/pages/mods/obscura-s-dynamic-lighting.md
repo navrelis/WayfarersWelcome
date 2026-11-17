@@ -5,14 +5,6 @@ section: Mods
 ---
 Client-side dynamic lights: held items, dropped items and entities that emit light illuminate their surroundings, without any server support.
 
-| | |
-|---|---|
-| Author | Navrelis |
-| Category | Made for Nytheria |
-| Type | Mod |
-| Environment | Client |
-| Version | 1.0.0 |
-
 :::note In Nytheria
 Settings are in `config/dynamiclighting.json`.
 :::

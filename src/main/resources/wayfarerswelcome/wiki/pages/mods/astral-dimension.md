@@ -5,14 +5,6 @@ section: Mods
 ---
 Adds two magical dimensions, the Astral Dimension and Setback, with 18 biomes, 35 structures and bosses such as the Void Titan. It runs through the Sporran compatibility layer.
 
-| | |
-|---|---|
-| Author | mrsculk |
-| Category | Dimensions |
-| Type | Mod |
-| Environment | Client & Server |
-| Version | 3.0 |
-
 :::note In Nytheria
 Installed through Sporran. The Astral Dimension is not covered by the quest book and its bosses are not changed by Boss Ultimatum.
 :::

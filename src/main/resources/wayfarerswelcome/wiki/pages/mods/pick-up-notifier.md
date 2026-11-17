@@ -5,14 +5,6 @@ section: Mods
 ---
 Shows a small notification for everything you pick up, so items grabbed off-screen do not go unnoticed.
 
-| | |
-|---|---|
-| Author | Fuzs |
-| Category | UI & HUD |
-| Type | Mod |
-| Environment | Client & Server |
-| Version | 21.1.1 |
-
 ## Mentioned in {#mentioned-in}
 
 - [Storage & Logistics](wiki:storage-and-logistics)

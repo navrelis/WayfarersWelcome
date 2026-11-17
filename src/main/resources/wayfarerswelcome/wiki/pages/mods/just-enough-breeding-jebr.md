@@ -5,14 +5,6 @@ section: Mods
 ---
 Recipe-viewer plugin that shows what items are needed to breed each animal.
 
-| | |
-|---|---|
-| Author | Christofmeg |
-| Category | Recipes & Information |
-| Type | Mod |
-| Environment | Client & Server |
-| Version | 3.3.1 |
-
 ## Mentioned in {#mentioned-in}
 
 - [Animals, Pets & Mounts](wiki:animals-and-taming)

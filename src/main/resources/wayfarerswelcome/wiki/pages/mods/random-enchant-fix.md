@@ -5,14 +5,6 @@ section: Mods
 ---
 Fixes loot-table enchant functions that could apply unwanted enchantments to items.
 
-| | |
-|---|---|
-| Author | Txni |
-| Category | Magic & Enchanting |
-| Type | Mod |
-| Environment | Client & Server |
-| Version | 1.0.1 |
-
 ## Mentioned in {#mentioned-in}
 
 - [Combat & Gear](wiki:combat-and-gear)

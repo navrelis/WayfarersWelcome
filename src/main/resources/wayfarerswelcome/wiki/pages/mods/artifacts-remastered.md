@@ -5,14 +5,6 @@ section: Mods
 ---
 Navrelis' optimised and extended fork of Artifacts: 64 unique wearable items with passive effects, found in underground campsites, structure chests, archaeology and on rare mob gear.
 
-| | |
-|---|---|
-| Author | Navrelis |
-| Category | Made for Nytheria |
-| Type | Mod |
-| Environment | Client & Server |
-| Version | 1.0.1 |
-
 :::note In Nytheria
 Campsites generate between Y -60 and Y 40 with 40 attempts per chunk and 30 % of their chests are mimics; chest rarity is 1.0, suspicious sand and gravel give an artifact 6.25 % of the time and equipped mobs 0.15 % (`config/artifacts/general.toml`).
 :::

@@ -5,14 +5,6 @@ section: Mods
 ---
 Navrelis' enhanced fork of Effortless Building: build lines, walls, shapes and terrain in one go, with mirror and array modifiers and power levels.
 
-| | |
-|---|---|
-| Author | Navrelis |
-| Category | Made for Nytheria |
-| Type | Mod |
-| Environment | Client & Server |
-| Version | 5.1.2 |
-
 :::note In Nytheria
 Power levels: level 0 = 128 blocks at once, 8 per axis, mirror radius 16; level 1 = reach 8, 256 / 16 / 32; level 2 = reach 16, 512 / 24 / 48; level 3 = reach 32, 2048 / 32 / 64. Mass breaking works in survival (it stops before your tool breaks and costs 0.005 exhaustion per block), the survival replace modes are off, and undo remembers 50 steps per player (`config/sophisticatedbuilding-common.json`, `config/sophisticatedbuilding-server.json`).
 :::

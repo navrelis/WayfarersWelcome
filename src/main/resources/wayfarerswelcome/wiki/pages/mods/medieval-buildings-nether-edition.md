@@ -5,14 +5,6 @@ section: Mods
 ---
 Adds Medieval Buildings-style structures to the Nether.
 
-| | |
-|---|---|
-| Author | Lupin |
-| Category | Structures & Dungeons |
-| Type | Mod |
-| Environment | Client & Server |
-| Version | 1.0.2 |
-
 ## Mentioned in {#mentioned-in}
 
 - [The Nether](wiki:dimension-nether)

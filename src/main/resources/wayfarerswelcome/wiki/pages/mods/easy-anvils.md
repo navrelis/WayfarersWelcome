@@ -5,14 +5,6 @@ section: Mods
 ---
 Replaces the vanilla anvil with a friendlier one: items stay in it, renaming is free, costs never become too expensive, and name formatting is allowed.
 
-| | |
-|---|---|
-| Author | Fuzs |
-| Category | Magic & Enchanting |
-| Type | Mod |
-| Environment | Client & Server |
-| Version | 21.1.0 |
-
 :::note In Nytheria
 The vanilla anvil is disabled and generated anvils are converted; free renames for all items, no too-expensive limit, limited prior-work penalty (max +4), halved book costs, 5 % break chance, formatting in names, anvil repairing and name tag crafting are enabled (`config/easyanvils-common.toml`, `config/easyanvils-server.toml`).
 :::

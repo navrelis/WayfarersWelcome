@@ -5,14 +5,6 @@ section: Mods
 ---
 Adds a charm slot for the Totem of Undying, so the totem protects you without taking up your offhand.
 
-| | |
-|---|---|
-| Author | TheIllusiveC4 |
-| Category | Armor, Gear & Accessories |
-| Type | Mod |
-| Environment | Client & Server |
-| Version | 9.1.0+1.21.1 |
-
 :::note In Nytheria
 The equipped totem is rendered on the player (`config/charmofundying-server.toml`).
 :::

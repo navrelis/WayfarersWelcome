@@ -5,14 +5,6 @@ section: Mods
 ---
 Adds mobs from past Minecraft mob votes, such as the Copper Golem, Glare, Moobloom, Tuff Golem, Iceologer and Wildfire.
 
-| | |
-|---|---|
-| Author | Faboslav |
-| Category | Mobs & Bosses |
-| Type | Mod |
-| Environment | Client & Server |
-| Version | 5.0.4 |
-
 ### What it adds {#what-it-adds}
 
 Friends & Foes adds mobs that were part of Minecraft's community mob votes but never made it into the game, and brings back a few unused ones:

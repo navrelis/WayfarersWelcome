@@ -5,14 +5,6 @@ section: Mods
 ---
 Adds an exact durability readout to item tooltips.
 
-| | |
-|---|---|
-| Author | SuperMartijn642 |
-| Category | UI & HUD |
-| Type | Mod |
-| Environment | Client & Server |
-| Version | 1.2.0 |
-
 ## Mentioned in {#mentioned-in}
 
 - [Armor & Accessories](wiki:armor-and-accessories)

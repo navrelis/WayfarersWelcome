@@ -5,14 +5,6 @@ section: Mods
 ---
 Redesigns vanilla dungeons into small, varied underground complexes with better loot and layouts.
 
-| | |
-|---|---|
-| Authors | YUNGNICKYOUNG, EveCommander |
-| Category | Structures & Dungeons |
-| Type | Mod |
-| Environment | Client & Server |
-| Version | 1.21.1-Fabric-5.1.4 |
-
 ### What it adds {#what-it-adds}
 
 Replaces vanilla's small, repetitive mob-spawner dungeons with a complete redesign, plus three new dungeon types: Catacombs, Fortresses of the Undead, and Spider Caves - each with their own theme, layout, and loot.

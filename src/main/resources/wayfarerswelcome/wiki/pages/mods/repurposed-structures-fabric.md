@@ -5,14 +5,6 @@ section: Mods
 ---
 Adds biome-themed versions of vanilla structures, such as jungle fortresses, biome mansions, mineshafts, outposts, pyramids, igloos and monuments.
 
-| | |
-|---|---|
-| Author | telepathicgrunt |
-| Category | Structures & Dungeons |
-| Type | Mod |
-| Environment | Client & Server |
-| Version | 7.5.22+1.21.1-fabric |
-
 :::note In Nytheria
 Modded items are imported into Repurposed Structures loot tables (`config/repurposed_structures.json`). Disabled variants: all Overworld pillager outposts (badlands, birch, desert, giant tree taiga, icy, jungle, mangrove, oak, savanna, snowy, taiga), the End and Nether strongholds, and the badlands, birch, giant taiga, jungle, oak, ocean and swamp villages (`config/cristellib/repurposed_structures/structure_toggle_config.json5`).
 :::

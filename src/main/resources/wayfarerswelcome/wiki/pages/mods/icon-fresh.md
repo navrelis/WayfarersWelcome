@@ -5,13 +5,6 @@ section: Mods
 ---
 Resource pack that adds matching icons for Fresh Animations, Xaero's Minimap and Xaero's World Map.
 
-| | |
-|---|---|
-| Author | godkyo98 |
-| Category | Resource Packs |
-| Type | Resource Pack |
-| Environment | Unknown |
-
 ## Mentioned in {#mentioned-in}
 
 - [Atmosphere & Visuals](wiki:atmosphere-and-visuals)

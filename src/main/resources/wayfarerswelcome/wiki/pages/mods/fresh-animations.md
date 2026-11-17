@@ -5,13 +5,6 @@ section: Mods
 ---
 Resource pack that replaces mob textures and adds detailed new animations for them.
 
-| | |
-|---|---|
-| Author | FreshLX |
-| Category | Resource Packs |
-| Type | Resource Pack |
-| Environment | Unknown |
-
 ## Mentioned in {#mentioned-in}
 
 - [Atmosphere & Visuals](wiki:atmosphere-and-visuals)

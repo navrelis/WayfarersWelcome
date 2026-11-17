@@ -5,14 +5,6 @@ section: Mods
 ---
 Adds decorative bridge blocks and pieces for crossing rivers and gaps.
 
-| | |
-|---|---|
-| Author | Apollo |
-| Category | Building & Decoration |
-| Type | Mod |
-| Environment | Client & Server |
-| Version | 2.0.2 |
-
 ## Mentioned in {#mentioned-in}
 
 - [Building & Decoration](wiki:building-and-decoration)

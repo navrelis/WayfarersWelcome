@@ -5,14 +5,6 @@ section: Mods
 ---
 Adds many hand-crafted ambient particle effects to enhance the feel of the world.
 
-| | |
-|---|---|
-| Author | Project8gbDeRam |
-| Category | Atmosphere & Sound |
-| Type | Mod |
-| Environment | Client & Server |
-| Version | 1.5.7 |
-
 ## Mentioned in {#mentioned-in}
 
 - [Atmosphere & Visuals](wiki:atmosphere-and-visuals)

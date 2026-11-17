@@ -5,14 +5,6 @@ section: Mods
 ---
 Adds upgradeable chests, barrels, limited barrels and shulker boxes with tiers and the same upgrade system as the backpacks.
 
-| | |
-|---|---|
-| Authors | salandora, P3pp3rF1y |
-| Category | Storage & Logistics |
-| Type | Mod |
-| Environment | Client & Server |
-| Version | 1.21.1-1.3.7.9.139 |
-
 :::note In Nytheria
 All storage tiers and upgrades are enabled (`config/sophisticatedcore-common.toml`).
 :::

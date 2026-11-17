@@ -5,14 +5,6 @@ section: Mods
 ---
 Ensures Nether portals link back to the correct destination when travelling back and forth in multiplayer.
 
-| | |
-|---|---|
-| Author | BlayTheNinth |
-| Category | Tools & Quality of Life |
-| Type | Mod |
-| Environment | Client & Server |
-| Version | 21.1.3 |
-
 ## Mentioned in {#mentioned-in}
 
 - [Exploration & Travel](wiki:exploration-and-travel)

@@ -5,14 +5,6 @@ section: Mods
 ---
 A compass that searches for any biome, including modded ones, and shows its coordinates and distance.
 
-| | |
-|---|---|
-| Author | Chaosyr |
-| Category | Exploration & Navigation |
-| Type | Mod |
-| Environment | Client & Server |
-| Version | 1.21.1-2.6.0-fabric |
-
 :::note In Nytheria
 Searches cost no XP, coordinates and distance are shown on the HUD, up to 25 'Search for Next' steps are allowed, no biomes are blacklisted, and teleporting works only in creative mode, as an operator or with cheats (`config/naturescompass.json`).
 :::

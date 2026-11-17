@@ -5,14 +5,6 @@ section: Mods
 ---
 Adds large, dangerous structures such as fortresses, palaces, mines, towers, airships and ships, with many enemies and good loot.
 
-| | |
-|---|---|
-| Authors | Aureljz, diamondtown_ |
-| Category | Structures & Dungeons |
-| Type | Mod |
-| Environment | Client & Server |
-| Version | 2.1.68 |
-
 ### What it adds {#what-it-adds}
 
 When Dungeons Arise adds more than 40 large structures across land, sea and sky, for example:

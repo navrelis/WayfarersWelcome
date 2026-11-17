@@ -5,14 +5,6 @@ section: Mods
 ---
 Chops an entire tree at once when the base log is broken, dropping all its wood immediately.
 
-| | |
-|---|---|
-| Author | rakambda |
-| Category | Tools & Quality of Life |
-| Type | Mod |
-| Environment | Client & Server |
-| Version | 1.21.1.11 |
-
 ## Mentioned in {#mentioned-in}
 
 - [Caves, Ores & Mining](wiki:caves-and-ores)

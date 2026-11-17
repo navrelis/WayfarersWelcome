@@ -5,14 +5,6 @@ section: Mods
 ---
 Hold a key to mine a whole vein of ore, chop connected logs or work several blocks at once.
 
-| | |
-|---|---|
-| Authors | FTB, FTBTeam, Lat |
-| Category | Tools & Quality of Life |
-| Type | Mod |
-| Environment | Client & Server |
-| Version | 2101.1.15 |
-
 :::note In Nytheria
 Max 32 blocks per use, 14.4 exhaustion per block, no XP cost, a tool is required, 10-tick cooldown, stops before the tool breaks; ores and overworld stone are merged into one group; right-click harvesting, hoe, axe and shovel actions are enabled (`config/ftbultimine-server.snbt`).
 :::

@@ -5,14 +5,6 @@ section: Mods
 ---
 Navrelis' remastered BetterX library: shared code, world presets, recipe types and world repair for BetterNether and BetterEnd: Remastered.
 
-| | |
-|---|---|
-| Author | Navrelis |
-| Category | Made for Nytheria |
-| Type | Mod |
-| Environment | Client & Server |
-| Version | 30.5.7 |
-
 :::note In Nytheria
 World patches are enabled (`config/bclib/main.json`).
 :::

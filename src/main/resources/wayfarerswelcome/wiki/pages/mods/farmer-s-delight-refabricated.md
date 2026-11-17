@@ -5,14 +5,6 @@ section: Mods
 ---
 A farming and cooking expansion with new crops, a knife and cutting board, cooking pot, skillet, stove, rich soil and many hearty meals.
 
-| | |
-|---|---|
-| Authors | cassiancc, MehVahdJukaar |
-| Category | Farming, Food & Cooking |
-| Type | Mod |
-| Environment | Client & Server |
-| Version | 1.21.1-3.3.6+refabricated |
-
 :::note In Nytheria
 Farmer and wandering trader trades are enabled, rich soil has a 20 % growth boost chance, and the cutting board has a 10 % Fortune bonus (`config/farmersdelight-common.json`).
 :::

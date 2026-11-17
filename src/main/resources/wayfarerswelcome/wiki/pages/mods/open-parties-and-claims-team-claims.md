@@ -5,14 +5,6 @@ section: Mods
 ---
 Navrelis' fork of Open Parties and Claims with a Team Claims layer: party members share claims, and a party keeps its territory when someone leaves.
 
-| | |
-|---|---|
-| Author | Navrelis |
-| Category | Made for Nytheria |
-| Type | Mod |
-| Environment | Client & Server |
-| Version | 1.5.0+opac.0.32.7 |
-
 :::note In Nytheria
 500 claims and 10 forceloads per player, claims within 25 chunks of the player, up to 121 chunks per action, up to 64 party members and 64 allies, 16 open invites, claims of inactive players expire after 8760 hours and parties of only inactive members after 720 hours; forceloading only works while you are online and the original party claims are off, because Team Claims replaces them (`config/openpartiesandclaims-server.toml`). Natural mob spawns are still allowed inside claims, and the slingshot from Supplementaries is banned.
 :::

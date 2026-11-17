@@ -5,14 +5,6 @@ section: Mods
 ---
 Navrelis' shared map: every explored tile of Xaero's World Map is merged on the server and sent to all players.
 
-| | |
-|---|---|
-| Author | Navrelis |
-| Category | Made for Nytheria |
-| Type | Mod |
-| Environment | Client & Server |
-| Version | 2.1.0 |
-
 :::note In Nytheria
 The mod is installed on the server and on every client; it needs Xaero's World Map 1.46.0 or newer.
 :::

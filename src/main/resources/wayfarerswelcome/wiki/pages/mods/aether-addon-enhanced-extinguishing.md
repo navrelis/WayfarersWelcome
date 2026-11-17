@@ -5,14 +5,6 @@ section: Mods
 ---
 Adds extinguished block variants so fire is consistently disallowed inside the Aether, matching its fireproof theme.
 
-| | |
-|---|---|
-| Authors | TheAetherTeam, KatiePayn, bconlon |
-| Category | Dimensions |
-| Type | Mod |
-| Environment | Client & Server |
-| Version | 1.0.0 |
-
 ## Mentioned in {#mentioned-in}
 
 - [The Aether](wiki:dimension-aether)

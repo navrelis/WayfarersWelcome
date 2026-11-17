@@ -5,14 +5,6 @@ section: Mods
 ---
 A farming and cooking expansion with new crops, wild crops, farm animals' feed and a set of kitchen stations for cooking, roasting, baking and mincing.
 
-| | |
-|---|---|
-| Authors | satisfy, Tsuyumori |
-| Category | Farming, Food & Cooking |
-| Type | Mod |
-| Environment | Client & Server |
-| Version | 1.1.29 |
-
 ### What it adds {#what-it-adds}
 
 Farm & Charm is the base of the Let's Do cooking mods in Nytheria. It adds crops such as barley, oat, corn, tomato, lettuce, onion and strawberry, wild versions of these and of vanilla crops, and a set of stations: **Stove**, **Cooking Pot**, **Cooking Pan**, **Roaster**, **Crafting Bowl**, **Mincer** and **Wooden/Copper Silo**. It also adds farm blocks such as Fertilized Soil, the Water Sprinkler, feeding troughs, chicken coops and nests, plus tools like the Pitchfork and the Plow.

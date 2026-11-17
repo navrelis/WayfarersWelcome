@@ -5,14 +5,6 @@ section: Mods
 ---
 Adds a search box to the controls menu so keybindings can be found by name.
 
-| | |
-|---|---|
-| Author | Jaredlll08 |
-| Category | UI & HUD |
-| Type | Mod |
-| Environment | Client |
-| Version | 19.0.5 |
-
 ## Mentioned in {#mentioned-in}
 
 - [Controls](wiki:controls)

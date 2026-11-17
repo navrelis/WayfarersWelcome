@@ -5,14 +5,6 @@ section: Mods
 ---
 Adds a large variety of small decorative blocks and items for detailing builds.
 
-| | |
-|---|---|
-| Author | Emil_SG |
-| Category | Building & Decoration |
-| Type | Mod |
-| Environment | Client & Server |
-| Version | 1.21.1-0.6.7 |
-
 ## Mentioned in {#mentioned-in}
 
 - [Animals, Pets & Mounts](wiki:animals-and-taming)

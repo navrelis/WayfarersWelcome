@@ -5,14 +5,6 @@ section: Mods
 ---
 Adds robins, ice skates, and hats and scarves that give snow golems new abilities.
 
-| | |
-|---|---|
-| Authors | joosh_7889, ThatGravyBoat |
-| Category | Mobs & Bosses |
-| Type | Mod |
-| Environment | Client & Server |
-| Version | 4.0.0 |
-
 ### What it adds {#what-it-adds}
 
 Winter Overhaul adds winter features:

@@ -5,14 +5,6 @@ section: Mods
 ---
 Adds a sawmill block for quickly cutting wood into stairs, slabs, and other shapes without a crafting grid.
 
-| | |
-|---|---|
-| Authors | MehVahdJukaar, plantspookable |
-| Category | Building & Decoration |
-| Type | Mod |
-| Environment | Client & Server |
-| Version | 1.21-1.9.0 |
-
 ## Mentioned in {#mentioned-in}
 
 - [Building & Decoration](wiki:building-and-decoration)

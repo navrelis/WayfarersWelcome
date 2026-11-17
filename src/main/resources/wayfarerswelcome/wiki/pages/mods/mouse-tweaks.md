@@ -5,14 +5,6 @@ section: Mods
 ---
 Adds quick mouse actions for inventory screens: drag to move whole stacks, or spread items across a row with a click.
 
-| | |
-|---|---|
-| Author | YaLTeR |
-| Category | Tools & Quality of Life |
-| Type | Mod |
-| Environment | Client |
-| Version | 2.26 |
-
 ## Mentioned in {#mentioned-in}
 
 - [Enchanter's Toolkit](wiki:mod-enchanter-s-toolkit)

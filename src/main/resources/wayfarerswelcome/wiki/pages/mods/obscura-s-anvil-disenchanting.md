@@ -5,14 +5,6 @@ section: Mods
 ---
 Navrelis' anvil feature: move the enchantments of an item onto a book, and get the item back.
 
-| | |
-|---|---|
-| Author | Navrelis |
-| Category | Made for Nytheria |
-| Type | Mod |
-| Environment | Client & Server |
-| Version | 1.0.0 |
-
 :::note In Nytheria
 No fixed cost, cost factor 1.0, and the original item is returned (`config/anvildisenchanting-common.toml`).
 :::

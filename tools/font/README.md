@@ -48,3 +48,22 @@ Choices (`BakeBodyFont.java` constants):
 - Baseline: capitals and descenders centred in the 12 GUI pixel line, then lowered until no glyph (brackets, accented
   capitals) starts above the line top, so the guide's scissors never cut a glyph.
 - Characters: the pixel font's set (ASCII, Latin-1, dashes, curly quotes, bullet, ellipsis, euro). No kerning.
+
+## Display faces (wiki, Archivo)
+
+`BakeBodyFont.java` also bakes the website's headings font, Archivo (SIL OFL 1.1, `source/OFL-Archivo.txt`), into
+`font/display/<role>_<scale>.png/.json` for GUI scales 2 to 6 (`Assets.display(Assets.Display, scale)`; above 6 the scale 6 face
+is scaled up, because the atlases are big: about 2.1 MB in all). The static instances `source/Archivo-<Role>.ttf` come from the
+website's variable woff2 with `py -3.12 tools/font/make_archivo_instances.py` (tools-only dependencies: `pip install fonttools brotli`),
+at the weights and widths its stylesheet uses.
+
+| Role | Archivo | Size vs body | Use |
+|---|---|---|---|
+| TITLE | 800, width 118 | 2.8 | page title |
+| H2 | 780, width 112 | 1.6 | section headings |
+| H3 | 700, width 105 | 1.2 | subsections |
+| NAV | 600, width 100 | 1.0 | navigation, callout titles |
+| LABEL | 650, width 80 | 0.7 | table headers, small labels: lowercase letters are baked as capitals, advances include 0.12 em of letter spacing |
+
+Line heights are whole GUI pixels (1.12 to 1.45 times the size). Characters: ASCII, Latin-1 letters, dashes, quotes, bullet,
+ellipsis, euro (no Latin-1 symbols).

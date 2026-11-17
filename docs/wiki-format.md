@@ -49,7 +49,7 @@ wayfarerswelcome/wiki/
   ],
   "mods": [
     {"slug": "sodium", "name": "Sodium", "authors": ["jellysquid3"], "category": "Performance",
-     "type": "mod", "environment": "client", "summary": "One or two sentences.", "custom": false, "key": false,
+     "type": "mod", "environment": "client", "version": "1.0", "summary": "One or two sentences.", "custom": false, "key": false,
      "icon": {"path": "img/mods/sodium.png", "w": 32, "h": 32}}
   ]
 }
@@ -170,8 +170,8 @@ Generated pages:
 
 - `mods.md` (title "Mods"): one `## Category {#<category-slug>}` per category in the site's order, each with the bullet
   list format above.
-- `mods/<slug>.md` (title = entry name): a paragraph with the summary; a table `| | |` of facts (Author(s), Category,
-  Type, Environment, Version); `:::note In Nytheria` with `pack_notes` when there is one; `details_md` converted like a
+- `mods/<slug>.md` (title = entry name): a paragraph with the summary (the facts, Author(s), Category, Type, Environment and Version, are in the
+  `mods` entry of `index.json`, not in the page); `:::note In Nytheria` with `pack_notes` when there is one; `details_md` converted like a
   page; `## Mentioned in {#mentioned-in}` with a bullet list of the pages that link the entry, when there are any; the
   CurseForge, wiki and source addresses as `https` links under `## Links {#links}`.
 

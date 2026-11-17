@@ -5,14 +5,6 @@ section: Mods
 ---
 Replaces the enchanting table: items stay in it, all offered enchantments are shown, and you can reroll the offers for lapis and XP.
 
-| | |
-|---|---|
-| Author | Fuzs |
-| Category | Magic & Enchanting |
-| Type | Mod |
-| Environment | Client & Server |
-| Version | 21.1.4 |
-
 :::note In Nytheria
 The vanilla enchanting table is disabled and generated tables are converted; rerolling costs 1 lapis and 5 XP points, all enchantment hints are shown, max enchanting power is 15, and lenient bookshelves are on (`config/easymagic-common.toml`, `config/easymagic-server.toml`).
 :::

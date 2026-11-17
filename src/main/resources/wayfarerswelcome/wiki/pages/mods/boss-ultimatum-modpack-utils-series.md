@@ -5,14 +5,6 @@ section: Mods
 ---
 Bosses that keep killing players heal back up: from the third player kill on, each kill resets the boss to half health, so throwing yourself at a boss does not work.
 
-| | |
-|---|---|
-| Author | ElocinDev |
-| Category | Mobs & Bosses |
-| Type | Mod |
-| Environment | Client & Server |
-| Version | 1.0.0 |
-
 :::note In Nytheria
 All entries use `direct_kill: true`, so only players killed by the boss itself count. The Bosses of Mass Destruction bosses, the Wither, the three Aether bosses, AdventureZ's The Eye/Blackstone Golem/Soul Reaper/Piglin Beast, the Stalker and the Invoker have `ultimatum_death_count: 3` with `ultimatum_heals_maxhp: true` and `ultimatum_death_healing: 0.5`: from the 3rd player kill on, each kill sets their health to 50 % of max. The Ender Dragon has `ultimatum_death_count: 2` and heals a flat 120 HP per kill from the 2nd kill on. The config also lists `health_gain_per_death: 0.1` and a Hard-only entry, but the mod (1.0.0) never reads `health_gain_per_death`, and the Hard entry repeats the same 50 % reset (`config/bossultimatum.json5`). The Cataclysm, Twilight Forest, Astral Dimension and Eternal Starlight bosses are not listed and are therefore not affected.
 :::

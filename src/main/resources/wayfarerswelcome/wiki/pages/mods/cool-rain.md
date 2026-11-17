@@ -5,14 +5,6 @@ section: Mods
 ---
 Adds atmospheric local rain sounds.
 
-| | |
-|---|---|
-| Author | JaizYT |
-| Category | Atmosphere & Sound |
-| Type | Mod |
-| Environment | Client & Server |
-| Version | 1.4.0-1.21.1 |
-
 ## Mentioned in {#mentioned-in}
 
 - [Atmosphere & Visuals](wiki:atmosphere-and-visuals)

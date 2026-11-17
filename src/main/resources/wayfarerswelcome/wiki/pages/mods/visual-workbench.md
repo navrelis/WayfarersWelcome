@@ -5,14 +5,6 @@ section: Mods
 ---
 Keeps items visible inside the crafting table grid and renders them on top of the block instead of hiding them in the UI only.
 
-| | |
-|---|---|
-| Author | Fuzs |
-| Category | Tools & Quality of Life |
-| Type | Mod |
-| Environment | Client & Server |
-| Version | 21.1.2 |
-
 ## Mentioned in {#mentioned-in}
 
 - [Building & Decoration](wiki:building-and-decoration)

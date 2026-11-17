@@ -5,14 +5,6 @@ section: Mods
 ---
 Lets you sit down on slabs and stairs.
 
-| | |
-|---|---|
-| Author | bl4ckscor3 |
-| Category | Tools & Quality of Life |
-| Type | Mod |
-| Environment | Client & Server |
-| Version | 1.21-28 |
-
 ## Mentioned in {#mentioned-in}
 
 - [Building & Decoration](wiki:building-and-decoration)

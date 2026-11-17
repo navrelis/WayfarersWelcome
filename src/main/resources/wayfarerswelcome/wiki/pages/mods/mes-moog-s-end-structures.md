@@ -5,14 +5,6 @@ section: Mods
 ---
 Adds a variety of vanilla-style structures, mobs, and loot to the End dimension.
 
-| | |
-|---|---|
-| Author | finndog_123 |
-| Category | Structures & Dungeons |
-| Type | Mod |
-| Environment | Client & Server |
-| Version | 2.1.1 |
-
 ## Mentioned in {#mentioned-in}
 
 - [BetterEnd Remastered](wiki:mod-betterend-remastered)

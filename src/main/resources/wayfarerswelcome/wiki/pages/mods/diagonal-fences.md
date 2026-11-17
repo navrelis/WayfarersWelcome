@@ -5,14 +5,6 @@ section: Mods
 ---
 Lets fences visually connect diagonally to neighboring fence posts.
 
-| | |
-|---|---|
-| Author | Fuzs |
-| Category | Building & Decoration |
-| Type | Mod |
-| Environment | Client & Server |
-| Version | 21.1.1 |
-
 ## Mentioned in {#mentioned-in}
 
 - [Building & Decoration](wiki:building-and-decoration)

@@ -5,13 +5,6 @@ section: Mods
 ---
 Resource pack that adds a custom icon for Xaero's Minimap and World Map.
 
-| | |
-|---|---|
-| Author | godkyo98 |
-| Category | Resource Packs |
-| Type | Resource Pack |
-| Environment | Unknown |
-
 ## Mentioned in {#mentioned-in}
 
 - [Atmosphere & Visuals](wiki:atmosphere-and-visuals)

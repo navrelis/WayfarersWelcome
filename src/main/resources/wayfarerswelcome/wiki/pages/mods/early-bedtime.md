@@ -5,14 +5,6 @@ section: Mods
 ---
 Lets you go to bed earlier in the evening, meant for shader packs that make evenings dark early.
 
-| | |
-|---|---|
-| Author | Txni |
-| Category | Tools & Quality of Life |
-| Type | Mod |
-| Environment | Client & Server |
-| Version | 1.0.0 |
-
 :::note In Nytheria
 Sleeping is allowed from day time 11500 (`config/earlybedtime-common.toml`).
 :::

@@ -5,14 +5,6 @@ section: Mods
 ---
 Lets you pick up blocks with inventories (chests, furnaces and more) and small creatures with empty hands and carry them somewhere else.
 
-| | |
-|---|---|
-| Authors | Tschipp, Purplicious_Cow_ |
-| Category | Tools & Quality of Life |
-| Type | Mod |
-| Environment | Client & Server |
-| Version | 2.2.6 |
-
 :::note In Nytheria
 Reach is 2.5 blocks; hostile mobs cannot be picked up but players can; attacking while carrying is disabled; creatures can be stacked up to 10 high; only tile-entity blocks can be carried (`config/carryon-common.json`).
 :::

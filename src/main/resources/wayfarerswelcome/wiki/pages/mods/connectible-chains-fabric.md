@@ -5,14 +5,6 @@ section: Mods
 ---
 Adds decorative chains that visually connect between fence posts.
 
-| | |
-|---|---|
-| Author | legoatoom |
-| Category | Building & Decoration |
-| Type | Mod |
-| Environment | Client & Server |
-| Version | 2.5.7+1.21.1 |
-
 ## Mentioned in {#mentioned-in}
 
 - [Atmosphere & Visuals](wiki:atmosphere-and-visuals)

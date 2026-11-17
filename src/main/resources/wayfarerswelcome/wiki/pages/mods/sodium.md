@@ -5,14 +5,6 @@ section: Mods
 ---
 A replacement rendering engine that raises frame rates, reduces stutter and fixes several vanilla graphics issues.
 
-| | |
-|---|---|
-| Author | JellySquid |
-| Category | Performance |
-| Type | Mod |
-| Environment | Client |
-| Version | 0.8.13+mc1.21.1 |
-
 ## Mentioned in {#mentioned-in}
 
 - [FAQ](wiki:faq)

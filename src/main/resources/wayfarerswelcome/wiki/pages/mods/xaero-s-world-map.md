@@ -5,14 +5,6 @@ section: Mods
 ---
 Adds a full-screen world map that fills in as you explore and works with Xaero's Minimap waypoints and claims.
 
-| | |
-|---|---|
-| Author | xaero96 |
-| Category | Exploration & Navigation |
-| Type | Mod |
-| Environment | Client & Server |
-| Version | 1.47.0 |
-
 ### What it adds {#what-it-adds}
 
 Xaero's World Map adds a full-screen map of the areas you have explored. It fills in automatically while you travel, and it works together with [Xaero's Minimap](wiki:mods/xaero-s-minimap): waypoints show up on both maps.

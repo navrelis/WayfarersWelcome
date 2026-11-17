@@ -5,14 +5,6 @@ section: Mods
 ---
 Small tweaks that make browsing inventory and other menus faster and easier.
 
-| | |
-|---|---|
-| Author | YUNGNICKYOUNG |
-| Category | UI & HUD |
-| Type | Mod |
-| Environment | Client & Server |
-| Version | 1.21.1-Fabric-2.1.2 |
-
 ## Links {#links}
 
 - [CurseForge](https://www.curseforge.com/minecraft/mc-mods/yungs-menu-tweaks-fabric)

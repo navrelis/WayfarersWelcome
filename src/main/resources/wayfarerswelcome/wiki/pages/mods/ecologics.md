@@ -5,14 +5,6 @@ section: Mods
 ---
 Small vanilla-style updates for beaches, deserts, snowy biomes, plains and lush caves, with coconut crabs, penguins, squirrels and new woods.
 
-| | |
-|---|---|
-| Authors | SameDifferent, Zero_DSRS_VX |
-| Category | World Generation & Biomes |
-| Type | Mod |
-| Environment | Client & Server |
-| Version | 2.3.10 |
-
 :::note In Nytheria
 All biome features are enabled, including coconut crabs (20 % spawn chance), camels, penguins, squirrels, desert ruins, thin ice and Nether gold veins (`config/ecologics.json`).
 :::

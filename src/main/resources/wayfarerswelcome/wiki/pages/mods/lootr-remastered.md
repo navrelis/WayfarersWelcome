@@ -5,14 +5,6 @@ section: Mods
 ---
 Gives every player their own loot from structure chests, barrels, shulker boxes and chest minecarts, with built-in loot integration for structure mods.
 
-| | |
-|---|---|
-| Author | Navrelis |
-| Category | Structures & Dungeons |
-| Type | Mod |
-| Environment | Client & Server |
-| Version | 1.21.1-2.2.1 |
-
 :::note In Nytheria
 Config `config/lootr.json`: the only value that differs from the mod default is `refresh.refresh_value` (72000 ticks instead of 24000), and it is inactive because the decay and refresh lists are empty, so containers never refill or decay. Breaking needs sneaking (`disable_break` false, `enable_break` false); `break_to_drop_loot`, `team_loot` and fake-player breaking are off. Integrated loot is on (modded item weight 2, up to 4 extra stacks, map items skipped) with 6 pools and 51 rule files, all active; the progression and dimension mods are excluded. Item Obliterator bans the Kibe chunk loader and the Clutter coin pouch from loot.
 :::

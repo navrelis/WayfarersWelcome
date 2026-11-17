@@ -5,14 +5,6 @@ section: Mods
 ---
 The Dragon Fight mod: makes the Ender Dragon fight harder with crystal respawns, extra mobs, lightning, anti-flight and explosion immunity.
 
-| | |
-|---|---|
-| Author | someaddon |
-| Category | Mobs & Bosses |
-| Type | Mod |
-| Environment | Client & Server |
-| Version | 1.21-5.0 |
-
 :::note In Nytheria
 Dragon difficulty 4 (mod default 2), dragon damage x1.25, crystal respawn time x0.85, this mod's health scaling off (`dragonHealthModifier: 0`), anti-flight and explosion immunity on, natural mob spawns on the dragon island off during the fight; phantoms spawn when a crystal is destroyed at range, blazes when a crystal respawns and endermen while the dragon is landed (`config/dragonfight.json`).
 :::

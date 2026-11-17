@@ -5,14 +5,6 @@ section: Mods
 ---
 Building blocks in many shapes that take on the look of any block.
 
-| | |
-|---|---|
-| Author | Navrelis |
-| Category | Building & Decoration |
-| Type | Mod |
-| Environment | Client & Server |
-| Version | 1.1.3+mc1.21.1 |
-
 ## Mentioned in {#mentioned-in}
 
 - [Building & Decoration](wiki:building-and-decoration)

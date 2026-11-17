@@ -5,14 +5,6 @@ section: Mods
 ---
 The quest book engine: every quest is a data file, and the server owns each team's progress.
 
-| | |
-|---|---|
-| Author | TysonTheEmber |
-| Category | Quests & Progression |
-| Type | Mod |
-| Environment | Client & Server |
-| Version | 1.9.0 |
-
 ### What it adds {#what-it-adds}
 
 Ember's Questing runs the quest book of Nytheria. The book itself, with its story, comes from [Nytheria Quests](wiki:mods/nytheria-quests). The server and every player need the same version.

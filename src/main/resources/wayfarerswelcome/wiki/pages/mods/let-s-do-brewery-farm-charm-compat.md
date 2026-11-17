@@ -5,14 +5,6 @@ section: Mods
 ---
 Brewing and Oktoberfest food for Let's Do Brewery, made to work with Farm & Charm.
 
-| | |
-|---|---|
-| Author | satisfy |
-| Category | Farming, Food & Cooking |
-| Type | Mod |
-| Environment | Client & Server |
-| Version | 2.1.12 |
-
 ## Mentioned in {#mentioned-in}
 
 - [Farming & Cooking](wiki:farming-and-cooking)

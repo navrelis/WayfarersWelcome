@@ -5,14 +5,6 @@ section: Mods
 ---
 API library that other mods use to show in-game help or hint messages to players.
 
-| | |
-|---|---|
-| Author | Txni |
-| Category | Libraries & APIs |
-| Type | Mod |
-| Environment | Client & Server |
-| Version | 1.0.18 |
-
 ## Links {#links}
 
 - [CurseForge](https://www.curseforge.com/minecraft/mc-mods/immersive-messages-api)

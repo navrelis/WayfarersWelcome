@@ -5,14 +5,6 @@ section: Mods
 ---
 Adds atmospheric structures with small stories: ruins in many biomes, an old manor, a graveyard, outcast villagers, camps, a chapel and a fire tower.
 
-| | |
-|---|---|
-| Author | botanydev |
-| Category | Structures & Dungeons |
-| Type | Mod |
-| Environment | Client & Server |
-| Version | 1.3.17 |
-
 ### What it adds {#what-it-adds}
 
 Structory (by botanydev, a Stardust Labs project) adds atmospheric structures that tell small stories through their builds:
