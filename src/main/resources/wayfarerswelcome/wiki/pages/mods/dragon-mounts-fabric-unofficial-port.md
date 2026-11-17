@@ -5,14 +5,6 @@ section: Mods
 ---
 Hatch dragon eggs, raise, tame and ride dragons.
 
-| | |
-|---|---|
-| Author | Navrelis |
-| Category | Mobs & Bosses |
-| Type | Mod |
-| Environment | Client & Server |
-| Version | 1.21.1-1.0.0 |
-
 ## Mentioned in {#mentioned-in}
 
 - [Animals, Pets & Mounts](wiki:animals-and-taming)

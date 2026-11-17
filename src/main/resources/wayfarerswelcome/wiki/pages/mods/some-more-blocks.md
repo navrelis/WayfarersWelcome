@@ -5,14 +5,6 @@ section: Mods
 ---
 Adds vanilla-like block variations for more detailed and varied builds.
 
-| | |
-|---|---|
-| Author | sefacestudios |
-| Category | Building & Decoration |
-| Type | Mod |
-| Environment | Client & Server |
-| Version | 1.1.5 |
-
 ## Mentioned in {#mentioned-in}
 
 - [Building & Decoration](wiki:building-and-decoration)

@@ -5,14 +5,6 @@ section: Mods
 ---
 Adds around 100 biome-specific structures, such as houses, castles, temples and hidden treasure, to find while exploring.
 
-| | |
-|---|---|
-| Author | AdoraBuild |
-| Category | Structures & Dungeons |
-| Type | Mod |
-| Environment | Client & Server |
-| Version | 2.11.0 |
-
 ## Mentioned in {#mentioned-in}
 
 - [Structures & Dungeons](wiki:structures)

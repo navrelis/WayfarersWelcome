@@ -5,14 +5,6 @@ section: Mods
 ---
 Fixes a vanilla bug (MC-119599) that generated incorrect snow layers on top of tree leaves.
 
-| | |
-|---|---|
-| Author | KostromDan |
-| Category | Tools & Quality of Life |
-| Type | Mod |
-| Environment | Client & Server |
-| Version | 2.2.1 |
-
 ## Mentioned in {#mentioned-in}
 
 - [World Generation](wiki:world-generation)

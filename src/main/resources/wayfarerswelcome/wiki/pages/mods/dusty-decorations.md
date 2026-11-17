@@ -5,14 +5,6 @@ section: Mods
 ---
 Adds a set of small decorative blocks and clutter items.
 
-| | |
-|---|---|
-| Author | Tip_Mischiff |
-| Category | Building & Decoration |
-| Type | Mod |
-| Environment | Client & Server |
-| Version | 2.3.2 |
-
 ## Mentioned in {#mentioned-in}
 
 - [Building & Decoration](wiki:building-and-decoration)

@@ -5,14 +5,6 @@ section: Mods
 ---
 Adds tea plants, herbs and coffee, plus kettles and a brewing cauldron for teas, coffee and herbal flasks with their own effects.
 
-| | |
-|---|---|
-| Author | satisfy |
-| Category | Farming, Food & Cooking |
-| Type | Mod |
-| Environment | Client & Server |
-| Version | 1.1.4 |
-
 ### What it adds {#what-it-adds}
 
 HerbalBrews is a Let's Do mod about hot drinks. It adds wild **Hibiscus**, **Lavender**, **Wild Coffee**, **Wild Rooibos** and **Wild Yerba Mate**, tea leaves that you dry into green, black, oolong and mixed tea, and the stations to brew them: the **Tea Kettle**, the **Copper Tea Kettle**, a **Stove** for heat and the **Brewing Cauldron** for herbal flasks. A **Jug** stores finished drinks.

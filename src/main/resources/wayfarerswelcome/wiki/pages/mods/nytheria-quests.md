@@ -5,14 +5,6 @@ section: Mods
 ---
 Ember's Questing companion made for Nytheria: the quest book of 1,725 quests, the Wayfarer story with voice lines, a journal, a keeper and a boss fight.
 
-| | |
-|---|---|
-| Author | Navrelis |
-| Category | Made for Nytheria |
-| Type | Mod |
-| Environment | Client & Server |
-| Version | 1.2.1 |
-
 :::note In Nytheria
 Made by Navrelis. Needs [Ember's Questing](wiki:mods/ember-s-questing) and GeckoLib. FTB Quests must not be installed.
 :::

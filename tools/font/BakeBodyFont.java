@@ -56,7 +56,7 @@ public class BakeBodyFont {
             new Role("title", "Archivo-Title.ttf", 2.8, 1.12, 0, false),
             new Role("h2", "Archivo-H2.ttf", 1.6, 1.18, 0, false),
             new Role("h3", "Archivo-H3.ttf", 1.2, 1.25, 0, false),
-            new Role("nav", "Archivo-Nav.ttf", 0.9, 1.35, 0.01, false),
+            new Role("nav", "Archivo-Nav.ttf", 1.0, 1.35, 0.01, false),
             new Role("label", "Archivo-Label.ttf", 0.7, 1.45, 0.12, true));
 
     public static void main(String[] args) throws Exception {

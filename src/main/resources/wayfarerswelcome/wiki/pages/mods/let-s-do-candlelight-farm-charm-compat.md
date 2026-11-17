@@ -5,14 +5,6 @@ section: Mods
 ---
 Let's Do Candlelight: fine-dining dishes, cooking pots and pans, dining furniture, table settings and typewriters for letters.
 
-| | |
-|---|---|
-| Author | satisfy |
-| Category | Farming, Food & Cooking |
-| Type | Mod |
-| Environment | Client & Server |
-| Version | 2.1.15 |
-
 ### What it adds {#what-it-adds}
 
 Despite its CurseForge name, this is the full **Let's Do Candlelight** mod, which builds on [\[Let's Do\] Farm & Charm](wiki:mods/let-s-do-farm-charm). It adds restaurant-style dishes such as **Lasagne**, **Beef Wellington**, **Pork Ribs**, **Tomato Mozzarella Salad** and a fresh garden salad. It also adds a large dining furniture set: tables and big tables, chairs, sofas, side tables, sideboards, shelves and cabinets in all wood types, kitchen counters, sinks and stoves in many stone types, plates, glasses, table sets, lamps, roses and a dinner bell. Two **typewriters** let you write letters and notes.

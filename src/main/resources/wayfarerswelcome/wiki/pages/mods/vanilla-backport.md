@@ -5,14 +5,6 @@ section: Mods
 ---
 Backports a range of newer vanilla Minecraft blocks, mobs, and world-generation features to this version, with each feature toggleable.
 
-| | |
-|---|---|
-| Author | BlackGear |
-| Category | World Generation & Biomes |
-| Type | Mod |
-| Environment | Client & Server |
-| Version | 1.2.2 |
-
 ## Mentioned in {#mentioned-in}
 
 - [The Overworld](wiki:dimension-overworld)

@@ -5,14 +5,6 @@ section: Mods
 ---
 Adds more than 50 new villages, pillager outposts and ships in many regional building styles.
 
-| | |
-|---|---|
-| Authors | Biban_Auriu, Kubek |
-| Category | Structures & Dungeons |
-| Type | Mod |
-| Environment | Client & Server |
-| Version | 1.13.11 |
-
 :::note In Nytheria
 All structures are enabled; villages use spacing 51 and separation 12 (mod defaults 48/24), outposts 48/24 with frequency 0.2 (`config/towns_and_towers/structure_rarity_new.json5`, `config/towns_and_towers/structure_enable_or_disable_new.json5`).
 :::

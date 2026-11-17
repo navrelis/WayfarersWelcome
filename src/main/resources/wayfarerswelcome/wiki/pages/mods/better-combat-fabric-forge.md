@@ -5,14 +5,6 @@ section: Mods
 ---
 Reworks melee combat with weapon-specific swing animations, combos, wider hit detection and dual-wielding.
 
-| | |
-|---|---|
-| Author | daedelus_dev |
-| Category | Combat & Weapons |
-| Type | Mod |
-| Environment | Client & Server |
-| Version | 2.4.0+1.21.1 |
-
 :::note In Nytheria
 Vanilla sweeping is off and Better Combat's reworked sweeping is on (up to 4 extra targets, at most -50 % damage); movement speed while attacking is 50 %; dual-wielding gives +20 % attack speed with full damage on both hands; hold-to-attack and mining with weapons are enabled on the client (`config/bettercombat/server.json5`, `config/bettercombat/client.json5`).
 :::

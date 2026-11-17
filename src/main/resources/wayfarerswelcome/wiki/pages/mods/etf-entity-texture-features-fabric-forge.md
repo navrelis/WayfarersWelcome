@@ -5,14 +5,6 @@ section: Mods
 ---
 Lets resource packs use OptiFine's entity texture features, including random and custom mob/player textures and emissive textures.
 
-| | |
-|---|---|
-| Author | Traben |
-| Category | Visuals, Animation & Camera |
-| Type | Mod |
-| Environment | Client |
-| Version | 7.2.7 |
-
 ## Mentioned in {#mentioned-in}
 
 - [Atmosphere & Visuals](wiki:atmosphere-and-visuals)

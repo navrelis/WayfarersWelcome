@@ -5,14 +5,6 @@ section: Mods
 ---
 Adds Eternal Starlight, a dimension in permanent dusk with its own biomes, bosses, materials and gear, reached through the Portal Ruins.
 
-| | |
-|---|---|
-| Author | LeoLezury |
-| Category | Dimensions |
-| Type | Mod |
-| Environment | Client & Server |
-| Version | 0.9.1+1.21.1+fabric |
-
 :::note In Nytheria
 Players never spawn or respawn in the dimension, no guidebook is given at the start, loot chests are enabled, and defeated bosses can be fought again after 36000 ticks (30 minutes) (`config/eternal_starlight.json`).
 :::

@@ -5,14 +5,6 @@ section: Mods
 ---
 Adds Goblin Traders and Vein Goblin Traders, both found in the Overworld, with trades sorted by rarity, including special tuned gear.
 
-| | |
-|---|---|
-| Author | MrCrayfish |
-| Category | Mobs & Bosses |
-| Type | Mod |
-| Environment | Client & Server |
-| Version | 1.11.2 |
-
 :::note In Nytheria
 Goblin Traders spawn between Y -64 and Y 50 with a 25 % chance per attempt; named goblins do not despawn; goblins fight back; the Vein Goblin Trader also spawns in the Overworld, between Y 0 and Y 128 (`config/goblintraders-entities.toml`).
 :::

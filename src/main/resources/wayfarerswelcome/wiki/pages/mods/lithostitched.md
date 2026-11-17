@@ -5,14 +5,6 @@ section: Mods
 ---
 Library that adds extra worldgen configurability and compatibility features used by other mods.
 
-| | |
-|---|---|
-| Authors | Apollo, SmellyModder |
-| Category | Libraries & APIs |
-| Type | Mod |
-| Environment | Client & Server |
-| Version | 1.8.1 |
-
 ## Mentioned in {#mentioned-in}
 
 - [World Generation](wiki:world-generation)

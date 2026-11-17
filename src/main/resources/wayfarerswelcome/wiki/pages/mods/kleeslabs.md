@@ -5,14 +5,6 @@ section: Mods
 ---
 Lets a double slab be broken one half at a time instead of the whole block at once.
 
-| | |
-|---|---|
-| Author | BlayTheNinth |
-| Category | Tools & Quality of Life |
-| Type | Mod |
-| Environment | Client & Server |
-| Version | 21.1.11 |
-
 ## Mentioned in {#mentioned-in}
 
 - [Building & Decoration](wiki:building-and-decoration)

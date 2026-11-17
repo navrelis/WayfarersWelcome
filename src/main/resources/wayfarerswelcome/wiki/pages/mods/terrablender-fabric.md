@@ -5,14 +5,6 @@ section: Mods
 ---
 Library that lets multiple biome mods add and blend their biomes into world generation without conflicting.
 
-| | |
-|---|---|
-| Author | TheAdubbz |
-| Category | Libraries & APIs |
-| Type | Mod |
-| Environment | Client & Server |
-| Version | 4.1.0.8 |
-
 ## Mentioned in {#mentioned-in}
 
 - [The Nether](wiki:dimension-nether)

@@ -5,14 +5,6 @@ section: Mods
 ---
 Replaces the single vanilla creeper with 16 biome-specific creepers, each with its own look and behavior.
 
-| | |
-|---|---|
-| Authors | joosh_7889, ThatGravyBoat |
-| Category | Mobs & Bosses |
-| Type | Mod |
-| Environment | Client & Server |
-| Version | 4.0.6 |
-
 :::note In Nytheria
 All 16 variants can spawn and creeper explosions destroy blocks (`config/creeperoverhaul.jsonc`).
 :::

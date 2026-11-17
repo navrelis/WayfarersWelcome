@@ -5,14 +5,6 @@ section: Mods
 ---
 Lets players smelt unwanted armor, tools and weapons back into their base ingots.
 
-| | |
-|---|---|
-| Author | GamerPotion |
-| Category | Tools & Quality of Life |
-| Type | Mod |
-| Environment | Unknown |
-| Version | 1.1.5 |
-
 ## Mentioned in {#mentioned-in}
 
 - [Armor & Accessories](wiki:armor-and-accessories)

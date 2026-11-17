@@ -5,14 +5,6 @@ section: Mods
 ---
 An older accessory-slot library that some mods in the pack still use; in Nytheria its slots are shown in the Accessories screen.
 
-| | |
-|---|---|
-| Author | EmilyPloszaj |
-| Category | Libraries & APIs |
-| Type | Mod |
-| Environment | Client & Server |
-| Version | 3.10.0 |
-
 ## Mentioned in {#mentioned-in}
 
 - [Armor & Accessories](wiki:armor-and-accessories)

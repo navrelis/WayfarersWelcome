@@ -5,14 +5,6 @@ section: Mods
 ---
 Expands the Deep Dark with new blocks, sculk creatures, Warden gear and the Otherside, a dark dimension reached through Ancient City portals.
 
-| | |
-|---|---|
-| Authors | KyaniteMods, ttv_pedro270707, nitro_dynamite18, NewJumper |
-| Category | Dimensions |
-| Type | Mod |
-| Environment | Client & Server |
-| Version | 1.3.3-plus-b |
-
 :::note In Nytheria
 Portal frames can be 2x2 up to 48x24 blocks, and generated return portals are 8x4; the Warden drops the mod's items and Ancient Cities contain the mod's extra loot (`config/deeperdarker.json5`).
 :::

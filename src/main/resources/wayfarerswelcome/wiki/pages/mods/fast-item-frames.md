@@ -5,14 +5,6 @@ section: Mods
 ---
 Reduces the lag caused by large numbers of item frames and lets them change color or vanish.
 
-| | |
-|---|---|
-| Author | Fuzs |
-| Category | Performance |
-| Type | Mod |
-| Environment | Client & Server |
-| Version | 21.1.6 |
-
 ## Mentioned in {#mentioned-in}
 
 - [Performance & Shaders](wiki:performance-and-shaders)

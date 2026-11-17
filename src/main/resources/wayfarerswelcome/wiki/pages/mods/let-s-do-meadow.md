@@ -5,14 +5,6 @@ section: Mods
 ---
 Let's Do Meadow: cheese making, alpine animals and villagers, new structures in meadow biomes, and a rustic pine building set.
 
-| | |
-|---|---|
-| Author | satisfy |
-| Category | Farming, Food & Cooking |
-| Type | Mod |
-| Environment | Client & Server |
-| Version | 1.4.10 |
-
 ### What it adds {#what-it-adds}
 
 Meadow expands the vanilla **meadow** biome and alpine life. It adds:

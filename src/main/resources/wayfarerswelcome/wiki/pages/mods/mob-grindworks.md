@@ -5,14 +5,6 @@ section: Mods
 ---
 Navrelis' compact automatic mob farms: a Mob Masher whose kills count as player kills, fans, conveyors, spikes, an item and XP vacuum hopper and liquid-XP tanks.
 
-| | |
-|---|---|
-| Author | Navrelis |
-| Category | Made for Nytheria |
-| Type | Mod |
-| Environment | Client & Server |
-| Version | 1.0.1 |
-
 :::note In Nytheria
 A Mob Masher takes up to 10 of each upgrade (`config/obscuras_mob_grinder-server.json`, `masherMaxUpgrades`).
 :::

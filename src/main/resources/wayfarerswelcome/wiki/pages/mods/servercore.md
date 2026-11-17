@@ -5,14 +5,6 @@ section: Mods
 ---
 Optimizes the Minecraft server to reduce lag and improve tick performance.
 
-| | |
-|---|---|
-| Author | Wesley8081 |
-| Category | Performance |
-| Type | Mod |
-| Environment | Client & Server |
-| Version | 1.5.19+1.21.1 |
-
 ## Mentioned in {#mentioned-in}
 
 - [Commands](wiki:commands)

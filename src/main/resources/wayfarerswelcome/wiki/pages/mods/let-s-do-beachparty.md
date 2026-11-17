@@ -5,14 +5,6 @@ section: Mods
 ---
 Adds beach-themed decoration and drinks, from sandcastles to beach furniture and cocktails, for building a relaxed seaside spot.
 
-| | |
-|---|---|
-| Authors | satisfy, jason13official |
-| Category | Building & Decoration |
-| Type | Mod |
-| Environment | Client & Server |
-| Version | 2.1.5 |
-
 ## Mentioned in {#mentioned-in}
 
 - [Building & Decoration](wiki:building-and-decoration)

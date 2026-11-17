@@ -5,14 +5,6 @@ section: Mods
 ---
 Adds waystones and other teleport blocks and items: activate waystones as you explore, then travel between them for experience.
 
-| | |
-|---|---|
-| Author | BlayTheNinth |
-| Category | Exploration & Navigation |
-| Type | Mod |
-| Environment | Client & Server |
-| Version | 21.1.46 |
-
 :::note In Nytheria
 Wild waystones every 25 chunks in the Overworld, Nether and End; teleports cost XP based on distance, 27 levels between dimensions and 27 at most, free from warp plates, with any scroll and to global waystones; cooldowns, costs and durability are enabled; leashed animals and pets are transported; no inventory button (`config/waystones-common.toml`).
 :::

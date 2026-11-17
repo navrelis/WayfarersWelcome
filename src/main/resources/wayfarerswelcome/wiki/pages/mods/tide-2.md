@@ -5,14 +5,6 @@ section: Mods
 ---
 Turns fishing into a hobby: dozens of new fish, a fishing minigame, custom rods, bait, lava fishing, crates and a fishing journal.
 
-| | |
-|---|---|
-| Author | Lightning64 |
-| Category | Farming, Food & Cooking |
-| Type | Mod |
-| Environment | Client & Server |
-| Version | 2.1.1 |
-
 ### What it adds {#what-it-adds}
 
 Tide overhauls fishing:

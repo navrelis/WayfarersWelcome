@@ -5,14 +5,6 @@ section: Mods
 ---
 Search for and locate structures anywhere in the world.
 
-| | |
-|---|---|
-| Author | Chaosyr |
-| Category | Exploration & Navigation |
-| Type | Mod |
-| Environment | Client & Server |
-| Version | 1.21.1-2.6.0-fabric |
-
 ## Mentioned in {#mentioned-in}
 
 - [Exploration & Travel](wiki:exploration-and-travel)

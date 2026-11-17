@@ -5,14 +5,6 @@ section: Mods
 ---
 Adds and improves character animations when playing in third-person view.
 
-| | |
-|---|---|
-| Author | tr7zw |
-| Category | Visuals, Animation & Camera |
-| Type | Mod |
-| Environment | Unknown |
-| Version | 1.12.7 |
-
 ## Mentioned in {#mentioned-in}
 
 - [Atmosphere & Visuals](wiki:atmosphere-and-visuals)

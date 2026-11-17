@@ -5,14 +5,6 @@ section: Mods
 ---
 Navrelis' compatibility layer (based on Kilt) that lets Nytheria run four NeoForge mods on Fabric.
 
-| | |
-|---|---|
-| Author | Navrelis |
-| Category | Made for Nytheria |
-| Type | Mod |
-| Environment | Client & Server |
-| Version | 1.0.3+mc1.21.1 |
-
 :::note In Nytheria
 Loads the NeoForge jars Cataclysm, Astral Dimension, Curios API and Lionfish API on Fabric 1.21.1.
 :::

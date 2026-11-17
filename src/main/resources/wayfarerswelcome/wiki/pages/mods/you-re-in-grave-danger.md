@@ -5,14 +5,6 @@ section: Mods
 ---
 When you die, your items and experience are stored in a grave at your death spot, which you can open to get everything back.
 
-| | |
-|---|---|
-| Author | b1n_ry |
-| Category | Tools & Quality of Life |
-| Type | Mod |
-| Environment | Client & Server |
-| Version | 2.4.18 |
-
 :::note In Nytheria
 No item loss; graves store items and XP; retrieval by right-click only; the owner is told the location; graves can be robbed by others after 24 hours; graves generate in the void with minimum Y levels -60 (Overworld) and 3 (Nether, End); a support block is placed under the grave; no grave timeout (`config/yigd.json`).
 :::

@@ -5,14 +5,6 @@ section: Mods
 ---
 The shader loader for Fabric; shader packs are off by default in Nytheria and can be switched on under Video Settings > Shader Packs.
 
-| | |
-|---|---|
-| Authors | coderbot, IMS21 |
-| Category | Shaders |
-| Type | Mod |
-| Environment | Client |
-| Version | 1.8.14-beta.1+mc1.21.1 |
-
 :::note In Nytheria
 Shaders are off by default (`enableShaders=false`); the selected pack is Nytheria's Complementary Unbound + Euphoria Patches preset, and shadow render distance is capped at 24 chunks (`config/iris.properties`).
 :::

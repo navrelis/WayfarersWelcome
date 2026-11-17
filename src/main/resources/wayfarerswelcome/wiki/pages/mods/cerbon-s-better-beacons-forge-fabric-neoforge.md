@@ -5,14 +5,6 @@ section: Mods
 ---
 Redesigns the beacon's interface and adds extra beacon features and advancements.
 
-| | |
-|---|---|
-| Author | Cerbon |
-| Category | Tools & Quality of Life |
-| Type | Mod |
-| Environment | Client & Server |
-| Version | 2.1.1 |
-
 ## Links {#links}
 
 - [CurseForge](https://www.curseforge.com/minecraft/mc-mods/cerbons-better-beacons)

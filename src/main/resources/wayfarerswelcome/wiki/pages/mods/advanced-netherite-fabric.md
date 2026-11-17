@@ -5,14 +5,6 @@ section: Mods
 ---
 Adds four upgrade tiers above netherite (iron-, gold-, emerald- and diamond-infused) with extra drops and passive-mob perks.
 
-| | |
-|---|---|
-| Author | Autovw |
-| Category | Armor, Gear & Accessories |
-| Type | Mod |
-| Environment | Client & Server |
-| Version | 2.3.1-1.21.1 |
-
 ### What it adds {#what-it-adds}
 
 Advanced Netherite adds four new tiers of netherite gear: **Netherite-Iron**, **Netherite-Gold**, **Netherite-Emerald** and **Netherite-Diamond**. Each tier has its own ingot and storage block, plus a full set of armor and tools. The gear also has perks:

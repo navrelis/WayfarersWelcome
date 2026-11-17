@@ -5,14 +5,6 @@ section: Mods
 ---
 Reworks the Ender Dragon fight with dive attacks, chained fireballs, a laser, phantom-guarded crystal cages and a final mid-air phase.
 
-| | |
-|---|---|
-| Author | limesplatus |
-| Category | Mobs & Bosses |
-| Type | Mod |
-| Environment | Client & Server |
-| Version | 1-v1.1.2d |
-
 :::note In Nytheria
 [Nytheria Dragon Tuning](wiki:mods/nytheria-dragon-tuning) replaces this mod's load function: the dragon's health is fixed at 600 HP and the loading chat message is removed (`global_packs/required_data/nytheria_dragon_tuning`).
 :::

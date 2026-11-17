@@ -5,14 +5,6 @@ section: Mods
 ---
 Navrelis' key binding mod: several mods can share one key and either all react or a radial wheel lets you pick. It also delivers the pack's default settings and key bindings.
 
-| | |
-|---|---|
-| Author | Navrelis |
-| Category | Made for Nytheria |
-| Type | Mod |
-| Environment | Client |
-| Version | 1.1.2 |
-
 :::note In Nytheria
 Every shared key uses the wheel mode by default; the protected movement keys are listed in `config/polybind.json`. The pack's default options and key bindings live in `config/polybind/defaults/` (`defaults.json`, `options.txt`, `keybinds.txt`).
 :::

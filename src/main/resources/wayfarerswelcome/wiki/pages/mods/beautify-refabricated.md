@@ -5,14 +5,6 @@ section: Mods
 ---
 Adds vanilla-styled decorative blocks and models for spicing up builds.
 
-| | |
-|---|---|
-| Authors | Suel_ki, ruven |
-| Category | Building & Decoration |
-| Type | Mod |
-| Environment | Client & Server |
-| Version | 3.6.5 |
-
 ## Mentioned in {#mentioned-in}
 
 - [Atmosphere & Visuals](wiki:atmosphere-and-visuals)

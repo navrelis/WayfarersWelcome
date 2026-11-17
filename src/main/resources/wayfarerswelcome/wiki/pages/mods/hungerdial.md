@@ -5,14 +5,6 @@ section: Mods
 ---
 Navrelis' hunger mod: one multiplier scales all food exhaustion. Nytheria ships it at 0.65, so hunger drains 35 % slower.
 
-| | |
-|---|---|
-| Author | Navrelis |
-| Category | Made for Nytheria |
-| Type | Mod |
-| Environment | Client & Server |
-| Version | 1.0.0 |
-
 :::note In Nytheria
 The multiplier is 0.65, which means 35 % less hunger drain than vanilla (`config/hungerdial.json`, `exhaustionMultiplier`).
 :::

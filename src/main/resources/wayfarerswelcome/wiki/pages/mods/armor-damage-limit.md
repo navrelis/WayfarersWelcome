@@ -5,14 +5,6 @@ section: Mods
 ---
 Caps how much durability an armor piece can lose from a single hit, smoothing out unlucky durability spikes.
 
-| | |
-|---|---|
-| Authors | hakujoucho, TexTrue |
-| Category | Armor, Gear & Accessories |
-| Type | Mod |
-| Environment | Client & Server |
-| Version | 1.0.0+mc1.21.1 |
-
 ## Mentioned in {#mentioned-in}
 
 - [Armor & Accessories](wiki:armor-and-accessories)

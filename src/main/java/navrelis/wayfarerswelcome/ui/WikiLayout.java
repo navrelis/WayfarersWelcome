@@ -25,9 +25,8 @@ import navrelis.wayfarerswelcome.render.RenderBackend;
 final class WikiLayout {
     static final int LINE = PageLayout.LINE;
     private static final int GAP = 5, HEADING_GAP = 9, INDENT = 11, KEY_PAD = 3, CODE_PAD = 2, CELL_PAD = 3, BOX_LEFT = 9, BOX_RIGHT = 6, MIN_COLUMN = 22;
-    /** SITE: body line pitch (the website's 1.68 line height at about two CSS pixels per GUI pixel), and a hairline. */
+    /** SITE: body line pitch (the website's 1.68 line height at about two CSS pixels per GUI pixel). */
     private static final int SITE_PITCH = 15;
-    private static final float HAIR = 0.5f;
     private static final int GRID = 0x5A2B2118, HEADER_BG = 0x30C9A24A;
 
     sealed interface Op {}
@@ -86,6 +85,8 @@ final class WikiLayout {
     private Font heading, body, h2, h3, nav, label;
     /** Distance between two lines of body text: the font's line, or the website's looser leading. */
     private int pitch = LINE;
+    /** One screen pixel in GUI pixels (SITE draws hairlines and small shapes on whole screen pixels). */
+    private float hair;
 
     /** A level 2 or 3 heading after layout: id is its anchor, y its top relative to the layout. */
     record Heading(int level, String id, String text, float y) {}
@@ -119,6 +120,7 @@ final class WikiLayout {
         body = assets.body(scale);
         h2 = h3 = nav = label = body;
         pitch = LINE;
+        hair = 1f / scale;
         if (theme.site()) {
             h2 = assets.display(Assets.Display.H2, scale);
             h3 = assets.display(Assets.Display.H3, scale);
@@ -229,8 +231,9 @@ final class WikiLayout {
                         text(body, flagged(h.spans(), WikiSpan.BOLD), x0, w, theme.heading(), WikiBlock.Align.LEFT);
                     } else {
                         if (h.level() == 2) {
-                            ops.add(new FillOp(x0, y, 14, 1.5f, theme.accent(), null));
-                            y += 1.5f + 7;
+                            float bar = snap(1.5f);
+                            ops.add(new FillOp(x0, y, 14, bar, theme.accent(), null));
+                            y += 8;
                         }
                         text(h.level() == 2 ? h2 : h3, h.spans(), x0, w, theme.heading(), WikiBlock.Align.LEFT);
                     }
@@ -251,7 +254,7 @@ final class WikiLayout {
                 float top = y;
                 if (theme.site()) {
                     blocks(q.blocks(), x0 + 11, w - 11, theme.text2());
-                    ops.add(new FillOp(x0, top, 1.5f, y - top, theme.plum(), null));
+                    ops.add(new FillOp(x0, top, snap(1.5f), y - top, theme.plum(), null));
                 } else {
                     blocks(q.blocks(), x0 + 8, w - 8, Palette.HEADING);
                     ops.add(new FillOp(x0 + 1, top, 2, y - top, Palette.GOLD, null));
@@ -261,7 +264,7 @@ final class WikiLayout {
             case WikiBlock.Rule r -> {
                 if (theme.site()) {
                     y += 8;
-                    ops.add(new FillOp(x0, y, w, HAIR, theme.lineStrong(), null));
+                    ops.add(new FillOp(x0, y, w, hair, theme.lineStrong(), null));
                     y += 9;
                 } else {
                     y += 2;
@@ -306,13 +309,22 @@ final class WikiLayout {
 
     /** SITE: the bullet, a small accent diamond centred on (cx, cy). */
     private void diamond(float cx, float cy) {
-        float[] half = {0.25f, 0.75f, 1.25f, 1.75f, 1.25f, 0.75f, 0.25f};
-        for (int r = 0; r < half.length; r++) ops.add(new FillOp(cx - half[r], cy - 1.75f + r * 0.5f, 2 * half[r], 0.5f, theme.accent(), null));
+        int n = Math.round(3.5f * scale) | 1;
+        float left = snap(cx), top = snap(cy) - n / 2 * hair;
+        for (int r = 0; r < n; r++) {
+            int k = Math.min(r, n - 1 - r);
+            ops.add(new FillOp(left - k * hair, top + r * hair, (2 * k + 1) * hair, hair, theme.accent(), null));
+        }
+    }
+
+    /** v GUI pixels on whole screen pixels. */
+    private float snap(float v) {
+        return Math.round(v * scale) / (float) scale;
     }
 
     /** Space above the glyphs of a line of this font when the line is looser than the font's own line (SITE body text). */
     private float leading(Font f) {
-        return theme.site() ? (pitch(f) - f.lineHeight) / 2f : 0;
+        return theme.site() ? snap((pitch(f) - f.lineHeight) / 2f) : 0;
     }
 
     private float pitch(Font f) {
@@ -337,18 +349,18 @@ final class WikiLayout {
         }
         y += site ? 8 : 2;
         if (site) {
-            rounded(index, x0, top, w, y - top, theme.codeBg(), 1);
+            rounded(index, x0, top, w, y - top, theme.codeBg());
         } else {
             ops.add(index, new FillOp(x0, top, w, y - top, theme.codeBg(), null));
             ops.add(index + 1, new FillOp(x0, top, 2, y - top, Palette.GOLD, null));
         }
     }
 
-    /** A box with stepped corners of r GUI pixels, inserted at an op index (opaque colours only); returns how many ops it added. */
-    private int rounded(int at, float x, float y, float w, float h, int color, float r) {
-        ops.add(at, new FillOp(x + r, y, w - 2 * r, h, color, null));
-        ops.add(at + 1, new FillOp(x + r / 2, y + r / 2, w - r, h - r, color, null));
-        ops.add(at + 2, new FillOp(x, y + r, w, h - 2 * r, color, null));
+    /** A box with corners stepped over two screen pixels, inserted at an op index (opaque colours only); returns how many ops it added. */
+    private int rounded(int at, float x, float y, float w, float h, int color) {
+        ops.add(at, new FillOp(x + 2 * hair, y, w - 4 * hair, h, color, null));
+        ops.add(at + 1, new FillOp(x + hair, y + hair, w - 2 * hair, h - 2 * hair, color, null));
+        ops.add(at + 2, new FillOp(x, y + 2 * hair, w, h - 4 * hair, color, null));
         return 3;
     }
 
@@ -423,7 +435,7 @@ final class WikiLayout {
         y += lore ? 12 : spoiler ? 6 : 8;
         float titleX = ix, headTop = y;
         if (spoiler) {
-            triangle(ix, y + (nav.lineHeight - 5) / 2f, closed, theme.muted());
+            triangle(ix, y + snap((nav.lineHeight - 5) / 2f), closed, theme.muted());
             titleX += 9;
         }
         Font titleFont = lore ? label : nav;
@@ -431,13 +443,13 @@ final class WikiLayout {
         text(titleFont, List.of(new WikiSpan(c.title(), 0, null)), titleX, ix + iw - titleX - (spoiler ? 36 : 0), ink, WikiBlock.Align.LEFT);
         if (spoiler) {
             String hint = closed ? "Show" : "Hide";
-            ops.add(new TextOp(ix + iw - label.width(hint), titleY + Math.max(0, (nav.lineHeight - label.lineHeight) / 2f), hint, theme.muted(), null, label));
+            ops.add(new TextOp(ix + iw - label.width(hint), titleY + Math.max(0, snap((nav.lineHeight - label.lineHeight) / 2f)), hint, theme.muted(), null, label));
         }
         float titleBottom = y + (spoiler ? 6 : 0);
         if (!closed && !c.blocks().isEmpty()) {
             if (spoiler) {
                 y += 6;
-                ops.add(new FillOp(x0 + HAIR, y, w - 2 * HAIR, HAIR, theme.lineStrong(), null));
+                ops.add(new FillOp(x0 + hair, y, w - 2 * hair, hair, theme.lineStrong(), null));
                 y += 7;
             } else {
                 y += 3;
@@ -447,9 +459,9 @@ final class WikiLayout {
         } else {
             y += spoiler ? 6 : 6;
         }
-        int at = index + rounded(index, x0, top, w, y - top, bg, 1.5f);
+        int at = index + rounded(index, x0, top, w, y - top, bg);
         if (spoiler) {
-            for (float[] r : new float[][] {{x0, top, w, HAIR}, {x0, y - HAIR, w, HAIR}, {x0, top, HAIR, y - top}, {x0 + w - HAIR, top, HAIR, y - top}}) {
+            for (float[] r : new float[][] {{x0, top, w, hair}, {x0, y - hair, w, hair}, {x0, top, hair, y - top}, {x0 + w - hair, top, hair, y - top}}) {
                 ops.add(at++, new FillOp(r[0], r[1], r[2], r[3], theme.lineStrong(), null));
             }
         } else if (!lore) {
@@ -475,7 +487,7 @@ final class WikiLayout {
         y += dh;
         if (!i.caption().isEmpty() && theme.site()) {
             y += 6;
-            ops.add(new FillOp(x0, y + leading(body) + body.ascent - 3.5f, 9, 1, theme.accent(), null));
+            ops.add(new FillOp(x0, y + snap(leading(body) + body.ascent - 3.5f), 9, 1, theme.accent(), null));
             text(body, List.of(new WikiSpan(i.caption(), 0, null)), x0 + 14, w - 14, theme.muted(), WikiBlock.Align.LEFT);
         } else if (!i.caption().isEmpty()) {
             y += 3;
@@ -593,7 +605,6 @@ final class WikiLayout {
         float tw = 0;
         for (float v : col) tw += v + 2 * pad;
         float top = y, padY = pad >= 7 ? 5 : 3;
-        y += HAIR;
         for (int r = 0; r < rows.size(); r++) {
             boolean head = r == 0 && hasHeader;
             Font f = head ? label : body;
@@ -605,7 +616,7 @@ final class WikiLayout {
                 lines = Math.max(lines, l.size());
             }
             float rowTop = y, rowH = lines * pitch(f) + 2 * padY;
-            if (head) ops.add(new FillOp(x0 + HAIR, rowTop, tw - 2 * HAIR, rowH, theme.surface2(), null));
+            if (head) ops.add(new FillOp(x0 + hair, rowTop, tw - 2 * hair, rowH, theme.surface2(), null));
             float cx = x0 + pad;
             for (int c = 0; c < n; c++) {
                 y = rowTop + padY;
@@ -613,15 +624,11 @@ final class WikiLayout {
                 cx += col[c] + 2 * pad;
             }
             y = rowTop + rowH;
-            if (r < rows.size() - 1) {
-                ops.add(new FillOp(x0 + HAIR, y, tw - 2 * HAIR, HAIR, theme.line(), null));
-                y += HAIR;
-            }
+            if (r < rows.size() - 1) ops.add(new FillOp(x0 + hair, y - hair, tw - 2 * hair, hair, theme.line(), null));
         }
-        y += HAIR;
         ops.add(index, new FillOp(x0, top, tw, y - top, theme.surface(), null));
         float h = y - top;
-        for (float[] r : new float[][] {{x0, top, tw, HAIR}, {x0, y - HAIR, tw, HAIR}, {x0, top, HAIR, h}, {x0 + tw - HAIR, top, HAIR, h}}) {
+        for (float[] r : new float[][] {{x0, top, tw, hair}, {x0, y - hair, tw, hair}, {x0, top, hair, h}, {x0 + tw - hair, top, hair, h}}) {
             ops.add(new FillOp(r[0], r[1], r[2], r[3], theme.line(), null));
         }
     }
@@ -671,14 +678,14 @@ final class WikiLayout {
                 case RIGHT -> (float) Math.floor(w - line.width);
             };
             float lx = x + Math.max(0, off);
-            float lead = leading(font);
+            float lead = leading(font), lineTop = y;
             y += lead;
             for (int i = 0; i < line.pieces.size(); i++) {
                 Piece p = line.pieces.get(i);
                 if (i > 0) bridge(font, line.pieces.get(i - 1), lx + line.xs.get(i - 1), p, lx + line.xs.get(i));
                 piece(font, p, lx + line.xs.get(i), color);
             }
-            y += pitch(font) - lead;
+            y = lineTop + pitch(font);
         }
     }
 
@@ -802,8 +809,8 @@ final class WikiLayout {
         }
         if (s.is(WikiSpan.CODE)) {
             if (theme.site()) {
-                ops.add(new FillOp(x + 0.5f, y, p.w - 1, LINE - 1, theme.inlineCodeBg(), null));
-                ops.add(new FillOp(x, y + 0.5f, p.w, LINE - 2, theme.inlineCodeBg(), null));
+                ops.add(new FillOp(x + hair, y, p.w - 2 * hair, LINE - 1, theme.inlineCodeBg(), null));
+                ops.add(new FillOp(x, y + hair, p.w, LINE - 1 - 2 * hair, theme.inlineCodeBg(), null));
             } else {
                 ops.add(new FillOp(x, y, p.w, LINE - 1, theme.inlineCodeBg(), null));
             }

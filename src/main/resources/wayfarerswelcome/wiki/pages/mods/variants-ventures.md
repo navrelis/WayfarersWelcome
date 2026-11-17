@@ -5,14 +5,6 @@ section: Mods
 ---
 Adds four biome variants of zombies and skeletons (Gelid, Thicket, Verdant and Murk) and better spawning for Strays, Husks and Bogged.
 
-| | |
-|---|---|
-| Author | Faboslav |
-| Category | Mobs & Bosses |
-| Type | Mod |
-| Environment | Client & Server |
-| Version | 1.0.29 |
-
 ### What it adds {#what-it-adds}
 
 New biome-specific variants of common hostile mobs: Gelid zombies in cold biomes (inflict freezing), Thicket zombies in jungles (inflict poison), Verdant skeletons in jungles (fire poison-tipped arrows), and Murk skeletons in warm oceans (can be sheared for coral). Existing vanilla variants like Strays, Husks, and Bogged also get improved, more consistent spawning logic.

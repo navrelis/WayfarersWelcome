@@ -5,12 +5,6 @@ section: Mods
 ---
 Nytheria's bundled combination of Complementary Shaders Unbound with the Euphoria Patches add-on, set as the pack's default shader preset.
 
-| | |
-|---|---|
-| Category | Made for Nytheria |
-| Type | Shader |
-| Environment | Unknown |
-
 ## Mentioned in {#mentioned-in}
 
 - [Performance & Shaders](wiki:performance-and-shaders)

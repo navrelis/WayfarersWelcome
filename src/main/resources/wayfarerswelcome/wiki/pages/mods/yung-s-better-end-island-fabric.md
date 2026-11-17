@@ -5,14 +5,6 @@ section: Mods
 ---
 Rebuilds the End's main island with a central bell tower, new obsidian pillars, gateways and exit portal; the dragon appears when you approach the tower.
 
-| | |
-|---|---|
-| Authors | YUNGNICKYOUNG, EveCommander |
-| Category | Structures & Dungeons |
-| Type | Mod |
-| Environment | Client & Server |
-| Version | 1.21.1-Fabric-3.1.2 |
-
 :::note In Nytheria
 The central tower is spawned initially and on resummon, custom spawn platform and gateways are used, and `resummonedDragonDropsEgg = true` (`config/betterendisland-fabric-1_21.toml`): every dragon kill, including re-summoned dragons, places a Dragon Egg on the exit portal. This mod replaces the vanilla dragon-death handling, so AdventureZ's `resummoned_ender_dragon_drops_egg: false` does not stop the egg.
 :::

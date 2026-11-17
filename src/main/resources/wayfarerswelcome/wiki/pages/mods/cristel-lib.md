@@ -5,14 +5,6 @@ section: Mods
 ---
 Library used for configuring structures and generating runtime datapacks.
 
-| | |
-|---|---|
-| Author | Cristelknight |
-| Category | Libraries & APIs |
-| Type | Mod |
-| Environment | Client & Server |
-| Version | 3.1.7 |
-
 ## Mentioned in {#mentioned-in}
 
 - [World Generation](wiki:world-generation)

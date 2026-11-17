@@ -5,14 +5,6 @@ section: Mods
 ---
 Adds over 400 furniture blocks for kitchens, bathrooms, bedrooms and gardens, with working appliances, electricity and a mail system.
 
-| | |
-|---|---|
-| Author | MrCrayfish |
-| Category | Building & Decoration |
-| Type | Mod |
-| Environment | Client & Server |
-| Version | 1.0.22 |
-
 ### What it adds {#what-it-adds}
 
 MrCrayfish's Furniture Mod: Refurbished adds about 450 furniture blocks in many wood and stone types:

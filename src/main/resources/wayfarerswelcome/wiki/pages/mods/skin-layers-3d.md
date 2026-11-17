@@ -5,14 +5,6 @@ section: Mods
 ---
 Renders the second, outer layer of player skins in 3D instead of flat on top of the model.
 
-| | |
-|---|---|
-| Author | tr7zw |
-| Category | Visuals, Animation & Camera |
-| Type | Mod |
-| Environment | Unknown |
-| Version | 1.11.4 |
-
 ## Mentioned in {#mentioned-in}
 
 - [Atmosphere & Visuals](wiki:atmosphere-and-visuals)

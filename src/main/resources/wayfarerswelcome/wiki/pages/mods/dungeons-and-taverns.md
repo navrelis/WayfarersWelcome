@@ -5,14 +5,6 @@ section: Mods
 ---
 Adds vanilla-style structures such as taverns, firewatch towers, illager hideouts, Nether keeps and End castles, plus new enchantments.
 
-| | |
-|---|---|
-| Author | Nova_Wostra |
-| Category | Structures & Dungeons |
-| Type | Mod |
-| Environment | Client & Server |
-| Version | 1-v4.4.4 |
-
 :::note In Nytheria
 The mod's birch, jungle and swamp village variants are disabled (`config/cristellib/mr_dungeons_andtaverns/structure_toggle_config.json5`).
 :::

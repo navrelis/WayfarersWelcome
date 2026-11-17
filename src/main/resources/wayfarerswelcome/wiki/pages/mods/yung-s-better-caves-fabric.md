@@ -5,14 +5,6 @@ section: Mods
 ---
 Replaces vanilla cave carving with larger, more varied cave systems and adds giant water and lava regions at the bottom of the world.
 
-| | |
-|---|---|
-| Author | YUNGNICKYOUNG |
-| Category | World Generation & Biomes |
-| Type | Mod |
-| Environment | Client & Server |
-| Version | 1.21.1-Fabric-3.1.6 |
-
 :::note In Nytheria
 Liquid regions are only defined for the Overworld: region size 0.001, 40 % chance for water regions, liquid altitude Y -55 (`config/bettercaves/fabric-1_21_1/liquidregions.json`).
 :::

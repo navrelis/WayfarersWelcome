@@ -5,14 +5,6 @@ section: Mods
 ---
 A library by L_Ender that Cataclysm needs; nothing to do for players.
 
-| | |
-|---|---|
-| Author | mcl_ender |
-| Category | Libraries & APIs |
-| Type | Mod |
-| Environment | Client & Server |
-| Version | 3.1 |
-
 :::note In Nytheria
 NeoForge jar that runs through Sporran.
 :::

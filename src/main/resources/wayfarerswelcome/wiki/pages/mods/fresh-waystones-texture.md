@@ -5,13 +5,6 @@ section: Mods
 ---
 Resource pack that retextures waystones.
 
-| | |
-|---|---|
-| Author | zozozrob |
-| Category | Resource Packs |
-| Type | Resource Pack |
-| Environment | Unknown |
-
 ## Mentioned in {#mentioned-in}
 
 - [Atmosphere & Visuals](wiki:atmosphere-and-visuals)

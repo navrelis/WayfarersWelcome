@@ -5,14 +5,6 @@ section: Mods
 ---
 Adds many small ambient particle and sound details around the world to make it feel more alive.
 
-| | |
-|---|---|
-| Author | MincraftEinstein |
-| Category | Atmosphere & Sound |
-| Type | Mod |
-| Environment | Client & Server |
-| Version | 1.15.1 |
-
 ## Mentioned in {#mentioned-in}
 
 - [Atmosphere & Visuals](wiki:atmosphere-and-visuals)

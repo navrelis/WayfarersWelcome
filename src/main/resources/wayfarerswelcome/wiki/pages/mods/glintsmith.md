@@ -5,14 +5,6 @@ section: Mods
 ---
 Customize enchantment glints and item outlines for every item from every mod.
 
-| | |
-|---|---|
-| Author | Navrelis |
-| Category | Visuals, Animation & Camera |
-| Type | Mod |
-| Environment | Client |
-| Version | 2.2.0 |
-
 ## Mentioned in {#mentioned-in}
 
 - [Commands](wiki:commands)

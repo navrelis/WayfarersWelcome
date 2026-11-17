@@ -5,14 +5,6 @@ section: Mods
 ---
 Let's Do Bakery: bake breads, cakes, cupcakes, cookies, tarts and jams, and display them in a bakery shop.
 
-| | |
-|---|---|
-| Author | satisfy |
-| Category | Farming, Food & Cooking |
-| Type | Mod |
-| Environment | Client & Server |
-| Version | 2.1.11 |
-
 ### What it adds {#what-it-adds}
 
 Despite its CurseForge name, this is the full **Let's Do Bakery** mod (the current version builds on [\[Let's Do\] Farm & Charm](wiki:mods/let-s-do-farm-charm)). It adds a baking line with bread (baguettes, braided bread, crusty bread, buns, toast), cakes (strawberry, chocolate, sweet berry, bundt cake), cupcakes, glazed cookies, tarts, pudding, waffles and jams. It also adds shop and kitchen furniture: brick counters and sinks, cabinets, drawers, bread boxes, cake stands, cupcake displays, wall displays, trays and a street sign.

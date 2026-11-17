@@ -5,14 +5,6 @@ section: Mods
 ---
 Lets resource packs use OptiFine-style custom entity models (CEM), so texture packs can give mobs and players custom shapes instead of just new skins.
 
-| | |
-|---|---|
-| Author | Traben |
-| Category | Visuals, Animation & Camera |
-| Type | Mod |
-| Environment | Client |
-| Version | 3.3.12 |
-
 ## Mentioned in {#mentioned-in}
 
 - [Atmosphere & Visuals](wiki:atmosphere-and-visuals)

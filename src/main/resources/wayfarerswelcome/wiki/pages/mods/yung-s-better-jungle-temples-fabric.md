@@ -5,14 +5,6 @@ section: Mods
 ---
 Redesigns jungle temples with new layouts, traps, and loot rooms.
 
-| | |
-|---|---|
-| Authors | YUNGNICKYOUNG, TeraBuildsStuff |
-| Category | Structures & Dungeons |
-| Type | Mod |
-| Environment | Client & Server |
-| Version | 1.21.1-Fabric-3.1.2 |
-
 ## Links {#links}
 
 - [CurseForge](https://www.curseforge.com/minecraft/mc-mods/yungs-better-jungle-temples-fabric)

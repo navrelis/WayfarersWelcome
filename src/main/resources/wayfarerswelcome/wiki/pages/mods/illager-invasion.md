@@ -5,14 +5,6 @@ section: Mods
 ---
 Adds new illagers, illager structures in several biomes, the Imbuing Table, and new items such as the Lost Candle and the Horn of Sight.
 
-| | |
-|---|---|
-| Author | Fuzs |
-| Category | Mobs & Bosses |
-| Type | Mod |
-| Environment | Client & Server |
-| Version | 21.1.6 |
-
 :::note In Nytheria
 Alchemist, Sorcerer, Illusioner, Basher, Necromancer, Inquisitor and Provoker join raids; Archivist, Marauder and Invoker do not; the Invoker has a boss bar and platinum trim effects are on (`config/illagerinvasion-server.toml`). The Invoker is also covered by Boss Ultimatum (`config/bossultimatum.json5`). Illager Invasion spawns the Invoker only through a data marker in vanilla woodland mansions (`WoodlandMansionPieceMixin`); DnT Woodland Mansion Replacement removes the vanilla mansion (`data/minecraft/worldgen/structure/mansion.json` points to `nova_structures:vanilla_structure_remover`), so the Invoker does not spawn naturally in Nytheria.
 :::

@@ -5,14 +5,6 @@ section: Mods
 ---
 A library for accessory and equipment slots. In Nytheria it is only there because L_Ender's Cataclysm needs it.
 
-| | |
-|---|---|
-| Author | TheIllusiveC4 |
-| Category | Libraries & APIs |
-| Type | Mod |
-| Environment | Client & Server |
-| Version | 9.5.1+1.21.1 |
-
 :::note In Nytheria
 NeoForge jar that runs through Sporran.
 :::

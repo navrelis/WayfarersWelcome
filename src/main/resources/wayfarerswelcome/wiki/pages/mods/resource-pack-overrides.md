@@ -5,14 +5,6 @@ section: Mods
 ---
 Keeps important resource packs always active and cleans up clutter in the resource pack selection screen.
 
-| | |
-|---|---|
-| Author | Fuzs |
-| Category | Tools & Quality of Life |
-| Type | Mod |
-| Environment | Client |
-| Version | 21.1.0 |
-
 ## Mentioned in {#mentioned-in}
 
 - [Atmosphere & Visuals](wiki:atmosphere-and-visuals)

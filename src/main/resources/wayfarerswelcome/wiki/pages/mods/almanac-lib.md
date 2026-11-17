@@ -5,14 +5,6 @@ section: Mods
 ---
 Loader-independent shared library used by frikinjay's mods.
 
-| | |
-|---|---|
-| Author | frikinjay |
-| Category | Libraries & APIs |
-| Type | Mod |
-| Environment | Client & Server |
-| Version | 1.26.11.1 |
-
 ## Mentioned in {#mentioned-in}
 
 - [Controls](wiki:controls)

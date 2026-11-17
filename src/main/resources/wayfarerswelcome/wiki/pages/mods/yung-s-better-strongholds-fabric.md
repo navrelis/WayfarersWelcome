@@ -5,14 +5,6 @@ section: Mods
 ---
 Redesigns strongholds into large, varied complexes with many room types and more loot.
 
-| | |
-|---|---|
-| Authors | YUNGNICKYOUNG, EveCommander |
-| Category | Structures & Dungeons |
-| Type | Mod |
-| Environment | Client & Server |
-| Version | 1.21.1-Fabric-5.1.3 |
-
 ### What it adds {#what-it-adds}
 
 YUNG's Better Strongholds replaces vanilla strongholds with larger and more varied ones. They have many room types, long hallways and staircases, while keeping the stronghold style. The End portal room is still inside.

@@ -5,14 +5,6 @@ section: Mods
 ---
 A utility mod with magnets, rings, gliders, elevators, sleeping bags, conveyor belts, entangled storage, lassos, trash cans, spikes and XP tools.
 
-| | |
-|---|---|
-| Author | D4rkness_King |
-| Category | Tools & Quality of Life |
-| Type | Mod |
-| Environment | Client & Server |
-| Version | 2.3.1 |
-
 :::note In Nytheria
 Magnet range 8 blocks, gliders are unbreakable, one active ring per player, Cursed Dirt mob cap 25 (`config/kibe.json`); the Kibe chunk loader is removed from the game (`config/item_obliterator.json5`). The Angel Ring recipe is replaced by a CraftTweaker script (`scripts/kibe_angel_ring.zs`).
 :::

@@ -5,14 +5,6 @@ section: Mods
 ---
 Adds many weapon types in iron, gold, diamond, netherite and runic versions, plus unique weapons with special powers found as loot.
 
-| | |
-|---|---|
-| Author | sweenuss |
-| Category | Combat & Weapons |
-| Type | Mod |
-| Environment | Client & Server |
-| Version | 1.70.2-1.21.1 |
-
 :::note In Nytheria
 Loot drops are on but not in village chests; unique weapons use a soft pity from 25 and a hard pity at 75 rolls; the Ender Dragon's loot table has an increased unique-weapon weight (`config/simplyswords/loot.toml`).
 :::

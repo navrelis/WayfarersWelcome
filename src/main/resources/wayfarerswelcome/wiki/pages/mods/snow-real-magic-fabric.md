@@ -5,14 +5,6 @@ section: Mods
 ---
 Makes snow more natural: snow covers plants, fences and slabs, piles up in layers during snowstorms and melts again.
 
-| | |
-|---|---|
-| Author | Snownee |
-| Category | Atmosphere & Sound |
-| Type | Mod |
-| Environment | Unknown |
-| Version | 12.2.4+fabric |
-
 :::note In Nytheria
 Accumulation only during snowstorms, up to 6 layers, natural melting on, no melting in warm biomes; snow gravity, thinner hitboxes, reduced fall damage, snow making ice and sneak-to-get-snowballs are on (`config/snowrealmagic-common.yaml`).
 :::

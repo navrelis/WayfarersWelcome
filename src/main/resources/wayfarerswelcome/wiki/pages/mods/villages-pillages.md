@@ -5,14 +5,6 @@ section: Mods
 ---
 Adds hostile settlements as a dark counterpart to villages; currently the Witch Village in swamps and mangrove swamps.
 
-| | |
-|---|---|
-| Author | Faboslav |
-| Category | Structures & Dungeons |
-| Type | Mod |
-| Environment | Client & Server |
-| Version | 2.0.0 |
-
 ### What it adds {#what-it-adds}
 
 Villages&Pillages (by Faboslav) adds hostile "pillage" settlements, a dark counterpart to normal villages. The current version adds one of them, the **Witch Village**. It generates in **swamps** and **mangrove swamps**. Inside the village, **witches** spawn as its monsters, and cats live there too.

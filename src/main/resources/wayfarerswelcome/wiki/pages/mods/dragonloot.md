@@ -5,14 +5,6 @@ section: Mods
 ---
 The Ender Dragon drops Dragon Scales, used to upgrade netherite gear into dragon armor, tools and weapons.
 
-| | |
-|---|---|
-| Authors | Pois1x, Globox_Z |
-| Category | Armor, Gear & Accessories |
-| Type | Mod |
-| Environment | Client & Server |
-| Version | 1.1.10 |
-
 :::note In Nytheria
 At least 3 scales per kill, 2 extra scales per player and an 80 % chance for additional scales; armor protection 6/10/8/5, toughness 3, knockback resistance 0.8, enchantability 15; dragon tools have 1961 durability, 5 base damage, a 12x mining speed multiplier and enchantability 20 (`config/dragonloot.json5`).
 :::

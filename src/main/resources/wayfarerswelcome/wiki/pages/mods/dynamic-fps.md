@@ -5,14 +5,6 @@ section: Mods
 ---
 Cuts resource usage while the game window is unfocused or idle in the background.
 
-| | |
-|---|---|
-| Authors | juliand665, LostLuma |
-| Category | Performance |
-| Type | Mod |
-| Environment | Client |
-| Version | 3.11.4 |
-
 ## Mentioned in {#mentioned-in}
 
 - [Controls](wiki:controls)

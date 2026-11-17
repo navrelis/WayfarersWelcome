@@ -5,14 +5,6 @@ section: Mods
 ---
 Adds three cave biomes with crystals, pink salt and lichen, plus palladium, Sterling armor, spectres and the Berserker boss.
 
-| | |
-|---|---|
-| Author | orcinus73 |
-| Category | World Generation & Biomes |
-| Type | Mod |
-| Environment | Client & Server |
-| Version | 1.21.1-1.5.4 |
-
 ### What it adds {#what-it-adds}
 
 Galosphere expands the underground with three cave biomes:

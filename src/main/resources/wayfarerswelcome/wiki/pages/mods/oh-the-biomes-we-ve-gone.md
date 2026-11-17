@@ -5,14 +5,6 @@ section: Mods
 ---
 Adds more than 50 Overworld biomes with new trees, plants and blocks, from Black Forest and Jacaranda Jungle to Howling Peaks and the Dead Sea.
 
-| | |
-|---|---|
-| Authors | AOCAWOL, JT122406, YaBoiChips, Corgi_Taco |
-| Category | World Generation & Biomes |
-| Type | Mod |
-| Environment | Client & Server |
-| Version | 2.6.3 |
-
 :::note In Nytheria
 54 of 55 biomes are enabled (Eroded Borealis is off), each BWG region has weight 3, the vanilla biome additions (palm trees and extra flowers) are on, and Soul Fruit blinds players within 25 blocks for 60 seconds (`config/biomeswevegone/world_generation.json`, `config/biomeswevegone/misc.json`).
 :::

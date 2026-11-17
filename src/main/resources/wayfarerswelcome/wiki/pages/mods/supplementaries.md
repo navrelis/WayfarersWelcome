@@ -5,14 +5,6 @@ section: Mods
 ---
 Adds many functional vanilla-style blocks and items: signposts, notice boards, jars, safes, sconces, flags, faucets, spring launchers, slingshots and more.
 
-| | |
-|---|---|
-| Author | MehVahdJukaar |
-| Category | Building & Decoration |
-| Type | Mod |
-| Environment | Client & Server |
-| Version | 1.21.1-4.0.2 |
-
 ### What it adds {#what-it-adds}
 
 Supplementaries (by MehVahdJukaar) adds a large set of vanilla-style blocks and items that fill gaps in vanilla:

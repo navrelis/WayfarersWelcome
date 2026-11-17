@@ -5,14 +5,6 @@ section: Mods
 ---
 Adds the Twilight Forest, a dimension of enchanted woodland with 22 biomes, 21 structures and 8 bosses, entered through a flower-ringed pool of water.
 
-| | |
-|---|---|
-| Authors | Benimatic, Drullkus, Squiggly_Androsa, Tamaized, GizmoTheMoonPig, jodlodi |
-| Category | Dimensions |
-| Type | Mod |
-| Environment | Client & Server |
-| Version | 4.8.796 |
-
 :::note In Nytheria
 The portal needs no advancement and portal creation is allowed; the largest portal size is 64, and new players do not spawn in the Twilight Forest (`config/twilightforest-common.toml`).
 :::

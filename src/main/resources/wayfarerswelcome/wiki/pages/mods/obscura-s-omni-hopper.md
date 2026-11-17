@@ -5,14 +5,6 @@ section: Mods
 ---
 Navrelis' Omni Hopper: a faster hopper that can take items from any side and push them to any other side.
 
-| | |
-|---|---|
-| Author | Navrelis |
-| Category | Made for Nytheria |
-| Type | Mod |
-| Environment | Client & Server |
-| Version | v3.0.1 |
-
 ### What it adds {#what-it-adds}
 
 Obscura's Omni Hopper adds one block, the **Omni Hopper**. Unlike a vanilla hopper, its input and output can face any direction, which gives 30 possible input and output combinations. It moves items about **1.6 times faster** than a vanilla hopper (5-tick cooldown instead of 8).

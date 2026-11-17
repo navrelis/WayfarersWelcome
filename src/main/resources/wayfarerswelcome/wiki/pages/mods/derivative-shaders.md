@@ -5,13 +5,6 @@ section: Mods
 ---
 An alternative shader pack, usable through Iris; not active by default.
 
-| | |
-|---|---|
-| Author | tochiamadi880 |
-| Category | Shaders |
-| Type | Shader |
-| Environment | Unknown |
-
 ## Mentioned in {#mentioned-in}
 
 - [Performance & Shaders](wiki:performance-and-shaders)

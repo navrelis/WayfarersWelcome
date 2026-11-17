@@ -5,14 +5,6 @@ section: Mods
 ---
 Adds grapes, apple and cherry trees, and a full winemaking chain from grape juice to aged wine.
 
-| | |
-|---|---|
-| Author | satisfy |
-| Category | Farming, Food & Cooking |
-| Type | Mod |
-| Environment | Client & Server |
-| Version | 1.5.6 |
-
 ### What it adds {#what-it-adds}
 
 Vinery is the Let's Do winemaking mod. It adds red and white grapes in several regional types (normal, taiga, savanna and jungle), apple and cherry trees, grapevine stems and lattices, and the blocks for making drinks: the **Grapevine Pot**, the **Apple Press** and the **Fermentation Barrel**. There are dozens of wines, plus cider, mead and juices, and many storage and decoration blocks such as wine racks, wine boxes and bottle storage.

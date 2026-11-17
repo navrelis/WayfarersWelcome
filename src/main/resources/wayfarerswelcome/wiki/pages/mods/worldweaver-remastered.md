@@ -5,14 +5,6 @@ section: Mods
 ---
 Navrelis' remastered WorldWeaver: the world-generation library that sets up Nytheria's BetterX world type for the Nether and the End.
 
-| | |
-|---|---|
-| Author | Navrelis |
-| Category | Made for Nytheria |
-| Type | Mod |
-| Environment | Client & Server |
-| Version | 30.5.7 |
-
 :::note In Nytheria
 `force_betterx_world_type: true`, `betterx_overworld: false`, `betterx_nether: true`, `betterx_end: true` (`config/wover/client.json`); the server forces the default world preset (`config/wover/main.json`).
 :::

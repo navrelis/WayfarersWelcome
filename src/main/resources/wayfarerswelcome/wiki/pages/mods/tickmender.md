@@ -5,14 +5,6 @@ section: Mods
 ---
 Fixes, a faster start-up and better in-game performance for the mods in the Nytheria pack. Every fix has its own switch and stays idle when its target mod is not installed.
 
-| | |
-|---|---|
-| Author | Navrelis |
-| Category | Made for Nytheria |
-| Type | Mod |
-| Environment | Client & Server |
-| Version | 1.6.0 |
-
 :::note In Nytheria
 Settings are in `config/tickmender.json` (40 switches; 39 are on, `irisSameDimensionReload` is off).
 :::

@@ -5,14 +5,6 @@ section: Mods
 ---
 A maintained fork of Stellar View: a detailed night sky that keeps the vanilla feel, with a vanilla-like moon cycle and automatic hand-over of the sky to Iris shader packs.
 
-| | |
-|---|---|
-| Author | Navrelis |
-| Category | Made for Nytheria |
-| Type | Mod |
-| Environment | Client & Server |
-| Version | 1.1.0-Fabric |
-
 ## Mentioned in {#mentioned-in}
 
 - [Atmosphere & Visuals](wiki:atmosphere-and-visuals)

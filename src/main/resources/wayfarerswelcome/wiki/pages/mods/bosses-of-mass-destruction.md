@@ -5,14 +5,6 @@ section: Mods
 ---
 Adds four big bosses with their own arenas: the Night Lich, the Nether Gauntlet, the Obsidilith and the Void Blossom.
 
-| | |
-|---|---|
-| Author | Barribob |
-| Category | Mobs & Bosses |
-| Type | Mod |
-| Environment | Client & Server |
-| Version | 1.10.2-1.21.1 |
-
 :::note In Nytheria
 Boss stats in Nytheria: Night Lich 300 HP; Obsidilith 300 HP, 14 armor, 16 attack; Nether Gauntlet 250 HP, 8 armor, 16 attack; Void Blossom 350 HP, 4 armor, 12 attack. A Soul Star drops for every 50 undead mobs killed (`config/bosses_of_mass_destruction.json5`).
 :::

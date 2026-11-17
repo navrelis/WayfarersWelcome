@@ -5,14 +5,6 @@ section: Mods
 ---
 Adds backpacks in six tiers with upgrade slots for pickup, magnet, filtering, feeding, smelting, crafting, tool swapping and much more.
 
-| | |
-|---|---|
-| Authors | salandora, P3pp3rF1y |
-| Category | Storage & Logistics |
-| Type | Mod |
-| Environment | Client & Server |
-| Version | 1.21.1-3.23.4.3.106 |
-
 :::note In Nytheria
 Backpacks can appear in chest loot (`config/sophisticatedbackpacks-common.toml`); all backpack tiers and upgrades are enabled (`config/sophisticatedcore-common.toml`).
 :::

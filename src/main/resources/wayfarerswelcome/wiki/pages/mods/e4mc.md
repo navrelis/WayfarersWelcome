@@ -5,14 +5,6 @@ section: Mods
 ---
 Lets players open a LAN world to friends over the internet without setting up port forwarding.
 
-| | |
-|---|---|
-| Author | vgskye |
-| Category | Multiplayer & Social |
-| Type | Mod |
-| Environment | Client & Server |
-| Version | 6.2.3 |
-
 ## Mentioned in {#mentioned-in}
 
 - [Commands](wiki:commands)

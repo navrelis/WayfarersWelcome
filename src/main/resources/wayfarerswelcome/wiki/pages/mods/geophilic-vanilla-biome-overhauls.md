@@ -5,14 +5,6 @@ section: Mods
 ---
 A subtle overhaul of the vanilla Overworld biomes: they keep their character but look and feel richer.
 
-| | |
-|---|---|
-| Author | bebebea_loste |
-| Category | World Generation & Biomes |
-| Type | Mod |
-| Environment | Client & Server |
-| Version | 3.7 |
-
 :::note In Nytheria
 Overrides 29 vanilla biomes.
 :::

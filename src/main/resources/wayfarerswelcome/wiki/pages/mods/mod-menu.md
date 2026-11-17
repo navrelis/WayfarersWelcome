@@ -5,14 +5,6 @@ section: Mods
 ---
 Adds a Mods screen listing every installed mod with its description, and gives quick access to mod config screens.
 
-| | |
-|---|---|
-| Author | Prospector |
-| Category | UI & HUD |
-| Type | Mod |
-| Environment | Client |
-| Version | 11.0.5 |
-
 ## Mentioned in {#mentioned-in}
 
 - [BetterEnd Remastered](wiki:mod-betterend-remastered)

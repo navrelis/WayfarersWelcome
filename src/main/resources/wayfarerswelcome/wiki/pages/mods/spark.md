@@ -5,14 +5,6 @@ section: Mods
 ---
 A profiler for client and server that shows what uses CPU time and memory, useful when looking for the cause of lag.
 
-| | |
-|---|---|
-| Author | Iucko |
-| Category | Performance |
-| Type | Mod |
-| Environment | Client & Server |
-| Version | 1.10.109 |
-
 ## Mentioned in {#mentioned-in}
 
 - [Performance & Shaders](wiki:performance-and-shaders)

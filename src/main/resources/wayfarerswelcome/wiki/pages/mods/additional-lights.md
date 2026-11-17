@@ -5,14 +5,6 @@ section: Mods
 ---
 Adds extra light-source blocks and variants for lighting up builds.
 
-| | |
-|---|---|
-| Author | mgen256 |
-| Category | Building & Decoration |
-| Type | Mod |
-| Environment | Client & Server |
-| Version | 1.21-2.1.10 |
-
 ## Mentioned in {#mentioned-in}
 
 - [Atmosphere & Visuals](wiki:atmosphere-and-visuals)

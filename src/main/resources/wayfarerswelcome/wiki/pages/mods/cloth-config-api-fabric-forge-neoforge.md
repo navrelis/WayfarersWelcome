@@ -5,14 +5,6 @@ section: Mods
 ---
 Library that other mods use to build their in-game configuration screens.
 
-| | |
-|---|---|
-| Authors | shedaniel, LinkieIsBetterThanK9 |
-| Category | Libraries & APIs |
-| Type | Mod |
-| Environment | Unknown |
-| Version | 15.0.140 |
-
 ## Links {#links}
 
 - [CurseForge](https://www.curseforge.com/minecraft/mc-mods/cloth-config)

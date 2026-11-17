@@ -5,14 +5,6 @@ section: Mods
 ---
 Adds options for controlling how dropped item entities combine, reducing item-drop clutter.
 
-| | |
-|---|---|
-| Author | bl4ckscor3 |
-| Category | Tools & Quality of Life |
-| Type | Mod |
-| Environment | Client & Server |
-| Version | fabric-1.21-1.3.1 |
-
 ## Mentioned in {#mentioned-in}
 
 - [Storage & Logistics](wiki:storage-and-logistics)

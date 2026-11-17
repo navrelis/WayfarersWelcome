@@ -5,14 +5,6 @@ section: Mods
 ---
 Redesigns ocean monuments with new layouts and loot rooms.
 
-| | |
-|---|---|
-| Authors | YUNGNICKYOUNG, TeraBuildsStuff |
-| Category | Structures & Dungeons |
-| Type | Mod |
-| Environment | Client & Server |
-| Version | 1.21.1-Fabric-4.1.2 |
-
 ## Mentioned in {#mentioned-in}
 
 - [Other Bosses & Mini-Bosses](wiki:bosses-other)

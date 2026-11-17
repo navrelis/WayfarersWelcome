@@ -5,14 +5,6 @@ section: Mods
 ---
 Adds compatibility patches between the Let's Do mods and many other mods in the pack.
 
-| | |
-|---|---|
-| Author | Ninjdai |
-| Category | Libraries & APIs |
-| Type | Mod |
-| Environment | Client & Server |
-| Version | 2.3.1 |
-
 ## Mentioned in {#mentioned-in}
 
 - [Farming & Cooking](wiki:farming-and-cooking)

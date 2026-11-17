@@ -5,14 +5,6 @@ section: Mods
 ---
 Lets players form teams, which other FTB mods such as FTB Quests can share progress across.
 
-| | |
-|---|---|
-| Authors | FTB, FTBTeam |
-| Category | Multiplayer & Social |
-| Type | Mod |
-| Environment | Unknown |
-| Version | 2101.1.12 |
-
 :::note In Nytheria
 There is no limit on party size (`max_party_size` is 0) and the FTB Teams screen is on [[P]] (`config/ftbteams-server.snbt`).
 :::

@@ -5,14 +5,6 @@ section: Mods
 ---
 Navrelis' remaster of BetterEnd: more than 20 new End biomes, End caves, new materials, gear, mobs, infusion rituals and eternal portals.
 
-| | |
-|---|---|
-| Author | Navrelis |
-| Category | Made for Nytheria |
-| Type | Mod |
-| Environment | Client & Server |
-| Version | 30.5.7 |
-
 ### What it adds {#what-it-adds}
 
 BetterEnd: Remastered is Navrelis' maintained version of BetterEnd, made for Nytheria and based on the original mod by paulevs and Bulldog83. It adds more than 20 biomes to the outer End islands, such as **Amber Land**, **Chorus Forest**, **Crystal Mountains**, **Dragon Graveyards**, **Foggy Mushroomland**, **Megalake**, **Shadow Forest**, **Sulfur Springs** and **Umbrella Jungle**, plus End cave biomes. It also brings:

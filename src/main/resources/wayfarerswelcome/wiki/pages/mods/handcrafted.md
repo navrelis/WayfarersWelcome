@@ -5,14 +5,6 @@ section: Mods
 ---
 Adds vanilla-style furniture in every wood type: chairs, tables, couches, beds, counters, cupboards, shelves, pots, trophies and more.
 
-| | |
-|---|---|
-| Authors | terrariumearth, AlexNijjar, kekie6 |
-| Category | Building & Decoration |
-| Type | Mod |
-| Environment | Client & Server |
-| Version | 4.0.3 |
-
 ### What it adds {#what-it-adds}
 
 Handcrafted adds furniture that matches vanilla wood and stone. The set includes:

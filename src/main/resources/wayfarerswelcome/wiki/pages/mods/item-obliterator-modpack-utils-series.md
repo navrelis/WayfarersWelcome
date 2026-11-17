@@ -5,14 +5,6 @@ section: Mods
 ---
 Lets modpack authors fully disable specific items or features pack-wide.
 
-| | |
-|---|---|
-| Author | ElocinDev |
-| Category | Libraries & APIs |
-| Type | Mod |
-| Environment | Client & Server |
-| Version | 3.1.1 |
-
 :::note In Nytheria
 Removes the Kibe chunk loader and its recipe (`config/item_obliterator.json5`).
 :::
