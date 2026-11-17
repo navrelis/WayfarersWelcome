@@ -5,7 +5,7 @@ py -3.12 tools/art/build_gui.py           # write all outputs
 py -3.12 tools/art/build_gui.py --check   # exit 1 if any output differs from a fresh build
 ```
 
-Python 3.12 (`py -3.12`) with numpy and OpenCV (PNGs are written by a small
+Python 3.12 (`py -3.12`) with numpy (PNGs are written by a small
 zlib writer, so two runs are byte-identical). No Pillow, no extra packages, no randomness.
 
 ## Outputs (under `src/main/resources/assets/wayfarerswelcome/`, except the font)
