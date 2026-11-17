@@ -214,7 +214,7 @@ final class TextField {
         b.pushScissor(x + PAD, y, innerW, h);
         try {
             if (s.isEmpty()) {
-                font.drawLeft(b, placeholder, x + PAD, y, h, placeholderInk);
+                if (placeholderFits(innerW)) font.drawLeft(b, placeholder, x + PAD, y, h, placeholderInk);
             } else {
                 font.drawLeft(b, s, x + PAD - scrollX, y, h, ink);
             }
@@ -225,6 +225,11 @@ final class TextField {
         } finally {
             b.popScissor();
         }
+    }
+
+    /** The placeholder is drawn whole or not at all (never cut off at the box's edge). */
+    boolean placeholderFits(int innerW) {
+        return measure.applyAsDouble(placeholder) <= innerW;
     }
 
     /** Box and text measure, without drawing (tests, hosts that lay out before they draw). */

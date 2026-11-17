@@ -161,12 +161,13 @@ public final class GuideView implements WelcomeView {
             }
         });
         wiki.setBand(mode == Mode.BOOT ? BAND : 0);
-        if (!wiki.open(startSlug(content, mode, first, lastSlug), null)) wiki.open(startSlug(content, mode, first, null), null);
+        String last = lastSlug != null ? lastSlug : state.lastPage.isEmpty() ? null : state.lastPage;
+        if (!wiki.open(startSlug(content, mode, first, last), null)) wiki.open(startSlug(content, mode, first, null), null);
         started = true;
     }
 
     /**
-     * The page to open: in game the one last opened in this run (last), else Welcome; at boot first_launch_page on the first
+     * The page to open: in game the one last opened (last: this run's, else the saved last_page), else Welcome; at boot first_launch_page on the first
      * launch, else returning_page ("random_tip": the Tips page). Unknown pages fall back to first_launch_page, then to the
      * first page; null without pages.
      */
@@ -243,6 +244,10 @@ public final class GuideView implements WelcomeView {
     /** A page was opened: its text in the bubble (unless the Wayfarer is speaking), her pose and the sound. */
     private void pageOpened(String slug, String title, String summary, boolean byHistory) {
         lastSlug = slug;
+        if (started && !slug.equals(state.lastPage)) { // the start page opened by the constructor is not "read"
+            state.lastPage = slug;
+            state.save(stateFile);
+        }
         Page p = guidePage(slug);
         boolean tipPage = p != null && tip != null && p.blocks().stream().anyMatch(b -> b instanceof Block.Tip);
         pageSpans = p == null ? null : tipPage ? tip : p.wayfarer();
