@@ -32,7 +32,7 @@ final class WikiPanel {
     }
 
     static final String HOME = "index";
-    static final int SEARCH_MAX = 30, SCROLL_W = 4, LINE = PageLayout.LINE;
+    static final int SEARCH_MAX = 30, SCROLL_W = 4, LINE = WikiLayout.LINE;
     private static final int SEARCH_LENGTH = 60, SEARCH_DROPDOWN_W = 220, NO_MENU = Integer.MIN_VALUE;
     private static final int KEY_K = 75, CTRL = 2, ALT = 4;
     private static final List<SiteList.Row> PREPARING = List.of(new SiteList.Row(SiteList.Kind.INFO, "", "Preparing the search...", null, null, ""));

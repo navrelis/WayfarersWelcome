@@ -11,13 +11,6 @@ public final class Palette {
     static final int CREAM = 0xFFFFF6DE;
     static final int CREAM_DISABLED = 0xFFC9B080;
     static final int BODY = INK;
-    static final int HEADING = 0xFF7B3148;
-    /** **bold** text: a colour, not a second drawing pass. */
-    static final int EMPHASIS = 0xFF8C3B12;
-    /** The speech bubble's outline. */
-    static final int OUTLINE = 0xFF090B1A;
-    static final int LINK = 0xFF2F5D8A;
-    static final int LINK_HOVER = 0xFF7B3148;
 
     private Palette() {}
 

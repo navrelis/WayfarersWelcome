@@ -2,7 +2,6 @@ package navrelis.wayfarerswelcome.ui;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.nio.file.Files;
@@ -11,8 +10,10 @@ import java.util.List;
 import javax.imageio.ImageIO;
 import navrelis.wayfarerswelcome.content.Content;
 import navrelis.wayfarerswelcome.content.Defaults;
+import navrelis.wayfarerswelcome.content.Page;
 import navrelis.wayfarerswelcome.boot.BootTiming;
 import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
@@ -29,6 +30,11 @@ class GuideViewTest {
         var history = BootTiming.class.getDeclaredField("history");
         history.setAccessible(true);
         history.set(null, new java.util.ArrayList<long[]>());
+    }
+
+    @BeforeEach
+    void newRun() {
+        GuideView.lastSlug = null;
     }
 
     private GuideView view(GuideView.Mode mode) {
@@ -50,44 +56,45 @@ class GuideViewTest {
         for (GuideView.Mode mode : GuideView.Mode.values()) {
             for (int[] size : SIZES) {
                 GuideView v = view(mode);
-                ImageBackend b = new ImageBackend(size[0], size[1], 6);
+                ImageBackend b = new ImageBackend(size[0], size[1], 0);
                 b.raster = false;
                 for (int i = 0; i < 40; i++) v.render(b, -1, -1, 0.1f); // type out the bubble
                 b.raster = true;
                 v.render(b, -1, -1, 0);
                 ImageIO.write(b.image, "png", out.resolve(mode.name().toLowerCase() + "_" + size[0] + "x" + size[1] + ".png").toFile());
                 assertEquals(List.of(), b.problems, mode + " " + size[0] + "x" + size[1]);
-                assertTrue(v.mascot.y() >= v.inner.y() && v.mascot.bottom() <= v.inner.bottom(), "mascot inside the page");
+                int top = SiteHeader.H + (mode == GuideView.Mode.BOOT ? GuideView.BAND : 0);
+                assertTrue(v.mascot.y() >= top && v.mascot.bottom() <= b.guiHeight(), "the Wayfarer under the header and strip");
             }
         }
     }
 
-    /** Every page, top and bottom, at a small and a large scale; previews in build/guide-preview/pages/. */
+    /** Every guide page, top and bottom, at a small and a large size; previews in build/guide-preview/pages/. */
     @Test
     void everyPageDrawsOnWholePixels() throws Exception {
         Path out = Path.of("build", "guide-preview", "pages");
         Files.createDirectories(out);
+        List<Page> pages = Content.load(dir.resolve("config")).pages();
         for (int[] size : new int[][] {{854, 480}, {1920, 1080}}) {
             GuideView v = view(GuideView.Mode.BOOT);
-            int pages = Content.load(dir.resolve("config")).pages().size();
-            for (int p = 0; p < pages; p++) {
+            for (Page p : pages) {
+                assertTrue(v.wiki.open(GuidePages.slug(p), null), p.id());
                 for (boolean bottom : new boolean[] {false, true}) {
-                    ImageBackend b = new ImageBackend(size[0], size[1], 6);
+                    ImageBackend b = new ImageBackend(size[0], size[1], 0);
                     b.raster = false;
                     for (int i = 0; i < 40; i++) v.render(b, -1, -1, 0.1f);
-                    if (bottom) v.keyPressed(269, 0); // end
+                    v.keyPressed(bottom ? 269 : 268, 0); // end, home
                     b.raster = true;
                     v.render(b, -1, -1, 0);
-                    String name = v.pageIndex() + "_" + (bottom ? "bottom" : "top") + "_" + size[0] + "x" + size[1];
+                    String name = p.id() + "_" + (bottom ? "bottom" : "top") + "_" + size[0] + "x" + size[1];
                     ImageIO.write(b.image, "png", out.resolve(name + ".png").toFile());
                     assertEquals(List.of(), b.problems, name);
                 }
-                v.keyPressed(262, 0); // next page
             }
         }
     }
 
-    /** A new GUI scale with the same GUI size (a later guide-size setting) lays the text out again for the new font face. */
+    /** A new GUI scale with the same GUI size (a later guide-size setting) lays the bubble and the strip out again for the new font face. */
     @Test
     void relayoutWhenOnlyTheScaleChanges() {
         // own config folders: both open on the first-launch page
@@ -105,7 +112,7 @@ class GuideViewTest {
         v.render(big, -1, -1, 0);
         fresh.render(reference, -1, -1, 0);
         assertEquals(List.of(), big.problems);
-        for (GuideView.Rect r : List.of(v.text, v.bubble, v.label)) {
+        for (GuideView.Rect r : List.of(v.bubble, v.stripLabel)) {
             for (int y = r.y() * 3; y < r.bottom() * 3; y++) {
                 for (int x = r.x() * 3; x < r.right() * 3; x++) {
                     assertEquals(reference.image.getRGB(x, y), big.image.getRGB(x, y), "pixel " + x + "," + y + " in " + r);
@@ -115,24 +122,18 @@ class GuideViewTest {
     }
 
     @Test
-    void wheelScrollsTextAndTabs() {
-        GuideView v = view(GuideView.Mode.BOOT);
-        ImageBackend b = new ImageBackend(854, 480, 6);
+    void wheelScrollsThePageButNotUnderTheSettingsCard() {
+        GuideView v = view(GuideView.Mode.INGAME);
+        ImageBackend b = new ImageBackend(854, 480, 0);
         v.render(b, -1, -1, 0);
-        double tx = v.text.x() + 10, ty = v.text.y() + 10;
-        assertTrue(v.mouseScrolled(tx, ty, -1));
-        assertEquals(3 * PageLayout.LINE, v.scroll, "one notch down = three lines");
-        assertTrue(v.mouseScrolled(tx, ty, 1));
-        assertEquals(0, v.scroll);
-        assertTrue(v.mouseScrolled(tx, ty, 1));
-        assertEquals(0, v.scroll, "stops at the top");
-
-        double bx = v.tabs.x() + 10, by = v.tabs.y() + 10;
-        assertTrue(v.mouseScrolled(bx, by, -1));
-        assertEquals(18, v.tabScroll, "one notch down = one tab");
-        for (int i = 0; i < 20; i++) v.mouseScrolled(bx, by, -1);
-        assertEquals((Content.load(dir.resolve("config")).pages().size() + 1) * 18 - 2 - v.tabs.h(), v.tabScroll, "stops at the last tab (the Wiki tab comes after the pages)");
-        assertEquals(0, v.scroll, "tab scrolling leaves the text alone");
+        assertTrue(v.wiki.maxScroll() > 3 * WikiLayout.LINE, "the Welcome page is taller than the window");
+        assertTrue(v.mouseScrolled(100, 200, -1));
+        assertEquals(3 * WikiLayout.LINE, v.wiki.scroll, "one notch down = three lines");
+        assertTrue(v.mouseScrolled(100, 200, 1));
+        assertEquals(0, v.wiki.scroll);
+        v.settingsOpen = true;
+        assertTrue(v.mouseScrolled(v.card.x() + 4, v.card.bottom() - 4, -1));
+        assertEquals(0, v.wiki.scroll, "the wheel over the card leaves the page");
     }
 
     /** Frames the mascot shows over the given seconds, sampled every 20 ms of view time. */
@@ -145,12 +146,8 @@ class GuideViewTest {
         return seen;
     }
 
-    private static void goTo(GuideView v, Content c, String page) {
-        GuideView.Rect r = v.tabs;
-        int i = c.indexOf(page);
-        v.tabScroll = 0;
-        v.mouseScrolled(r.x() + 2, r.y() + 2, -i); // bring the tab into view, then click it
-        assertTrue(v.mouseClicked(r.x() + 10, r.y() + i * 18 - v.tabScroll + 8, 0), page);
+    private static void goTo(GuideView v, String page) {
+        assertTrue(v.wiki.open(GuidePages.PREFIX + page, null), page);
     }
 
     @Test
@@ -159,19 +156,19 @@ class GuideViewTest {
         Files.createDirectories(out);
         GuideView v = view(GuideView.Mode.BOOT);
         v.setProgress(new LoadProgress(LoadProgress.Stage.RESOURCES, 0.99f, "Loading resources"));
-        ImageBackend b = new ImageBackend(1280, 720, 3);
+        ImageBackend b = new ImageBackend(1280, 720, 0);
         for (int i = 0; i < 30; i++) v.render(b, -1, -1, 0.1f); // the bar catches up with its target
         assertEquals("Almost there...", v.labelText(v.targetFraction()));
         assertEquals(List.of(), b.problems);
         java.awt.image.BufferedImage[] frames = new java.awt.image.BufferedImage[3];
         for (int i = 0; i < frames.length; i++) {
-            b = new ImageBackend(1280, 720, 3);
+            b = new ImageBackend(1280, 720, 0);
             v.render(b, -1, -1, 0.5f);
             assertEquals(List.of(), b.problems);
             frames[i] = b.image;
             ImageIO.write(b.image, "png", out.resolve("boot_almost_there_" + i + "_1280x720.png").toFile());
         }
-        assertTrue(!same(frames[0], frames[1]) || !same(frames[1], frames[2]), "the sheen moves while the bar waits");
+        assertTrue(!same(frames[0], frames[1], v.bar) || !same(frames[1], frames[2], v.bar), "the sheen moves while the bar waits");
 
         v.setProgress(new LoadProgress(LoadProgress.Stage.RESOURCES, 0.5f, "Loading resources"));
         for (int i = 0; i < 30; i++) v.render(b, -1, -1, 0.1f);
@@ -180,9 +177,10 @@ class GuideViewTest {
         assertEquals("Ready. Press Continue.", v.labelText(v.targetFraction()));
     }
 
-    private static boolean same(java.awt.image.BufferedImage a, java.awt.image.BufferedImage c) {
-        for (int y = 0; y < a.getHeight(); y++) {
-            for (int x = 0; x < a.getWidth(); x++) if (a.getRGB(x, y) != c.getRGB(x, y)) return false;
+    /** The two images agree inside r (GUI px; the backend's scale is 2). */
+    private static boolean same(java.awt.image.BufferedImage a, java.awt.image.BufferedImage c, GuideView.Rect r) {
+        for (int y = r.y() * 2; y < r.bottom() * 2; y++) {
+            for (int x = r.x() * 2; x < r.right() * 2; x++) if (a.getRGB(x, y) != c.getRGB(x, y)) return false;
         }
         return true;
     }
@@ -190,39 +188,37 @@ class GuideViewTest {
     @Test
     void enterPressesContinueOnlyWhenItIsUnlocked() {
         GuideView v = view(GuideView.Mode.BOOT);
-        v.render(new ImageBackend(854, 480, 6), -1, -1, 0);
-        int page = v.pageIndex();
+        v.render(new ImageBackend(854, 480, 0), -1, -1, 0);
+        String page = v.wiki.slug();
         assertTrue(!v.keyPressed(257, 0) && !v.wantsToClose(), "locked while loading");
-        assertEquals(page, v.pageIndex(), "Enter never turns the page");
         v.setProgress(new LoadProgress(LoadProgress.Stage.DONE, 1, ""));
         assertTrue(v.keyPressed(257, 0), "Enter handled once loaded");
         assertTrue(v.wantsToClose(), "Enter presses Continue");
-        assertEquals(page, v.pageIndex(), "Enter never turns the page");
+        assertEquals(page, v.wiki.slug(), "Enter never changes the page");
 
         GuideView game = view(GuideView.Mode.INGAME);
-        game.render(new ImageBackend(854, 480, 6), -1, -1, 0);
+        game.render(new ImageBackend(854, 480, 0), -1, -1, 0);
         assertTrue(game.keyPressed(335, 0) && game.wantsToClose(), "keypad Enter closes the in-game guide");
     }
 
     @Test
     void mascotAnimations() {
         GuideView v = view(GuideView.Mode.BOOT);
-        Content c = Content.load(dir.resolve("config"));
-        ImageBackend b = new ImageBackend(854, 480, 6);
+        ImageBackend b = new ImageBackend(854, 480, 0);
         b.raster = false;
         v.render(b, -1, -1, 0);
-        goTo(v, c, "welcome");
+        goTo(v, "welcome");
         java.util.Set<String> wave = frames(v, b, 1.2f);
         assertTrue(wave.containsAll(List.of("wave_up", "wave_0", "wave_1")), "wave " + wave);
         assertTrue(frames(v, b, 1).stream().anyMatch(f -> f.startsWith("talk_")), "talks while the bubble types");
-        goTo(v, c, "memory");
+        goTo(v, "memory");
         java.util.Set<String> point = frames(v, b, 1.5f);
         assertTrue(point.containsAll(List.of("point_0", "point_1")), "point " + point);
-        goTo(v, c, "about");
+        goTo(v, "about");
         frames(v, b, 6); // let the bubble finish typing
         java.util.Set<String> read = frames(v, b, 2);
         assertTrue(read.containsAll(List.of("read_0", "read_1")), "read " + read);
-        goTo(v, c, "hosting");
+        goTo(v, "hosting");
         frames(v, b, 6);
         java.util.Set<String> idle = frames(v, b, 8);
         assertTrue(idle.containsAll(List.of("idle_0", "idle_1", "blink_1")), "idle with blinks " + idle);
@@ -247,10 +243,9 @@ class GuideViewTest {
     }
 
     @Test
-    void typedCharactersAndPasteAreNotConsumedWithoutATextField() {
+    void typedCharactersAndPasteAreNotConsumedWithoutAFocusedSearch() {
         GuideView v = view(GuideView.Mode.INGAME);
         assertFalse(v.charTyped('a'));
         assertFalse(v.paste("abc"));
-        assertNull(v.pendingWikiTarget);
     }
 }

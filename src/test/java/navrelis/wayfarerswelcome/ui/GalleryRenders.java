@@ -29,7 +29,7 @@ class GalleryRenders {
     private static final int FB_W = 1920, FB_H = 1080, SCALE = 4;
     private static final Path OUT = Path.of("docs", "curseforge", "gallery");
     /** The in-game shots open on the Links page: a heading, a list and links. */
-    private static final String INGAME_PAGE = "links";
+    private static final String INGAME_PAGE = "guide/links";
 
     @TempDir
     Path dir;
@@ -47,8 +47,8 @@ class GalleryRenders {
         Path config = dir.resolve("config" + views++);
         Defaults.copyIfMissing(config, Defaults.ROOT);
         PlayerState state = new PlayerState();
-        if (mode == GuideView.Mode.INGAME) state.lastPage = INGAME_PAGE; // the in-game guide opens on the last page
-        else state.voiceLines = false; // the boot bubble shows the page's own text, not the spoken greeting
+        GuideView.lastSlug = mode == GuideView.Mode.INGAME ? INGAME_PAGE : null; // the in-game guide opens on the last page of the run
+        if (mode == GuideView.Mode.BOOT) state.voiceLines = false; // the boot bubble shows the page's own text, not the spoken greeting
         state.save(config.resolve("player_state.json"));
         return new GuideView(mode, Content.load(config));
     }
@@ -99,7 +99,8 @@ class GalleryRenders {
         GuideView v = view(GuideView.Mode.INGAME);
         ImageBackend b = backend();
         settle(v, b);
-        v.mouseClicked(v.gear.x() + v.gear.w() / 2.0, v.gear.y() + v.gear.h() / 2.0, 0);
+        GuideView.Rect gear = v.wiki.header.gear;
+        v.mouseClicked(gear.x() + gear.w() / 2.0, gear.y() + gear.h() / 2.0, 0);
         settle(v, b);
         v.render(b, -1, -1, 0);
         save(b, "03_settings.png");

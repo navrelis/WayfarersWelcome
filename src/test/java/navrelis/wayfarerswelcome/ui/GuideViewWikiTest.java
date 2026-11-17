@@ -3,7 +3,6 @@ package navrelis.wayfarerswelcome.ui;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.nio.file.Path;
@@ -12,13 +11,15 @@ import java.util.List;
 import navrelis.wayfarerswelcome.boot.BootTiming;
 import navrelis.wayfarerswelcome.content.Content;
 import navrelis.wayfarerswelcome.content.Defaults;
+import navrelis.wayfarerswelcome.content.PlayerState;
 import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
-/** The wiki mode of the in-game guide, driven through mouse, wheel and keys on the real bundle. */
+/** The guide as the website, driven through mouse, wheel and keys on the real bundle and the default pages. */
 class GuideViewWikiTest {
-    private static final int ENTER = 257, ESCAPE = 256, LEFT = 263, ALT = 4;
+    private static final int ESCAPE = 256, LEFT = 263, ALT = 4;
 
     @TempDir
     Path dir;
@@ -30,16 +31,40 @@ class GuideViewWikiTest {
         history.set(null, new ArrayList<long[]>());
     }
 
+    @BeforeEach
+    void newRun() {
+        GuideView.lastSlug = null;
+    }
+
     private Content content;
     private GuideView v;
     private ImageBackend b;
 
-    private void open() {
+    private Path config() {
         Path config = dir.resolve("config");
         Defaults.copyIfMissing(config, Defaults.ROOT);
-        content = Content.load(config);
+        return config;
+    }
+
+    private void open() {
+        content = Content.load(config());
         v = new GuideView(GuideView.Mode.INGAME, content);
         b = new ImageBackend(1280, 720, 0);
+        frames(1);
+    }
+
+    /** A boot guide after the first launch (no voice line, auto-continue off unless asked). */
+    private void boot(boolean autoContinue) {
+        Path config = config();
+        PlayerState state = new PlayerState();
+        state.firstLaunchSeen = true;
+        state.voiceLines = false;
+        state.autoContinue = autoContinue;
+        state.save(config.resolve("player_state.json"));
+        content = Content.load(config);
+        v = new GuideView(GuideView.Mode.BOOT, content);
+        b = new ImageBackend(1280, 720, 0);
+        v.setProgress(new LoadProgress(LoadProgress.Stage.RESOURCES, 0.5f, ""));
         frames(1);
     }
 
@@ -53,13 +78,6 @@ class GuideViewWikiTest {
         return r.x() + r.w() / 2.0;
     }
 
-    private void clickWikiTab() {
-        v.mouseScrolled(v.tabs.x() + 2, v.tabs.y() + 2, -100); // the last tab into view
-        int i = content.pages().size();
-        assertTrue(v.mouseClicked(v.tabs.x() + 10, v.tabs.y() + i * 18 - v.tabScroll + 8, 0));
-        frames(2);
-    }
-
     private static double cy(GuideView.Rect r) {
         return r.y() + r.h() / 2.0;
     }
@@ -68,76 +86,92 @@ class GuideViewWikiTest {
         assertTrue(v.mouseClicked(cx(r), cy(r), 0));
     }
 
-    private void clickGuideButton() {
-        click(v.wiki.header.gear);
-        frames(2);
+    @Test
+    void theGuideIsTheSitesFirstSectionAndOpensOnWelcomeInGame() {
+        open();
+        assertEquals(GuidePages.SECTION, v.wiki.header.sections.get(0));
+        assertEquals("guide/welcome", v.wiki.slug());
+        for (var p : content.pages()) assertTrue(v.wiki.open(GuidePages.slug(p), null), p.id());
+        assertTrue(v.wiki.open("waystones", null), "the wiki's own pages are there too");
     }
 
     @Test
-    void theWikiTabOpensWikiMode() {
+    void theInGameGuideOpensWhereThisRunLeftIt() {
         open();
-        assertNull(v.wiki, "laying out the guide with a Wiki tab does not parse the wiki index");
-        assertFalse(v.wikiOpen);
-        clickWikiTab();
-        assertTrue(v.wikiOpen);
-        assertEquals(WikiPanel.HOME, v.wiki.slug());
+        assertTrue(v.wiki.open("waystones", null));
+        open();
+        assertEquals("waystones", v.wiki.slug(), "the page last opened in this run");
+        GuideView.lastSlug = "no-such-page";
+        open();
+        assertEquals("guide/welcome", v.wiki.slug(), "a page that is gone: Welcome");
+    }
+
+    @Test
+    void bootOpensTheFirstLaunchPageThenTheTipsPageWithTheSameTipInTheBubble() {
+        content = Content.load(config());
+        v = new GuideView(GuideView.Mode.BOOT, content);
+        assertEquals(GuidePages.PREFIX + content.config().firstLaunchPage(), v.wiki.slug(), "first launch");
+        v = new GuideView(GuideView.Mode.BOOT, content); // the state file now says the first launch was seen
+        assertEquals("guide/" + GuideView.TIPS_PAGE, v.wiki.slug(), "later launches");
+        assertTrue(content.tips().contains(v.bubbleSpans()), "the bubble says the tip: " + v.bubbleSpans());
+    }
+
+    @Test
+    void theSearchFindsGuidePages() throws Exception {
+        open();
+        click(v.wiki.header.search);
+        for (char c : "bisect".toCharArray()) v.charTyped(c);
+        List<SiteList.Row> rows = v.wiki.results();
+        for (int i = 0; i < 200 && v.wiki.searching(); i++) {
+            Thread.sleep(50);
+            rows = v.wiki.results();
+        }
+        rows = v.wiki.results();
+        assertTrue(rows.stream().anyMatch(r -> r.slug() != null && r.slug().startsWith(GuidePages.PREFIX)), rows.toString());
     }
 
     @Test
     void theLinksPageWikiLinkOpensTheWikiHome() {
         open();
-        int links = content.indexOf("links");
-        assertTrue(links >= 0);
-        v.tabScroll = 0;
-        v.mouseScrolled(v.tabs.x() + 2, v.tabs.y() + 2, -links);
-        v.mouseClicked(v.tabs.x() + 10, v.tabs.y() + links * 18 - v.tabScroll + 8, 0);
+        assertTrue(v.wiki.open("guide/links", null));
         frames(2);
-        assertFalse(v.wikiOpen);
         List<String> browser = new ArrayList<>();
         v.setLinkOpener(browser::add);
-        for (int y = v.text.y(); y < v.text.bottom() && !v.wikiOpen; y += 3) {
-            for (int x = v.text.x(); x < v.text.right() && !v.wikiOpen; x += 4) v.mouseClicked(x, y, 0);
+        SitePage page = v.wiki.page;
+        for (int y = SiteHeader.H; y < b.guiHeight() && "guide/links".equals(v.wiki.slug()); y += 3) {
+            for (int x = page.colX; x < page.colX + page.colW && "guide/links".equals(v.wiki.slug()); x += 4) {
+                v.mouseClicked(x, y, 0);
+                if (v.wiki.dropdown() != null) v.keyPressed(ESCAPE, 0);
+            }
         }
-        assertTrue(v.wikiOpen, "a link on the Links page opens the wiki; the other links went to the browser: " + browser);
-        assertEquals(WikiPanel.HOME, v.wiki.slug());
+        assertEquals(WikiPanel.HOME, v.wiki.slug(), "a link on the Links page opens the wiki; the other links went to the browser: " + browser);
     }
 
     @Test
     void theHeaderArrowsAreBackAndForward() {
         open();
-        v.openWiki(null);
-        frames(2);
-        int page = v.pageIndex();
         assertFalse(v.wiki.canBack());
         assertFalse(v.wiki.canForward());
         click(v.wiki.header.back); // nothing to go back to: nothing happens
         click(v.wiki.header.forward);
-        assertEquals(WikiPanel.HOME, v.wiki.slug());
-        assertEquals(page, v.pageIndex(), "the guide page did not turn either");
-        assertTrue(v.wikiOpen);
+        assertEquals("guide/welcome", v.wiki.slug());
 
-        assertTrue(v.openWiki(new WikiLinks.Target("waystones", "")));
+        assertTrue(v.wiki.open("waystones", null));
         frames(2);
-        assertEquals("waystones", v.wiki.slug());
         assertTrue(v.wiki.canBack());
-        assertFalse(v.wiki.canForward());
         click(v.wiki.header.back);
-        assertEquals(WikiPanel.HOME, v.wiki.slug());
+        assertEquals("guide/welcome", v.wiki.slug());
         assertTrue(v.wiki.canForward());
-        assertFalse(v.wiki.canBack());
         click(v.wiki.header.forward);
         assertEquals("waystones", v.wiki.slug());
 
         v.keyPressed(LEFT, ALT); // Alt+Left, like a browser
-        assertEquals(WikiPanel.HOME, v.wiki.slug());
-        assertEquals(page, v.pageIndex());
+        assertEquals("guide/welcome", v.wiki.slug());
     }
 
     @Test
     void escapeInTheSearchFieldClearsAndUnfocusesWithoutClosingTheScreen() {
         open();
-        v.openWiki(null);
-        frames(2);
         click(v.wiki.header.search);
         assertTrue(v.wiki.field.focused());
         for (char c : "way".toCharArray()) v.charTyped(c);
@@ -152,33 +186,93 @@ class GuideViewWikiTest {
         assertFalse(v.wantsToClose(), "the field took the Escape keys");
 
         assertTrue(v.keyPressed(ESCAPE, 0));
-        assertTrue(v.wantsToClose(), "with nothing to unfocus, Escape closes the in-game screen as before");
+        assertTrue(v.wantsToClose(), "with nothing to unfocus, Escape closes the in-game screen");
     }
 
     @Test
-    void theGuideButtonReturnsToThePageThatWasOpen() {
+    void theGearTogglesTheSettingsCardAndAClickOutsideOrEscapeClosesIt() {
         open();
-        int links = content.indexOf("links");
-        v.tabScroll = 0;
-        v.mouseScrolled(v.tabs.x() + 2, v.tabs.y() + 2, -links);
-        v.mouseClicked(v.tabs.x() + 10, v.tabs.y() + links * 18 - v.tabScroll + 8, 0);
+        frames(40);
+        assertTrue(bubbleDrawn());
+        click(v.wiki.header.gear);
+        assertTrue(v.settingsOpen);
+        frames(1);
+        assertTrue(v.card.x() >= 0 && v.card.right() <= b.guiWidth() - SiteHeader.GUTTER && v.card.y() == SiteHeader.H + 2, v.card.toString());
+        assertFalse(bubbleDrawn(), "no bubble while the card is open");
+        click(v.card); // on the card: it stays
+        assertTrue(v.settingsOpen);
+        click(v.wiki.header.gear);
+        assertFalse(v.settingsOpen, "the gear closes it again");
+
+        click(v.wiki.header.gear);
+        String slug = v.wiki.slug();
+        click(v.wiki.header.search);
+        assertFalse(v.settingsOpen, "a click outside closes it");
+        assertFalse(v.wiki.field.focused(), "and does nothing else");
+        assertEquals(slug, v.wiki.slug());
+
+        click(v.wiki.header.gear);
+        assertTrue(v.keyPressed(ESCAPE, 0));
+        assertFalse(v.settingsOpen, "Escape closes the card");
+        assertFalse(v.wantsToClose(), "and not the screen");
+    }
+
+    @Test
+    void theBootStripSitsUnderTheHeaderAndItsSwitchTogglesAutoContinue() {
+        boot(false);
+        assertEquals(SiteHeader.H + GuideView.BAND + 1, v.wiki.scrollTrack().y(), "the page starts under the strip");
+        assertTrue(v.autoSwitch.y() == SiteHeader.H && v.autoSwitch.right() <= b.guiWidth() - SiteHeader.GUTTER);
+        assertFalse(v.thinBar, "a full track at 1280x720");
+        click(v.autoSwitch);
+        assertTrue(PlayerState.load(dir.resolve("config").resolve("player_state.json")).autoContinue, "on, and saved");
+        assertFalse(v.wantsToClose());
+        v.setProgress(new LoadProgress(LoadProgress.Stage.DONE, 1, ""));
+        assertTrue(v.wantsToClose(), "auto-continue fires once loading is done");
+
+        boot(false);
+        v.setProgress(new LoadProgress(LoadProgress.Stage.DONE, 1, ""));
+        assertFalse(v.wantsToClose(), "off: waits for Continue");
+
+        open();
+        assertEquals(SiteHeader.H + 1, v.wiki.scrollTrack().y(), "no strip in game");
+    }
+
+    @Test
+    void autoContinueWaitsForTheIntro() {
+        Intro.resetRun();
+        boot(true);
+        double[] now = {0};
+        v.clock = () -> now[0];
+        v.withIntro();
+        frames(1);
+        assertTrue(v.introRunning());
+        v.setProgress(new LoadProgress(LoadProgress.Stage.DONE, 1, ""));
+        assertFalse(v.wantsToClose(), "not during the intro");
+        now[0] = Intro.LENGTH + 0.1;
+        frames(1);
+        assertTrue(v.wantsToClose(), "when the intro ends");
+        Intro.resetRun();
+    }
+
+    @Test
+    void theStripBarBecomesALineInNarrowWindows() {
+        boot(false);
+        GuiScale.setPreferred(1);
+        b = new ImageBackend(240, 320, 0);
         frames(2);
-        assertEquals(links, v.pageIndex());
-        clickWikiTab();
-        assertTrue(v.wikiOpen);
-        clickGuideButton();
-        assertFalse(v.wikiOpen);
-        assertEquals(links, v.pageIndex());
-        clickWikiTab(); // and the wiki is where it was left
-        assertEquals(WikiPanel.HOME, v.wiki.slug());
+        GuiScale.setPreferred(0);
+        assertTrue(v.thinBar);
+        assertEquals(new GuideView.Rect(0, SiteHeader.H + GuideView.BAND - 2, 240, 2), v.bar);
+        assertTrue(v.stripLabel.right() <= v.autoSwitch.x(), v.stripLabel + " / " + v.autoSwitch);
+        assertEquals(List.of(), b.problems);
     }
 
     @Test
     void theWayfarerStandsBottomRightWithHerBubbleToHerLeft() {
         open();
-        v.openWiki(new WikiLinks.Target("waystones", ""));
+        v.wiki.open("waystones", null);
         frames(2);
-        GuideView.Rect m = v.wikiMascot, bubble = v.bubble;
+        GuideView.Rect m = v.mascot, bubble = v.bubble;
         assertTrue(m.right() <= b.guiWidth() - WikiPanel.SCROLL_W && m.bottom() <= b.guiHeight(), "bottom right, clear of the scroll bar");
         assertTrue(m.y() >= SiteHeader.H, "never over the header");
         assertTrue(bubble.right() <= m.x(), "the bubble is to her left");
@@ -187,32 +281,30 @@ class GuideViewWikiTest {
         // the smallest window: still under the header
         b = new ImageBackend(854, 480, 0);
         frames(1);
-        assertTrue(v.wikiMascot.y() >= SiteHeader.H && v.bubble.y() >= SiteHeader.H);
+        assertTrue(v.mascot.y() >= SiteHeader.H && v.bubble.y() >= SiteHeader.H);
     }
 
     @Test
     void theBubbleHidesWhenThePageScrollsOrAfterAWhileAndHerClickBringsItBack() {
         open();
-        assertTrue(v.openWiki(new WikiLinks.Target("dimension-overworld", "")));
+        assertTrue(v.wiki.open("dimension-overworld", null));
         frames(2);
         assertFalse(v.bubbleHidden, "a newly opened page shows its summary even though the page settled its scroll");
         assertTrue(v.mouseScrolled(b.guiWidth() / 2.0, b.guiHeight() / 2.0, -2));
         assertTrue(v.wiki.scroll > 0, "the wheel scrolls the page");
-        assertEquals(v.wiki.scroll, v.getScroll());
-        assertEquals(0, v.scroll, "the guide's own page is untouched");
         frames(1);
         assertTrue(v.bubbleHidden, "scrolling hides the bubble");
-        click(v.wikiMascot);
+        click(v.mascot);
         frames(1);
         assertFalse(v.bubbleHidden, "a click on her shows it again");
         frames((int) ((GuideView.BUBBLE_HIDE + 8) / 0.1f)); // the bubble types for a few seconds, then 10 s
         assertTrue(v.bubbleHidden, "it goes after a while");
-        v.openWiki(new WikiLinks.Target("waystones", ""));
+        v.wiki.open("waystones", null);
         frames(1);
         assertFalse(v.bubbleHidden, "another page brings it back");
     }
 
-    /** The bubble's own fill at its top left (inside its border), or true: whether the card is drawn. */
+    /** The bubble's own fill at its top left (inside its border): whether the card is drawn. */
     private boolean bubbleDrawn() {
         v.render(b, -1, -1, 0);
         int px = (v.bubble.x() + 2) * b.scale, py = (v.bubble.y() + 2) * b.scale;
@@ -222,20 +314,20 @@ class GuideViewWikiTest {
     @Test
     void theBubbleHidesOnAClickOrAKeyAndIsNeverDrawnUnderADropdown() {
         open();
-        v.openWiki(new WikiLinks.Target("waystones", ""));
+        v.wiki.open("waystones", null);
         frames(2);
         assertTrue(bubbleDrawn(), "the page's summary is in the card");
         assertTrue(v.mouseClicked(b.guiWidth() / 2.0, b.guiHeight() / 2.0, 0)); // on the page
         assertTrue(v.bubbleHidden, "any click hides it");
-        click(v.wikiMascot);
+        click(v.mascot);
         assertFalse(v.bubbleHidden, "her own click shows it again");
         v.charTyped('a');
         assertTrue(v.bubbleHidden, "a typed character hides it");
-        click(v.wikiMascot);
+        click(v.mascot);
         v.keyPressed(264, 0); // down
         assertTrue(v.bubbleHidden, "a key hides it");
         frames(1); // the page scrolled by the key: that was the last scroll seen
-        click(v.wikiMascot);
+        click(v.mascot);
         frames(1);
         assertTrue(bubbleDrawn());
         v.wiki.openMenu = v.wiki.header.level == 0 ? 0 : -1; // a section menu, or the folded "Menu"
@@ -247,24 +339,12 @@ class GuideViewWikiTest {
 
     @Test
     void atBootTheEmberButtonShowsTheLoadAndThenContinues() {
-        Path config = dir.resolve("config");
-        Defaults.copyIfMissing(config, Defaults.ROOT);
-        var state = new navrelis.wayfarerswelcome.content.PlayerState();
-        state.firstLaunchSeen = true;
-        state.voiceLines = false;
-        state.autoContinue = false;
-        state.save(config.resolve("player_state.json"));
-        content = Content.load(config);
-        v = new GuideView(GuideView.Mode.BOOT, content);
-        b = new ImageBackend(1280, 720, 0);
-        v.setProgress(new LoadProgress(LoadProgress.Stage.RESOURCES, 0.5f, ""));
-        frames(1);
-        assertTrue(v.openWiki(null));
+        boot(false);
         frames(30);
         SiteHeader.Action a = v.wikiAction();
         assertFalse(a.enabled());
         assertTrue(a.label().startsWith("Loading ") && a.label().endsWith("%"), a.label());
-        assertTrue(a.fraction() > 0 && a.fraction() < 1, "the progress line under the header");
+        assertTrue(a.fraction() > 0 && a.fraction() < 1);
         click(v.wiki.header.close);
         assertFalse(v.wantsToClose(), "nothing to continue to yet");
         v.setProgress(new LoadProgress(LoadProgress.Stage.DONE, 1, ""));
@@ -277,19 +357,19 @@ class GuideViewWikiTest {
         assertEquals(new SiteHeader.Action("Close", true, -1), v.wikiAction());
     }
 
-    /** Every page and mod of the real bundle: the summary in the bubble fits it (whole sentences or a word and "...") and is not empty. */
+    /** Every page and mod of the real bundle and every guide page: the bubble fits its text and is not empty. */
     @Test
-    void everyWikiSummaryFitsTheBubble() {
+    void everyBubbleFits() {
         navrelis.wayfarerswelcome.content.wiki.WikiIndex index = WikiPanel.bundle();
         List<String> slugs = new ArrayList<>();
         for (var page : index.pages()) slugs.add(page.slug());
         for (var mod : index.mods()) slugs.add("mods/" + mod.slug());
         assertTrue(slugs.size() > 500);
+        for (var p : Content.load(config()).pages()) if (!p.wayfarer().isEmpty()) slugs.add(GuidePages.slug(p));
         List<String> problems = new ArrayList<>();
         for (int[] size : new int[][] {{1280, 720, 2}, {1280, 720, 3}, {854, 480, 2}}) {
-            Path config = dir.resolve("config");
-            Defaults.copyIfMissing(config, Defaults.ROOT);
-            var state = new navrelis.wayfarerswelcome.content.PlayerState();
+            Path config = config();
+            var state = new PlayerState();
             state.guideScale = size[2];
             state.save(config.resolve("player_state.json"));
             v = new GuideView(GuideView.Mode.INGAME, Content.load(config));
@@ -297,7 +377,7 @@ class GuideViewWikiTest {
             assertEquals(size[2], b.guiScale());
             frames(1);
             for (String slug : slugs) {
-                if (!v.openWiki(new WikiLinks.Target(slug, ""))) {
+                if (!v.wiki.open(slug, null)) {
                     problems.add(slug + ": did not open");
                     continue;
                 }
@@ -306,10 +386,11 @@ class GuideViewWikiTest {
                 if (v.bubbleChars() == 0) problems.add(slug + " @" + size[0] + "s" + size[2] + ": empty bubble");
             }
         }
+        GuiScale.setPreferred(0);
         assertEquals(List.of(), problems);
     }
 
-    /** Prints what the first layout pays for the wiki tab (run alone for a cold JVM); no assertion. */
+    /** Prints what the guide pays for the wiki index (run alone for a cold JVM); no assertion. */
     @Test
     void printIndexLoadTime() {
         for (int i = 0; i < 3; i++) {

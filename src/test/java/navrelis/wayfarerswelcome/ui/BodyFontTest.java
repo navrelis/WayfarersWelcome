@@ -20,7 +20,7 @@ class BodyFontTest {
             Font f = a.body(s);
             assertTrue(f != a.font, "scale " + s + " has a body face");
             assertEquals(s, f.texels, "one texel per screen pixel at scale " + s);
-            assertEquals(PageLayout.LINE, f.lineHeight, "scale " + s);
+            assertEquals(BubbleText.LINE, f.lineHeight, "scale " + s);
         }
     }
 

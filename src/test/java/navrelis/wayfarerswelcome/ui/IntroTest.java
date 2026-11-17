@@ -162,16 +162,16 @@ class IntroTest {
     void clickSkipsWithoutPressingAButton() {
         GuideView v = view(GuideView.Mode.BOOT);
         at(v, now, 0.5, checks());
-        int page = v.pageIndex();
-        assertTrue(v.mouseClicked(v.next.x() + 5, v.next.y() + 5, 0), "the click is used up");
-        assertEquals(page, v.pageIndex(), "the hidden > button was not pressed");
+        GuideView.Rect gear = v.wiki.header.gear;
+        assertTrue(v.mouseClicked(gear.x() + 5, gear.y() + 5, 0), "the click is used up");
+        assertFalse(v.settingsOpen, "the hidden gear was not pressed");
         assertFalse(v.introRunning(), "jumped to the end");
         GuideView second = view(GuideView.Mode.BOOT);
         at(second, now, 0.6, checks());
         assertFalse(second.introRunning(), "skipped for the whole run");
         at(v, now, 0.6, checks());
-        assertTrue(v.mouseClicked(v.next.x() + 5, v.next.y() + 5, 0));
-        assertEquals(page + 1, v.pageIndex(), "the next click works as usual");
+        assertTrue(v.mouseClicked(gear.x() + 5, gear.y() + 5, 0));
+        assertTrue(v.settingsOpen, "the next click works as usual");
     }
 
     @Test
@@ -181,9 +181,10 @@ class IntroTest {
             GuideView v = view(GuideView.Mode.BOOT);
             v.setProgress(new LoadProgress(LoadProgress.Stage.DONE, 1, ""));
             at(v, now, 0.3, checks());
-            int page = v.pageIndex();
-            assertFalse(v.keyPressed(262, 0), "right arrow does nothing during the intro");
-            assertEquals(page, v.pageIndex());
+            String page = v.wiki.slug();
+            assertFalse(v.keyPressed(264, 0), "down arrow does nothing during the intro");
+            assertEquals(page, v.wiki.slug());
+            assertEquals(0, v.wiki.scroll);
             assertTrue(v.introRunning());
             assertTrue(v.keyPressed(key, 0), "key " + key);
             assertFalse(v.introRunning(), "key " + key + " skips");

@@ -2,18 +2,15 @@ package navrelis.wayfarerswelcome.ui;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Locale;
 import java.util.Set;
-import navrelis.wayfarerswelcome.content.Block;
-import navrelis.wayfarerswelcome.content.Content;
 import navrelis.wayfarerswelcome.content.Span;
 import navrelis.wayfarerswelcome.render.RenderBackend;
 
 /**
- * Page blocks laid out into positioned draw operations for one width and GUI scale (the body font's widths depend on the
- * scale). Coordinates are relative to the text area. Headings use the pixel font, everything else the body font.
+ * The Wayfarer's speech bubble text: spans word wrapped into positioned draw operations for one width and GUI scale (the
+ * body font's widths depend on the scale), in the site's colours. Coordinates are relative to the text's origin.
  */
-final class PageLayout {
+final class BubbleText {
     static final int LINE = 12;
     private static final int KEY_PAD = 3;
     private static final Set<String> UNITS = Set.of("GB", "MB", "%", "s", "ms", "fps", "FPS", "chunks", "blocks");
@@ -28,97 +25,16 @@ final class PageLayout {
 
     final List<Op> ops = new ArrayList<>();
     float height;
-    private final Font heading, body;
     private float y;
 
-    private PageLayout(Font heading, Font body) {
-        this.heading = heading;
-        this.body = body;
-    }
+    private BubbleText() {}
 
-    /** A page body; tip is the tip shown by ::tip:: (may be null). */
-    static PageLayout page(Font heading, Font body, List<Block> blocks, float width, List<Span> tip, Content content) {
-        PageLayout l = new PageLayout(heading, body);
-        Block previous = null;
-        for (Block block : blocks) {
-            if (previous != null) l.y += previous instanceof Block.Bullet && block instanceof Block.Bullet ? 1 : 5;
-            l.block(block, width, tip, content);
-            previous = block;
-        }
+    /** Spans wrapped to width with the body font. */
+    static BubbleText text(Font body, List<Span> spans, float width) {
+        BubbleText l = new BubbleText();
+        l.wrap(body, spans, 0, width, WikiTheme.SITE.text());
         l.height = l.y;
         return l;
-    }
-
-    /** Plain wrapped text, e.g. the speech bubble. */
-    static PageLayout text(Font body, List<Span> spans, float width, int color) {
-        PageLayout l = new PageLayout(body, body);
-        l.wrap(body, spans, 0, width, color);
-        l.height = l.y;
-        return l;
-    }
-
-    private void block(Block block, float width, List<Span> tip, Content content) {
-        switch (block) {
-            case Block.Heading h -> {
-                wrap(heading, h.spans(), 0, width, Palette.HEADING);
-                if (h.level() == 1) {
-                    ops.add(new SpriteOp("divider", 0, y, width, 5));
-                    y += 5;
-                }
-            }
-            case Block.Paragraph p -> wrap(body, p.spans(), 0, width, Palette.BODY);
-            case Block.Bullet bl -> {
-                if (body.has('•')) ops.add(new TextOp(2, y, "•", Palette.HEADING, null, body));
-                else ops.add(new FillOp(2, y + 5, 3, 3, Palette.HEADING, null));
-                wrap(body, bl.spans(), 10, width - 10, Palette.BODY);
-            }
-            case Block.Callout c -> box("callout", c.spans(), width, 0);
-            case Block.Tip t -> {
-                if (tip != null) {
-                    List<Span> spans = new ArrayList<>();
-                    spans.add(new Span("Tip: ", true, false, false, null));
-                    spans.addAll(tip);
-                    box("callout", spans, width, 0);
-                }
-            }
-            case Block.RamCheck r -> ramCheck(width, content);
-        }
-    }
-
-    /** A boxed paragraph; gem is the width reserved on the left for an icon (0 for none). */
-    private int box(String sprite, List<Span> spans, float width, int gem) {
-        int index = ops.size();
-        float top = y;
-        y += 4;
-        wrap(body, spans, 7 + gem, width - 12 - gem, Palette.BODY);
-        y += 2;
-        ops.add(index, new SpriteOp(sprite, 0, top, width, y - top));
-        return index;
-    }
-
-    private void ramCheck(float width, Content content) {
-        float allocated = Content.allocatedGb();
-        float recommended = content.ramNumber("ram_recommended_gb", 10);
-        float minimum = content.ramNumber("ram_minimum_gb", 8);
-        // Runtime.maxMemory() reports a little less than -Xmx, so allow some slack
-        String gem, verdict;
-        if (allocated >= recommended * 0.95f) {
-            gem = "ram_ok";
-            verdict = "That is enough. You are all set.";
-        } else if (allocated >= minimum * 0.95f) {
-            gem = "ram_warn";
-            verdict = "This works, but more memory runs smoother.";
-        } else {
-            gem = "ram_bad";
-            verdict = "Too little. Raise the memory in your launcher.";
-        }
-        List<Span> spans = List.of(
-                new Span(String.format(Locale.ROOT, "Allocated: %.1f GB.", allocated), true, false, false, null),
-                Span.plain(" Recommended " + content.variables().getOrDefault("ram_recommended_gb", "10")
-                        + " GB, minimum " + content.variables().getOrDefault("ram_minimum_gb", "8") + " GB. " + verdict));
-        float top = y;
-        box("callout", spans, width, 12);
-        ops.add(new SpriteOp(gem, 7, top + 5, 9, 9));
     }
 
     private record Piece(String text, Span span, float width) {}
@@ -262,7 +178,8 @@ final class PageLayout {
             ops.add(new TextOp(x + KEY_PAD, y - (font.texels > 1 ? 1 : 2), p.text, Palette.CREAM, link, font));
             return;
         }
-        int c = link != null ? Palette.LINK : s.bold() ? Palette.EMPHASIS : s.italic() ? Palette.HEADING : color;
+        WikiTheme t = WikiTheme.SITE;
+        int c = link != null ? t.link() : s.bold() ? t.strong() : s.italic() ? t.em() : color;
         ops.add(new TextOp(x, y, p.text, c, link, font));
         if (link != null) {
             // the underline spans whole texels (screen pixels for the body font), like the glyphs
@@ -288,8 +205,8 @@ final class PageLayout {
         return n;
     }
 
-    /** Draws at (ox, oy); only the first limit characters; hovered = link url under the mouse. Ops outside [clipTop, clipBottom) are skipped. */
-    void draw(RenderBackend b, float ox, float oy, int limit, String hovered, float clipTop, float clipBottom) {
+    /** Draws at (ox, oy); only the first limit characters. Ops outside [clipTop, clipBottom) are skipped. */
+    void draw(RenderBackend b, float ox, float oy, int limit, float clipTop, float clipBottom) {
         int shown = 0;
         for (Op op : ops) {
             if (shown >= limit) return;
@@ -300,28 +217,14 @@ final class PageLayout {
                         continue;
                     }
                     String s = t.text().length() <= limit - shown ? t.text() : t.text().substring(0, limit - shown);
-                    int c = t.link() != null && t.link().equals(hovered) && t.color() == Palette.LINK ? Palette.LINK_HOVER : t.color();
-                    t.font().draw(b, s, ox + t.x(), oy + t.y(), c);
+                    t.font().draw(b, s, ox + t.x(), oy + t.y(), t.color());
                     shown += t.text().length();
                 }
                 case SpriteOp s -> {
                     if (oy + s.y() + s.h() >= clipTop && oy + s.y() <= clipBottom) Draw.sprite(b, s.name(), ox + s.x(), oy + s.y(), s.w(), s.h());
                 }
-                case FillOp f -> {
-                    int c = f.link() != null && f.link().equals(hovered) ? Palette.LINK_HOVER : f.color();
-                    b.fill(ox + f.x(), oy + f.y(), f.w(), f.h(), c);
-                }
+                case FillOp f -> b.fill(ox + f.x(), oy + f.y(), f.w(), f.h(), f.color());
             }
         }
-    }
-
-    /** The link url at a point relative to the layout origin, or null. */
-    String linkAt(float x, float y) {
-        for (Op op : ops) {
-            if (op instanceof TextOp t && t.link() != null && x >= t.x() && x < t.x() + t.font().width(t.text()) + 1 && y >= t.y() && y < t.y() + LINE) {
-                return t.link();
-            }
-        }
-        return null;
     }
 }

@@ -4,7 +4,7 @@ import navrelis.wayfarerswelcome.render.RenderBackend;
 
 /**
  * The boot guide's launch intro, about two seconds: the Wayfarer rises in large in the middle of the background, waves
- * over a "Welcome, traveller!" ribbon, then glides and shrinks to her place in the guide's bottom strip while the guide
+ * over a "Welcome, traveller!" caption card, then glides and shrinks to her place at the site's bottom right while the site
  * fades in. Pure timing plus drawing; the guide decides when it runs. It plays once per run of the game: the start time
  * is kept here on the caller's monotonic clock, so a guide made again after the early window continues where the first
  * one was. Every draw starts on a whole screen pixel.
@@ -95,7 +95,7 @@ final class Intro {
 
     // ---- drawing ----
 
-    /** Draws the intro's foreground at t over whatever is below; target = her place in the bottom strip. */
+    /** Draws the intro's foreground at t over whatever is below; target = her place at the bottom right; font: the nav font. */
     static void draw(RenderBackend b, float t, GuideView.Rect target, Font font) {
         int w = b.guiWidth(), h = b.guiHeight(), s = Math.max(1, b.guiScale());
         Assets.Mascot m = Assets.get().mascot;
@@ -125,22 +125,14 @@ final class Intro {
         b.blit(sheet, x, y, w, h, f[0] / sw, f[1] / sh, (f[0] + m.frameW()) / sw, (f[1] + m.frameH()) / sh, alpha << 24 | 0xFFFFFF);
     }
 
-    /** The caption on a tab ribbon with a notched end on both sides (the right end mirrored to the left), centred on cx. */
+    /** The caption on a site card (surface-2, strong hairline border, rounded), centred on cx; font: the site's nav font. */
     private static void ribbon(RenderBackend b, Font font, int cx, int y, int alpha) {
-        int tw = (int) Math.ceil(font.width(CAPTION));
-        RenderBackend.Texture t = Draw.texture(b, "tab");
-        int[] slice = Assets.get().sprite("tab").slice();
-        int end = slice != null ? slice[2] : 6, rw = tw + 2 * (end + RIBBON_PAD), x = cx - rw / 2;
-        if (t == null) {
-            b.fill(x, y, rw, RIBBON_H, alpha << 24 | Palette.PLUM & 0xFFFFFF);
-        } else {
-            float u = (t.width() - end) / (float) t.width(), body = slice != null ? slice[0] / (float) t.width() : 0.15f;
-            int tint = alpha << 24 | 0xFFFFFF;
-            b.blit(t, x, y, end, RIBBON_H, 1, 0, u, 1, tint);
-            b.blit(t, x + end, y, rw - 2 * end, RIBBON_H, body, 0, u, 1, tint);
-            b.blit(t, x + rw - end, y, end, RIBBON_H, u, 0, 1, 1, tint);
-        }
-        font.draw(b, CAPTION, x + (rw - tw) / 2, y + 2, alpha << 24 | Palette.CREAM & 0xFFFFFF, true);
+        WikiTheme t = WikiTheme.SITE;
+        int tw = (int) Math.ceil(font.width(CAPTION)), rw = tw + 2 * RIBBON_PAD + 4, x = cx - rw / 2;
+        float a = alpha / 255f;
+        int border = SiteDraw.over(SiteList.lineStrong(t), t.surface2());
+        SiteDraw.framed(b, x, y, rw, RIBBON_H, 4, SiteDraw.alpha(t.surface2(), a), SiteDraw.alpha(border, a));
+        font.drawLeft(b, CAPTION, x + (rw - tw) / 2, y, RIBBON_H, SiteDraw.alpha(t.heading(), a));
     }
 
     // ---- helpers ----

@@ -17,10 +17,9 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
-/** The settings panel inside the guide: gear button, closing, applying the saved state, live size change, offline renders. */
+/** The settings card under the header's gear: placement, closing, applying the saved state, live size change, offline renders; the voice lines. */
 class GuideSettingsTest {
     private static final int[][] SIZES = {{854, 480}, {1280, 720}, {1920, 1080}, {2560, 1440}};
-    private static final int GEAR_X = 8;
 
     @TempDir
     Path dir;
@@ -53,61 +52,59 @@ class GuideSettingsTest {
     }
 
     private ImageBackend frame(GuideView v, int w, int h) {
-        ImageBackend b = new ImageBackend(w, h, 6);
+        ImageBackend b = new ImageBackend(w, h, 0);
         b.raster = false;
         v.render(b, -1, -1, 0);
         return b;
     }
 
-    private static void clickGear(GuideView v) {
-        assertTrue(v.mouseClicked(v.gear.x() + GEAR_X, v.gear.y() + GEAR_X, 0));
+    private static void click(GuideView v, GuideView.Rect r) {
+        assertTrue(v.mouseClicked(r.x() + r.w() / 2.0, r.y() + r.h() / 2.0, 0));
     }
 
     @Test
-    void gearButtonSitsLeftOfThePageButtonsOnTheirRow() {
-        for (int[] size : SIZES) {
-            GuideView v = view(GuideView.Mode.BOOT);
-            frame(v, size[0], size[1]);
-            assertEquals(16, v.gear.w());
-            assertEquals(16, v.gear.h());
-            assertEquals(v.prev.y(), v.gear.y());
-            assertTrue(v.gear.right() <= v.prev.x() - 2, "gap to the < button");
-            assertTrue(v.gear.x() >= v.inner.x() && v.gear.right() <= v.inner.right(), "inside the page");
-            assertTrue(v.gear.x() >= v.bubble.right(), "clear of the speech bubble");
+    void theCardHangsUnderTheGearAtTheRightEdge() {
+        for (GuideView.Mode mode : GuideView.Mode.values()) {
+            for (int[] size : SIZES) {
+                GuideView v = view(mode);
+                ImageBackend b = frame(v, size[0], size[1]);
+                String name = mode + " " + size[0] + "x" + size[1];
+                assertEquals(b.guiWidth() - SiteHeader.GUTTER, v.card.right(), name + " right edge");
+                assertEquals(SiteHeader.H + 2, v.card.y(), name);
+                assertTrue(v.card.x() >= SiteHeader.GUTTER && v.card.bottom() <= b.guiHeight(), name + " inside: " + v.card);
+                assertEquals(mode == GuideView.Mode.BOOT, v.settings.box(SiteSettings.Control.AUTO) != null, name + " the auto row only at boot");
+            }
         }
     }
 
     @Test
-    void escClosesThePanelBeforeAnythingElse() {
+    void escClosesTheCardBeforeAnythingElse() {
         GuideView game = view(GuideView.Mode.INGAME);
         frame(game, 854, 480);
-        clickGear(game);
-        assertTrue(game.keyPressed(256, 0), "Esc is taken by the open panel");
+        click(game, game.wiki.header.gear);
+        assertTrue(game.keyPressed(256, 0), "Esc is taken by the open card");
         assertFalse(game.wantsToClose(), "the guide stays open");
         assertTrue(game.keyPressed(256, 0) && game.wantsToClose(), "the next Esc closes the in-game guide");
 
         GuideView boot = view(GuideView.Mode.BOOT);
         frame(boot, 854, 480);
         assertFalse(boot.keyPressed(256, 0), "the boot guide ignores Esc");
-        clickGear(boot);
+        click(boot, boot.wiki.header.gear);
         assertTrue(boot.keyPressed(256, 0));
         assertFalse(boot.keyPressed(256, 0));
     }
 
     @Test
-    void gearTogglesAndATabClickOrAPageTurnCloses() {
+    void theCardsAutoRowAndTheStripSwitchAreOneSetting() {
         GuideView v = view(GuideView.Mode.BOOT);
         frame(v, 1280, 720);
-        clickGear(v);
-        clickGear(v);
-        assertFalse(v.keyPressed(256, 0), "the gear again closes it");
-        clickGear(v);
-        int tab = v.tabs.x() + 10, row = v.tabs.y() + 8;
-        assertTrue(v.mouseClicked(tab, row, 0));
-        assertFalse(v.keyPressed(256, 0), "a tab click closes it, even the tab of the current page");
-        clickGear(v);
-        v.keyPressed(262, 0);
-        assertFalse(v.keyPressed(256, 0), "turning the page closes it");
+        click(v, v.wiki.header.gear);
+        click(v, v.settings.box(SiteSettings.Control.AUTO));
+        assertTrue(v.settingsOpen, "a click on the card keeps it open");
+        assertTrue(PlayerState.load(config.resolve("player_state.json")).autoContinue);
+        v.keyPressed(256, 0);
+        click(v, v.autoSwitch);
+        assertFalse(PlayerState.load(config.resolve("player_state.json")).autoContinue, "the strip switches the same setting back");
     }
 
     @Test
@@ -125,11 +122,9 @@ class GuideSettingsTest {
     void aSizeChangeAppliesOnTheNextFrameAndEveryLayoutFollows() throws Exception {
         GuideView v = view(GuideView.Mode.INGAME);
         frame(v, 1920, 1080);
-        int oldWidth = v.frame.w();
-        clickGear(v);
+        click(v, v.wiki.header.gear);
         frame(v, 1920, 1080);
-        SettingsPanel.Layout l = SettingsPanel.layout(Assets.get().body(4), v.text.x(), v.text.y(), v.text.w(), v.text.h(), 4);
-        assertTrue(v.mouseClicked(l.minus().x() + 8, l.minus().y() + 8, 0));
+        click(v, v.settings.box(SiteSettings.Control.MINUS));
         v.mouseReleased(0, 0, 0);
         assertEquals(3, GuiScale.pick(1920, 1080), "applied at once");
         assertEquals(3, PlayerState.load(config.resolve("player_state.json")).guideScale, "and saved");
@@ -137,27 +132,25 @@ class GuideSettingsTest {
         b.raster = true;
         v.render(b, -1, -1, 0);
         assertEquals(3, b.scale);
-        assertTrue(v.frame.w() > oldWidth, "the book is laid out again in a larger GUI: " + v.frame.w() + " vs " + oldWidth);
         assertEquals(List.of(), b.problems);
-        assertEquals(1920 / 3, v.frame.w() + 2 * v.frame.x(), 1, "centred in the window");
+        assertEquals(1920 / 3 - SiteHeader.GUTTER, v.card.right(), "the card is laid out again in the larger GUI");
+        assertEquals(1920 / 3, v.wiki.page.width, "and the page");
     }
 
     @Test
-    void rendersWithThePanelOpenAtAllSizes() throws Exception {
+    void rendersWithTheCardOpenAtAllSizes() throws Exception {
         Path out = Path.of("build", "settings-guide");
         Files.createDirectories(out);
         for (GuideView.Mode mode : GuideView.Mode.values()) {
             for (int[] size : SIZES) {
                 GuideView v = view(mode);
                 ImageBackend b = frame(v, size[0], size[1]);
-                clickGear(v);
+                click(v, v.wiki.header.gear);
                 for (int i = 0; i < 40; i++) v.render(b, -1, -1, 0.1f);
-                b = new ImageBackend(size[0], size[1], 6);
-                v.render(b, v.gear.x() + 8, v.gear.y() + 8, 0);
+                b = new ImageBackend(size[0], size[1], 0);
+                GuideView.Rect gear = v.wiki.header.gear;
+                v.render(b, gear.x() + 8, gear.y() + 8, 0);
                 assertEquals(List.of(), b.problems, mode + " " + size[0] + "x" + size[1]);
-                SettingsPanel.Layout l = SettingsPanel.layout(Assets.get().body(b.scale), v.text.x(), v.text.y(), v.text.w(), v.text.h(), GuiScale.maxFor(size[0], size[1]));
-                assertTrue(l.voice().y() + l.voice().h() <= v.text.bottom(), "the last row fits the page area at " + size[0] + "x" + size[1]);
-                assertTrue(l.value().x() + l.value().w() <= v.text.right(), "nothing past the right edge");
                 ImageIO.write(b.image, "png", out.resolve(mode.name().toLowerCase() + "_" + size[0] + "x" + size[1] + ".png").toFile());
             }
         }
@@ -183,7 +176,7 @@ class GuideSettingsTest {
         assertTrue(v.speaking());
         now[0] += 1;
         v.render(b, -1, -1, 0.1f);
-        assertFalse(v.speaking(), "back to the normal tips");
+        assertFalse(v.speaking(), "back to the page's text");
         GuideView second = view(GuideView.Mode.BOOT);
         frame(second, 1280, 720);
         assertFalse(second.speaking(), "a view made again (early window handoff) does not repeat it");
@@ -197,7 +190,7 @@ class GuideSettingsTest {
         v.setProgress(new LoadProgress(LoadProgress.Stage.DONE, 1, ""));
         v.render(b, -1, -1, 0.1f);
         assertTrue(v.speaking(), "the ready line replaces the greeting");
-        assertTrue(v.mouseClicked(v.cont.x() + 5, v.cont.y() + 5, 0));
+        click(v, v.wiki.header.close);
         assertTrue(v.wantsToClose());
         assertFalse(v.speaking(), "Continue stops the line");
     }
@@ -210,7 +203,6 @@ class GuideSettingsTest {
         GuideView off = speaker(new double[] {0});
         frame(off, 1280, 720);
         assertFalse(off.speaking());
-        PlayerState.load(config.resolve("player_state.json")).voiceLines = true;
         new PlayerState().save(config.resolve("player_state.json"));
         VoiceLines.resetRun();
         GuideView game = view(GuideView.Mode.INGAME);

@@ -680,7 +680,7 @@ final class WikiLayout {
         String link = s.link();
         if (link != null) hits.add(new Hit(x, y, p.w + 1, LINE, link, null));
         if (s.is(WikiSpan.KEY)) {
-            // as in PageLayout: a 13 px cap from 1 px above the line, letters raised to clear its thick bottom edge
+            // as in BubbleText: a 13 px cap from 1 px above the line, letters raised to clear its thick bottom edge
             ops.add(new SpriteOp("keycap", x, y - 1, p.w, LINE + 1));
             ops.add(new TextOp(x + KEY_PAD, y - (font.texels > 1 ? 1 : 2), p.text, Palette.CREAM, link, font));
             return;

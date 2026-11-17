@@ -48,7 +48,7 @@ class SoftFrameCost {
             for (String page : new String[] {null, "waystones", "mods/waystones"}) {
                 GuideView v = new GuideView(GuideView.Mode.BOOT, Content.load(dir));
                 v.setProgress(new LoadProgress(LoadProgress.Stage.EARLY, 0.4f, "Starting mods..."));
-                v.openWiki(page == null ? null : new WikiLinks.Target(page, ""));
+                if (page != null) v.wiki.open(page, null);
                 measure(s[0] + "x" + s[1] + " " + page, v, b, s[0], s[1]);
             }
         }

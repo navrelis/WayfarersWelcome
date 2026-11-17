@@ -71,22 +71,22 @@ class SiteRenders {
                 ImageBackend b = new ImageBackend(s[0], s[1], 0);
                 assertEquals(s[2], b.guiScale());
                 frames(v, b, 40);
-                v.openWiki(null);
+                v.wiki.open(WikiPanel.HOME, null);
                 frames(v, b, 40);
                 shot(out, b, v, "home_" + tag + ".png", problems);
 
-                v.openWiki(new WikiLinks.Target("waystones", ""));
+                v.wiki.open("waystones", null);
                 frames(v, b, 40);
                 shot(out, b, v, "waystones_top_" + tag + ".png", problems);
                 v.wiki.scroll = v.wiki.maxScroll() / 2;
                 frames(v, b, 40);
                 shot(out, b, v, "waystones_half_" + tag + ".png", problems);
 
-                v.openWiki(new WikiLinks.Target("mods/waystones", ""));
+                v.wiki.open("mods/waystones", null);
                 frames(v, b, 40);
                 shot(out, b, v, "mod_waystones_" + tag + ".png", problems);
 
-                v.openWiki(new WikiLinks.Target("waystones", ""));
+                v.wiki.open("waystones", null);
                 frames(v, b, 40);
                 v.wiki.openMenu = v.wiki.header.level == 0 ? guides : -1;
                 frames(v, b, 40);
@@ -107,7 +107,7 @@ class SiteRenders {
                 ImageBackend bb = new ImageBackend(s[0], s[1], 0);
                 boot.setProgress(new LoadProgress(LoadProgress.Stage.RESOURCES, 0.45f, ""));
                 frames(boot, bb, 2);
-                boot.openWiki(new WikiLinks.Target("waystones", ""));
+                boot.wiki.open("waystones", null);
                 frames(boot, bb, 40);
                 shot(out, bb, boot, "boot_loading_" + tag + ".png", problems);
             }

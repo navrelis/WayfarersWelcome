@@ -15,11 +15,11 @@ import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
-/** The book is as wide as 72 body characters need and centred; previews in build/measure-preview/. */
+/** The article column is as wide as 72 body characters need (or the window allows); the boot overlay's parts stay apart; previews in build/measure-preview/. */
 class GuideMeasureTest {
     private static final String SAMPLE = "The Wayfarer was an old traveller. She mapped this land with campfires along the road and wrote it all down in a journal.";
     /** GUI width, height, scale (framebuffer = GUI x scale). */
-    private static final int[][] SIZES = {{400, 240, 2}, {427, 240, 2}, {480, 270, 4}, {640, 360, 3}, {853, 480, 3}, {960, 540, 2}, {1280, 720, 2}};
+    private static final int[][] SIZES = {{240, 320, 1}, {400, 240, 2}, {427, 240, 2}, {480, 270, 4}, {640, 360, 3}, {853, 480, 3}, {960, 540, 2}, {1280, 720, 2}};
 
     @TempDir
     Path dir;
@@ -59,7 +59,7 @@ class GuideMeasureTest {
     }
 
     @Test
-    void bookIsCentredAndTheTextColumnHoldsTheMeasure() {
+    void theArticleHoldsTheMeasureAndTheOverlayStaysApart() {
         for (int[] size : SIZES) {
             String name = size[0] + "x" + size[1] + "@" + size[2];
             GuideView v = view();
@@ -69,62 +69,36 @@ class GuideMeasureTest {
             assertEquals(size[2], b.guiScale(), name);
             b.raster = false;
             for (int i = 0; i < 40; i++) v.render(b, -1, -1, 0.1f);
-            assertEquals(List.of(), b.problems.stream().filter(p -> !p.contains("margin")).toList(), name);
+            assertEquals(List.of(), b.problems, name);
 
             int measure = (int) Math.ceil(72 * Assets.get().body(size[2]).width(SAMPLE) / SAMPLE.length());
-            GuideView.Rect f = v.frame;
-            int leftGap = f.x(), rightGap = size[0] - f.right();
-            assertTrue(Math.abs(leftGap - rightGap) <= 1, name + " centred " + leftGap + "/" + rightGap);
-            assertTrue(f.x() >= 6 && f.right() <= size[0] - 6, name + " frame inside the window margin");
-            assertTrue(v.text.w() <= measure, name + " text " + v.text.w() + " <= measure " + measure);
-            if (f.w() < size[0] - 12) assertEquals(measure, v.text.w(), name + " text column is the measure");
+            assertEquals(measure, GuideView.measure(Assets.get().body(size[2])), name);
+            SitePage page = v.wiki.page;
+            assertTrue(page.colW <= measure, name + " column " + page.colW + " <= measure " + measure);
+            if (size[0] - 2 * SitePage.GUTTER - SitePage.GAP - SitePage.RAIL_W >= measure) assertEquals(measure, page.colW, name + " the column is the measure");
 
-            for (GuideView.Rect r : List.of(v.mascot, v.bubble, v.label, v.bar, v.check, v.gear, v.prev, v.next, v.cont)) {
-                assertTrue(inside(r, v.inner), name + " inside the page: " + r);
-            }
-            List<GuideView.Rect> strip = List.of(v.mascot, v.bubble, v.label, v.bar, v.check, v.gear, v.prev, v.next, v.cont);
+            GuideView.Rect window = new GuideView.Rect(0, 0, size[0], size[1]);
+            GuideView.Rect under = new GuideView.Rect(0, SiteHeader.H + GuideView.BAND, size[0], size[1] - SiteHeader.H - GuideView.BAND);
+            assertTrue(inside(v.mascot, under), name + " the Wayfarer under the strip: " + v.mascot);
+            assertTrue(inside(v.bubble, under), name + " the bubble under the strip: " + v.bubble);
+            assertTrue(apart(v.mascot, v.bubble), name + " bubble beside her");
+            assertTrue(inside(v.card, window), name + " settings card inside: " + v.card);
+            List<GuideView.Rect> strip = v.thinBar ? List.of(v.stripLabel, v.autoSwitch) : List.of(v.stripLabel, v.bar, v.autoSwitch);
+            for (GuideView.Rect r : strip) assertTrue(inside(r, window) && r.y() >= SiteHeader.H && r.bottom() <= SiteHeader.H + GuideView.BAND, name + " in the strip: " + r);
             for (int i = 0; i < strip.size(); i++) {
                 for (int j = i + 1; j < strip.size(); j++) assertTrue(apart(strip.get(i), strip.get(j)), name + " " + strip.get(i) + " overlaps " + strip.get(j));
             }
-            assertTrue(v.bubble.w() >= 120, name + " bubble " + v.bubble);
-            assertEquals((size[0] - v.wordmark.w()) / 2, v.wordmark.x(), name + " wordmark centred on the window");
+            if (v.thinBar) assertEquals(new GuideView.Rect(0, SiteHeader.H + GuideView.BAND - 2, size[0], 2), v.bar, name + " a line along the strip's bottom");
         }
-    }
-
-    /** The smallest guide (400x240 GUI pixels) is as before: the book fills the window width. */
-    @Test
-    void smallestWindowIsUnchanged() {
-        GuideView v = view();
-        GuiScale.setPreferred(2);
-        ImageBackend b = new ImageBackend(800, 480, 0);
-        b.raster = false;
-        v.render(b, -1, -1, 0);
-        assertEquals(new GuideView.Rect(6, v.frame.y(), 388, 240 - 6 - v.frame.y()), v.frame);
-        assertEquals(new GuideView.Rect(14, v.frame.y() + 8, 372, v.frame.h() - 16), v.inner);
-        int top = v.inner.y() + 4, stripY = v.inner.bottom() - 4 - 56, bottom = stripY - 8 - 3;
-        assertEquals(new GuideView.Rect(18, stripY - 8, 364, 5), v.divider);
-        assertEquals(new GuideView.Rect(18, top, 89, bottom - top), v.tabs);
-        assertEquals(new GuideView.Rect(115, top + 1, 256, bottom - top - 1), v.text);
-        assertEquals(new GuideView.Rect(376, top, 6, bottom - top), v.track);
-        assertEquals(new GuideView.Rect(18, stripY + 56 - v.mascot.h(), v.mascot.w(), v.mascot.h()), v.mascot);
-        assertEquals(18 + v.mascot.w() + 7, v.bubble.x());
-        assertEquals(new GuideView.Rect(240, stripY, 142, 12), v.label);
-        assertEquals(new GuideView.Rect(240, stripY + 13, 142, 10), v.bar);
-        assertEquals(new GuideView.Rect(240, stripY + 27, 10, 10), v.check);
-        assertEquals(new GuideView.Rect(318, stripY + 40, 64, 16), v.cont);
-        assertEquals(new GuideView.Rect(298, stripY + 40, 18, 16), v.next);
-        assertEquals(new GuideView.Rect(278, stripY + 40, 18, 16), v.prev);
-        assertEquals(new GuideView.Rect(260, stripY + 40, 16, 16), v.gear);
     }
 
     private void preview(Path out, int fw, int fh, int scale, String name) throws Exception {
         GuideView v = view();
         GuiScale.setPreferred(scale);
-        ImageBackend b = new ImageBackend(fw, fh, 6);
+        ImageBackend b = new ImageBackend(fw, fh, 0);
         b.raster = false;
         v.render(b, -1, -1, 0);
-        int target = Content.load(dir.resolve("config")).indexOf("first_steps");
-        while (v.pageIndex() != target) v.keyPressed(v.pageIndex() < target ? 262 : 263, 0); // turn to the page
+        assertTrue(v.wiki.open("guide/first_steps", null));
         for (int i = 0; i < 40; i++) v.render(b, -1, -1, 0.1f); // type out the bubble
         b.raster = true;
         v.render(b, -1, -1, 0);
