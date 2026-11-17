@@ -205,6 +205,16 @@ final class TextField {
         layout(bx, by, bw, bh, font::width);
         Draw.sprite(b, "callout", x, y, w, h);
         if (focused) Draw.outline(b, x, y, w, h, Palette.GOLD);
+        drawText(b, font, Palette.BODY, PLACEHOLDER, dt);
+    }
+
+    /** Only the text, caret and placeholder in the box, in these colours (the box is drawn by the caller); remembers the box for clicks. */
+    void renderText(RenderBackend b, Font font, int bx, int by, int bw, int bh, float dt, int ink, int placeholderInk) {
+        layout(bx, by, bw, bh, font::width);
+        drawText(b, font, ink, placeholderInk, dt);
+    }
+
+    private void drawText(RenderBackend b, Font font, int ink, int placeholderInk, float dt) {
         blink += dt;
         int innerW = w - 2 * PAD;
         String s = text.toString();
@@ -212,13 +222,13 @@ final class TextField {
         b.pushScissor(x + PAD, y, innerW, h);
         try {
             if (s.isEmpty()) {
-                font.drawLeft(b, placeholder, x + PAD, y, h, PLACEHOLDER);
+                font.drawLeft(b, placeholder, x + PAD, y, h, placeholderInk);
             } else {
-                font.drawLeft(b, s, x + PAD - scrollX, y, h, Palette.BODY);
+                font.drawLeft(b, s, x + PAD - scrollX, y, h, ink);
             }
             if (focused && blink % (2 * BLINK_SECONDS) < BLINK_SECONDS) {
                 float cx = x + PAD - scrollX + (float) measure.applyAsDouble(s.substring(0, caret));
-                b.fill(Math.round(cx), y + 3, 1, h - 6, Palette.BODY);
+                b.fill(Math.round(cx), y + 3, 1, h - 6, ink);
             }
         } finally {
             b.popScissor();
