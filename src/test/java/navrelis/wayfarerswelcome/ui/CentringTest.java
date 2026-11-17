@@ -157,6 +157,21 @@ class CentringTest {
         }
     }
 
+    // ---- the wiki header's buttons ----
+
+    @Test
+    void theHeaderGearAndEmberLabelAreCentred() {
+        WikiTheme t = WikiTheme.SITE;
+        for (int scale : SCALES) {
+            GuideView v = view(GuideView.Mode.INGAME);
+            assertTrue(v.openWiki(null));
+            ImageBackend b = render(v, scale, -1, -1);
+            GuideView.Rect gear = v.wiki.header.gear, close = v.wiki.header.close;
+            check("header gear", scale, margins(b.image, scale, gear.x(), gear.y(), gear.w(), gear.h(), colours(t.text2())));
+            check("header Close", scale, margins(b.image, scale, close.x(), close.y(), close.w(), close.h(), colours(SiteDraw.EMBER_TEXT)));
+        }
+    }
+
     // ---- the tab ribbons ----
 
     @Test

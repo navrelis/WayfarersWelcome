@@ -6,7 +6,7 @@ import navrelis.wayfarerswelcome.render.RenderBackend;
 
 /**
  * The wiki's header bar, laid out like the website's: the Nytheria logo on the left, the section menus in the middle, then
- * back/forward, the search pill, "< Guide" and the ember button (Close in game, Continue at boot). Narrow windows first
+ * back/forward, the search pill, the settings gear and the ember button (Close in game, Continue at boot). Narrow windows first
  * fold the menus into one "Menu", then shrink the search to an icon and drop the wordmark. Pure layout plus drawing.
  */
 final class SiteHeader {
@@ -14,7 +14,7 @@ final class SiteHeader {
     private static final String ICON_PATH = "/assets/wayfarerswelcome/icon.png", WORDMARK = Assets.ROOT + "textures/wordmark.png";
     private static final int WORDMARK_W = Math.round(WORDMARK_H * 319 / 59f);
 
-    enum Part { NONE, LOGO, MENU, BACK, FORWARD, SEARCH, GUIDE, CLOSE }
+    enum Part { NONE, LOGO, MENU, BACK, FORWARD, SEARCH, SETTINGS, CLOSE }
 
     /** A clickable part; index: the section of a MENU part, -1 for the folded "Menu". */
     record Hit(Part part, int index, GuideView.Rect rect) {}
@@ -28,7 +28,7 @@ final class SiteHeader {
     int level;
     /** Level 2 with the search field focused: the field takes the room of the menu and the arrows. */
     boolean searchWide;
-    GuideView.Rect logo, search, back, forward, guide, close;
+    GuideView.Rect logo, search, back, forward, gear, close;
     private int width = -1, scale = -1;
     private String closeWidest = "";
     private boolean searchOpen;
@@ -63,22 +63,21 @@ final class SiteHeader {
         int right = width - GUTTER;
         int closeW = (int) Math.ceil(nav.width(closeWidest)) + 16;
         close = new GuideView.Rect(right - closeW, y, closeW, BUTTON_H);
-        int guideW = (int) Math.ceil(nav.width("Guide")) + 17;
-        guide = new GuideView.Rect(close.x() - 4 - guideW, y, guideW, BUTTON_H);
+        gear = new GuideView.Rect(close.x() - 4 - BUTTON_H, y, BUTTON_H, BUTTON_H);
         int searchW = level < 2 ? SEARCH_W : ICON;
-        search = new GuideView.Rect(guide.x() - 6 - searchW, y, searchW, BUTTON_H);
+        search = new GuideView.Rect(gear.x() - 6 - searchW, y, searchW, BUTTON_H);
         forward = new GuideView.Rect(search.x() - 4 - ARROW_W, y, ARROW_W, BUTTON_H);
         back = new GuideView.Rect(forward.x() - ARROW_W, y, ARROW_W, BUTTON_H);
         searchWide = level == 2 && searchOpen;
         if (searchWide) {
             int from = logo.right() + 8;
-            search = new GuideView.Rect(from, y, guide.x() - 6 - from, BUTTON_H);
+            search = new GuideView.Rect(from, y, gear.x() - 6 - from, BUTTON_H);
         } else {
             hits.add(new Hit(Part.BACK, 0, back));
             hits.add(new Hit(Part.FORWARD, 0, forward));
         }
         hits.add(new Hit(Part.SEARCH, 0, search));
-        hits.add(new Hit(Part.GUIDE, 0, guide));
+        hits.add(new Hit(Part.SETTINGS, 0, gear));
         hits.add(new Hit(Part.CLOSE, 0, close));
 
         // the menus, centred in the room between the logo and the tools (like the site's hub nav)
@@ -154,12 +153,11 @@ final class SiteHeader {
         }
         drawSearch(b, t, body, label, field, mx, my, dt);
 
-        // "< Guide": a ghost button
-        boolean gh = guide.contains(mx, my);
-        SiteDraw.framed(b, guide.x(), guide.y(), guide.w(), guide.h(), 4, gh ? t.surface2() : SiteDraw.over(0xD60B0E1F, t.background()),
+        // the settings gear: a ghost button
+        boolean gh = gear.contains(mx, my);
+        SiteDraw.framed(b, gear.x(), gear.y(), gear.w(), gear.h(), 4, gh ? t.surface2() : SiteDraw.over(0xD60B0E1F, t.background()),
                 SiteDraw.over(gh ? t.accent() : SiteList.lineStrong(t), t.background()));
-        SiteDraw.chevron(b, guide.x() + 6, guide.y() + guide.h() / 2f, 4, 'l', gh ? t.heading() : t.text2());
-        nav.drawLeft(b, "Guide", guide.x() + 10, guide.y(), guide.h(), gh ? t.heading() : t.text2());
+        gearIcon(b, gear.x() + gear.w() / 2, gear.y() + gear.h() / 2, gh ? t.heading() : t.text2());
 
         // the ember pill: Close, Continue, or the loading progress
         boolean ch = action.enabled() && close.contains(mx, my);
@@ -204,6 +202,34 @@ final class SiteHeader {
         int kx = r.right() - 4 - kw;
         SiteDraw.framed(b, kx, r.y() + 4, kw, r.h() - 8, 1.5f, bg, SiteDraw.over(0x4DBBCEF3, bg));
         label.drawCentred(b, key, kx, r.y() + 4, kw, r.h() - 8, 0xFFA9B1D6, false);
+    }
+
+    /** A gear centred on a GUI px point, drawn per screen pixel: 8 teeth round a ring with a hole, about 9 GUI px across. */
+    static void gearIcon(RenderBackend b, float cx, float cy, int ink) {
+        int s = b.guiScale();
+        float px = 1f / s, body = 3.3f * s, tip = 4.6f * s, hole = 1.6f * s, tooth = 0.95f * s;
+        int r = (int) Math.ceil(tip);
+        for (int j = -r; j < r; j++) {
+            int from = Integer.MIN_VALUE;
+            for (int i = -r; i <= r; i++) {
+                boolean on = i < r && gearPixel(i + 0.5f, j + 0.5f, body, tip, hole, tooth);
+                if (on && from == Integer.MIN_VALUE) from = i;
+                if (!on && from != Integer.MIN_VALUE) {
+                    b.fill(cx + from * px, cy + j * px, (i - from) * px, px, ink);
+                    from = Integer.MIN_VALUE;
+                }
+            }
+        }
+    }
+
+    /** Whether the screen pixel centre (dx, dy from the gear's centre) is part of the gear. */
+    static boolean gearPixel(float dx, float dy, float body, float tip, float hole, float tooth) {
+        float d = (float) Math.hypot(dx, dy);
+        if (d <= hole || d > tip) return false;
+        if (d <= body) return true;
+        double step = Math.PI / 4, a = Math.atan2(dy, dx);
+        double off = Math.abs(a - Math.round(a / step) * step); // to the nearest of the 8 tooth axes
+        return d * Math.sin(off) <= tooth;
     }
 
     /** A small magnifying glass: a ring of 5 GUI px and a short handle. */

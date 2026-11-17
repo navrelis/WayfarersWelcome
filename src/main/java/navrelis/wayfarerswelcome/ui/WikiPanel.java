@@ -9,16 +9,17 @@ import navrelis.wayfarerswelcome.render.RenderBackend;
 
 /**
  * The wiki reader over the whole window, laid out like the website (nytheria.pages.dev): the header bar ({@link SiteHeader}:
- * logo, section menus, back/forward, search, "< Guide", the ember button), and under it the page ({@link SitePage}) that
+ * logo, section menus, back/forward, search, the settings gear, the ember button), and under it the page ({@link SitePage}) that
  * scrolls, with its dropdowns ({@link SiteList}) on top. History is {@link WikiNav}. Layout, input and drawing only: no
  * Minecraft classes. The guide view owns the mascot, the speech bubble and the sounds ({@link Listener}).
  */
 final class WikiPanel {
     interface Listener {
-        void toGuide();
+        /** The gear was pressed: the guide toggles its settings card. */
+        void settings();
 
         /** A page was opened (a click, a link, or history): the guide plays a sound and shows the summary in the bubble. */
-        void opened(String title, String summary, boolean byHistory);
+        void opened(String slug, String title, String summary, boolean byHistory);
 
         /** An address for the browser. */
         void external(String url);
@@ -50,6 +51,8 @@ final class WikiPanel {
 
     SitePage page; // package-private for tests
     int scroll; // package-private for tests
+    /** Height (GUI px) of the guide's boot strip under the header, 0 in game; the page starts under it and its clicks are the guide's. */
+    private int band;
     /** The section whose dropdown is open, -1 the folded "Menu", NO_MENU none; sectionMenu: the section bar's page list. */
     int openMenu = NO_MENU; // package-private for tests
     boolean sectionMenu; // package-private for tests
@@ -153,17 +156,8 @@ final class WikiPanel {
         }
         nav.visit(target, a, scroll);
         show(nav.current(), a, 0);
-        listener.opened(title(target), summary(target), false);
+        listener.opened(target, title(target), summary(target), false);
         return true;
-    }
-
-    /** Shows the wiki again after the guide: the page that was open, or the home page the first time. */
-    void enter() {
-        if (nav.current() == null) {
-            if (!open(HOME, null) && !index.pages().isEmpty()) open(index.pages().get(0).slug(), null);
-        } else {
-            listener.opened(title(slug()), summary(slug()), false);
-        }
     }
 
     boolean back() {
@@ -177,7 +171,7 @@ final class WikiPanel {
     private boolean restore(WikiNav.Entry e) {
         if (e == null) return false;
         show(e, null, e.scroll());
-        listener.opened(title(e.slug()), summary(e.slug()), true);
+        listener.opened(e.slug(), title(e.slug()), summary(e.slug()), true);
         return true;
     }
 
@@ -250,8 +244,18 @@ final class WikiPanel {
         scroll = clamp(scroll, 0, maxScroll());
     }
 
+    /** The boot strip's height under the header (GUI px); 0 in game. */
+    void setBand(int band) {
+        this.band = Math.max(0, band);
+    }
+
+    /** Where the page starts: under the header and the band. */
+    private int top() {
+        return SiteHeader.H + band;
+    }
+
     int viewH() {
-        return Math.max(0, height - SiteHeader.H);
+        return Math.max(0, height - top());
     }
 
     int maxScroll() {
@@ -296,7 +300,7 @@ final class WikiPanel {
                 at = header.dropdownBox(under, w, right);
             } else {
                 GuideView.Rect bar = page.sectionMenuRect();
-                int y = SiteHeader.H + bar.bottom() - scroll + 2;
+                int y = top() + bar.bottom() - scroll + 2;
                 at = new GuideView.Rect(Math.max(SiteHeader.GUTTER, Math.min(bar.x(), width - SiteHeader.GUTTER - w)), y, w, 0);
             }
             int maxH = Math.max(SiteList.ROW * 3, height - at.y() - 8);
@@ -363,6 +367,7 @@ final class WikiPanel {
             return true;
         }
         if (y < SiteHeader.H) return headerClicked(x, y);
+        if (y < top()) return false; // the guide's strip
         field.setFocused(false);
         boolean hadMenu = openMenu != NO_MENU || sectionMenu;
         if (scrollTrack().contains(x, y) && maxScroll() > 0) {
@@ -372,7 +377,7 @@ final class WikiPanel {
             return true;
         }
         if (page == null) return true;
-        SitePage.Hit hit = page.hitAt(x, y, SiteHeader.H, scroll);
+        SitePage.Hit hit = page.hitAt(x, y, top(), scroll);
         if (hit != null) {
             switch (hit.kind()) {
                 case SECTION_MENU -> {
@@ -393,8 +398,8 @@ final class WikiPanel {
         }
         closeDropdowns();
         if (hadMenu) return true; // the click only closed the menu
-        if (page.inArticle(x, y, SiteHeader.H, scroll)) {
-            float lx = (float) (x - page.colX), ly = (float) (y - SiteHeader.H + scroll - page.articleTop);
+        if (page.inArticle(x, y, top(), scroll)) {
+            float lx = (float) (x - page.colX), ly = (float) (y - top() + scroll - page.articleTop);
             String link = page.layout.linkAt(lx, ly);
             if (link != null) {
                 follow(link);
@@ -424,7 +429,7 @@ final class WikiPanel {
             case SEARCH -> {
                 if (!field.mouseClicked(x, y, 0)) field.setFocused(true);
             }
-            case GUIDE -> listener.toGuide();
+            case SETTINGS -> listener.settings();
             case CLOSE -> {
                 if (listener.action().enabled()) listener.close();
             }
@@ -530,9 +535,9 @@ final class WikiPanel {
 
     // ---- scroll bar ----
 
-    /** The scroll bar's track: the window's right edge under the header. */
+    /** The scroll bar's track: the window's right edge under the header and the band. */
     GuideView.Rect scrollTrack() {
-        return new GuideView.Rect(width - SCROLL_W - 1, SiteHeader.H + 1, SCROLL_W, Math.max(0, viewH() - 2));
+        return new GuideView.Rect(width - SCROLL_W - 1, top() + 1, SCROLL_W, Math.max(0, viewH() - 2));
     }
 
     private int thumbHeight() {
@@ -549,21 +554,21 @@ final class WikiPanel {
 
     // ---- drawing ----
 
-    /** The whole window: the page under the header, the scroll bar, the header with the load progress, the guide's overlay (the Wayfarer), then a dropdown. */
+    /** The whole window: the page under the header, the scroll bar, the header, the guide's overlay (the Wayfarer), then a dropdown. */
     void render(RenderBackend b, int mx, int my, float dt, int measure, Runnable overlay) {
         prepare(b.guiWidth(), b.guiHeight(), b.guiScale(), measure);
         WikiTheme t = WikiTheme.SITE;
         SiteList list = dropdown();
         boolean overList = list != null && list.box.contains(mx, my);
-        int pmx = overList || my < SiteHeader.H ? -1 : mx, pmy = overList || my < SiteHeader.H ? -1 : my;
+        int pmx = overList || my < top() ? -1 : mx, pmy = overList || my < top() ? -1 : my;
         b.fill(0, 0, width, height, t.background());
         if (page != null) {
             String hovered = null;
-            if (page.inArticle(pmx, pmy, SiteHeader.H, scroll)) {
-                hovered = page.layout.linkAt((float) (pmx - page.colX), (float) (pmy - SiteHeader.H + scroll - page.articleTop));
+            if (page.inArticle(pmx, pmy, top(), scroll)) {
+                hovered = page.layout.linkAt((float) (pmx - page.colX), (float) (pmy - top() + scroll - page.articleTop));
             }
-            b.pushScissor(0, SiteHeader.H, width, viewH());
-            page.draw(b, t, SiteHeader.H, scroll, pmx, pmy, hovered, sectionMenu ? "open" : null);
+            b.pushScissor(0, top(), width, viewH());
+            page.draw(b, t, top(), scroll, pmx, pmy, hovered, sectionMenu ? "open" : null);
             b.popScissor();
             if (maxScroll() > 0) {
                 GuideView.Rect tr = scrollTrack();
@@ -576,12 +581,6 @@ final class WikiPanel {
         SiteHeader.Action action = listener.action();
         header.draw(b, t, fonts.nav(), fonts.body(), fonts.label(), openMenu, activeSection(), canBack(), canForward(), field, action,
                 list != null ? -1 : mx, list != null ? -1 : my, dt);
-        if (action.fraction() >= 0) {
-            float px = 1f / b.guiScale();
-            int lineH = Math.max(1, Math.round(b.guiScale() * 0.75f));
-            int lineW = Math.round(width * b.guiScale() * Math.min(1, action.fraction())); // whole screen pixels
-            b.fill(0, SiteHeader.H - lineH * px, lineW * px, lineH * px, t.accent());
-        }
         overlay.run();
         if (list != null) list.draw(b, t, fonts.body(), fonts.label(), page == null ? null : page.slug, mx, my);
     }
