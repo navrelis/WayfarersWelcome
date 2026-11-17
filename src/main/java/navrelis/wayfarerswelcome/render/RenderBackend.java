@@ -6,8 +6,8 @@ public interface RenderBackend {
     Texture texture(String classpathPath);
 
     /**
-     * The PNG downscaled to exactly pixelW x pixelH screen pixels (area filter); falls back to the full image when not
-     * smaller (also for a missing size). Cached per path and size, a small LRU; null if missing.
+     * The PNG resampled to exactly pixelW x pixelH screen pixels ({@link Downscale#resample}: area filter per axis when
+     * shrinking, bilinear when growing); the full image at its own size. Cached per path and size, a small LRU; null if missing.
      */
     default Texture texture(String classpathPath, int pixelW, int pixelH) {
         return texture(classpathPath);

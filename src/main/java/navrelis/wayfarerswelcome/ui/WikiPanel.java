@@ -2,19 +2,16 @@ package navrelis.wayfarerswelcome.ui;
 
 import java.util.ArrayList;
 import java.util.List;
-import navrelis.wayfarerswelcome.content.wiki.WikiBlock;
-import navrelis.wayfarerswelcome.content.wiki.WikiDoc;
 import navrelis.wayfarerswelcome.content.wiki.WikiIndex;
 import navrelis.wayfarerswelcome.content.wiki.WikiLink;
 import navrelis.wayfarerswelcome.content.wiki.WikiSearch;
-import navrelis.wayfarerswelcome.content.wiki.WikiSpan;
 import navrelis.wayfarerswelcome.render.RenderBackend;
 
 /**
- * The wiki reader inside the guide's book: the left column (a "< Guide" button, the search field, then the sections with
- * their pages, the mods A-Z, or the search results) and the page area (a {@link WikiLayout} of the current page with its
- * hero image and title on top). History is {@link WikiNav}. Layout, input and drawing only: no Minecraft classes. The
- * guide view owns the rectangles, the sounds and the speech bubble ({@link Listener}).
+ * The wiki reader over the whole window, laid out like the website (nytheria.pages.dev): the header bar ({@link SiteHeader}:
+ * logo, section menus, back/forward, search, "< Guide", the ember button), and under it the page ({@link SitePage}) that
+ * scrolls, with its dropdowns ({@link SiteList}) on top. History is {@link WikiNav}. Layout, input and drawing only: no
+ * Minecraft classes. The guide view owns the mascot, the speech bubble and the sounds ({@link Listener}).
  */
 final class WikiPanel {
     interface Listener {
@@ -25,59 +22,53 @@ final class WikiPanel {
 
         /** An address for the browser. */
         void external(String url);
+
+        /** What the ember button says (Close in game; Continue or the load progress at boot). */
+        SiteHeader.Action action();
+
+        /** The ember button was pressed while enabled. */
+        void close();
     }
 
-    enum Kind { HEADER, PAGE, MOD, RESULT, INFO }
-
-    /** One line of the column. sub: a result's section heading (or null). */
-    record Row(Kind kind, String slug, String title, String sub, String anchor) {
-        int height() {
-            return switch (kind) {
-                case HEADER, INFO -> HEADER_H;
-                case PAGE, MOD -> PITCH;
-                case RESULT -> RESULT_H;
-            };
-        }
-
-        boolean clickable() {
-            return kind == Kind.PAGE || kind == Kind.MOD || kind == Kind.RESULT;
-        }
-    }
-
-    static final String HOME = "index", TITLE_ID = "wiki-page-title";
-    static final int BUTTON_H = 16, ROW_H = 16, PITCH = 18, HEADER_H = 14, RESULT_H = 28, HERO_MIN = 28, HERO_MAX = 72, SEARCH_MAX = 30, GAP = 2;
-    private static final int TEXT_X = 7, NOTCH = 6, SEARCH_LENGTH = 60;
-    private static final List<Row> PREPARING = List.of(new Row(Kind.INFO, "", "Preparing the search...", null, null));
-    private static final List<Row> NOTHING = List.of(new Row(Kind.INFO, "", "Nothing found.", null, null));
+    static final String HOME = "index";
+    static final int SEARCH_MAX = 30, SCROLL_W = 4, LINE = PageLayout.LINE;
+    private static final int SEARCH_LENGTH = 60, SEARCH_DROPDOWN_W = 220, NO_MENU = Integer.MIN_VALUE;
+    private static final int KEY_K = 75, CTRL = 2, ALT = 4;
+    private static final List<SiteList.Row> PREPARING = List.of(new SiteList.Row(SiteList.Kind.INFO, "", "Preparing the search...", null, null, ""));
+    private static final List<SiteList.Row> NOTHING = List.of(new SiteList.Row(SiteList.Kind.INFO, "", "Nothing found.", null, null, ""));
     private static WikiIndex bundle;
 
     private final WikiIndex index;
     private final Listener listener;
     private final WikiNav nav = new WikiNav();
     final TextField field = new TextField(SEARCH_LENGTH, "Search the wiki"); // package-private for tests
-    private final List<Row> browse;
+    final SiteHeader header; // package-private for tests
     private volatile WikiSearch search;
     private boolean searchStarted;
-
-    private List<Row> results = NOTHING, offsetsFor;
+    private List<SiteList.Row> results = NOTHING;
     private String resultsFor;
-    private int[] offsets = new int[0];
-    int navScroll, scroll; // package-private for tests
-    private GuideView.Rect navColumn = new GuideView.Rect(0, 0, 0, 0), back, searchBox, list, text = new GuideView.Rect(0, 0, 0, 0);
 
-    private WikiLayout layout;
-    private String layoutSlug;
-    private int layoutScale = -1, layoutHero, pendingScroll;
+    SitePage page; // package-private for tests
+    int scroll; // package-private for tests
+    /** The section whose dropdown is open, -1 the folded "Menu", NO_MENU none; sectionMenu: the section bar's page list. */
+    int openMenu = NO_MENU; // package-private for tests
+    boolean sectionMenu; // package-private for tests
+    private SiteList dropdown;
+    private String dropdownKey;
+    private int width, height, scale = -1, measure;
+    private SitePage.Fonts fonts;
+    private int pendingScroll = -1;
     private String pendingAnchor;
-    private boolean reveal;
+    private boolean draggingThumb;
 
     /** search: null builds it on a background thread the first time it is needed. */
     WikiPanel(WikiIndex index, WikiSearch search, Listener listener) {
         this.index = index;
         this.search = search;
         this.listener = listener;
-        this.browse = browseRows(index);
-        field.setChangeListener(s -> navScroll = 0);
+        List<String> names = new ArrayList<>();
+        for (WikiIndex.Section s : index.sections()) names.add(s.name());
+        header = new SiteHeader(names);
     }
 
     /** The bundle in the jar, loaded once. */
@@ -95,48 +86,31 @@ final class WikiPanel {
         return !index.pages().isEmpty();
     }
 
-    // ---- rows ----
+    // ---- search ----
 
-    /** Home, then each section as a header with its pages; the section that has the mods list also gets the mods A-Z. */
-    static List<Row> browseRows(WikiIndex index) {
-        List<Row> rows = new ArrayList<>();
-        if (index.page(HOME) != null) rows.add(new Row(Kind.PAGE, HOME, "Home", null, null));
-        for (WikiIndex.Section s : index.sections()) {
-            rows.add(new Row(Kind.HEADER, "", s.name(), null, null));
-            for (String slug : s.pages()) {
-                WikiIndex.PageInfo p = index.page(slug);
-                if (p != null) rows.add(new Row(Kind.PAGE, slug, p.title(), null, null));
-            }
-            if (s.pages().contains("mods")) {
-                char letter = 0;
-                for (WikiIndex.Mod m : index.mods()) {
-                    char first = m.name().isEmpty() ? '#' : Character.toUpperCase(m.name().charAt(0));
-                    if (!Character.isLetter(first)) first = '#';
-                    if (first != letter) {
-                        letter = first;
-                        rows.add(new Row(Kind.HEADER, "", String.valueOf(letter), null, null));
-                    }
-                    rows.add(new Row(Kind.MOD, "mods/" + m.slug(), m.name(), null, null));
-                }
-            }
-        }
-        return rows;
-    }
-
-    private List<Row> rows() {
+    List<SiteList.Row> results() {
         String q = field.text().strip();
-        if (q.isEmpty()) return browse;
+        if (q.isEmpty()) return List.of();
         if (search == null) {
             startSearch();
             return PREPARING;
         }
         if (!q.equals(resultsFor)) {
-            List<Row> out = new ArrayList<>();
-            for (WikiSearch.Result r : search.search(q, SEARCH_MAX)) out.add(new Row(Kind.RESULT, r.slug(), r.title(), r.heading(), r.anchor()));
+            List<SiteList.Row> out = new ArrayList<>();
+            for (WikiSearch.Result r : search.search(q, SEARCH_MAX)) {
+                boolean mod = r.slug().startsWith("mods/");
+                String sub = r.heading() != null ? r.heading() : sectionOf(r.slug());
+                out.add(new SiteList.Row(SiteList.Kind.RESULT, r.slug(), r.title(), sub, r.anchor(), mod ? "MOD" : ""));
+            }
             results = out.isEmpty() ? NOTHING : out;
             resultsFor = q;
         }
         return results;
+    }
+
+    private String sectionOf(String slug) {
+        for (WikiIndex.Section s : index.sections()) if (s.pages().contains(slug)) return s.name();
+        return slug.startsWith("mods/") ? "Mods" : null;
     }
 
     /** The search index reads every page: built once, off the render thread. */
@@ -146,29 +120,6 @@ final class WikiPanel {
         Thread t = new Thread(() -> search = WikiSearch.of(index), "wayfarerswelcome-wiki-search");
         t.setDaemon(true);
         t.start();
-    }
-
-    private int[] offsets(List<Row> rows) {
-        if (rows != offsetsFor) {
-            offsets = new int[rows.size() + 1];
-            for (int i = 0; i < rows.size(); i++) offsets[i + 1] = offsets[i] + rows.get(i).height();
-            offsetsFor = rows;
-        }
-        return offsets;
-    }
-
-    private int maxNavScroll(List<Row> rows) {
-        return Math.max(0, offsets(rows)[rows.size()] - 2 - list.h());
-    }
-
-    private Row rowAt(double y) {
-        List<Row> rows = rows();
-        int[] o = offsets(rows);
-        int rel = (int) Math.floor(y - list.y() + navScroll);
-        for (int i = 0; i < rows.size(); i++) {
-            if (rel >= o[i] && rel < o[i + 1]) return rows.get(i);
-        }
-        return null;
     }
 
     // ---- navigation ----
@@ -195,6 +146,11 @@ final class WikiPanel {
         String target = slug == null || slug.isEmpty() ? slug() : slug;
         if (!known(target)) return false;
         String a = anchor == null || anchor.isEmpty() ? null : anchor;
+        if (target.equals(slug()) && a != null && page != null) { // a heading of this page: no new history entry
+            pendingAnchor = a;
+            closeDropdowns();
+            return true;
+        }
         nav.visit(target, a, scroll);
         show(nav.current(), a, 0);
         listener.opened(title(target), summary(target), false);
@@ -206,7 +162,6 @@ final class WikiPanel {
         if (nav.current() == null) {
             if (!open(HOME, null) && !index.pages().isEmpty()) open(index.pages().get(0).slug(), null);
         } else {
-            reveal = true;
             listener.opened(title(slug()), summary(slug()), false);
         }
     }
@@ -227,10 +182,11 @@ final class WikiPanel {
     }
 
     private void show(WikiNav.Entry e, String anchor, int wantedScroll) {
-        if (!e.slug().equals(layoutSlug)) layout = null;
+        if (page == null || !e.slug().equals(page.slug)) page = null;
         pendingAnchor = anchor;
         pendingScroll = wantedScroll;
-        reveal = true;
+        closeDropdowns();
+        field.setFocused(false);
     }
 
     private String title(String slug) {
@@ -238,7 +194,7 @@ final class WikiPanel {
         if (p != null) return p.title();
         WikiIndex.Mod m = slug.startsWith("mods/") ? index.mod(slug.substring(5)) : null;
         if (m != null) return m.name();
-        WikiDoc d = index.document(slug);
+        var d = index.document(slug);
         return d == null ? slug : d.title();
     }
 
@@ -265,118 +221,212 @@ final class WikiPanel {
         return head.substring(0, end2) + "...";
     }
 
-    // ---- page ----
+    // ---- layout ----
 
-    /** Sets the column and page rectangles; call before {@link #prepare} each frame. */
-    void place(GuideView.Rect navCol, GuideView.Rect textArea) {
-        navColumn = navCol;
-        text = textArea;
-        back = new GuideView.Rect(navCol.x(), navCol.y(), navCol.w(), BUTTON_H);
-        searchBox = new GuideView.Rect(navCol.x(), navCol.y() + BUTTON_H + GAP, navCol.w(), BUTTON_H);
-        int top = searchBox.y() + BUTTON_H + GAP + 2;
-        list = new GuideView.Rect(navCol.x(), top, navCol.w(), Math.max(0, navCol.bottom() - top));
-    }
-
-    /** Lays the current page out for the page area and applies a wanted scroll (an anchor, or where the history left it). */
-    void prepare(int guiScale) {
+    /**
+     * Lays the header and the current page out for a window (GUI px) and applies a wanted scroll (an anchor, or where the
+     * history left it). measure: the article column's width (the guide's line length). Called by {@link #render}.
+     */
+    void prepare(int w, int h, int guiScale, int measure) {
         String slug = slug();
+        if (guiScale != scale) fonts = SitePage.Fonts.of(guiScale);
+        width = w;
+        height = h;
+        scale = guiScale;
+        this.measure = measure;
+        SiteHeader.Action action = listener.action();
+        header.layout(w, guiScale, fonts.nav(), fonts.body(), "Close".equals(action.label()) ? "Close" : "Loading 100%");
         if (slug == null) return;
-        int hero = heroHeight();
-        if (layout == null || layoutScale != guiScale || layoutHero != hero || !slug.equals(layoutSlug)) {
-            layout = new WikiLayout(withTitle(slug, guiScale, hero), index);
-            layoutSlug = slug;
-            layoutScale = guiScale;
-            layoutHero = hero;
-        }
-        layout.layout(text.w(), guiScale);
+        if (page == null) page = new SitePage(index, slug, index.document(slug));
+        page.arrange(w, viewH(), guiScale, fonts, measure);
         if (pendingAnchor != null) {
-            float y = layout.anchorY(pendingAnchor);
-            scroll = y >= 0 ? (int) y : 0;
+            int y = page.anchorScroll(pendingAnchor);
+            scroll = Math.max(0, y);
         } else if (pendingScroll >= 0) {
             scroll = pendingScroll;
         }
         pendingAnchor = null;
         pendingScroll = -1;
-        scroll = Math.max(0, Math.min(scroll, maxScroll()));
-        if (reveal) revealRow();
+        scroll = clamp(scroll, 0, maxScroll());
     }
 
-    /** The page with its hero image and title on top (the title is a level 2 heading: pixel font, wrapped, with the divider). */
-    /** About a third of the page area (a small window gets a small hero), within HERO_MIN..HERO_MAX. */
-    private int heroHeight() {
-        return Math.max(HERO_MIN, Math.min(HERO_MAX, text.h() / 3));
-    }
-
-    private WikiDoc withTitle(String slug, int guiScale, int heroH) {
-        WikiDoc doc = index.document(slug);
-        List<WikiBlock> blocks = new ArrayList<>();
-        WikiIndex.PageInfo info = index.page(slug);
-        if (info != null && info.hero() != null && info.hero().w() > 0 && info.hero().h() > 0) {
-            WikiIndex.Image hero = info.hero();
-            int guiW = Math.round(heroH * hero.w() / (float) hero.h());
-            String path = hero.path().startsWith(index.root()) ? hero.path().substring(index.root().length()) : hero.path();
-            blocks.add(new WikiBlock.Image(path, guiW * guiScale, heroH * guiScale, "", ""));
-        }
-        blocks.add(new WikiBlock.Heading(2, TITLE_ID, List.of(new WikiSpan(title(slug), 0, null))));
-        blocks.addAll(doc.blocks());
-        return new WikiDoc(doc.title(), blocks);
-    }
-
-    int contentHeight() {
-        return layout == null ? 0 : (int) Math.ceil(layout.height());
+    int viewH() {
+        return Math.max(0, height - SiteHeader.H);
     }
 
     int maxScroll() {
-        return Math.max(0, contentHeight() - text.h());
+        return page == null ? 0 : page.maxScroll();
     }
 
-    private void revealRow() {
-        reveal = false;
-        List<Row> rows = rows();
-        int[] o = offsets(rows);
-        String slug = slug();
-        for (int i = 0; i < rows.size(); i++) {
-            Row r = rows.get(i);
-            if (r.clickable() && r.kind() != Kind.RESULT && r.slug().equals(slug)) {
-                int top = o[i], bottom = top + ROW_H;
-                if (top < navScroll) navScroll = top;
-                else if (bottom > navScroll + list.h()) navScroll = bottom - list.h();
-                navScroll = Math.max(0, Math.min(navScroll, maxNavScroll(rows)));
-                return;
+    /** The dropdown that is open (a header menu, the section bar's list, or the search results), or null. */
+    SiteList dropdown() {
+        if (fonts == null) return null;
+        String key;
+        List<SiteList.Row> rows;
+        GuideView.Rect under;
+        boolean right = false;
+        if (field.focused() && !field.text().isBlank()) {
+            rows = results();
+            key = "search:" + rows.hashCode();
+            under = header.search;
+            right = true;
+        } else if (openMenu != NO_MENU) {
+            rows = menuRows(openMenu);
+            key = "menu:" + openMenu;
+            under = header.menuRect(openMenu);
+            if (under == null) { // the bar folded or unfolded its menus
+                openMenu = NO_MENU;
+                return dropdown();
             }
+        } else if (sectionMenu && page != null && page.section != null) {
+            rows = sectionRows(page.section);
+            key = "section:" + page.section.name();
+            under = null;
+        } else {
+            dropdown = null;
+            dropdownKey = null;
+            return null;
         }
+        key += "@" + width + "x" + height + "s" + scale + (under == null ? ":" + scroll : "");
+        if (!key.equals(dropdownKey)) {
+            int w = right ? Math.min(SEARCH_DROPDOWN_W, width - 2 * SiteHeader.GUTTER)
+                    : Math.min(Math.max(120, SiteList.width(rows, fonts.body(), fonts.label())), width - 2 * SiteHeader.GUTTER);
+            GuideView.Rect at;
+            if (under != null) {
+                at = header.dropdownBox(under, w, right);
+            } else {
+                GuideView.Rect bar = page.sectionMenuRect();
+                int y = SiteHeader.H + bar.bottom() - scroll + 2;
+                at = new GuideView.Rect(Math.max(SiteHeader.GUTTER, Math.min(bar.x(), width - SiteHeader.GUTTER - w)), y, w, 0);
+            }
+            int maxH = Math.max(SiteList.ROW * 3, height - at.y() - 8);
+            int keep = dropdown == null || dropdownKey == null || !dropdownKey.startsWith(key.substring(0, key.indexOf('@'))) ? -1 : dropdown.scroll;
+            dropdown = new SiteList(rows, at.x(), at.y(), w, maxH);
+            if (keep >= 0) dropdown.scroll = Math.min(keep, dropdown.maxScroll());
+            else if (page != null) dropdown.reveal(page.slug);
+            dropdownKey = key;
+        }
+        return dropdown;
+    }
+
+    /** A section's pages; the folded "Menu" (-1): Home, then every section as a group with its pages. */
+    private List<SiteList.Row> menuRows(int menu) {
+        if (menu >= 0) return sectionRows(index.sections().get(menu));
+        List<SiteList.Row> rows = new ArrayList<>();
+        if (index.page(HOME) != null) rows.add(SiteList.Row.page(HOME, "Home"));
+        for (WikiIndex.Section s : index.sections()) {
+            rows.add(new SiteList.Row(SiteList.Kind.GROUP, "", SitePage.upper(s.name()), null, null, ""));
+            rows.addAll(sectionRows(s));
+        }
+        return rows;
+    }
+
+    private List<SiteList.Row> sectionRows(WikiIndex.Section s) {
+        List<SiteList.Row> rows = new ArrayList<>();
+        for (String slug : s.pages()) {
+            WikiIndex.PageInfo p = index.page(slug);
+            if (p != null) rows.add(SiteList.Row.page(slug, p.title()));
+        }
+        return rows;
+    }
+
+    private void closeDropdowns() {
+        openMenu = NO_MENU;
+        sectionMenu = false;
+    }
+
+    /** The index of the section the open page belongs to, or -1. */
+    int activeSection() {
+        if (page == null || page.section == null) return -1;
+        return index.sections().indexOf(page.section);
     }
 
     // ---- input ----
 
-    /** A click: the column (button, search field, rows) is handled here; anywhere else only takes the focus off the field. */
+    /** Any click in the window (the wiki owns it all while open). Buttons 3 and 4 (the mouse's side buttons) go back and forward. */
     boolean mouseClicked(double x, double y, int button) {
-        if (button != 0) return false;
-        if (field.mouseClicked(x, y, button)) return true;
-        if (!navColumn.contains(x, y)) return false;
-        if (back.contains(x, y)) {
-            listener.toGuide();
-        } else if (list.contains(x, y)) {
-            Row r = rowAt(y);
-            if (r != null && r.clickable()) open(r.slug(), r.anchor());
+        if (button == 3) return back() || true;
+        if (button == 4) return forward() || true;
+        if (button != 0 || fonts == null) return false;
+        SiteList list = dropdown();
+        if (list != null && list.box.contains(x, y)) {
+            SiteList.Row r = list.rowAt(x, y);
+            if (r != null && r.clickable()) {
+                if (!open(r.slug(), r.anchor())) return true;
+                field.setFocused(false);
+                closeDropdowns();
+            }
+            return true;
+        }
+        if (y < SiteHeader.H) return headerClicked(x, y);
+        field.setFocused(false);
+        boolean hadMenu = openMenu != NO_MENU || sectionMenu;
+        if (scrollTrack().contains(x, y) && maxScroll() > 0) {
+            closeDropdowns();
+            draggingThumb = true;
+            dragTo(y);
+            return true;
+        }
+        if (page == null) return true;
+        SitePage.Hit hit = page.hitAt(x, y, SiteHeader.H, scroll);
+        if (hit != null) {
+            switch (hit.kind()) {
+                case SECTION_MENU -> {
+                    boolean was = sectionMenu;
+                    closeDropdowns();
+                    sectionMenu = !was;
+                }
+                case ANCHOR -> {
+                    closeDropdowns();
+                    scroll = clamp(page.anchorScroll(hit.anchor()), 0, maxScroll());
+                }
+                default -> {
+                    closeDropdowns();
+                    if (hit.slug() != null) open(hit.slug(), null);
+                }
+            }
+            return true;
+        }
+        closeDropdowns();
+        if (hadMenu) return true; // the click only closed the menu
+        if (page.inArticle(x, y, SiteHeader.H, scroll)) {
+            float lx = (float) (x - page.colX), ly = (float) (y - SiteHeader.H + scroll - page.articleTop);
+            String link = page.layout.linkAt(lx, ly);
+            if (link != null) {
+                follow(link);
+                return true;
+            }
+            if (page.layout.toggleAt(lx, ly)) {
+                page.relayout();
+                scroll = clamp(scroll, 0, maxScroll());
+            }
         }
         return true;
     }
 
-    /** A click in the page area: follows a link or opens/closes a spoiler; false when it hit neither. */
-    boolean pageClicked(double x, double y) {
-        if (layout == null || !text.contains(x, y)) return false;
-        float lx = (float) (x - text.x()), ly = (float) (y - text.y() + scroll);
-        String link = layout.linkAt(lx, ly);
-        if (link != null) {
-            follow(link);
-            return true;
+    private boolean headerClicked(double x, double y) {
+        SiteHeader.Hit hit = header.hitAt(x, y);
+        boolean search = hit.part() == SiteHeader.Part.SEARCH;
+        if (!search) field.setFocused(false);
+        int wasMenu = openMenu;
+        closeDropdowns();
+        switch (hit.part()) {
+            case LOGO -> {
+                if (!open(HOME, null) && !index.pages().isEmpty()) open(index.pages().get(0).slug(), null);
+            }
+            case MENU -> openMenu = wasMenu == hit.index() ? NO_MENU : hit.index();
+            case BACK -> back();
+            case FORWARD -> forward();
+            case SEARCH -> {
+                if (!field.mouseClicked(x, y, 0)) field.setFocused(true);
+            }
+            case GUIDE -> listener.toGuide();
+            case CLOSE -> {
+                if (listener.action().enabled()) listener.close();
+            }
+            default -> {}
         }
-        if (layout.toggleAt(lx, ly)) {
-            scroll = Math.max(0, Math.min(scroll, maxScroll()));
-            return true;
-        }
-        return false;
+        return true;
     }
 
     /** A link target of a page: another wiki page (or a site address of one), else an address for the browser. */
@@ -391,29 +441,72 @@ final class WikiPanel {
         if (site.isEmpty() || !open(site.get().slug(), site.get().anchor())) listener.external(l.url());
     }
 
-    boolean mouseScrolled(double x, double y, double amount) {
-        if (!navColumn.contains(x, y)) return false;
-        navScroll = Math.max(0, Math.min(navScroll - (int) Math.round(amount * PITCH), maxNavScroll(rows())));
+    boolean mouseReleased() {
+        boolean was = draggingThumb;
+        draggingThumb = false;
+        return was;
+    }
+
+    boolean mouseDragged(double y) {
+        if (!draggingThumb) return false;
+        dragTo(y);
         return true;
     }
 
-    /** Alt+Left/Right and Backspace (not while typing) go back and forward; Enter in the field opens the first result. */
+    /** The wheel scrolls an open dropdown under the pointer first, else the page. */
+    boolean mouseScrolled(double x, double y, double amount) {
+        SiteList list = dropdown();
+        if (list != null && list.box.contains(x, y)) {
+            list.scrollBy(amount);
+            return true;
+        }
+        if (sectionMenu) sectionMenu = false; // it hangs under the bar, which moves
+        setScroll(scroll - (int) Math.round(amount * LINE * 3));
+        return true;
+    }
+
+    /**
+     * Ctrl+K: the search. Escape: an open menu, then the field (clear, then leave). Enter in the field: the first result.
+     * Alt+Left/Right and Backspace (not while typing): history. Arrows, Page Up/Down, Home, End: the page.
+     */
     boolean keyPressed(int key, int mods) {
-        if (field.keyPressed(key, mods)) return true;
-        boolean alt = (mods & 4) != 0;
-        if (alt && key == 263) { back(); return true; }
-        if (alt && key == 262) { forward(); return true; }
-        if (!field.focused() && key == 259) { back(); return true; }
+        if (key == KEY_K && (mods & CTRL) != 0) {
+            closeDropdowns();
+            field.setFocused(true);
+            return true;
+        }
+        if (key == 256 && (openMenu != NO_MENU || sectionMenu)) {
+            closeDropdowns();
+            return true;
+        }
         if (field.focused() && (key == 257 || key == 335)) {
-            for (Row r : rows()) {
-                if (r.kind() == Kind.RESULT) {
+            for (SiteList.Row r : results()) {
+                if (r.kind() == SiteList.Kind.RESULT) {
                     open(r.slug(), r.anchor());
                     return true;
                 }
             }
             return true;
         }
-        return false;
+        if (field.keyPressed(key, mods)) return true;
+        boolean alt = (mods & ALT) != 0;
+        if (alt && key == 263) return back() || true;
+        if (alt && key == 262) return forward() || true;
+        if (field.focused()) return false;
+        int page = Math.max(LINE, viewH() - 3 * LINE);
+        switch (key) {
+            case 259 -> back();
+            case 265 -> setScroll(scroll - LINE * 2); // up
+            case 264 -> setScroll(scroll + LINE * 2); // down
+            case 266 -> setScroll(scroll - page); // page up
+            case 267, 32 -> setScroll(scroll + page); // page down, space
+            case 268 -> setScroll(0); // home
+            case 269 -> setScroll(maxScroll()); // end
+            default -> {
+                return false;
+            }
+        }
+        return true;
     }
 
     boolean charTyped(int codepoint) {
@@ -424,65 +517,68 @@ final class WikiPanel {
         return field.paste(s);
     }
 
+    private void setScroll(int v) {
+        scroll = clamp(v, 0, maxScroll());
+    }
+
+    // ---- scroll bar ----
+
+    /** The scroll bar's track: the window's right edge under the header. */
+    GuideView.Rect scrollTrack() {
+        return new GuideView.Rect(width - SCROLL_W - 1, SiteHeader.H + 1, SCROLL_W, Math.max(0, viewH() - 2));
+    }
+
+    private int thumbHeight() {
+        GuideView.Rect t = scrollTrack();
+        int doc = page == null ? 1 : page.docH;
+        return Math.min(t.h(), Math.max(12, t.h() * viewH() / Math.max(1, Math.max(viewH(), doc))));
+    }
+
+    private void dragTo(double y) {
+        GuideView.Rect t = scrollTrack();
+        int thumb = thumbHeight(), range = t.h() - thumb;
+        if (range > 0) setScroll((int) Math.round((y - t.y() - thumb / 2.0) / range * maxScroll()));
+    }
+
     // ---- drawing ----
 
-    /** The left column. font: the pixel font; body: the body font. */
-    void drawNav(RenderBackend b, Font font, Font body, int mx, int my, float dt) {
-        button(b, font, back, "< Guide", mx, my);
-        field.render(b, body, searchBox.x(), searchBox.y(), searchBox.w(), searchBox.h(), dt);
-        List<Row> rows = rows();
-        int[] o = offsets(rows);
-        navScroll = Math.max(0, Math.min(navScroll, maxNavScroll(rows)));
-        boolean overflow = maxNavScroll(rows) > 0;
-        int w = overflow ? list.w() - 7 : list.w();
-        String current = slug();
-        b.pushScissor(list.x(), list.y(), list.w(), list.h());
-        for (int i = 0; i < rows.size(); i++) {
-            Row r = rows.get(i);
-            int y = list.y() + o[i] - navScroll;
-            if (y + r.height() <= list.y() || y >= list.bottom()) continue;
-            switch (r.kind()) {
-                case HEADER -> font.draw(b, GuideView.fit(font, r.title(), w - 2), list.x() + 2, y + 1, Palette.HEADING);
-                case INFO -> body.draw(b, GuideView.fit(body, r.title(), w - 2), list.x() + 2, y, Palette.INK, false);
-                default -> {
-                    boolean selected = r.kind() != Kind.RESULT && r.slug().equals(current);
-                    boolean hover = !selected && list.contains(mx, my) && my >= y && my < y + r.height() - GAP;
-                    ribbon(b, font, body, list.x(), y, w, r.height() - GAP, r, selected, hover);
-                }
+    /** The whole window: the page under the header, the scroll bar, the header with the load progress, the guide's overlay (the Wayfarer), then a dropdown. */
+    void render(RenderBackend b, int mx, int my, float dt, int measure, Runnable overlay) {
+        prepare(b.guiWidth(), b.guiHeight(), b.guiScale(), measure);
+        WikiTheme t = WikiTheme.SITE;
+        SiteList list = dropdown();
+        boolean overList = list != null && list.box.contains(mx, my);
+        int pmx = overList || my < SiteHeader.H ? -1 : mx, pmy = overList || my < SiteHeader.H ? -1 : my;
+        b.fill(0, 0, width, height, t.background());
+        if (page != null) {
+            String hovered = null;
+            if (page.inArticle(pmx, pmy, SiteHeader.H, scroll)) {
+                hovered = page.layout.linkAt((float) (pmx - page.colX), (float) (pmy - SiteHeader.H + scroll - page.articleTop));
+            }
+            b.pushScissor(0, SiteHeader.H, width, viewH());
+            page.draw(b, t, SiteHeader.H, scroll, pmx, pmy, hovered, sectionMenu ? "open" : null);
+            b.popScissor();
+            if (maxScroll() > 0) {
+                GuideView.Rect tr = scrollTrack();
+                int th = thumbHeight();
+                int ty = tr.y() + (tr.h() - th) * scroll / maxScroll();
+                boolean hot = draggingThumb || tr.contains(mx, my);
+                SiteDraw.rounded(b, tr.x() + 1, ty, tr.w() - 1, th, 1.5f, hot ? SiteList.lineStrong(t) : SiteDraw.alpha(SiteList.lineStrong(t), 0.7f));
             }
         }
-        b.popScissor();
-        if (overflow) {
-            int x = list.right() - 4, thumb = Math.max(8, list.h() * list.h() / (maxNavScroll(rows) + list.h()));
-            Draw.sprite(b, "scroll_track", x, list.y(), 4, list.h());
-            Draw.sprite(b, "scroll_thumb", x, list.y() + (list.h() - thumb) * navScroll / maxNavScroll(rows), 4, thumb);
+        SiteHeader.Action action = listener.action();
+        header.draw(b, t, fonts.nav(), fonts.body(), fonts.label(), openMenu, activeSection(), canBack(), canForward(), field, action,
+                list != null ? -1 : mx, list != null ? -1 : my, dt);
+        if (action.fraction() >= 0) {
+            float px = 1f / b.guiScale();
+            int lineH = Math.max(1, Math.round(b.guiScale() * 0.75f));
+            b.fill(0, SiteHeader.H - lineH * px, width * Math.min(1, action.fraction()), lineH * px, t.accent());
         }
+        overlay.run();
+        if (list != null) list.draw(b, t, fonts.body(), fonts.label(), page == null ? null : page.slug, mx, my);
     }
 
-    private static void ribbon(RenderBackend b, Font font, Font body, int x, int y, int w, int h, Row r, boolean selected, boolean hover) {
-        Draw.sprite(b, selected ? "tab_selected" : hover ? "tab_hover" : "tab", x, y, selected ? w : w - 4, h);
-        int ink = selected ? Palette.INK : hover ? Palette.WHITE : Palette.CREAM;
-        int labelW = w - 4 - NOTCH - TEXT_X - 2;
-        if (r.kind() == Kind.RESULT) {
-            if (r.sub() == null) font.drawLeft(b, GuideView.fit(font, r.title(), labelW), x + TEXT_X, y + 1, h - 2, ink);
-            else font.draw(b, GuideView.fit(font, r.title(), labelW), x + TEXT_X, y + 2, ink);
-            if (r.sub() != null) body.draw(b, GuideView.fit(body, r.sub(), labelW), x + TEXT_X, y + 13, selected ? Palette.INK : Palette.CREAM_DISABLED, false);
-        } else {
-            font.drawLeft(b, GuideView.fit(font, r.title(), labelW), x + TEXT_X, y + 1, h - 2, ink);
-        }
-    }
-
-    private static void button(RenderBackend b, Font font, GuideView.Rect r, String label, int mx, int my) {
-        Draw.sprite(b, r.contains(mx, my) ? "button_hover" : "button", r.x(), r.y(), r.w(), r.h());
-        font.drawCentred(b, label, r.x(), r.y(), r.w(), r.h(), Palette.CREAM, true);
-    }
-
-    /** The page text in the page area (the caller draws the scroll bar). */
-    void drawPage(RenderBackend b, int mx, int my) {
-        if (layout == null) return;
-        String hovered = text.contains(mx, my) ? layout.linkAt((float) (mx - text.x()), (float) (my - text.y() + scroll)) : null;
-        b.pushScissor(text.x() - 2, text.y(), text.w() + 4, text.h());
-        layout.draw(b, text.x(), text.y() - scroll, text.y(), text.bottom(), hovered);
-        b.popScissor();
+    private static int clamp(int v, int lo, int hi) {
+        return Math.max(lo, Math.min(hi, v));
     }
 }

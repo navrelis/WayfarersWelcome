@@ -24,10 +24,11 @@ public final class GuideView implements WelcomeView {
     /** Characters per page line the book is made for, and the sentence (from the default pages) that measures the average character. */
     private static final int MEASURE = 72;
     private static final String MEASURE_SAMPLE = "The Wayfarer was an old traveller. She mapped this land with campfires along the road and wrote it all down in a journal.";
-    private static final int WIKI_NAV_MAX = 150;
     private static final int TAB_H = 16, TAB_PITCH = TAB_H + 2, BUTTON_H = 16, TAB_TEXT_X = 7, TAB_NOTCH = 6, CONTROLS_W = 142, LINE = PageLayout.LINE;
     private static final float TYPE_SPEED = 40; // characters per second
     private static final float ALMOST = 0.99f; // combined bar fraction from which the label says "Almost there..."
+    /** Seconds the speech bubble stays in wiki mode after its text is typed. */
+    static final float BUBBLE_HIDE = 10;
     private static final String WORDMARK = Assets.ROOT + "textures/wordmark.png";
     private static final String BACKGROUND = Assets.ROOT + "textures/background.png";
     static final String MASCOT = Assets.ROOT + "textures/mascot/wayfarer.png";
@@ -60,7 +61,7 @@ public final class GuideView implements WelcomeView {
     private LoadProgress progress = new LoadProgress(LoadProgress.Stage.EARLY, -1, "");
     private boolean close;
     private float shownFraction;
-    private float time, frameDt;
+    private float time;
     private double mouseX = -1, mouseY = -1;
 
     private int pageIndex;
@@ -88,7 +89,12 @@ public final class GuideView implements WelcomeView {
     boolean wikiOpen; // package-private for tests
     java.util.function.Supplier<WikiIndex> wikiBundle = WikiPanel::bundle; // package-private for tests
     java.util.function.BooleanSupplier wikiPresent = WikiIndex::bundled; // package-private for tests
-    private Rect wikiNavRect, wikiTextRect;
+    /** Wiki mode: the bubble is hidden (scrolled, or idle for {@link #BUBBLE_HIDE}); seconds since it finished typing; the scroll last seen. */
+    boolean bubbleHidden; // package-private for tests
+    private float bubbleIdle;
+    private int lastWikiScroll = SYNC;
+    private boolean bubbleInWiki;
+    private static final int SYNC = Integer.MIN_VALUE;
     private Boolean wikiListed;
     /** The settings panel replaces the page text while open (gear button). */
     private boolean settingsOpen;
@@ -101,6 +107,9 @@ public final class GuideView implements WelcomeView {
     /** Wordmark size factor: whole screen pixels per texel (k / GUI scale). */
     private float wordmarkScale;
     Rect wordmark, frame, inner, tabs, text, track, divider, mascot, bubble, label, bar, check, gear, prev, next, cont; // package-private for tests
+    /** Wiki mode: the Wayfarer at the bottom right; the bubble's x and width to her left. */
+    Rect wikiMascot, wikiBubble; // package-private for tests
+    private Rect bookBubble;
 
     GuideView(Mode mode, Content content) {
         this.mode = mode;
@@ -225,6 +234,8 @@ public final class GuideView implements WelcomeView {
     }
 
     private void showLinePart() {
+        bubbleHidden = false;
+        bubbleIdle = 0;
         wikiSummary = null;
         bubbleSpans = List.of(Span.plain(voice.text()));
         bubbleLayout = null;
@@ -248,20 +259,18 @@ public final class GuideView implements WelcomeView {
             Intro.skip();
             return true;
         }
-        if (button != 0 || lastW < 0) return false;
-        if (wikiOpen) {
-            if (wiki.mouseClicked(x, y, button)) return true;
-        } else {
-            for (int i = 0; i < tabCount(); i++) {
-                if (tabs.contains(x, y) && tabRect(i).contains(x, y)) {
-                    if (i == content.pages().size()) {
-                        openWiki(null);
-                    } else if (i != pageIndex || settingsOpen) {
-                        openPage(i);
-                        Sfx.tab();
-                    }
-                    return true;
+        if (lastW < 0) return false;
+        if (wikiOpen) return wikiClicked(x, y, button);
+        if (button != 0) return false;
+        for (int i = 0; i < tabCount(); i++) {
+            if (tabs.contains(x, y) && tabRect(i).contains(x, y)) {
+                if (i == content.pages().size()) {
+                    openWiki(null);
+                } else if (i != pageIndex || settingsOpen) {
+                    openPage(i);
+                    Sfx.tab();
                 }
+                return true;
             }
         }
         if (settingsOpen) {
@@ -273,8 +282,7 @@ public final class GuideView implements WelcomeView {
             dragTo(y);
             return true;
         }
-        if (wikiOpen && !settingsOpen && wiki.pageClicked(x, y)) return true;
-        if (!wikiOpen && text.contains(x, y) && pageLayout != null) {
+        if (text.contains(x, y) && pageLayout != null) {
             String link = pageLayout.linkAt((float) (x - text.x), (float) (y - text.y + scroll));
             if (link != null) {
                 pendingWikiTarget = WikiLinks.route(link).orElse(null);
@@ -300,13 +308,11 @@ public final class GuideView implements WelcomeView {
             return true;
         }
         if (prev.contains(x, y)) {
-            if (wikiOpen) wiki.back();
-            else turnPage(-1);
+            turnPage(-1);
             return true;
         }
         if (next.contains(x, y)) {
-            if (wikiOpen) wiki.forward();
-            else turnPage(1);
+            turnPage(1);
             return true;
         }
         if (cont.contains(x, y) && continueEnabled()) {
@@ -316,6 +322,20 @@ public final class GuideView implements WelcomeView {
         return false;
     }
 
+    /** Wiki mode: the Wayfarer brings her bubble back, a click on the bubble finishes its typing, everything else is the wiki's. */
+    private boolean wikiClicked(double x, double y, int button) {
+        if (button == 0 && wikiMascot.contains(x, y)) {
+            bubbleHidden = false;
+            bubbleIdle = 0;
+            return true;
+        }
+        if (button == 0 && !bubbleHidden && !bubbleSpans.isEmpty() && bubble.contains(x, y)) {
+            typed = Float.MAX_VALUE;
+            return true;
+        }
+        return wiki.mouseClicked(x, y, button);
+    }
+
     private void turnPage(int by) {
         openPage(pageIndex + by);
         Sfx.page();
@@ -323,6 +343,7 @@ public final class GuideView implements WelcomeView {
 
     @Override
     public boolean mouseReleased(double x, double y, int button) {
+        if (wiki != null && wiki.mouseReleased()) return true;
         boolean was = draggingThumb | settings.mouseReleased();
         draggingThumb = false;
         return was;
@@ -332,6 +353,7 @@ public final class GuideView implements WelcomeView {
     public boolean mouseDragged(double x, double y, int button, double dx, double dy) {
         mouseX = x;
         mouseY = y;
+        if (wikiOpen) return wiki.mouseDragged(y);
         if (settings.mouseDragged(x, y)) return true;
         if (!draggingThumb) return false;
         dragTo(y);
@@ -348,9 +370,9 @@ public final class GuideView implements WelcomeView {
     public boolean mouseScrolled(double x, double y, double amount) {
         if (lastW < 0) return false;
         if (introRunning()) return true; // the guide is not shown yet
-        if (wikiOpen && wiki.mouseScrolled(x, y, amount)) {
-            // the wiki column scrolled
-        } else if (!wikiOpen && tabs.contains(x, y)) {
+        if (wikiOpen) {
+            wiki.mouseScrolled(x, y, amount);
+        } else if (tabs.contains(x, y)) {
             tabScroll = clamp(tabScroll - (int) Math.round(amount * TAB_PITCH), 0, maxTabScroll());
         } else if (settingsOpen) {
             settings.mouseScrolled(x, y, amount); // the hidden page text does not scroll
@@ -368,7 +390,14 @@ public final class GuideView implements WelcomeView {
             Intro.skip();
             return true;
         }
-        if (wikiOpen && wiki.keyPressed(key, mods)) return true;
+        if (wikiOpen) {
+            if (wiki.keyPressed(key, mods)) return true;
+            // Escape with nothing left to close in the wiki: the in-game screen closes; Enter: Continue, as in the book
+            if (key == 256 && mode == Mode.INGAME) requestClose();
+            else if ((key == 257 || key == 335) && continueEnabled()) requestClose();
+            else return false;
+            return true;
+        }
         switch (key) {
             case 265 -> setScroll(clamp(getScroll() - LINE, 0, maxScroll())); // up
             case 264 -> setScroll(clamp(getScroll() + LINE, 0, maxScroll())); // down
@@ -376,14 +405,8 @@ public final class GuideView implements WelcomeView {
             case 267 -> setScroll(clamp(getScroll() + text.h - LINE, 0, maxScroll())); // page down
             case 268 -> setScroll(0); // home
             case 269 -> setScroll(maxScroll()); // end
-            case 263 -> { // left
-                if (wikiOpen) return false;
-                turnPage(-1);
-            }
-            case 262 -> { // right
-                if (wikiOpen) return false;
-                turnPage(1);
-            }
+            case 263 -> turnPage(-1); // left
+            case 262 -> turnPage(1); // right
             case 257, 335 -> { // enter
                 if (!continueEnabled()) return false;
                 requestClose();
@@ -480,7 +503,8 @@ public final class GuideView implements WelcomeView {
         mascot = new Rect(left, stripY + STRIP_H - mh, mw, mh);
         int ctrlX = right - CONTROLS_W;
         int bx = mascot.right() + TAIL + 2;
-        bubble = new Rect(bx, stripY, Math.min(260, ctrlX - 8 - bx), STRIP_H);
+        bookBubble = new Rect(bx, stripY, Math.min(260, ctrlX - 8 - bx), STRIP_H);
+        bubble = bookBubble;
         label = new Rect(ctrlX, stripY, CONTROLS_W, LINE);
         bar = new Rect(ctrlX, stripY + 13, CONTROLS_W, 10);
         check = new Rect(ctrlX, stripY + 27, 10, 10);
@@ -490,12 +514,10 @@ public final class GuideView implements WelcomeView {
         gear = new Rect(prev.x - 18, cont.y, BUTTON_H, BUTTON_H);
         pageLayout = null;
         bubbleLayout = null;
-        // the wiki's page titles are longer than the guide's tab labels: a wider column, a narrower page
-        Rect wikiNav = new Rect(tabs.x, tabs.y, Math.min(WIKI_NAV_MAX, tabs.w * 4 / 3), tabs.h);
-        int wx = wikiNav.right() + 8;
-        wikiNavRect = wikiNav;
-        wikiTextRect = new Rect(wx, text.y, track.x - 5 - wx, text.h);
-        if (wiki != null) wiki.place(wikiNavRect, wikiTextRect);
+        // wiki mode: the Wayfarer at the bottom right beside the scroll bar (never over the header), her bubble to her left
+        wikiMascot = new Rect(w - mw - 6 - WikiPanel.SCROLL_W, Math.max(SiteHeader.H + 2, h - mh - 4), mw, mh);
+        int wbw = Math.max(60, Math.min(200, wikiMascot.x - TAIL - 2 - 8));
+        wikiBubble = new Rect(wikiMascot.x - TAIL - 2 - wbw, 0, wbw, STRIP_H);
         tabScroll = clamp(tabScroll, 0, maxTabScroll());
         revealTab();
     }
@@ -504,8 +526,13 @@ public final class GuideView implements WelcomeView {
      * The book width that gives the text column {@link #MEASURE} body characters per line (average character width of a
      * sample sentence), but at least what the bottom strip needs: mascot, tail, a bubble of 120, gap and controls.
      */
+    /** The width (GUI px) of a column with {@link #MEASURE} body characters per line (the average character of a sample sentence). */
+    static int measure(Font body) {
+        return (int) Math.ceil(MEASURE * body.width(MEASURE_SAMPLE) / MEASURE_SAMPLE.length());
+    }
+
     private static int frameWidth(Font body, int mascotW) {
-        int measure = (int) Math.ceil(MEASURE * body.width(MEASURE_SAMPLE) / MEASURE_SAMPLE.length());
+        int measure = measure(body);
         int iw = 2 * PAD + mascotW + TAIL + 2 + 120 + 8 + CONTROLS_W; // inner width of the narrowest strip
         // text column = inner - 2 PAD - tabs - 8 gap - 6 track - 5 gap; the tab width follows the inner width
         while (iw - 2 * PAD - 19 - clamp(iw * 24 / 100, 76, 112) < measure) iw++;
@@ -541,8 +568,17 @@ public final class GuideView implements WelcomeView {
                 public void external(String url) {
                     linkOpener.accept(url);
                 }
+
+                @Override
+                public SiteHeader.Action action() {
+                    return wikiAction();
+                }
+
+                @Override
+                public void close() {
+                    requestClose();
+                }
             });
-            if (wikiNavRect != null) wiki.place(wikiNavRect, wikiTextRect);
         }
         return wiki;
     }
@@ -581,6 +617,9 @@ public final class GuideView implements WelcomeView {
             typed = 0;
             voiced = 0;
         }
+        bubbleHidden = false;
+        bubbleIdle = 0;
+        lastWikiScroll = SYNC;
         if (byHistory) Sfx.page();
         else Sfx.tab();
     }
@@ -590,12 +629,19 @@ public final class GuideView implements WelcomeView {
     }
 
     private void setScroll(int v) {
-        if (wikiOpen) wiki.scroll = v;
-        else scroll = v;
+        scroll = v;
     }
 
     private float contentHeight() {
-        return wikiOpen ? wiki.contentHeight() : pageLayout == null ? 0 : pageLayout.height;
+        return pageLayout == null ? 0 : pageLayout.height;
+    }
+
+    /** What the wiki header's ember button says: Close in game; at boot Continue once loaded, else the load progress. */
+    SiteHeader.Action wikiAction() {
+        if (mode == Mode.INGAME) return new SiteHeader.Action("Close", true, -1);
+        if (continueEnabled()) return new SiteHeader.Action("Continue", true, 1);
+        float target = targetFraction();
+        return new SiteHeader.Action(target < 0 ? "Loading..." : "Loading " + (int) (shownFraction * 100) + "%", false, Math.max(0, shownFraction));
     }
 
     private boolean tabsOverflow() {
@@ -635,7 +681,6 @@ public final class GuideView implements WelcomeView {
     public void render(RenderBackend b, int mx, int my, float dt) {
         dt = Math.max(0, Math.min(dt, 0.1f));
         time += dt;
-        frameDt = dt;
         if (!draggingThumb) {
             mouseX = mx;
             mouseY = my;
@@ -649,20 +694,21 @@ public final class GuideView implements WelcomeView {
             pageLayoutScale = lastScale;
             scroll = clamp(scroll, 0, maxScroll());
         }
-        if (wikiOpen) wiki.prepare(lastScale);
         double now = clock.getAsDouble();
         float intro = introOver ? Intro.LENGTH : Intro.time(now);
         updateVoice(now);
         if (!introOver && intro >= Intro.LENGTH) endIntro(now);
-        int bubbleTextW = bubble.w - BUBBLE_TEXT_X - 5;
-        if (bubbleLayout == null || bubbleLayoutWidth != bubbleTextW || bubbleLayoutScale != lastScale) {
+        Rect base = wikiOpen ? wikiBubble : bookBubble, her = wikiOpen ? wikiMascot : mascot;
+        int bubbleTextW = base.w - BUBBLE_TEXT_X - 5;
+        if (bubbleLayout == null || bubbleLayoutWidth != bubbleTextW || bubbleLayoutScale != lastScale || bubbleInWiki != wikiOpen) {
+            bubbleInWiki = wikiOpen;
             if (wikiSummary != null) bubbleSpans = List.of(Span.plain(fitSummary(body, bubbleTextW)));
-            bubbleLayout = PageLayout.text(body, bubbleSpans, bubbleTextW, Palette.BODY);
+            bubbleLayout = PageLayout.text(body, bubbleSpans, bubbleTextW, wikiOpen ? WikiTheme.SITE.text() : Palette.BODY);
             bubbleLayoutWidth = bubbleTextW;
             bubbleLayoutScale = lastScale;
             // as tall as its text (at least room for the tail), centred in the strip
             int bh = Math.max(Math.min(STRIP_H, (int) Math.ceil(bubbleLayout.height) + 8), 24);
-            bubble = new Rect(bubble.x, mascot.bottom() - STRIP_H + (STRIP_H - bh) / 2, bubble.w, bh);
+            bubble = new Rect(base.x, Math.max(wikiOpen ? SiteHeader.H + 2 : 0, her.bottom() - STRIP_H + (STRIP_H - bh) / 2), base.w, bh);
         }
         boolean line = voice.active() != null;
         if (introOver) typed = Math.min(typed + dt * (line ? lineSpeed : TYPE_SPEED), Float.MAX_VALUE); // the bubble waits for the guide
@@ -671,6 +717,14 @@ public final class GuideView implements WelcomeView {
             voiced = blips(voiced, bubbleLayout.nonSpace((int) typed), state.mascotSounds, Sfx::voice);
         }
         updateMascot(dt, typing);
+        if (mode == Mode.BOOT) {
+            float target = targetFraction();
+            if (target >= 0) shownFraction = Math.max(shownFraction, shownFraction + (target - shownFraction) * Math.min(1, dt * 5));
+        }
+        if (wikiOpen) {
+            renderWiki(b, mx, my, dt, body, typing || line);
+            return;
+        }
 
         drawBackground(b, w, h, Palette.WHITE);
         float guideIn = introOver ? 1 : Intro.guide(intro);
@@ -679,6 +733,43 @@ public final class GuideView implements WelcomeView {
             // the guide fades in under a fading copy of the background; the Wayfarer and her ribbon stay on top
             if (guideIn > 0 && guideIn < 1) drawBackground(b, w, h, Intro.alpha(1 - guideIn) << 24 | 0xFFFFFF);
             Intro.draw(b, intro, mascot, font);
+        }
+    }
+
+    /**
+     * Wiki mode: the wiki over the whole window (no book), the Wayfarer at the bottom right and her bubble to her left. The
+     * bubble goes when the page scrolls or {@link #BUBBLE_HIDE} seconds after it is typed (not under a voice line); a
+     * click on her brings it back. busy: the bubble is typing or a voice line is on.
+     */
+    private void renderWiki(RenderBackend b, int mx, int my, float dt, Font body, boolean busy) {
+        // drawn after the page and header, under an open dropdown
+        wiki.render(b, mx, my, dt, measure(body), () -> {
+            boolean line = voice.active() != null;
+            if (lastWikiScroll != SYNC && wiki.scroll != lastWikiScroll && !line) bubbleHidden = true;
+            lastWikiScroll = wiki.scroll;
+            bubbleIdle = busy ? 0 : bubbleIdle + dt;
+            if (bubbleIdle > BUBBLE_HIDE && !line) bubbleHidden = true;
+            if (!introOver) return;
+            drawMascot(b, wikiMascot);
+            if (bubbleHidden || bubbleSpans.isEmpty()) return;
+            // the site's look: a dark rounded card with a hairline border, the tail on its right towards her
+            WikiTheme t = WikiTheme.SITE;
+            int border = SiteDraw.over(SiteList.lineStrong(t), t.surface2());
+            SiteDraw.framed(b, bubble.x, bubble.y, bubble.w, bubble.h, 4, t.surface2(), border);
+            siteTail(b, bubble.right(), Math.max(bubble.y + 7, Math.min(wikiMascot.y + 14, bubble.bottom() - 8)), t.surface2(), border);
+            drawBubbleText(b);
+        });
+    }
+
+    /** The wiki bubble's tail: a triangle of TAIL GUI px out of the right edge x, centred on cy, outlined by one screen pixel. */
+    private static void siteTail(RenderBackend b, int x, int cy, int fill, int border) {
+        int s = Math.max(1, b.guiScale()), n = TAIL * s;
+        float px = 1f / s;
+        for (int j = 0; j < n; j++) {
+            int half = n - 1 - j;
+            float col = x - px + j * px; // the first column opens the card's border
+            b.fill(col, cy - (half + 1) * px, px, (2 * half + 3) * px, border);
+            b.fill(col, cy - half * px, px, (2 * half + 1) * px, fill);
         }
     }
 
@@ -707,7 +798,7 @@ public final class GuideView implements WelcomeView {
         drawPage(b, font, body);
         Draw.sprite(b, "divider", divider.x, divider.y, divider.w, divider.h);
         if (introOver) {
-            drawMascot(b);
+            drawMascot(b, mascot);
             if (!bubbleSpans.isEmpty()) drawBubble(b);
         }
         drawControls(b, font, body);
@@ -726,10 +817,6 @@ public final class GuideView implements WelcomeView {
     }
 
     private void drawTabs(RenderBackend b, Font font) {
-        if (wikiOpen) {
-            wiki.drawNav(b, font, assets.body(lastScale), (int) mouseX, (int) mouseY, frameDt);
-            return;
-        }
         b.pushScissor(tabs.x, tabs.y, tabs.w, tabs.h);
         for (int i = 0; i < tabCount(); i++) {
             Rect r = tabRect(i);
@@ -757,14 +844,10 @@ public final class GuideView implements WelcomeView {
             settings.draw(b, font, body, text.x, text.y, text.w, text.h, GuiScale.lastMax(), (int) mouseX, (int) mouseY);
             return;
         }
-        if (wikiOpen) {
-            wiki.drawPage(b, (int) mouseX, (int) mouseY);
-        } else {
-            String hovered = text.contains(mouseX, mouseY) ? pageLayout.linkAt((float) (mouseX - text.x), (float) (mouseY - text.y + scroll)) : null;
-            b.pushScissor(text.x - 2, text.y, text.w + 4, text.h);
-            pageLayout.draw(b, text.x, text.y - scroll, Integer.MAX_VALUE, hovered, text.y, text.bottom());
-            b.popScissor();
-        }
+        String hovered = text.contains(mouseX, mouseY) ? pageLayout.linkAt((float) (mouseX - text.x), (float) (mouseY - text.y + scroll)) : null;
+        b.pushScissor(text.x - 2, text.y, text.w + 4, text.h);
+        pageLayout.draw(b, text.x, text.y - scroll, Integer.MAX_VALUE, hovered, text.y, text.bottom());
+        b.popScissor();
         if (maxScroll() > 0) {
             Draw.sprite(b, "scroll_track", track.x, track.y, track.w, track.h);
             int th = thumbHeight();
@@ -775,6 +858,10 @@ public final class GuideView implements WelcomeView {
     private void drawBubble(RenderBackend b) {
         Draw.sprite(b, "speech", bubble.x, bubble.y, bubble.w, bubble.h);
         drawTail(b, bubble.x, Math.max(bubble.y + 7, Math.min(mascot.y + 14, bubble.bottom() - 8)));
+        drawBubbleText(b);
+    }
+
+    private void drawBubbleText(RenderBackend b) {
         int tx = bubble.x + BUBBLE_TEXT_X, ty = bubble.y + 4;
         b.pushScissor(tx, ty, bubbleLayoutWidth + 2, bubble.h - 6);
         bubbleLayout.draw(b, tx, ty, (int) Math.min(typed, Integer.MAX_VALUE), null, ty, bubble.bottom());
@@ -795,7 +882,6 @@ public final class GuideView implements WelcomeView {
     private void drawControls(RenderBackend b, Font font, Font body) {
         if (mode == Mode.BOOT) {
             float target = targetFraction();
-            if (target >= 0) shownFraction = Math.max(shownFraction, shownFraction + (target - shownFraction) * Math.min(1, frameDt * 5));
             body.draw(b, fit(body, labelText(target), label.w), label.x, label.y, Palette.INK, false);
             Draw.sprite(b, "progress_frame", bar.x, bar.y, bar.w, bar.h);
             int fw = bar.w - 4;
@@ -816,8 +902,8 @@ public final class GuideView implements WelcomeView {
         Draw.sprite(b, gearHover ? "button_hover" : "button", gear.x, gear.y, gear.w, gear.h);
         RenderBackend.Texture gt = Draw.texture(b, "gear");
         Draw.imageCentred(b, gt, gear.x, gear.y, gear.w, gear.h);
-        button(b, font, prev, "<", !wikiOpen || wiki.canBack());
-        button(b, font, next, ">", !wikiOpen || wiki.canForward());
+        button(b, font, prev, "<", true);
+        button(b, font, next, ">", true);
         button(b, font, cont, mode == Mode.INGAME ? "Close" : "Continue", continueEnabled());
     }
 
@@ -902,7 +988,7 @@ public final class GuideView implements WelcomeView {
         return t;
     }
 
-    private void drawMascot(RenderBackend b) {
+    private void drawMascot(RenderBackend b, Rect mascot) {
         Assets.Mascot m = assets.mascot;
         RenderBackend.Texture sheet = m == null ? null : Assets.texture(b, MASCOT);
         if (sheet == null) {

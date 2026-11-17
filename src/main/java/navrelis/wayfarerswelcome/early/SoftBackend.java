@@ -22,7 +22,7 @@ import org.lwjgl.system.MemoryUtil;
  */
 public final class SoftBackend implements RenderBackend {
     private final Map<String, SoftTexture> textures = new HashMap<>();
-    /** Downscaled copies, least recently used first; the GC frees evicted ones. */
+    /** Resampled copies, least recently used first; the GC frees evicted ones. */
     private final Map<String, SoftTexture> scaled = new LinkedHashMap<>(16, 0.75f, true) {
         @Override
         protected boolean removeEldestEntry(Map.Entry<String, SoftTexture> eldest) {
@@ -69,9 +69,9 @@ public final class SoftBackend implements RenderBackend {
     @Override
     public Texture texture(String classpathPath, int pixelW, int pixelH) {
         if (!(texture(classpathPath) instanceof SoftTexture full)) return null;
-        if (pixelW >= full.width && pixelH >= full.height) return full;
-        int tw = Math.max(1, Math.min(pixelW, full.width)), th = Math.max(1, Math.min(pixelH, full.height));
-        return scaled.computeIfAbsent(classpathPath + "@" + tw + "x" + th, k -> new SoftTexture(tw, th, Downscale.area(full.argb, full.width, full.height, tw, th)));
+        if (pixelW == full.width && pixelH == full.height) return full;
+        int tw = Math.max(1, pixelW), th = Math.max(1, pixelH);
+        return scaled.computeIfAbsent(classpathPath + "@" + tw + "x" + th, k -> new SoftTexture(tw, th, Downscale.resample(full.argb, full.width, full.height, tw, th)));
     }
 
     private static SoftTexture decode(byte[] png) {

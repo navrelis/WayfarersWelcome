@@ -57,7 +57,7 @@ final class GlBackend implements RenderBackend {
     private final FloatBuffer vertices = MemoryUtil.memAllocFloat(MAX_QUADS * 6 * FLOATS_PER_VERTEX);
     private final Map<String, GlTexture> textures = new HashMap<>();
     private final List<GlTexture> owned = new ArrayList<>();
-    /** Downscaled copies, least recently used first; the eldest is deleted from the GPU past 48 (this thread owns the context). */
+    /** Resampled copies, least recently used first; the eldest is deleted from the GPU past 48 (this thread owns the context). */
     private final Map<String, GlTexture> scaled = new LinkedHashMap<>(16, 0.75f, true) {
         @Override
         protected boolean removeEldestEntry(Map.Entry<String, GlTexture> eldest) {
@@ -184,8 +184,8 @@ final class GlBackend implements RenderBackend {
     @Override
     public Texture texture(String classpathPath, int pixelW, int pixelH) {
         if (!(texture(classpathPath) instanceof GlTexture full)) return null;
-        if (pixelW >= full.width && pixelH >= full.height) return full;
-        int tw = Math.max(1, Math.min(pixelW, full.width)), th = Math.max(1, Math.min(pixelH, full.height));
+        if (pixelW == full.width && pixelH == full.height) return full;
+        int tw = Math.max(1, pixelW), th = Math.max(1, pixelH);
         String key = classpathPath + "@" + tw + "x" + th;
         GlTexture t = scaled.get(key);
         if (t != null) return t;
@@ -199,7 +199,7 @@ final class GlBackend implements RenderBackend {
         return t;
     }
 
-    /** The PNG area-averaged to tw x th (never larger than the PNG), uploaded as its own texture. */
+    /** The PNG resampled to tw x th, uploaded as its own texture. */
     private GlTexture loadScaled(byte[] png, int tw, int th) {
         ByteBuffer encoded = MemoryUtil.memAlloc(png.length).put(png).flip();
         try (MemoryStack stack = MemoryStack.stackPush()) {
@@ -215,7 +215,7 @@ final class GlBackend implements RenderBackend {
             } finally {
                 STBImage.stbi_image_free(rgba);
             }
-            int[] small = Downscale.area(argb, w.get(0), h.get(0), tw, th);
+            int[] small = Downscale.resample(argb, w.get(0), h.get(0), tw, th);
             ByteBuffer out = MemoryUtil.memAlloc(small.length * 4);
             try {
                 for (int p : small) out.put((byte) (p >> 16)).put((byte) (p >> 8)).put((byte) p).put((byte) (p >>> 24));

@@ -14,10 +14,10 @@ import org.junit.jupiter.api.Test;
 class WikiPanelTest {
     private static final WikiIndex INDEX = WikiLayoutTest.INDEX;
     private static final WikiSearch SEARCH = WikiSearch.of(INDEX);
-    private static final int BACKSPACE = 259, LEFT = 263, RIGHT = 262, ENTER = 257, ALT = 4;
-    private static final Rect NAV = new Rect(20, 20, 90, 150), TEXT = new Rect(120, 21, 230, 60);
+    private static final int BACKSPACE = 259, LEFT = 263, RIGHT = 262, ENTER = 257, ESCAPE = 256, DOWN = 264, END = 269, KEY_K = 75, CTRL = 2, ALT = 4;
 
     private final List<String> events = new ArrayList<>();
+    private SiteHeader.Action action = new SiteHeader.Action("Close", true, -1);
     private WikiPanel panel;
 
     @AfterAll
@@ -42,32 +42,34 @@ class WikiPanelTest {
             public void external(String url) {
                 events.add("web:" + url);
             }
+
+            @Override
+            public SiteHeader.Action action() {
+                return action;
+            }
+
+            @Override
+            public void close() {
+                events.add("close");
+            }
         });
-        panel.place(NAV, TEXT);
     }
 
+    /** Lays out like a 1280x720 window at GUI scale 2 (640x360), or at another size. */
     private void show() {
-        panel.prepare(3);
+        show(640, 360, 2);
     }
 
-    @Test
-    void browseRowsListSectionsAndTheirPages() {
-        List<WikiPanel.Row> rows = WikiPanel.browseRows(INDEX);
-        assertEquals(List.of("Guides", "Guide Basics", "Lists & Tables", "Story & quests", "Callouts"), rows.stream().map(WikiPanel.Row::title).toList());
-        assertEquals(WikiPanel.Kind.HEADER, rows.get(0).kind());
-        assertEquals("guide-basics", rows.get(1).slug());
+    private void show(int w, int h, int scale) {
+        panel.prepare(w, h, scale, GuideView.measure(Assets.get().body(scale)));
     }
 
-    @Test
-    void realBundleBrowseRowsHaveHomeAndAllMods() {
-        WikiIndex real = WikiPanel.bundle();
-        List<WikiPanel.Row> rows = WikiPanel.browseRows(real);
-        assertEquals("index", rows.get(0).slug());
-        assertEquals(427, rows.stream().filter(r -> r.kind() == WikiPanel.Kind.MOD).count());
-        int mods = rows.indexOf(rows.stream().filter(r -> r.slug().equals("mods")).findFirst().orElseThrow());
-        assertEquals("Mods", rows.get(mods - 1).title(), "the Mods section header sits right above the mod list page");
-        assertEquals(WikiPanel.Kind.HEADER, rows.stream().filter(r -> r.kind() == WikiPanel.Kind.MOD).findFirst().map(r -> rows.get(rows.indexOf(r) - 1).kind()).orElseThrow(),
-                "a letter header above the first mod");
+    private static double cx(Rect r) {
+        return r.x() + r.w() / 2.0;
+    }
+
+    private static double cy(Rect r) {
+        return r.y() + r.h() / 2.0;
     }
 
     @Test
@@ -112,7 +114,7 @@ class WikiPanelTest {
         show();
         assertEquals("callouts", panel.slug());
         assertTrue(panel.scroll > 0, "scrolled to the heading, not left at the top");
-        panel.follow("wiki:callouts#no-such-heading");
+        panel.follow("wiki:lists-and-tables#no-such-heading");
         show();
         assertEquals(0, panel.scroll, "an unknown anchor opens the top");
     }
@@ -138,45 +140,116 @@ class WikiPanelTest {
     }
 
     @Test
-    void modPagesOpenWithTheirName() {
-        assertTrue(panel.open("mods/test-mod", null));
-        assertEquals(List.of("open:Test Mod"), events);
+    void headerAndColumnsFitAWideAndASmallWindow() {
+        panel.enter();
+        for (int[] s : new int[][] {{640, 360, 2}, {427, 240, 3}}) {
+            show(s[0], s[1], s[2]);
+            SiteHeader h = panel.header;
+            String at = s[0] + "x" + s[1];
+            List<Rect> parts = new ArrayList<>();
+            for (SiteHeader.Hit hit : h.hits) parts.add(hit.rect());
+            for (int i = 0; i < parts.size(); i++) {
+                Rect r = parts.get(i);
+                assertTrue(r.x() >= SiteHeader.GUTTER && r.right() <= s[0] - SiteHeader.GUTTER && r.y() >= 0 && r.bottom() <= SiteHeader.H, at + ": inside the bar " + r);
+                for (int j = i + 1; j < parts.size(); j++) {
+                    Rect o = parts.get(j);
+                    boolean overlap = r.x() < o.right() && o.x() < r.right() && r.y() < o.bottom() && o.y() < r.bottom();
+                    assertFalse(overlap, at + ": " + h.hits.get(i).part() + " overlaps " + h.hits.get(j).part());
+                }
+            }
+            SitePage p = panel.page;
+            int measure = GuideView.measure(Assets.get().body(s[2]));
+            assertTrue(p.colW <= measure, at + ": the article keeps the guide's measure");
+            assertTrue(p.colX >= SitePage.GUTTER && p.colX + p.colW <= s[0] - SitePage.GUTTER, at + ": the article is inside the window");
+            if (p.rail) assertTrue(p.railX + SitePage.RAIL_W <= s[0] - SitePage.GUTTER, at + ": the rail is inside the window");
+        }
+        show(640, 360, 2);
+        assertEquals(0, panel.header.level, "640 wide: every section menu");
+        assertTrue(panel.page.rail, "and the rail");
+        show(427, 240, 3);
+        assertTrue(panel.page.rail, "427 wide (1280x720 at scale 3) still has the rail");
+        show(300, 240, 2);
+        assertFalse(panel.page.rail, "300 wide: no rail, the article takes the width");
     }
 
     @Test
-    void clicksInTheColumn() {
+    void aSectionMenuOpensClosesAndOpensAPage() {
         panel.enter();
         show();
+        Rect guides = panel.header.menuRect(0);
+        assertNotNull(guides);
+        assertTrue(panel.mouseClicked(cx(guides), cy(guides), 0));
+        assertEquals(0, panel.openMenu);
+        SiteList list = panel.dropdown();
+        assertNotNull(list);
+        assertTrue(list.box.y() >= SiteHeader.H, "under the header");
+        assertEquals(List.of("guide-basics", "lists-and-tables"), list.rows.stream().map(SiteList.Row::slug).toList());
+        assertTrue(panel.mouseClicked(cx(guides), cy(guides), 0), "a second click closes it");
+        assertNull(panel.dropdown());
+        panel.mouseClicked(cx(guides), cy(guides), 0);
+        assertTrue(panel.keyPressed(ESCAPE, 0), "Escape closes it");
+        assertNull(panel.dropdown());
+        panel.mouseClicked(cx(guides), cy(guides), 0);
+        list = panel.dropdown();
         events.clear();
-        assertTrue(panel.mouseClicked(NAV.x() + 5, NAV.y() + 5, 0)); // "< Guide"
-        assertEquals(List.of("guide"), events);
-        // rows start below the button, the field and a gap: header "Guides", then Guide Basics, Lists & Tables
-        int listTop = NAV.y() + WikiPanel.BUTTON_H + WikiPanel.GAP + WikiPanel.BUTTON_H + WikiPanel.GAP + 2;
-        events.clear();
-        assertTrue(panel.mouseClicked(NAV.x() + 10, listTop + WikiPanel.HEADER_H + WikiPanel.PITCH + 4, 0));
+        assertTrue(panel.mouseClicked(list.box.x() + 10, list.box.y() + SiteList.PAD + SiteList.ROW + 4, 0)); // the second row
         assertEquals("lists-and-tables", panel.slug());
-        assertTrue(panel.mouseClicked(NAV.x() + 10, listTop + 2, 0), "a header does nothing but is in the column");
-        assertEquals("lists-and-tables", panel.slug());
-        assertFalse(panel.mouseClicked(TEXT.x() + 5, TEXT.y() + 5, 0), "the page area is the guide's");
-        assertFalse(panel.mouseClicked(NAV.x() + 5, NAV.y() + 5, 1), "only the left button");
+        assertEquals(List.of("open:Lists & Tables"), events);
+        assertNull(panel.dropdown(), "opening a page closes the menu");
+        show();
+        panel.mouseClicked(cx(guides), cy(guides), 0);
+        assertTrue(panel.mouseClicked(cx(guides), SiteHeader.H + 150, 0), "a click on the page only closes the menu");
+        assertNull(panel.dropdown());
     }
 
     @Test
-    void searchShowsResultsAndOpensThemAtTheirAnchor() {
+    void theFoldedMenuListsEverySection() {
+        panel.enter();
+        show(240, 200, 2);
+        assertTrue(panel.header.level >= 1, "a narrow bar folds its menus");
+        Rect menu = panel.header.menuRect(-1);
+        assertNotNull(menu);
+        panel.mouseClicked(cx(menu), cy(menu), 0);
+        List<String> titles = panel.dropdown().rows.stream().map(SiteList.Row::title).toList();
+        assertEquals(List.of("GUIDES", "Guide Basics", "Lists & Tables", "STORY & QUESTS", "Callouts"), titles);
+    }
+
+    @Test
+    void searchShowsResultsUnderThePillAndOpensThem() {
         panel.enter();
         show();
-        panel.drawNav(new ImageBackend(1280, 720, 0), Assets.get().font, Assets.get().body(3), -1, -1, 0); // the field learns its box when it is drawn
-        panel.mouseClicked(NAV.x() + 5, NAV.y() + WikiPanel.BUTTON_H + WikiPanel.GAP + 5, 0); // focus the field
+        assertTrue(panel.keyPressed(KEY_K, CTRL), "Ctrl+K: the search");
         assertTrue(panel.field.focused());
         for (char c : "lore".toCharArray()) assertTrue(panel.charTyped(c));
         assertEquals("lore", panel.field.text());
+        SiteList list = panel.dropdown();
+        assertNotNull(list);
+        assertEquals(SiteList.Kind.RESULT, list.rows.get(0).kind());
+        assertEquals(panel.header.search.right(), list.box.right(), "right-aligned with the search pill");
         events.clear();
-        int listTop = NAV.y() + 2 * (WikiPanel.BUTTON_H + WikiPanel.GAP) + 2;
-        assertTrue(panel.mouseClicked(NAV.x() + 10, listTop + 4, 0)); // the first result
+        assertTrue(panel.mouseClicked(list.box.x() + 10, list.box.y() + SiteList.PAD + 4, 0)); // the first result
         assertEquals("callouts", panel.slug());
         assertEquals(1, events.size());
+        assertFalse(panel.field.focused());
+        assertNull(panel.dropdown(), "the results close with the field");
+    }
+
+    @Test
+    void searchPillClickFocusesAndTheModLabelShows() {
+        panel.enter();
         show();
-        assertTrue(panel.scroll >= 0);
+        Rect pill = panel.header.search;
+        panel.mouseClicked(cx(pill), cy(pill), 0);
+        assertTrue(panel.field.focused());
+        panel.paste("test mod");
+        SiteList.Row first = panel.dropdown().rows.get(0);
+        assertEquals("mods/test-mod", first.slug());
+        assertEquals("MOD", first.label());
+        assertTrue(panel.keyPressed(ESCAPE, 0)); // clears
+        assertNull(panel.dropdown());
+        assertTrue(panel.keyPressed(ESCAPE, 0)); // leaves
+        assertFalse(panel.field.focused());
+        assertFalse(panel.keyPressed(ESCAPE, 0), "then Escape is the guide's again");
     }
 
     @Test
@@ -194,15 +267,91 @@ class WikiPanelTest {
         show();
         panel.field.setFocused(true);
         panel.paste("zzzzqqq");
-        int listTop = NAV.y() + 2 * (WikiPanel.BUTTON_H + WikiPanel.GAP) + 2;
+        SiteList list = panel.dropdown();
+        assertEquals(SiteList.Kind.INFO, list.rows.get(0).kind());
         events.clear();
-        assertTrue(panel.mouseClicked(NAV.x() + 10, listTop + 4, 0));
+        assertTrue(panel.mouseClicked(list.box.x() + 10, list.box.y() + SiteList.PAD + 4, 0));
         assertEquals(List.of(), events, "the info row is not a link");
     }
 
     @Test
-    void backspaceAltArrowsAndTypingKeys() {
+    void theOnThisPageEntryFollowsTheScroll() {
         panel.enter();
+        show();
+        SitePage p = panel.page;
+        List<WikiLayout.Heading> headings = p.layout.headings();
+        assertTrue(headings.size() >= 2);
+        assertNull(p.activeHeading(0), "above the first heading");
+        WikiLayout.Heading second = headings.get(1);
+        int at = p.anchorScroll(second.id());
+        assertEquals(second, p.activeHeading(at));
+        assertEquals(headings.get(0), p.activeHeading(p.anchorScroll(headings.get(0).id())));
+        // a click on an entry of the rail scrolls to its heading
+        int ry = p.railScreenY(SiteHeader.H, panel.scroll);
+        SitePage.Hit hit = null;
+        for (int y = ry; y < ry + 200 && hit == null; y++) {
+            SitePage.Hit h = p.hitAt(p.railX + 20, y, SiteHeader.H, panel.scroll);
+            if (h != null && h.kind() == SitePage.Kind.ANCHOR && h.anchor().equals(second.id())) hit = h;
+        }
+        assertNotNull(hit, "the rail lists the second heading");
+        for (int y = ry; y < ry + 200; y++) {
+            SitePage.Hit h = p.hitAt(p.railX + 20, y, SiteHeader.H, panel.scroll);
+            if (h != null && second.id().equals(h.anchor())) {
+                panel.mouseClicked(p.railX + 20, y, 0);
+                break;
+            }
+        }
+        assertEquals(Math.min(at, panel.maxScroll()), panel.scroll);
+        assertEquals("guide-basics", panel.slug(), "same page, no history entry");
+        assertFalse(panel.canBack());
+    }
+
+    @Test
+    void theSectionBarGoesToThePreviousAndNextPage() {
+        panel.enter();
+        show();
+        SitePage p = panel.page;
+        assertNull(p.prev);
+        assertEquals("lists-and-tables", p.next);
+        assertEquals("1 of 2 pages in Guides", p.count());
+        assertTrue(p.barY > 0, "under the hero");
+        Rect next = null;
+        for (int x = 0; x < 640 && next == null; x++) {
+            SitePage.Hit h = p.hitAt(x, SiteHeader.H + p.barY + SitePage.BAR_H / 2.0, SiteHeader.H, 0);
+            if (h != null && h.kind() == SitePage.Kind.NEXT) next = h.rect();
+        }
+        assertNotNull(next);
+        panel.mouseClicked(cx(next), SiteHeader.H + cy(next), 0);
+        assertEquals("lists-and-tables", panel.slug());
+        show();
+        assertEquals("guide-basics", panel.page.prev);
+        assertNull(panel.page.next);
+        // the section bar's title opens the section's page list under the bar
+        Rect menu = panel.page.sectionMenuRect();
+        panel.mouseClicked(cx(menu), SiteHeader.H + cy(menu), 0);
+        assertTrue(panel.sectionMenu);
+        SiteList list = panel.dropdown();
+        assertEquals(List.of("guide-basics", "lists-and-tables"), list.rows.stream().map(SiteList.Row::slug).toList());
+        assertTrue(list.box.y() >= SiteHeader.H + menu.bottom());
+    }
+
+    @Test
+    void aModPageHasItsHeaderAndDetails() {
+        assertTrue(panel.open("mods/test-mod", null));
+        assertEquals(List.of("open:Test Mod"), events);
+        show();
+        SitePage p = panel.page;
+        assertNotNull(p.mod);
+        assertEquals(0, p.heroH, "no hero band");
+        assertEquals(-1, p.barY, "no section bar");
+        assertEquals("Client", SitePage.runsOn(p.mod.environment()));
+        assertTrue(p.articleTop > SitePage.ICON_BOX, "the article starts under the icon and title");
+    }
+
+    @Test
+    void historyKeysAndMouseButtons() {
+        panel.enter();
+        show();
         panel.follow("wiki:callouts");
         assertTrue(panel.keyPressed(BACKSPACE, 0), "Backspace goes back when not typing");
         assertEquals("guide-basics", panel.slug());
@@ -210,25 +359,69 @@ class WikiPanelTest {
         assertEquals("callouts", panel.slug());
         assertTrue(panel.keyPressed(LEFT, ALT));
         assertEquals("guide-basics", panel.slug());
+        assertTrue(panel.mouseClicked(300, 200, 4), "the mouse's forward button");
+        assertEquals("callouts", panel.slug());
+        assertTrue(panel.mouseClicked(300, 200, 3), "and its back button");
+        assertEquals("guide-basics", panel.slug());
         panel.field.setFocused(true);
         panel.paste("ab");
         assertTrue(panel.keyPressed(BACKSPACE, 0));
         assertEquals("a", panel.field.text());
         assertEquals("guide-basics", panel.slug(), "Backspace edits the field while typing");
-        assertFalse(panel.keyPressed(265, 0), "up is left to the page");
+        assertFalse(panel.keyPressed(265, 0), "up is not the page's while typing");
     }
 
     @Test
-    void escapeClearsThenLeavesTheField() {
+    void scrollKeysWheelAndThumb() {
         panel.enter();
-        panel.field.setFocused(true);
-        panel.paste("ab");
-        assertTrue(panel.keyPressed(256, 0));
-        assertEquals("", panel.field.text());
-        assertTrue(panel.field.focused());
-        assertTrue(panel.keyPressed(256, 0));
-        assertFalse(panel.field.focused());
-        assertFalse(panel.keyPressed(256, 0), "then Escape is the guide's again");
+        show();
+        assertTrue(panel.maxScroll() > 0);
+        panel.keyPressed(DOWN, 0);
+        assertTrue(panel.scroll > 0);
+        panel.keyPressed(END, 0);
+        assertEquals(panel.maxScroll(), panel.scroll);
+        panel.mouseScrolled(300, 200, 1000);
+        assertEquals(0, panel.scroll, "the wheel scrolls the page");
+        Rect track = panel.scrollTrack();
+        assertTrue(panel.mouseClicked(cx(track), track.bottom() - 1, 0), "a press on the track grabs the thumb");
+        assertEquals(panel.maxScroll(), panel.scroll);
+        assertTrue(panel.mouseDragged(track.y()));
+        assertEquals(0, panel.scroll);
+        assertTrue(panel.mouseReleased());
+        assertFalse(panel.mouseDragged(track.bottom()), "released");
+    }
+
+    @Test
+    void theWheelScrollsAnOpenDropdownFirst() {
+        panel.enter();
+        show(240, 90, 2);
+        Rect menu = panel.header.menuRect(-1);
+        panel.mouseClicked(cx(menu), cy(menu), 0);
+        SiteList list = panel.dropdown();
+        assertTrue(list.maxScroll() > 0, "the folded menu is taller than this window");
+        assertTrue(panel.mouseScrolled(list.box.x() + 5, list.box.y() + 5, -2));
+        assertTrue(list.scroll > 0, "the dropdown scrolled");
+        assertEquals(0, panel.scroll, "the page did not");
+    }
+
+    @Test
+    void theHeaderButtons() {
+        panel.enter();
+        show();
+        events.clear();
+        Rect guide = panel.header.guide;
+        panel.mouseClicked(cx(guide), cy(guide), 0);
+        Rect close = panel.header.close;
+        panel.mouseClicked(cx(close), cy(close), 0);
+        assertEquals(List.of("guide", "close"), events);
+        action = new SiteHeader.Action("Loading 40%", false, 0.4f);
+        events.clear();
+        panel.mouseClicked(cx(close), cy(close), 0);
+        assertEquals(List.of(), events, "a disabled ember button does nothing");
+        panel.follow("wiki:callouts");
+        Rect logo = panel.header.logo;
+        panel.mouseClicked(cx(logo), cy(logo), 0);
+        assertEquals("guide-basics", panel.slug(), "the logo: home (here the first page)");
     }
 
     @Test

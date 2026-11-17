@@ -63,11 +63,13 @@ class WikiImageScaleTest {
     }
 
     @Test
-    void notSmallerGivesTheFullTexture() {
+    void sameSizeGivesTheFullTextureAnyOtherSizeIsResampled() {
         ImageBackend b = backend();
         RenderBackend.Texture full = b.texture(STRIPE);
         assertSame(full, b.texture(STRIPE, 16, 4));
-        assertSame(full, b.texture(STRIPE, 40, 40));
+        RenderBackend.Texture big = b.texture(STRIPE, 40, 40);
+        assertEquals(40, big.width());
+        assertEquals(40, big.height());
         RenderBackend.Texture half = b.texture(STRIPE, 8, 2);
         assertEquals(8, half.width());
         assertEquals(2, half.height());
