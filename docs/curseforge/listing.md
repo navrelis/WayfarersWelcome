@@ -1,4 +1,4 @@
-# CurseForge listing: Wayfarers Welcome 1.0.0
+# CurseForge listing: Wayfarers Welcome 1.1.0
 
 Everything the form asks for, ready to copy. The description itself is in `description.md` (Markdown) and `description.html` (for the editor's source view).
 
@@ -45,9 +45,22 @@ Left out on purpose: Adventure and RPG (it adds no gameplay), Performance (it do
 
 | Field | Value |
 |---|---|
-| File to upload | `build/libs/wayfarerswelcome-1.0.0.jar` (the file `.\gradlew.bat build` writes; there is no sources jar in that folder) |
-| Display name | Wayfarers Welcome 1.0.0 |
+| File to upload | `build/libs/wayfarerswelcome-1.1.0.jar` (the file `.\gradlew.bat build` writes; there is no sources jar in that folder) |
+| Display name | Wayfarers Welcome 1.1.0 |
 | Release type | Release |
+
+### Changelog (1.1.0)
+
+```
+Wayfarers Welcome 1.1.0, the in-game wiki.
+
+- A Wiki tab in the guide, during the boot and in game. It holds the pages of the Nytheria website and all 427 mod pages, offline, inside the guide.
+- Search the whole wiki from the field above the page list.
+- Links between pages are followed inside the guide. Links to other sites open your browser.
+- Go back and forward with the < and > buttons or Alt+Left and Alt+Right.
+- The Wayfarer reads the summary of the page you open.
+- Images in the wiki are scaled down smoothly instead of losing pixel rows.
+```
 
 ### Changelog (1.0.0)
 
@@ -91,5 +104,5 @@ Ideas: the "Wayfarer's Guide" button on the title screen, the same button in the
 3. Description: open the editor, paste `description.md` (Markdown mode) or `description.html` (source view). The images are paths like `desc/section_features.png`. Upload each one in the editor (they are in `docs/curseforge/desc/`, plus `header_800.png`), then replace every path with the URL the editor gives you. Check the preview at 800 px width.
 4. Related projects: add Fabric API as a required dependency.
 5. Gallery: add `01_boot.png`, `02_guide.png`, `03_settings.png` and any screenshots with the titles and descriptions above. Make one of them the featured image if you like.
-6. File: upload `build/libs/wayfarerswelcome-1.0.0.jar`, display name "Wayfarers Welcome 1.0.0", release type Release, Minecraft 1.21.1, Fabric, Java 21, the changelog above.
+6. File: upload `build/libs/wayfarerswelcome-1.1.0.jar`, display name "Wayfarers Welcome 1.1.0", release type Release, Minecraft 1.21.1, Fabric, Java 21, the changelog above.
 7. Environment: Client. Submit for review.
