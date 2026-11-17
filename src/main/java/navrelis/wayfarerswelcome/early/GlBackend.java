@@ -10,8 +10,10 @@ import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Deque;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import navrelis.wayfarerswelcome.render.Downscale;
 import navrelis.wayfarerswelcome.render.RenderBackend;
 import org.lwjgl.opengl.GL;
 import org.lwjgl.stb.STBImage;
@@ -55,6 +57,19 @@ final class GlBackend implements RenderBackend {
     private final FloatBuffer vertices = MemoryUtil.memAllocFloat(MAX_QUADS * 6 * FLOATS_PER_VERTEX);
     private final Map<String, GlTexture> textures = new HashMap<>();
     private final List<GlTexture> owned = new ArrayList<>();
+    /** Downscaled copies, least recently used first; the eldest is deleted from the GPU past 48 (this thread owns the context). */
+    private final Map<String, GlTexture> scaled = new LinkedHashMap<>(16, 0.75f, true) {
+        @Override
+        protected boolean removeEldestEntry(Map.Entry<String, GlTexture> eldest) {
+            if (size() <= 48) return false;
+            flush();
+            GlTexture t = eldest.getValue();
+            if (current == t) current = null;
+            owned.remove(t);
+            glDeleteTextures(t.id);
+            return true;
+        }
+    };
     private final Deque<int[]> scissors = new ArrayDeque<>();
     private GlTexture current;
     private int fbWidth, fbHeight, scale, guiWidth, guiHeight;
@@ -145,6 +160,7 @@ final class GlBackend implements RenderBackend {
         for (GlTexture t : owned) glDeleteTextures(t.id);
         owned.clear();
         textures.clear();
+        scaled.clear();
         glDeleteBuffers(vbo);
         glDeleteVertexArrays(vao);
         glDeleteProgram(program);
@@ -163,6 +179,53 @@ final class GlBackend implements RenderBackend {
         }
         textures.put(classpathPath, t);
         return t;
+    }
+
+    @Override
+    public Texture texture(String classpathPath, int pixelW, int pixelH) {
+        if (!(texture(classpathPath) instanceof GlTexture full)) return null;
+        if (pixelW >= full.width && pixelH >= full.height) return full;
+        int tw = Math.max(1, Math.min(pixelW, full.width)), th = Math.max(1, Math.min(pixelH, full.height));
+        String key = classpathPath + "@" + tw + "x" + th;
+        GlTexture t = scaled.get(key);
+        if (t != null) return t;
+        try (InputStream in = GlBackend.class.getResourceAsStream(classpathPath)) {
+            if (in != null) t = loadScaled(in.readAllBytes(), tw, th);
+        } catch (Exception e) {
+            t = null;
+        }
+        if (t == null) return full;
+        scaled.put(key, t);
+        return t;
+    }
+
+    /** The PNG area-averaged to tw x th (never larger than the PNG), uploaded as its own texture. */
+    private GlTexture loadScaled(byte[] png, int tw, int th) {
+        ByteBuffer encoded = MemoryUtil.memAlloc(png.length).put(png).flip();
+        try (MemoryStack stack = MemoryStack.stackPush()) {
+            IntBuffer w = stack.mallocInt(1), h = stack.mallocInt(1), c = stack.mallocInt(1);
+            ByteBuffer rgba = STBImage.stbi_load_from_memory(encoded, w, h, c, 4);
+            if (rgba == null) return null;
+            int[] argb = new int[w.get(0) * h.get(0)];
+            try {
+                for (int i = 0; i < argb.length; i++) {
+                    int r = rgba.get(4 * i) & 0xFF, g = rgba.get(4 * i + 1) & 0xFF, b = rgba.get(4 * i + 2) & 0xFF, a = rgba.get(4 * i + 3) & 0xFF;
+                    argb[i] = a << 24 | r << 16 | g << 8 | b;
+                }
+            } finally {
+                STBImage.stbi_image_free(rgba);
+            }
+            int[] small = Downscale.area(argb, w.get(0), h.get(0), tw, th);
+            ByteBuffer out = MemoryUtil.memAlloc(small.length * 4);
+            try {
+                for (int p : small) out.put((byte) (p >> 16)).put((byte) (p >> 8)).put((byte) p).put((byte) (p >>> 24));
+                return upload(tw, th, out.flip());
+            } finally {
+                MemoryUtil.memFree(out);
+            }
+        } finally {
+            MemoryUtil.memFree(encoded);
+        }
     }
 
     private GlTexture load(byte[] png) {

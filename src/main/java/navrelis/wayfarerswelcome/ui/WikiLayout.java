@@ -153,7 +153,7 @@ final class WikiLayout {
                 }
                 case ImageOp i -> {
                     if (oy + i.y() + i.h() < clipTop || oy + i.y() > clipBottom) continue;
-                    RenderBackend.Texture t = Assets.texture(b, i.path());
+                    RenderBackend.Texture t = Assets.texture(b, i.path(), Math.max(1, Math.round(i.w() * b.guiScale())), Math.max(1, Math.round(i.h() * b.guiScale())));
                     if (t != null) b.blit(t, ox + i.x(), oy + i.y(), i.w(), i.h(), 0, 0, 1, 1, Palette.WHITE);
                     else b.fill(ox + i.x(), oy + i.y(), i.w(), i.h(), CODE_BG);
                 }

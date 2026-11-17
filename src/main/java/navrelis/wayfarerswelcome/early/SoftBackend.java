@@ -7,7 +7,9 @@ import java.util.ArrayDeque;
 import java.util.Arrays;
 import java.util.Deque;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.Map;
+import navrelis.wayfarerswelcome.render.Downscale;
 import navrelis.wayfarerswelcome.render.RenderBackend;
 import org.lwjgl.stb.STBImage;
 import org.lwjgl.system.MemoryStack;
@@ -20,6 +22,13 @@ import org.lwjgl.system.MemoryUtil;
  */
 public final class SoftBackend implements RenderBackend {
     private final Map<String, SoftTexture> textures = new HashMap<>();
+    /** Downscaled copies, least recently used first; the GC frees evicted ones. */
+    private final Map<String, SoftTexture> scaled = new LinkedHashMap<>(16, 0.75f, true) {
+        @Override
+        protected boolean removeEldestEntry(Map.Entry<String, SoftTexture> eldest) {
+            return size() > 48;
+        }
+    };
     private final Deque<int[]> scissors = new ArrayDeque<>();
     private int[] pixels = new int[0];
     private int[] columns = new int[0], rows = new int[0];
@@ -55,6 +64,14 @@ public final class SoftBackend implements RenderBackend {
         }
         textures.put(classpathPath, t);
         return t;
+    }
+
+    @Override
+    public Texture texture(String classpathPath, int pixelW, int pixelH) {
+        if (!(texture(classpathPath) instanceof SoftTexture full)) return null;
+        if (pixelW >= full.width && pixelH >= full.height) return full;
+        int tw = Math.max(1, Math.min(pixelW, full.width)), th = Math.max(1, Math.min(pixelH, full.height));
+        return scaled.computeIfAbsent(classpathPath + "@" + tw + "x" + th, k -> new SoftTexture(tw, th, Downscale.area(full.argb, full.width, full.height, tw, th)));
     }
 
     private static SoftTexture decode(byte[] png) {
