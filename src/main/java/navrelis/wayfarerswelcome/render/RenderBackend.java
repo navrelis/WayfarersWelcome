@@ -1,6 +1,9 @@
 package navrelis.wayfarerswelcome.render;
 
-/** What the guide needs to draw itself. Coordinates are GUI pixels. Implementations: Minecraft GuiGraphics, raw GL (early window). */
+/**
+ * What the guide needs to draw itself. Coordinates are layout pixels (the website's CSS px); {@link #guiScale} device pixels
+ * each, every edge at {@code Math.round(v * scale)}. Implementations: Minecraft GuiGraphics, software and raw GL (early window).
+ */
 public interface RenderBackend {
     /** PNG from the jar, e.g. "/wayfarerswelcome/font/atlas.png"; nearest filtering; cached; null if missing. */
     Texture texture(String classpathPath);
@@ -13,20 +16,26 @@ public interface RenderBackend {
         return texture(classpathPath);
     }
 
+    /** A texture made from argb pixels (row by row), cached under key: the pixels are read only the first time. */
+    Texture texture(String key, int width, int height, int[] argb);
+
     /** uv 0..1, argb tint. */
     void blit(Texture t, float x, float y, float w, float h, float u0, float v0, float u1, float v1, int argb);
 
     void fill(float x, float y, float w, float h, int argb);
 
-    void pushScissor(int x, int y, int w, int h);
+    /** Clips to the device pixels whose rounded edges lie inside x, y, w, h (and inside the scissor below). */
+    void pushScissor(float x, float y, float w, float h);
 
     void popScissor();
 
+    /** The window in layout pixels, rounded up. */
     int guiWidth();
 
     int guiHeight();
 
-    int guiScale();
+    /** Device pixels per layout pixel ({@code ui.GuiScale.pick}). */
+    float guiScale();
 
     interface Texture {
         int width();

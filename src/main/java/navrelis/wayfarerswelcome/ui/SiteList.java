@@ -21,7 +21,8 @@ final class SiteList {
         }
     }
 
-    static final int PAD = 3, ROW = 13, GROUP = 12, RESULT = 26, RADIUS = 3;
+    /** CSS px from the site's .hub-panel / .sm-group a (44 px rows, radius 8) and .search-panel results. */
+    static final int PAD = 12, ROW = 44, GROUP = 30, RESULT = 60, RADIUS = 12;
 
     final List<Row> rows;
     final GuideView.Rect box;
@@ -50,9 +51,9 @@ final class SiteList {
         float w = 0;
         for (Row r : rows) {
             Font f = r.kind() == Kind.GROUP ? label : body;
-            w = Math.max(w, f.width(r.title()) + (r.label().isEmpty() ? 0 : label.width(r.label()) + 8));
+            w = Math.max(w, f.width(r.title()) + (r.label().isEmpty() ? 0 : label.width(r.label()) + 16));
         }
-        return (int) Math.ceil(w) + 2 * PAD + 12;
+        return (int) Math.ceil(w) + 2 * PAD + 24 + 8;
     }
 
     int maxScroll() {
@@ -88,7 +89,7 @@ final class SiteList {
 
     void draw(RenderBackend b, WikiTheme t, Font body, Font label, String current, int mx, int my) {
         SiteDraw.framed(b, box.x(), box.y(), box.w(), box.h(), RADIUS, t.surface(), SiteDraw.over(lineStrong(t), t.surface()));
-        int in = box.x() + PAD, iw = box.w() - 2 * PAD - (maxScroll() > 0 ? 3 : 0);
+        int in = box.x() + PAD, iw = box.w() - 2 * PAD - (maxScroll() > 0 ? 8 : 0);
         b.pushScissor(box.x() + 1, box.y() + PAD, box.w() - 2, box.h() - 2 * PAD);
         Row hover = rowAt(mx, my);
         for (int i = 0; i < rows.size(); i++) {
@@ -96,32 +97,32 @@ final class SiteList {
             int y = box.y() + PAD + offsets[i] - scroll, h = height(r);
             if (y + h <= box.y() || y >= box.bottom()) continue;
             switch (r.kind()) {
-                case GROUP -> label.drawLeft(b, GuideView.fit(label, r.title(), iw - 8), in + 4, y + 2, h - 2, t.accent());
-                case INFO -> body.drawLeft(b, GuideView.fit(body, r.title(), iw - 8), in + 4, y, h, t.muted());
+                case GROUP -> label.drawLeft(b, GuideView.fit(label, r.title(), iw - 24), in + 12, y + 6, h - 8, t.accent());
+                case INFO -> body.drawLeft(b, GuideView.fit(body, r.title(), iw - 24), in + 12, y, h, t.muted());
                 default -> {
                     boolean selected = r.kind() == Kind.PAGE && r.slug().equals(current);
                     if (selected) {
-                        SiteDraw.rounded(b, in, y, iw, h, 2, SiteDraw.ACCENT_SOFT);
-                        b.fill(in, y, 1, h, t.accent());
+                        SiteDraw.rounded(b, in, y, iw, h, 8, SiteDraw.ACCENT_SOFT);
+                        b.fill(in, y, 3, h, t.accent());
                     } else if (r == hover) {
-                        SiteDraw.rounded(b, in, y, iw, h, 2, t.surface2());
+                        SiteDraw.rounded(b, in, y, iw, h, 8, t.surface2());
                     }
                     int ink = selected || r == hover ? t.heading() : t.text2();
-                    float labelW = r.label().isEmpty() ? 0 : label.width(r.label()) + 6;
+                    float labelW = r.label().isEmpty() ? 0 : label.width(r.label()) + 12;
                     if (r.kind() == Kind.RESULT) {
-                        body.drawLeft(b, GuideView.fit(body, r.title(), iw - 8 - labelW), in + 4, y + 2, 11, ink);
-                        if (r.sub() != null) body.drawLeft(b, GuideView.fit(body, r.sub(), iw - 8), in + 4, y + 13, 11, t.muted());
-                        if (labelW > 0) label.drawLeft(b, r.label(), in + iw - 4 - label.width(r.label()), y + 2, 11, t.muted());
+                        body.drawLeft(b, GuideView.fit(body, r.title(), iw - 24 - labelW), in + 12, y + 8, 24, ink);
+                        if (r.sub() != null) body.drawLeft(b, GuideView.fit(body, r.sub(), iw - 24), in + 12, y + 32, 20, t.muted());
+                        if (labelW > 0) label.drawLeft(b, r.label(), in + iw - 12 - label.width(r.label()), y + 8, 24, t.muted());
                     } else {
-                        body.drawLeft(b, GuideView.fit(body, r.title(), iw - 8), in + 4, y, h, ink);
+                        body.drawLeft(b, GuideView.fit(body, r.title(), iw - 24), in + 12, y, h, ink);
                     }
                 }
             }
         }
         b.popScissor();
         if (maxScroll() > 0) {
-            int track = box.h() - 2 * PAD, thumb = Math.max(8, track * track / (offsets[rows.size()]));
-            SiteDraw.rounded(b, box.right() - PAD - 2, box.y() + PAD + (track - thumb) * scroll / maxScroll(), 2, thumb, 1, t.surface3());
+            int track = box.h() - 2 * PAD, thumb = Math.max(24, track * track / (offsets[rows.size()]));
+            SiteDraw.rounded(b, box.right() - PAD - 4, box.y() + PAD + (track - thumb) * scroll / maxScroll(), 4, thumb, 2, t.surface3());
         }
     }
 

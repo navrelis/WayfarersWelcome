@@ -18,7 +18,7 @@ import org.lwjgl.system.MemoryUtil;
 /**
  * RenderBackend that draws into an ARGB int array at framebuffer size, for the early window before any OpenGL may exist
  * (shown with {@link Gdi}). Same maths as the tests' image backend: edges at {@code Math.round(v * scale)}, the nearest
- * texel at each pixel centre, tint multiplied per channel, SRC_ALPHA blend, scissor in whole GUI pixels.
+ * texel at each pixel centre, tint multiplied per channel, SRC_ALPHA blend, scissor on the same rounded edges.
  */
 public final class SoftBackend implements RenderBackend {
     private final Map<String, SoftTexture> textures = new HashMap<>();
@@ -32,7 +32,8 @@ public final class SoftBackend implements RenderBackend {
     private final Deque<int[]> scissors = new ArrayDeque<>();
     private int[] pixels = new int[0];
     private int[] columns = new int[0], rows = new int[0];
-    private int width, height, scale = 1, guiWidth, guiHeight;
+    private int width, height, guiWidth, guiHeight;
+    private float scale = 1;
 
     /** Starts a frame: opaque black, the GUI scale for this size, no scissor. */
     public void begin(int framebufferWidth, int framebufferHeight) {
@@ -72,6 +73,11 @@ public final class SoftBackend implements RenderBackend {
         if (pixelW == full.width && pixelH == full.height) return full;
         int tw = Math.max(1, pixelW), th = Math.max(1, pixelH);
         return scaled.computeIfAbsent(classpathPath + "@" + tw + "x" + th, k -> new SoftTexture(tw, th, Downscale.resample(full.argb, full.width, full.height, tw, th)));
+    }
+
+    @Override
+    public Texture texture(String key, int w, int h, int[] argb) {
+        return textures.computeIfAbsent(key, k -> new SoftTexture(w, h, argb));
     }
 
     private static SoftTexture decode(byte[] png) {
@@ -172,8 +178,8 @@ public final class SoftBackend implements RenderBackend {
     }
 
     @Override
-    public void pushScissor(int x, int y, int w, int h) {
-        int[] r = {x * scale, y * scale, (x + w) * scale, (y + h) * scale};
+    public void pushScissor(float x, float y, float w, float h) {
+        int[] r = {Math.round(x * scale), Math.round(y * scale), Math.round((x + w) * scale), Math.round((y + h) * scale)};
         int[] top = scissors.peek();
         if (top != null) r = new int[] {Math.max(r[0], top[0]), Math.max(r[1], top[1]), Math.min(r[2], top[2]), Math.min(r[3], top[3])};
         scissors.push(r);
@@ -195,7 +201,7 @@ public final class SoftBackend implements RenderBackend {
     }
 
     @Override
-    public int guiScale() {
+    public float guiScale() {
         return scale;
     }
 

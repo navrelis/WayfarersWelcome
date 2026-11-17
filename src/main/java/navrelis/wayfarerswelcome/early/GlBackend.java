@@ -37,7 +37,7 @@ final class GlBackend implements RenderBackend {
             void main() {
                 vUv = aUv;
                 vColor = aColor;
-                vec2 p = aPos * uScale / uFramebuffer;
+                vec2 p = floor(aPos * uScale + 0.5) / uFramebuffer;
                 gl_Position = vec4(p.x * 2.0 - 1.0, 1.0 - p.y * 2.0, 0.0, 1.0);
             }
             """;
@@ -72,7 +72,8 @@ final class GlBackend implements RenderBackend {
     };
     private final Deque<int[]> scissors = new ArrayDeque<>();
     private GlTexture current;
-    private int fbWidth, fbHeight, scale, guiWidth, guiHeight;
+    private int fbWidth, fbHeight, guiWidth, guiHeight;
+    private float scale = 1;
 
     /** Needs the window's GL context current on this thread. */
     GlBackend() {
@@ -179,6 +180,20 @@ final class GlBackend implements RenderBackend {
         }
         textures.put(classpathPath, t);
         return t;
+    }
+
+    @Override
+    public Texture texture(String key, int w, int h, int[] argb) {
+        if (textures.get(key) instanceof GlTexture t) return t;
+        ByteBuffer out = MemoryUtil.memAlloc(argb.length * 4);
+        try {
+            for (int p : argb) out.put((byte) (p >> 16)).put((byte) (p >> 8)).put((byte) p).put((byte) (p >>> 24));
+            GlTexture t = upload(w, h, out.flip());
+            textures.put(key, t);
+            return t;
+        } finally {
+            MemoryUtil.memFree(out);
+        }
     }
 
     @Override
@@ -305,8 +320,8 @@ final class GlBackend implements RenderBackend {
     }
 
     @Override
-    public void pushScissor(int x, int y, int w, int h) {
-        int x0 = x, y0 = y, x1 = x + Math.max(0, w), y1 = y + Math.max(0, h);
+    public void pushScissor(float x, float y, float w, float h) {
+        int x0 = Math.round(x * scale), y0 = Math.round(y * scale), x1 = Math.round((x + Math.max(0, w)) * scale), y1 = Math.round((y + Math.max(0, h)) * scale);
         int[] top = scissors.peek();
         if (top != null) {
             x0 = Math.max(x0, top[0]);
@@ -333,7 +348,7 @@ final class GlBackend implements RenderBackend {
             return;
         }
         glEnable(GL_SCISSOR_TEST);
-        glScissor(s[0] * scale, fbHeight - s[3] * scale, (s[2] - s[0]) * scale, (s[3] - s[1]) * scale);
+        glScissor(s[0], fbHeight - s[3], s[2] - s[0], s[3] - s[1]);
     }
 
     @Override
@@ -347,7 +362,7 @@ final class GlBackend implements RenderBackend {
     }
 
     @Override
-    public int guiScale() {
+    public float guiScale() {
         return scale;
     }
 

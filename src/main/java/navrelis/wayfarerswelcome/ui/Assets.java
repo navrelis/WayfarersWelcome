@@ -11,6 +11,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import navrelis.wayfarerswelcome.render.RenderBackend;
@@ -23,21 +24,31 @@ final class Assets {
     static final String ROOT = "/assets/wayfarerswelcome/";
     /** Outside assets/: Minecraft would parse font/*.json there as a vanilla font definition. */
     static final String FONT_ROOT = "/wayfarerswelcome/font/";
-    /** Body font faces are baked for these GUI scales (tools/font/BakeBodyFont.java); below, body text uses the pixel font. */
-    static final int BODY_MIN_SCALE = 2, BODY_MAX_SCALE = 10;
-    /** Display faces (Archivo) are baked for these GUI scales (tools/font/BakeBodyFont.java); above, the largest is scaled up. */
-    static final int DISPLAY_MIN_SCALE = 2, DISPLAY_MAX_SCALE = 6;
+    /** The site's body text (style.css: 400 1.0625rem/1.68 Inter), CSS px. */
+    static final float BODY_SIZE = 17, BODY_LINE = 1.68f;
     private static final Set<String> WARNED = ConcurrentHashMap.newKeySet();
     private static Assets instance;
 
     final Font font;
-    private final Map<Integer, Font> bodyFaces = new ConcurrentHashMap<>();
-    private final Map<String, Font> displayFaces = new ConcurrentHashMap<>();
+    private final Map<String, Optional<Face>> faces = new ConcurrentHashMap<>();
+    private final Map<String, Font> fonts = new ConcurrentHashMap<>();
     final Map<String, Sprite> sprites = new HashMap<>();
     final Mascot mascot;
 
-    /** The website's display faces (Archivo): page title, section and subsection headings, navigation, small uppercase labels. */
-    enum Display { TITLE, H2, H3, NAV, LABEL }
+    /**
+     * The website's display faces (Archivo): page title, section and subsection headings, navigation, small uppercase labels;
+     * default size and line height (style.css: .page-title at a 1280 px wide window, .prose h2/h3, .hub-nav a, .toc-title).
+     */
+    enum Display {
+        TITLE(60.8f, 1.02f), H2(31.2f, 1.15f), H3(20.48f, 1.15f), NAV(15.2f, 1.2f), LABEL(11.84f, 1.4f);
+
+        final float size, line;
+
+        Display(float size, float line) {
+            this.size = size;
+            this.line = line;
+        }
+    }
 
     record Sprite(String path, int[] slice) {}
 
@@ -95,32 +106,30 @@ final class Assets {
         }
     }
 
-    /**
-     * The smooth body font (Inter) baked for this GUI scale, drawn 1:1 with screen pixels; above the largest baked scale its
-     * glyphs are scaled up. Scale 1, or a missing face: the pixel font.
-     */
-    Font body(int guiScale) {
-        if (guiScale < BODY_MIN_SCALE) return font;
-        int s = Math.min(guiScale, BODY_MAX_SCALE);
-        return bodyFaces.computeIfAbsent(s, k -> {
-            String base = FONT_ROOT + "body/body_" + k;
-            JsonObject o = json(base + ".json");
-            return o == null ? font : Font.load(o, base + ".png");
-        });
+    /** The body face (Inter) at the site's body size, drawn at scale device px per CSS px. Without the master: the pixel font. */
+    Font body(float scale) {
+        return body(BODY_SIZE, BODY_SIZE * BODY_LINE, scale);
     }
 
-    /**
-     * The Archivo face of a role baked for this GUI scale (widths in GUI pixels like body, one texel per screen pixel); above the
-     * largest baked scale its glyphs are scaled up. Scale 1, or a missing face: the pixel font. LABEL draws lowercase letters as
-     * tracked capitals.
-     */
-    Font display(Display size, int guiScale) {
-        if (guiScale < DISPLAY_MIN_SCALE) return font;
-        int s = Math.min(guiScale, DISPLAY_MAX_SCALE);
-        return displayFaces.computeIfAbsent(size.name().toLowerCase(Locale.ROOT) + "_" + s, k -> {
-            String base = FONT_ROOT + "display/" + k;
-            JsonObject o = json(base + ".json");
-            return o == null ? font : Font.load(o, base + ".png");
+    /** The body face at size CSS px, line CSS px per line. */
+    Font body(float size, float line, float scale) {
+        return face("body/body", size, line, scale);
+    }
+
+    /** The Archivo face of a role at its default size. LABEL draws lowercase letters as tracked capitals. */
+    Font display(Display role, float scale) {
+        return display(role, role.size, scale);
+    }
+
+    /** The Archivo face of a role at size CSS px (its line height in em stays). */
+    Font display(Display role, float size, float scale) {
+        return face("display/" + role.name().toLowerCase(Locale.ROOT), size, size * role.line, scale);
+    }
+
+    private Font face(String master, float size, float line, float scale) {
+        return fonts.computeIfAbsent(master + "@" + size + "/" + line + "x" + scale, k -> {
+            Face f = faces.computeIfAbsent(master, m -> Optional.ofNullable(Face.load(FONT_ROOT + m))).orElse(null);
+            return f == null ? font : f.font(size, line, scale);
         });
     }
 

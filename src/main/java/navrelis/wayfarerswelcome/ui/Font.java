@@ -7,9 +7,9 @@ import java.util.Map;
 import navrelis.wayfarerswelcome.render.RenderBackend;
 
 /**
- * A bitmap font from the jar: the pixel font (/wayfarerswelcome/font/atlas.png + glyphs.json, one texel per GUI pixel) or
- * a body font face (font/body/body_s.png + .json, baked for GUI scale s: one texel per screen pixel). Metrics in the json
- * are texels; this class works in GUI pixels. Without the atlas, glyphs are drawn as boxes.
+ * A bitmap font: the pixel font from the jar (/wayfarerswelcome/font/atlas.png + glyphs.json, one texel per layout pixel) or
+ * a smooth face made for one device scale ({@link Face}: one texel per device pixel). Metrics in the json are texels; this
+ * class works in layout (CSS) pixels. Without the atlas, glyphs are drawn as boxes.
  */
 final class Font {
     static final String ATLAS = Assets.FONT_ROOT + "atlas.png";
@@ -17,24 +17,53 @@ final class Font {
     record Glyph(int x, int y, int w, int h, int xoff, int yoff, float adv) {}
 
     final String atlas;
-    /** Atlas texels per GUI pixel: 1 for the pixel font, the GUI scale for a body face. */
-    final int texels;
+    /** Atlas texels per layout pixel: 1 for the pixel font, the device scale for a face. */
+    final float texels;
     final int lineHeight;
-    /** Baseline below the line top; link underline position and thickness; all GUI pixels. */
+    /** Baseline below the line top; link underline position and thickness; all layout pixels. */
     final float ascent, underlineOffset, underlineThickness;
     final float spaceAdvance;
     private final Map<Character, Glyph> glyphs;
+    /** A face's atlas (white, alpha = coverage), handed to the backend under the key {@link #atlas}; null for the pixel font. */
+    private final int[] pixels;
+    private final int atlasW, atlasH;
 
-    private Font(String atlas, int texels, float lineHeight, float ascent, float spaceAdvance, float underlineOffset, float underlineThickness,
+    private Font(String atlas, float texels, float lineHeight, float ascent, float spaceAdvance, float underlineOffset, float underlineThickness,
             Map<Character, Glyph> glyphs) {
+        this(atlas, texels, Math.round(lineHeight / texels), ascent, spaceAdvance, underlineOffset, underlineThickness, glyphs, null, 0, 0);
+    }
+
+    private Font(String atlas, float texels, int lineHeight, float ascent, float spaceAdvance, float underlineOffset, float underlineThickness,
+            Map<Character, Glyph> glyphs, int[] pixels, int atlasW, int atlasH) {
         this.atlas = atlas;
         this.texels = texels;
-        this.lineHeight = Math.round(lineHeight / texels);
+        this.lineHeight = lineHeight;
         this.ascent = ascent / texels;
         this.spaceAdvance = spaceAdvance / texels;
         this.underlineOffset = underlineOffset / texels;
         this.underlineThickness = underlineThickness / texels;
         this.glyphs = glyphs;
+        this.pixels = pixels;
+        this.atlasW = atlasW;
+        this.atlasH = atlasH;
+    }
+
+    /**
+     * A face strike drawn at scale device px per layout px: lineHeight layout px per line, the baseline that many device px
+     * below the line top; a link underline 3 px under the baseline, one device px per whole scale step thick (the site's CSS).
+     */
+    static Font of(String key, Face.Strike s, float scale, int lineHeight, int baseline) {
+        Map<Character, Glyph> glyphs = new HashMap<>();
+        for (Map.Entry<Character, Face.Glyph> e : s.glyphs().entrySet()) {
+            Face.Glyph g = e.getValue();
+            glyphs.put(e.getKey(), new Glyph(g.x(), g.y(), g.w(), g.h(), g.xoff(), baseline + g.yoff(), g.adv()));
+        }
+        return new Font(key, scale, lineHeight, baseline, s.space(), baseline + Math.round(3 * scale), Math.max(1, Math.round(scale)), glyphs,
+                s.argb(), s.width(), s.height());
+    }
+
+    private RenderBackend.Texture texture(RenderBackend b) {
+        return pixels == null ? Assets.texture(b, atlas) : b.texture(atlas, atlasW, atlasH, pixels);
     }
 
     static Font load(JsonObject o) {
@@ -51,7 +80,7 @@ final class Font {
                 glyphs.put(e.getKey().charAt(0), new Glyph(g.get("x").getAsInt(), g.get("y").getAsInt(), g.get("w").getAsInt(),
                         g.get("h").getAsInt(), g.get("xoff").getAsInt(), g.get("yoff").getAsInt(), g.get("adv").getAsFloat()));
             }
-            int texels = o.has("scale") ? o.get("scale").getAsInt() : 1;
+            int texels = 1;
             float ascent = o.get("ascent").getAsFloat();
             return new Font(atlas, texels, o.get("line_height").getAsFloat(), ascent, o.get("space_advance").getAsFloat(),
                     o.has("underline_offset") ? o.get("underline_offset").getAsFloat() : ascent + texels,
@@ -91,7 +120,7 @@ final class Font {
 
     /** fine: the origin snaps to a whole screen pixel instead (half a GUI pixel for the pixel font), for centred text. */
     private void drawAt(RenderBackend b, String s, float x, float y, int argb, boolean fine) {
-        RenderBackend.Texture tex = glyphs.isEmpty() ? null : Assets.texture(b, atlas);
+        RenderBackend.Texture tex = glyphs.isEmpty() ? null : texture(b);
         float tw = tex == null ? 1 : tex.width(), th = tex == null ? 1 : tex.height();
         float k = texels, snap = fine ? Math.max(k, b.guiScale()) : k;
         float ox = Math.round(x * snap) * k / snap, oy = Math.round(y * snap) * k / snap, pen = 0;
@@ -128,10 +157,10 @@ final class Font {
             char c = s.charAt(i);
             Glyph g = c == ' ' ? null : glyph(c);
             if (g != null && g.w > 0) {
-                l = Math.min(l, (Math.round(pen) + g.xoff) / (float) texels);
-                r = Math.max(r, (Math.round(pen) + g.xoff + g.w) / (float) texels);
-                t = Math.min(t, g.yoff / (float) texels);
-                bt = Math.max(bt, (g.yoff + g.h) / (float) texels);
+                l = Math.min(l, (Math.round(pen) + g.xoff) / texels);
+                r = Math.max(r, (Math.round(pen) + g.xoff + g.w) / texels);
+                t = Math.min(t, g.yoff / texels);
+                bt = Math.max(bt, (g.yoff + g.h) / texels);
             }
             pen += advanceTexels(c);
         }

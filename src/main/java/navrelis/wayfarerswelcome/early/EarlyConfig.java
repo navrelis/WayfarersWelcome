@@ -71,14 +71,14 @@ final class EarlyConfig {
         return -1;
     }
 
-    /** The guide's GUI scale: the largest that keeps the GUI at least 400x240 GUI pixels, or the player's smaller preference. */
-    static int guiScale(int framebufferWidth, int framebufferHeight) {
+    /** The guide's device scale ({@link GuiScale#pick}). */
+    static float guiScale(int framebufferWidth, int framebufferHeight) {
         return GuiScale.pick(framebufferWidth, framebufferHeight);
     }
 
-    /** GUI size for a framebuffer size and scale, rounded up like Minecraft. */
-    static int guiSize(int framebufferSize, int scale) {
-        return (framebufferSize + scale - 1) / scale;
+    /** Layout size for a framebuffer size and scale, rounded up so fills reach the window's edge. */
+    static int guiSize(int framebufferSize, float scale) {
+        return GuiScale.size(framebufferSize, scale);
     }
 
     /** True for a plain http/https url with a host and no spaces, quotes or control characters. */

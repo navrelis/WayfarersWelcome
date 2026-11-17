@@ -23,6 +23,7 @@ import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.client.renderer.texture.DynamicTexture;
 import org.joml.Matrix4f;
+import org.lwjgl.glfw.GLFW;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -48,7 +49,8 @@ public final class McBackend implements RenderBackend {
     private record Tex(int id, int width, int height, DynamicTexture texture) implements Texture {}
 
     private GuiGraphics graphics;
-    private int scale, width, height, framebufferHeight;
+    private int width, height, framebufferHeight;
+    private float scale = 1;
     private final Deque<int[]> scissors = new ArrayDeque<>();
     private BufferBuilder buffer;
     private int bufferTexture; // -1 = untextured fills
@@ -58,14 +60,22 @@ public final class McBackend implements RenderBackend {
         Window win = Minecraft.getInstance().getWindow();
         graphics = g;
         framebufferHeight = win.getHeight();
+        GuiScale.setContentScale(contentScale(win));
         scale = GuiScale.pick(win.getWidth(), win.getHeight());
-        width = win.getWidth() / scale;
-        height = win.getHeight() / scale;
+        width = GuiScale.size(win.getWidth(), scale);
+        height = GuiScale.size(win.getHeight(), scale);
         g.flush();
         g.pose().pushPose();
         float k = (float) (scale / win.getGuiScale());
         g.pose().scale(k, k, 1);
         RenderSystem.disableDepthTest();
+    }
+
+    /** The window's content scale (the monitor's display scale), 0 if GLFW cannot tell. */
+    private static float contentScale(Window win) {
+        float[] x = new float[1], y = new float[1];
+        GLFW.glfwGetWindowContentScale(win.getWindow(), x, y);
+        return x[0];
     }
 
     public void end() {
@@ -128,18 +138,30 @@ public final class McBackend implements RenderBackend {
             }
         }
         int[] small = Downscale.resample(argb, full.width, full.height, tw, th);
-        NativeImage image = new NativeImage(tw, th, false);
-        for (int y = 0; y < th; y++) {
-            for (int x = 0; x < tw; x++) {
-                int p = small[y * tw + x];
-                image.setPixelRGBA(x, y, p & 0xFF00FF00 | (p & 0xFF) << 16 | p >> 16 & 0xFF);
-            }
-        }
-        DynamicTexture texture = new DynamicTexture(image);
-        t = new Tex(texture.getId(), tw, th, texture);
+        t = upload(small, tw, th);
         if (SCALED.size() >= 48) flush(); // quads already batched may still use the one about to be closed
         SCALED.put(key, t);
         return t;
+    }
+
+    @Override
+    public Texture texture(String key, int w, int h, int[] argb) {
+        if (TEXTURES.get(key) instanceof Tex t) return t;
+        Tex t = upload(argb, w, h);
+        TEXTURES.put(key, t);
+        return t;
+    }
+
+    private static Tex upload(int[] argb, int w, int h) {
+        NativeImage image = new NativeImage(w, h, false);
+        for (int y = 0; y < h; y++) {
+            for (int x = 0; x < w; x++) {
+                int p = argb[y * w + x];
+                image.setPixelRGBA(x, y, p & 0xFF00FF00 | (p & 0xFF) << 16 | p >> 16 & 0xFF);
+            }
+        }
+        DynamicTexture texture = new DynamicTexture(image); // uploads now, nearest filtering
+        return new Tex(texture.getId(), w, h, texture);
     }
 
     @Override
@@ -187,9 +209,9 @@ public final class McBackend implements RenderBackend {
     }
 
     @Override
-    public void pushScissor(int x, int y, int w, int h) {
+    public void pushScissor(float x, float y, float w, float h) {
         flush();
-        int[] r = {x * scale, y * scale, (x + w) * scale, (y + h) * scale};
+        int[] r = {Math.round(x * scale), Math.round(y * scale), Math.round((x + w) * scale), Math.round((y + h) * scale)};
         int[] top = scissors.peek();
         if (top != null) r = new int[] {Math.max(r[0], top[0]), Math.max(r[1], top[1]), Math.min(r[2], top[2]), Math.min(r[3], top[3])};
         scissors.push(r);
@@ -219,7 +241,7 @@ public final class McBackend implements RenderBackend {
     }
 
     @Override
-    public int guiScale() {
+    public float guiScale() {
         return scale;
     }
 }

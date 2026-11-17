@@ -14,10 +14,10 @@ final class SiteDraw {
 
     private SiteDraw() {}
 
-    /** A box with rounded corners of radius r (GUI px); r >= h / 2 gives a pill. */
+    /** A box with rounded corners of radius r (layout px); r >= h / 2 gives a pill. */
     static void rounded(RenderBackend b, float x, float y, float w, float h, float r, int argb) {
         if (w <= 0 || h <= 0 || argb >>> 24 == 0) return;
-        int s = b.guiScale();
+        float s = b.guiScale();
         int rows = Math.round(Math.min(r, Math.min(w, h) / 2) * s);
         if (rows <= 0) {
             b.fill(x, y, w, h, argb);
@@ -66,11 +66,11 @@ final class SiteDraw {
         return Math.round((argb >>> 24) * Math.max(0, Math.min(1, a))) << 24 | argb & 0xFFFFFF;
     }
 
-    /** A chevron of size (GUI px) centred on cx, cy pointing left, right, up or down; strokes of about half a GUI pixel. */
+    /** A chevron of size (layout px) centred on cx, cy pointing left, right, up or down; strokes like the site's 2px borders. */
     static void chevron(RenderBackend b, float cx, float cy, float size, char dir, int argb) {
-        int s = b.guiScale();
+        float s = b.guiScale();
         int n = Math.max(2, Math.round(size * s / 2)); // screen pixels per arm
-        int t = Math.max(1, Math.round(s * 0.6f));
+        int t = Math.max(1, Math.round(s * 1.4f)); // the site's 2px chevron borders, drawn as a diagonal of squares
         float px = 1f / s;
         // in screen pixels: the tip half an arm ahead of the centre, arms going back from it
         int ox = Math.round(cx * s), oy = Math.round(cy * s), back = n / 2;
@@ -92,7 +92,7 @@ final class SiteDraw {
 
     /** Fills [x, x + w) x [y0, y1) with a vertical gradient from argb at alpha a0 (top) to a1 (bottom), one screen row each. */
     static void vgradient(RenderBackend b, float x, float y0, float w, float y1, int argb, float a0, float a1) {
-        int s = b.guiScale();
+        float s = b.guiScale();
         int top = Math.round(y0 * s), bottom = Math.round(y1 * s);
         for (int py = top; py < bottom; py++) {
             float f = bottom - top <= 1 ? 0 : (py - top) / (float) (bottom - top - 1);
@@ -102,7 +102,7 @@ final class SiteDraw {
 
     /** Like {@link #vgradient}, along x: alpha a0 at the left to a1 at the right. */
     static void hgradient(RenderBackend b, float x0, float y, float x1, float h, int argb, float a0, float a1) {
-        int s = b.guiScale();
+        float s = b.guiScale();
         int left = Math.round(x0 * s), right = Math.round(x1 * s);
         // two screen columns per step, and neighbouring steps of the same 8-bit alpha are one fill (a tall fill per column is slow)
         int start = left, run = 0;
@@ -152,7 +152,7 @@ final class SiteDraw {
 
     /** Text with its line top at y, the pen snapped to whole screen pixels. */
     static void text(RenderBackend b, Font font, String s, float x, float y, int argb) {
-        int sc = b.guiScale();
+        float sc = b.guiScale();
         font.draw(b, s, Math.round(x * sc) / (float) sc, Math.round(y * sc) / (float) sc, argb);
     }
 }

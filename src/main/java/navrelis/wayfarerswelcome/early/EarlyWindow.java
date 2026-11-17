@@ -12,6 +12,7 @@ import navrelis.wayfarerswelcome.boot.BootSession;
 import navrelis.wayfarerswelcome.boot.BootTiming;
 import navrelis.wayfarerswelcome.content.ConfigDir;
 import navrelis.wayfarerswelcome.render.RenderBackend;
+import navrelis.wayfarerswelcome.ui.GuiScale;
 import navrelis.wayfarerswelcome.ui.LoadProgress;
 import navrelis.wayfarerswelcome.ui.WelcomeView;
 import net.fabricmc.loader.api.FabricLoader;
@@ -70,7 +71,8 @@ public final class EarlyWindow {
     private final boolean software;
     private long window;
     private WelcomeView view;
-    private int fbWidth = 1, fbHeight = 1, winWidth = 1, winHeight = 1, scale = 1;
+    private int fbWidth = 1, fbHeight = 1, winWidth = 1, winHeight = 1;
+    private float scale = 1;
     private double cursorX, cursorY;
     private int heldButton = -1;
     private Throwable callbackFailure;
@@ -255,6 +257,7 @@ public final class EarlyWindow {
             }
             fbWidth = fb[0];
             fbHeight = fb[1];
+            GuiScale.setContentScale(Glfw.contentScale(window));
             winWidth = Math.max(1, win[0]);
             winHeight = Math.max(1, win[1]);
             long now = System.nanoTime();

@@ -31,7 +31,7 @@ final class SiteSettings {
     private GuideView.Rect card = new GuideView.Rect(0, 0, 0, 0);
     private final List<Item> items = new ArrayList<>();
     private SitePage.Fonts fonts;
-    private int maxScale = 1, labelX, valueX, valueW;
+    private int labelX, valueX, valueW;
     private boolean boot, dragging;
 
     SiteSettings(PlayerState state, Path stateFile) {
@@ -42,7 +42,7 @@ final class SiteSettings {
     /** Puts the saved volume and size to work: the guide's sounds and GUI scale. */
     static void apply(PlayerState s) {
         Sfx.setPlayerVolume(s.sfxVolume, s.sfxMuted);
-        GuiScale.setPreferred(s.guideScale);
+        GuiScale.setZoom(s.guideScale);
     }
 
     // ---- pure parts (unit tests) ----
@@ -68,35 +68,32 @@ final class SiteSettings {
         return Math.max(0, Math.min(100, p));
     }
 
-    /** The scale that is actually used for a preference (0 = auto) when the largest that fits is max. */
-    static int effectiveScale(int preferred, int max) {
-        return preferred <= 0 ? Math.max(1, max) : Math.max(1, Math.min(preferred, max));
+    /** "-" button: the next smaller guide size step (percent of auto). Stays at the smallest. */
+    static int smaller(int percent) {
+        int cur = GuiScale.snap(percent);
+        for (int i = GuiScale.ZOOMS.length - 1; i >= 0; i--) if (GuiScale.ZOOMS[i] < cur) return GuiScale.ZOOMS[i];
+        return cur;
     }
 
-    /** "-" button: Auto, then max-1 down to 1. Stays at 1. */
-    static int smaller(int preferred, int max) {
-        int cur = effectiveScale(preferred, max);
-        return cur <= 1 ? preferred : cur - 1;
+    /** "+" button: the next larger step. Stays at the largest. */
+    static int larger(int percent) {
+        int cur = GuiScale.snap(percent);
+        for (int z : GuiScale.ZOOMS) if (z > cur) return z;
+        return cur;
     }
 
-    /** "+" button: up to max-1, and from there back to Auto (0). Auto stays Auto. */
-    static int larger(int preferred, int max) {
-        if (preferred <= 0) return 0;
-        int cur = effectiveScale(preferred, max);
-        return cur + 1 >= max ? 0 : cur + 1;
+    static boolean canShrink(int percent) {
+        return GuiScale.snap(percent) > GuiScale.ZOOMS[0];
     }
 
-    static boolean canShrink(int preferred, int max) {
-        return effectiveScale(preferred, max) > 1;
+    static boolean canGrow(int percent) {
+        return GuiScale.snap(percent) < GuiScale.ZOOMS[GuiScale.ZOOMS.length - 1];
     }
 
-    static boolean canGrow(int preferred) {
-        return preferred > 0;
-    }
-
-    /** "Auto" or "3x". */
-    static String sizeLabel(int preferred, int max) {
-        return preferred <= 0 ? "Auto" : effectiveScale(preferred, max) + "x";
+    /** "Auto" (100 %, the display scale) or "125%". */
+    static String sizeLabel(int percent) {
+        int z = GuiScale.snap(percent);
+        return z == GuiScale.AUTO ? "Auto" : z + "%";
     }
 
     // ---- layout ----
@@ -105,19 +102,17 @@ final class SiteSettings {
      * Lays the card out with its top-right corner at (right, top) and returns it. Rows: guide sounds, guide size, mascot
      * sounds, voice lines and, when boot, continue automatically. The card is as wide as its content (the slider shrinks
      * first), at most {@code right - SiteHeader.GUTTER} wide, so with right = window width - GUTTER it keeps a gutter on
-     * both sides. maxScale: the largest guide size that fits the window.
+     * both sides.
      */
-    GuideView.Rect layout(int right, int top, int guiScale, int maxScale, SitePage.Fonts fonts, boolean boot) {
+    GuideView.Rect layout(int right, int top, SitePage.Fonts fonts, boolean boot) {
         this.fonts = fonts;
-        this.maxScale = Math.max(1, maxScale);
         this.boot = boot;
         Font body = fonts.body();
         int labelW = (int) Math.ceil(Math.max(Math.max(body.width(SOUND), body.width(SIZE)),
                 Math.max(Math.max(body.width(MASCOT), body.width(VOICE)), boot ? body.width(AUTO) : 0)));
         valueW = (int) Math.ceil(body.width("100%"));
         int sizeW = 0;
-        for (int s = 1; s <= this.maxScale; s++) sizeW = Math.max(sizeW, (int) Math.ceil(body.width(sizeLabel(s, this.maxScale))));
-        sizeW = Math.max(sizeW, (int) Math.ceil(body.width(sizeLabel(0, this.maxScale))));
+        for (int z : GuiScale.ZOOMS) sizeW = Math.max(sizeW, (int) Math.ceil(body.width(sizeLabel(z))));
         int switchW = PILL_W + GAP + 2 + (int) Math.ceil(Math.max(body.width("On"), body.width("Off")));
         int sizeRowW = ROW_H + GAP + sizeW + GAP + ROW_H;
         int fixed = ROW_H + GAP + GAP + valueW; // the sound row without its slider
@@ -189,14 +184,14 @@ final class SiteSettings {
                     setPercent(percentAt(x, i.box.x(), i.box.w()));
                 }
                 case MINUS -> {
-                    if (canShrink(state.guideScale, maxScale)) {
-                        state.guideScale = smaller(state.guideScale, maxScale);
+                    if (canShrink(state.guideScale)) {
+                        state.guideScale = smaller(state.guideScale);
                         changed();
                     }
                 }
                 case PLUS -> {
                     if (canGrow(state.guideScale)) {
-                        state.guideScale = larger(state.guideScale, maxScale);
+                        state.guideScale = larger(state.guideScale);
                         changed();
                     }
                 }
@@ -284,13 +279,13 @@ final class SiteSettings {
 
         Item minus = item(Control.MINUS), plus = item(Control.PLUS);
         label(b, body, t, SIZE, minus.row);
-        boolean shrink = canShrink(state.guideScale, maxScale), grow = canGrow(state.guideScale);
+        boolean shrink = canShrink(state.guideScale), grow = canGrow(state.guideScale);
         button(b, t, minus.box, shrink, mx, my);
         sign(b, t, minus.box, false, shrink, mx, my);
         button(b, t, plus.box, grow, mx, my);
         sign(b, t, plus.box, true, grow, mx, my);
         GuideView.Rect mid = new GuideView.Rect(minus.box.right(), minus.box.y(), plus.box.x() - minus.box.right(), ROW_H);
-        body.drawCentred(b, sizeLabel(state.guideScale, maxScale), mid.x(), mid.y(), mid.w(), mid.h(), t.text(), false);
+        body.drawCentred(b, sizeLabel(state.guideScale), mid.x(), mid.y(), mid.w(), mid.h(), t.text(), false);
 
         switchRow(b, body, t, MASCOT, item(Control.MASCOT), state.mascotSounds, mx, my);
         switchRow(b, body, t, VOICE, item(Control.VOICE), state.voiceLines, mx, my);

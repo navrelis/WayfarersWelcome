@@ -33,6 +33,7 @@ final class Glfw {
             MAKE_CONTEXT_CURRENT = fn("glfwMakeContextCurrent"), SWAP_BUFFERS = fn("glfwSwapBuffers"),
             SWAP_INTERVAL = fn("glfwSwapInterval"), SHOW_WINDOW = fn("glfwShowWindow"), SET_WINDOW_POS = fn("glfwSetWindowPos"),
             GET_FRAMEBUFFER_SIZE = fn("glfwGetFramebufferSize"), GET_WINDOW_SIZE = fn("glfwGetWindowSize"),
+            GET_WINDOW_CONTENT_SCALE = fn("glfwGetWindowContentScale"),
             GET_PRIMARY_MONITOR = fn("glfwGetPrimaryMonitor"), GET_MONITOR_WORKAREA = fn("glfwGetMonitorWorkarea"),
             SET_WINDOW_ICON = fn("glfwSetWindowIcon");
 
@@ -158,6 +159,16 @@ final class Glfw {
     /** {width, height} of the window in screen coordinates. */
     static int[] windowSize(long window) {
         return size(window, GET_WINDOW_SIZE);
+    }
+
+    /** The window's content scale (the monitor's display scale, e.g. 1.25 at Windows' 125 %), x axis; 0 if unknown. */
+    static float contentScale(long window) {
+        try (MemoryStack stack = MemoryStack.stackPush()) {
+            long x = stack.nmalloc(4, 8);
+            long y = x + 4;
+            run(() -> JNI.invokePPPV(window, x, y, GET_WINDOW_CONTENT_SCALE));
+            return MemoryUtil.memGetFloat(x);
+        }
     }
 
     private static int[] size(long window, long function) {

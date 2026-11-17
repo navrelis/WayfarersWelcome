@@ -17,17 +17,28 @@ import navrelis.wayfarerswelcome.render.RenderBackend;
  * the header; {@link #draw} shifts by the scroll.
  */
 final class SitePage {
-    static final int GUTTER = 8, GAP = 14, RAIL_W = 100, MIN_ARTICLE = 200, BAR_H = 20, HERO_PAD = 14, ICON_BOX = 38;
-    static final float HERO_ASPECT_MIN = 100, HERO_MAX = 180;
-    /** How far under the top of the view a heading counts as reached (anchors scroll it to 6). */
-    static final int ACTIVE_TOP = 24;
+    /**
+     * CSS px from the site's style.css: --gutter, .page gap, --toc-w, --wrap, .section-menu-inner, .page-band-inner padding,
+     * .mod-icon-lg, .page padding-top; the "On this page" column shows from a 1280 px wide window (the site's breakpoint).
+     */
+    static final int GUTTER = 24, GAP = 72, RAIL_W = 220, MIN_ARTICLE = 200, WRAP = 1240, BAR_H = 52, HERO_PAD = 40, ICON_BOX = 112, PAGE_TOP = 48;
+    static final int RAIL_FROM = 1280;
+    /** A photo band is clamp(300px, 34vw, 440px) high. */
+    static final float HERO_MIN = 300, HERO_VW = 0.34f, HERO_MAX = 440;
+    /** How far under the top of the view a heading counts as reached (anchors scroll it to 20, the site's scroll-padding). */
+    static final int ACTIVE_TOP = 64;
 
-    /** The fonts of one GUI scale. */
-    record Fonts(Font body, Font title, Font nav, Font label) {
-        static Fonts of(int guiScale) {
+    /**
+     * The fonts of one device scale and window width (CSS px), sized like the site's style.css: body, .page-title
+     * clamp(2.2rem, 1.4rem + 3vw, 3.8rem), .hub-nav a (.9rem under 1280 px), labels, and small text (.toc, .breadcrumbs).
+     */
+    record Fonts(Font body, Font title, Font nav, Font label, Font small) {
+        static Fonts of(float guiScale, int width) {
             Assets a = Assets.get();
-            return new Fonts(a.body(guiScale), a.display(Assets.Display.TITLE, guiScale), a.display(Assets.Display.NAV, guiScale),
-                    a.display(Assets.Display.LABEL, guiScale));
+            float title = Math.max(35.2f, Math.min(60.8f, 22.4f + 0.03f * width));
+            return new Fonts(a.body(guiScale), a.display(Assets.Display.TITLE, title, guiScale),
+                    a.display(Assets.Display.NAV, width < 1280 ? 14.4f : 15.2f, guiScale), a.display(Assets.Display.LABEL, guiScale),
+                    a.body(13.92f, 13.92f * 1.4f, guiScale));
         }
     }
 
@@ -55,7 +66,10 @@ final class SitePage {
     private final List<String[]> factSource = new ArrayList<>();
 
     // ---- arrangement ----
-    int width, viewH, scale = -1;
+    int width, viewH;
+    float scale = -1;
+    /** The site's --wrap column (photo band, section bar): left edge and width. */
+    int wrapX, wrapW;
     int colX, colW, railX;
     boolean rail;
     /** Hero band height (0 for a mod page), section bar top (or -1 when there is none), article top, document height. */
@@ -67,6 +81,7 @@ final class SitePage {
     private final List<Hit> hits = new ArrayList<>();
     private final List<TocEntry> toc = new ArrayList<>();
     private int tocTop, tocH, detailsH;
+    private int crumbRight;
     private int crumbY, labelY, titleY, summaryY, authorsY, chipsY;
     private GuideView.Rect icon;
 
@@ -127,7 +142,7 @@ final class SitePage {
     }
 
     /** Lays out for a window width, the height of the view under the header and a GUI scale (cheap when unchanged). */
-    void arrange(int w, int viewHeight, int guiScale, Fonts f, int measure) {
+    void arrange(int w, int viewHeight, float guiScale, Fonts f, int measure) {
         if (w == width && viewHeight == viewH && guiScale == scale) return;
         width = w;
         viewH = viewHeight;
@@ -136,7 +151,9 @@ final class SitePage {
         hits.clear();
         // columns: the article at the guide's measure, the right column beside it while the window has room
         int room = w - 2 * GUTTER;
-        rail = room >= MIN_ARTICLE + GAP + RAIL_W;
+        rail = w >= RAIL_FROM && room >= MIN_ARTICLE + GAP + RAIL_W;
+        wrapW = Math.min(room, WRAP - 2 * GUTTER);
+        wrapX = (w - wrapW) / 2;
         colW = Math.min(measure, rail ? room - GAP - RAIL_W : room);
         int total = colW + (rail ? GAP + RAIL_W : 0);
         colX = (w - total) / 2;
@@ -150,7 +167,7 @@ final class SitePage {
     /** Lays the article out again (a spoiler opened or closed): the document height and the "On this page" entries follow. */
     void relayout() {
         layout.layout(colW, scale);
-        docH = articleTop + (int) Math.ceil(layout.height()) + 64; // room under the text for the Wayfarer
+        docH = articleTop + (int) Math.ceil(layout.height()) + 88 + 60; // the site's padding, and room for the Wayfarer
         arrangeRail(fonts);
     }
 
@@ -161,84 +178,87 @@ final class SitePage {
     }
 
     private void arrangeHero(Fonts f, int viewHeight) {
-        int textW = colW + (rail ? GAP + RAIL_W : 0);
-        titleLines = SiteDraw.wrap(f.title(), heroTitle, textW, 3);
-        summaryLines = summary.isBlank() ? List.of() : SiteDraw.wrap(f.body(), summary, Math.min(textW, colW), 4);
+        // .page-title max-width 22ch, .lead 62ch
+        titleLines = SiteDraw.wrap(f.title(), heroTitle, Math.min(wrapW, f.title().width("0") * 22), 3);
+        summaryLines = summary.isBlank() ? List.of() : SiteDraw.wrap(lead(f), summary, Math.min(wrapW, lead(f).width("0") * 62), 4);
         boolean home = section == null && (info == null || info.section().isEmpty());
-        int content = (home ? 0 : f.body().lineHeight + 6 + f.label().lineHeight + 3) + titleLines.size() * f.title().lineHeight
-                + (summaryLines.isEmpty() ? 0 : 5 + summaryLines.size() * f.body().lineHeight);
+        int content = (home ? 0 : f.small().lineHeight + 18 + f.label().lineHeight + 10) + titleLines.size() * f.title().lineHeight
+                + (summaryLines.isEmpty() ? 0 : 16 + summaryLines.size() * lead(f).lineHeight);
         boolean image = hero() != null;
-        heroH = content + 2 * HERO_PAD + (image ? 10 : 0);
-        if (image) heroH = Math.max(heroH, (int) Math.min(HERO_MAX, Math.max(HERO_ASPECT_MIN, viewHeight * 0.5f)));
+        heroH = content + 2 * HERO_PAD + (image ? 32 : 0);
+        if (image) heroH = Math.max(heroH, (int) Math.min(HERO_MAX, Math.max(HERO_MIN, width * HERO_VW)));
         int y = heroH - HERO_PAD - content;
         if (!home) {
             crumbY = y;
-            int x = colX;
+            crumbRight = wrapX + wrapW;
+            int x = wrapX;
             List<String[]> crumbs = new ArrayList<>();
             crumbs.add(new String[] {"Home", WikiPanel.HOME});
             if (section != null) crumbs.add(new String[] {section.name(), section.pages().get(0)});
             for (String[] c : crumbs) {
-                int cw = (int) Math.ceil(f.body().width(c[0]));
-                hits.add(new Hit(Kind.PAGE, c[1], null, new GuideView.Rect(x, y, cw, f.body().lineHeight)));
-                x += cw + (int) Math.ceil(f.body().width(" / "));
+                int cw = (int) Math.ceil(f.small().width(c[0]));
+                hits.add(new Hit(Kind.PAGE, c[1], null, new GuideView.Rect(x, y, cw, f.small().lineHeight)));
+                x += cw + (int) Math.ceil(f.small().width(" / "));
             }
-            y += f.body().lineHeight + 6;
+            y += f.small().lineHeight + 18;
             labelY = y;
-            y += f.label().lineHeight + 3;
+            y += f.label().lineHeight + 10;
         }
         titleY = y;
-        y += titleLines.size() * f.title().lineHeight + 5;
+        y += titleLines.size() * f.title().lineHeight + 16;
         summaryY = y;
         if (section != null) {
             barY = heroH;
             arrangeBar(f);
-            articleTop = barY + BAR_H + GAP;
+            articleTop = barY + BAR_H + PAGE_TOP;
         } else {
             barY = -1;
-            articleTop = heroH + GAP;
+            articleTop = heroH + PAGE_TOP;
         }
     }
 
     private void arrangeBar(Fonts f) {
-        int x = colX;
-        x += (int) Math.ceil(f.label().width(upper(section.name()))) + 8;
-        hits.add(new Hit(Kind.PREV, prev, null, new GuideView.Rect(x, barY + 2, 14, BAR_H - 4)));
-        x += 16;
-        int tw = (int) Math.ceil(f.body().width(title)) + 12;
-        hits.add(new Hit(Kind.SECTION_MENU, null, null, new GuideView.Rect(x, barY + 2, tw, BAR_H - 4)));
-        x += tw + 4;
+        // .section-menu-inner: hub label (margin 10), gaps of 6, 40 px steps, the 44 px "current page" pill, the count
+        int x = wrapX;
+        x += (int) Math.ceil(f.label().width(upper(section.name()))) + 16;
+        hits.add(new Hit(Kind.PREV, prev, null, new GuideView.Rect(x, barY + 6, 40, 40)));
+        x += 46;
+        int tw = (int) Math.ceil(f.body().width(title)) + 14 + 10 + 8 + 14;
+        hits.add(new Hit(Kind.SECTION_MENU, null, null, new GuideView.Rect(x, barY + 4, tw, 44)));
+        x += tw + 6;
         String count = count();
-        if (x + f.body().width(count) + 22 <= colX + colW + (rail ? GAP + RAIL_W : 0)) x += (int) Math.ceil(f.body().width(count)) + 4;
-        hits.add(new Hit(Kind.NEXT, next, null, new GuideView.Rect(x, barY + 2, 14, BAR_H - 4)));
+        if (x + f.small().width(count) + 52 <= wrapX + wrapW) x += (int) Math.ceil(f.small().width(count)) + 6;
+        hits.add(new Hit(Kind.NEXT, next, null, new GuideView.Rect(x, barY + 6, 40, 40)));
     }
 
     private void arrangeMod(Fonts f) {
         heroH = 0;
         barY = -1;
-        int y = HERO_PAD;
+        int y = PAGE_TOP;
         crumbY = y;
+        crumbRight = colX + colW;
         int x = colX;
         for (String[] c : List.of(new String[] {"Home", WikiPanel.HOME}, new String[] {"Mods", "mods"})) {
-            int cw = (int) Math.ceil(f.body().width(c[0]));
-            hits.add(new Hit(Kind.PAGE, c[1], null, new GuideView.Rect(x, y, cw, f.body().lineHeight)));
-            x += cw + (int) Math.ceil(f.body().width(" / "));
+            int cw = (int) Math.ceil(f.small().width(c[0]));
+            hits.add(new Hit(Kind.PAGE, c[1], null, new GuideView.Rect(x, y, cw, f.small().lineHeight)));
+            x += cw + (int) Math.ceil(f.small().width(" / "));
         }
-        y += f.body().lineHeight + 8;
+        y += f.small().lineHeight + 18;
         icon = new GuideView.Rect(colX, y, ICON_BOX, ICON_BOX);
-        int tx = colX + ICON_BOX + 8;
+        int tx = colX + ICON_BOX + 22;
         titleLines = SiteDraw.wrap(f.title(), title, colX + colW - tx, 2);
         labelY = y;
-        titleY = labelY + f.label().lineHeight + 1;
-        authorsY = titleY + titleLines.size() * f.title().lineHeight + 1;
-        chipsY = authorsY + (mod.authors().isEmpty() ? 0 : f.body().lineHeight + 2);
+        titleY = labelY + f.label().lineHeight + 10;
+        authorsY = titleY + titleLines.size() * f.title().lineHeight + 8;
+        chipsY = authorsY + (mod.authors().isEmpty() ? 0 : f.body().lineHeight + 8);
         int bottom = Math.max(icon.bottom(), chipsY + chipH(f));
         summaryLines = mod.summary().isBlank() ? List.of() : SiteDraw.wrap(f.body(), mod.summary(), colW, 5);
-        summaryY = bottom + 8;
-        articleTop = summaryY + summaryLines.size() * f.body().lineHeight + GAP;
+        summaryY = bottom + 16;
+        articleTop = summaryY + summaryLines.size() * f.body().lineHeight + 32;
     }
 
     private static int chipH(Fonts f) {
-        return f.label().lineHeight + 4;
+        return f.label().lineHeight + 8;
     }
 
     /** The DETAILS card (mod pages) and the "On this page" entries, top to bottom in the right column. */
@@ -247,7 +267,7 @@ final class SitePage {
         facts.clear();
         detailsH = 0;
         if (!rail) return;
-        int inner = RAIL_W - 12;
+        int inner = RAIL_W - 40;
         if (mod != null) {
             List<String[]> source = new ArrayList<>(factSource);
             if (source.isEmpty()) {
@@ -257,29 +277,34 @@ final class SitePage {
                 source.add(new String[] {"Category", mod.category()});
                 if (!mod.authors().isEmpty()) source.add(new String[] {"Authors", String.join(", ", mod.authors())});
             }
-            int h = 8 + f.label().lineHeight + 4;
+            int h = 20 + f.label().lineHeight + 10;
             for (String[] s : source) {
                 String label = s[0].equals("Environment") ? "Runs on" : s[0];
-                List<String> lines = SiteDraw.wrap(f.body(), s[1], inner, 3);
+                List<String> lines = SiteDraw.wrap(f.small(), s[1], inner, 3);
                 facts.add(new Fact(upper(label), lines));
-                h += 4 + f.label().lineHeight + lines.size() * f.body().lineHeight + 3;
+                h += 8 + f.label().lineHeight + lines.size() * f.small().lineHeight + 6;
             }
-            detailsH = h + 4;
+            detailsH = h + 14;
         }
-        int y = mod != null ? detailsH + 10 : 0;
+        int y = mod != null ? detailsH + 24 : 0;
         List<WikiLayout.Heading> headings = layout.headings();
         if (!headings.isEmpty()) {
             tocTop = y;
-            y += f.label().lineHeight + 4;
+            y += f.label().lineHeight + 10;
             for (WikiLayout.Heading h : headings) {
-                int indent = h.level() >= 3 ? 12 : 6;
-                List<String> lines = SiteDraw.wrap(f.body(), h.text(), RAIL_W - indent - 2, 2);
-                int eh = lines.size() * f.body().lineHeight + 3;
+                int indent = h.level() >= 3 ? 28 : 14; // .toc li a padding-left
+                List<String> lines = SiteDraw.wrap(f.small(), h.text(), RAIL_W - indent, 2);
+                int eh = lines.size() * f.small().lineHeight + 10; // padding 5 + 5
                 toc.add(new TocEntry(h, lines, y, eh));
                 y += eh;
             }
         }
         tocH = y;
+    }
+
+    /** The band's .lead text: 1.18rem/1.55. */
+    private static Font lead(Fonts f) {
+        return Assets.get().body(18.88f, 18.88f * 1.55f, f.body().texels);
     }
 
     static String upper(String s) {
@@ -372,7 +397,8 @@ final class SitePage {
         WikiIndex.Image img = hero();
         boolean photo = img != null;
         if (photo) {
-            int s = b.guiScale(), pw = width * s, ph = heroH * s;
+            float s = b.guiScale();
+            int pw = Math.round(width * s), ph = Math.round(heroH * s);
             float k = Math.max(pw / (float) img.w(), ph / (float) img.h());
             int tw = Math.round(img.w() * k), th = Math.round(img.h() * k);
             RenderBackend.Texture tex = Assets.texture(b, img.path(), tw, th);
@@ -394,17 +420,17 @@ final class SitePage {
         boolean home = section == null && (info == null || info.section().isEmpty());
         if (!home) {
             drawCrumbs(b, t, f, oy, crumbInk, mx, my);
-            f.label().draw(b, upper(section != null ? section.name() : info.section()), colX, oy + labelY, photo ? SiteDraw.BRASS_HI : t.accent());
+            f.label().draw(b, upper(section != null ? section.name() : info.section()), wrapX, oy + labelY, photo ? SiteDraw.BRASS_HI : t.accent());
         }
         int y = oy + titleY;
         for (String line : titleLines) {
-            f.title().draw(b, line, colX, y, photo ? Palette.WHITE : t.heading());
+            f.title().draw(b, line, wrapX, y, photo ? Palette.WHITE : t.heading());
             y += f.title().lineHeight;
         }
         y = oy + summaryY;
         for (String line : summaryLines) {
-            f.body().draw(b, line, colX, y, photo ? 0xEBFFF6DE : t.text2());
-            y += f.body().lineHeight;
+            lead(f).draw(b, line, wrapX, y, photo ? 0xEBFFF6DE : t.text2());
+            y += lead(f).lineHeight;
         }
     }
 
@@ -414,18 +440,18 @@ final class SitePage {
             if (h.kind() != Kind.PAGE) continue;
             String text = h.slug().equals(WikiPanel.HOME) ? "Home" : h.slug().equals("mods") && mod != null ? "Mods" : section.name();
             boolean hover = h.rect().contains(mx, my - oy);
-            f.body().draw(b, text, h.rect().x(), oy + crumbY, hover ? t.linkHover() : ink);
+            f.small().draw(b, text, h.rect().x(), oy + crumbY, hover ? t.linkHover() : ink);
             x = h.rect().right();
-            f.body().draw(b, " / ", x, oy + crumbY, SiteDraw.alpha(ink, 0.6f));
-            x += (int) Math.ceil(f.body().width(" / "));
+            f.small().draw(b, " / ", x, oy + crumbY, SiteDraw.alpha(ink, 0.6f));
+            x += (int) Math.ceil(f.small().width(" / "));
         }
-        f.body().draw(b, GuideView.fit(f.body(), title, colX + colW - x), x, oy + crumbY, mod != null ? t.text() : SiteDraw.alpha(t.text(), 0.95f));
+        f.small().draw(b, GuideView.fit(f.small(), title, crumbRight - x), x, oy + crumbY, mod != null ? t.text() : SiteDraw.alpha(t.text(), 0.95f));
     }
 
     private void drawBar(RenderBackend b, WikiTheme t, Fonts f, int y, int mx, int my, boolean open) {
         b.fill(0, y, width, BAR_H, 0xFF11152E);
         SiteDraw.hline(b, 0, y + BAR_H - 1f / b.guiScale(), width, SiteDraw.over(t.line(), 0xFF11152E));
-        f.label().drawLeft(b, upper(section.name()), colX, y, BAR_H, t.accent());
+        f.label().drawLeft(b, upper(section.name()), wrapX, y, BAR_H, t.accent());
         for (Hit h : hits) {
             GuideView.Rect r = h.rect();
             if (r == null || h.kind() == Kind.PAGE) continue;
@@ -435,15 +461,15 @@ final class SitePage {
             if (hover || h.kind() == Kind.SECTION_MENU && open) SiteDraw.rounded(b, r.x(), ry, r.w(), r.h(), r.h() / 2f, t.surface3());
             int ink = !enabled ? SiteDraw.alpha(t.text2(), 0.28f) : hover ? t.heading() : t.text2();
             switch (h.kind()) {
-                case PREV -> SiteDraw.chevron(b, r.x() + r.w() / 2f - 0.5f, ry + r.h() / 2f, 5, 'l', ink);
-                case NEXT -> SiteDraw.chevron(b, r.x() + r.w() / 2f + 0.5f, ry + r.h() / 2f, 5, 'r', ink);
+                case PREV -> SiteDraw.chevron(b, r.x() + r.w() / 2f - 1.5f, ry + r.h() / 2f, 9, 'l', ink);
+                case NEXT -> SiteDraw.chevron(b, r.x() + r.w() / 2f + 1.5f, ry + r.h() / 2f, 9, 'r', ink);
                 case SECTION_MENU -> {
-                    f.body().drawLeft(b, title, r.x() + 3, ry, r.h(), t.heading());
-                    SiteDraw.chevron(b, r.right() - 5, ry + r.h() / 2f + (open ? -0.5f : 0.5f), 4, open ? 'u' : 'd', t.heading());
+                    f.body().drawLeft(b, title, r.x() + 14, ry, r.h(), t.heading());
+                    SiteDraw.chevron(b, r.right() - 18, ry + r.h() / 2f + (open ? -1.5f : 1.5f), 8, open ? 'u' : 'd', t.heading());
                     String count = count();
-                    float cx = r.right() + 4;
+                    float cx = r.right() + 6;
                     GuideView.Rect next = hits.stream().filter(n -> n.kind() == Kind.NEXT).findFirst().map(Hit::rect).orElse(null);
-                    if (next != null && next.x() - cx >= f.body().width(count)) f.body().drawLeft(b, count, cx, ry, r.h(), t.muted());
+                    if (next != null && next.x() - cx >= f.small().width(count)) f.small().drawLeft(b, count, cx, ry, r.h(), t.muted());
                 }
                 default -> {}
             }
@@ -453,10 +479,10 @@ final class SitePage {
     private void drawModHeader(RenderBackend b, WikiTheme t, Fonts f, int oy, int mx, int my) {
         drawCrumbs(b, t, f, oy, t.muted(), mx, my);
         int iy = oy + icon.y();
-        SiteDraw.framed(b, icon.x(), iy, icon.w(), icon.h(), 6, t.surface(), SiteDraw.over(t.line(), t.background()));
+        SiteDraw.framed(b, icon.x(), iy, icon.w(), icon.h(), 22, t.surface(), SiteDraw.over(t.line(), t.background()));
         RenderBackend.Texture tex = mod.icon() == null ? null : Assets.texture(b, mod.icon().path());
         if (tex != null) {
-            b.blit(tex, icon.x() + 3, iy + 3, icon.w() - 6, icon.h() - 6, 0, 0, 1, 1, Palette.WHITE);
+            b.blit(tex, icon.x() + 10, iy + 10, icon.w() - 20, icon.h() - 20, 0, 0, 1, 1, Palette.WHITE);
         } else {
             f.title().drawCentred(b, mod.name().isEmpty() ? "?" : mod.name().substring(0, 1).toUpperCase(Locale.ROOT), icon.x(), iy, icon.w(), icon.h(), t.accent(), false);
         }
@@ -477,14 +503,14 @@ final class SitePage {
         chips.add(new String[] {typeName(mod.type()), ""});
         if (!runsOn(mod.environment()).isEmpty()) chips.add(new String[] {runsOn(mod.environment()), mod.environment()});
         for (String[] c : chips) {
-            int cw = (int) Math.ceil(f.label().width(c[0])) + 8;
+            int cw = (int) Math.ceil(f.label().width(c[0])) + 20;
             if (cx + cw > colX + colW) break;
             boolean cat = c[1].equals("cat");
             int bg = cat ? SiteDraw.ACCENT_SOFT : t.surface2();
             SiteDraw.framed(b, cx, cy, cw, ch, ch / 2f, bg, cat ? bg : SiteDraw.over(t.line(), t.background()));
             int ink = cat ? t.heading() : c[1].equals("client") ? 0xFFA9C8F5 : c[1].equals("server") ? 0xFFFFB68A : t.text2();
             f.label().drawCentred(b, c[0], cx, cy, cw, ch, ink, false);
-            cx += cw + 3;
+            cx += cw + 8;
         }
         y = oy + summaryY;
         for (String line : summaryLines) {
@@ -497,26 +523,26 @@ final class SitePage {
         int y0 = railScreenY(top, scroll);
         if (detailsH > 0) {
             int y = y0;
-            SiteDraw.framed(b, railX, y, RAIL_W, detailsH, 5, t.surface(), SiteDraw.over(t.line(), t.background()));
-            y += 8;
-            f.label().draw(b, "DETAILS", railX + 6, y, t.accent());
-            y += f.label().lineHeight + 4;
+            SiteDraw.framed(b, railX, y, RAIL_W, detailsH, 12, t.surface(), SiteDraw.over(t.line(), t.background()));
+            y += 20;
+            f.label().draw(b, "DETAILS", railX + 20, y, t.accent());
+            y += f.label().lineHeight + 10;
             for (int i = 0; i < facts.size(); i++) {
                 Fact fact = facts.get(i);
-                y += 4;
-                f.label().draw(b, fact.label(), railX + 6, y, t.muted());
+                y += 8;
+                f.label().draw(b, fact.label(), railX + 20, y, t.muted());
                 y += f.label().lineHeight;
                 for (String line : fact.lines()) {
-                    f.body().draw(b, line, railX + 6, y, t.text());
-                    y += f.body().lineHeight;
+                    f.small().draw(b, line, railX + 20, y, t.text());
+                    y += f.small().lineHeight;
                 }
-                y += 3;
-                if (i < facts.size() - 1) SiteDraw.hline(b, railX + 6, y - 1, RAIL_W - 12, SiteDraw.over(t.line(), t.surface()));
+                y += 6;
+                if (i < facts.size() - 1) SiteDraw.hline(b, railX + 20, y - 1, RAIL_W - 40, SiteDraw.over(t.line(), t.surface()));
             }
         }
         if (toc.isEmpty()) return;
         f.label().draw(b, "ON THIS PAGE", railX, y0 + tocTop, t.accent());
-        int listTop = y0 + tocTop + f.label().lineHeight + 4;
+        int listTop = y0 + tocTop + f.label().lineHeight + 10;
         int listBottom = y0 + tocH;
         SiteDraw.vline(b, railX, listTop, listBottom - listTop, SiteDraw.over(SiteList.lineStrong(t), t.background()));
         WikiLayout.Heading active = activeHeading(scroll);
@@ -524,12 +550,12 @@ final class SitePage {
             int ey = y0 + e.y();
             if (ey + e.h() <= top || ey >= top + viewH) continue;
             boolean on = e.heading() == active, hover = mx >= railX && mx < railX + RAIL_W && my >= ey && my < ey + e.h();
-            if (on) b.fill(railX, ey, 1, e.h() - 2, t.accent());
-            int x = railX + (e.heading().level() >= 3 ? 12 : 6);
-            int ly = ey;
+            if (on) b.fill(railX - 1, ey, 2, e.h(), t.accent());
+            int x = railX + (e.heading().level() >= 3 ? 28 : 14);
+            int ly = ey + 5;
             for (String line : e.lines()) {
-                f.body().draw(b, line, x, ly, on || hover ? t.heading() : t.muted());
-                ly += f.body().lineHeight;
+                f.small().draw(b, line, x, ly, on || hover ? t.heading() : t.muted());
+                ly += f.small().lineHeight;
             }
         }
     }

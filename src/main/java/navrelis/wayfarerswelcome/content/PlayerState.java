@@ -14,7 +14,7 @@ public final class PlayerState {
     private static final Logger LOG = LoggerFactory.getLogger("wayfarerswelcome");
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
     static final float DEFAULT_SFX_VOLUME = 0.5f;
-    static final int DEFAULT_GUIDE_SCALE = 4;
+    static final int DEFAULT_GUIDE_SCALE = 100;
 
     @SerializedName("first_launch_seen")
     public boolean firstLaunchSeen;
@@ -27,7 +27,7 @@ public final class PlayerState {
     public float sfxVolume = DEFAULT_SFX_VOLUME;
     @SerializedName("sfx_muted")
     public boolean sfxMuted;
-    /** The guide's preferred GUI scale, 4 by default (capped at the largest that fits the screen); 0 = automatic (the largest that fits). */
+    /** The guide size in percent of auto (the display scale, like a browser's zoom): 75, 90, 100 (default, "Auto"), 110, 125, 150. */
     @SerializedName("guide_scale")
     public int guideScale = DEFAULT_GUIDE_SCALE;
     /** The Wayfarer's spoken lines in the boot guide (settings panel); off = the bubble shows its normal text. */
@@ -44,7 +44,8 @@ public final class PlayerState {
                 if (s != null) {
                     if (s.lastPage == null) s.lastPage = "";
                     if (Float.isNaN(s.sfxVolume) || s.sfxVolume < 0f || s.sfxVolume > 1f) s.sfxVolume = DEFAULT_SFX_VOLUME;
-                    if (s.guideScale < 0) s.guideScale = 0;
+                    // guide size in percent of auto (75..150); the integer GUI scales of 1.1.0 and before (0..10) become auto
+                    if (s.guideScale < 75 || s.guideScale > 150) s.guideScale = DEFAULT_GUIDE_SCALE;
                     return s;
                 }
             }
