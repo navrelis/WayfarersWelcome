@@ -1,0 +1,182 @@
+package navrelis.wayfarerswelcome.content.wiki;
+
+import com.google.gson.JsonArray;
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
+import java.io.InputStream;
+import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+/** The bundled wiki (docs/wiki-format.md): index.json plus the page files, read from the jar. */
+public final class WikiIndex {
+    private static final Logger LOG = LoggerFactory.getLogger("wayfarerswelcome");
+    public static final String ROOT = "/wayfarerswelcome/wiki/";
+    private static final int FORMAT = 1, CACHE = 24;
+
+    /** path: the full classpath path; w, h in pixels. */
+    public record Image(String path, int w, int h) {}
+
+    /** pages: slugs in the hub's order, the first one is the landing page. */
+    public record Section(String name, String icon, List<String> pages) {}
+
+    public record PageInfo(String slug, String title, String section, int order, String summary, String icon, Image hero) {}
+
+    public record Mod(String slug, String name, List<String> authors, String category, String type, String environment, String summary,
+            boolean custom, boolean key, Image icon) {}
+
+    private final String root;
+    private final List<Section> sections = new ArrayList<>();
+    private final List<PageInfo> pages = new ArrayList<>();
+    private final List<Mod> mods = new ArrayList<>();
+    private final Map<String, PageInfo> pageBySlug = new HashMap<>();
+    private final Map<String, Mod> modBySlug = new HashMap<>();
+    private final Map<String, WikiDoc> docs = new LinkedHashMap<>(16, 0.75f, true) {
+        @Override
+        protected boolean removeEldestEntry(Map.Entry<String, WikiDoc> eldest) {
+            return size() > CACHE;
+        }
+    };
+
+    private WikiIndex(String root) {
+        this.root = root;
+    }
+
+    /** The bundle in the jar; empty when it is missing or broken (logged). */
+    public static WikiIndex load() {
+        return load(ROOT);
+    }
+
+    /** A bundle at any classpath root ending in "/". Never throws. */
+    public static WikiIndex load(String root) {
+        WikiIndex index = new WikiIndex(root);
+        String json = read(root + "index.json");
+        if (json == null) {
+            LOG.warn("No wiki bundle at {}", root);
+            return index;
+        }
+        try {
+            JsonObject o = JsonParser.parseString(json).getAsJsonObject();
+            if (integer(o, "format") != FORMAT) {
+                LOG.warn("Wiki bundle at {} has format {}, expected {}; ignored", root, o.get("format"), FORMAT);
+                return index;
+            }
+            for (JsonElement e : array(o, "sections")) {
+                JsonObject s = e.getAsJsonObject();
+                index.sections.add(new Section(string(s, "name"), string(s, "icon"), strings(s, "pages")));
+            }
+            for (JsonElement e : array(o, "pages")) {
+                JsonObject p = e.getAsJsonObject();
+                PageInfo info = new PageInfo(string(p, "slug"), string(p, "title"), string(p, "section"), integer(p, "order"),
+                        string(p, "summary"), string(p, "icon"), index.image(p.get("hero")));
+                index.pages.add(info);
+                index.pageBySlug.put(info.slug(), info);
+            }
+            for (JsonElement e : array(o, "mods")) {
+                JsonObject m = e.getAsJsonObject();
+                Mod mod = new Mod(string(m, "slug"), string(m, "name"), strings(m, "authors"), string(m, "category"), string(m, "type"),
+                        string(m, "environment"), string(m, "summary"), bool(m, "custom"), bool(m, "key"), index.image(m.get("icon")));
+                index.mods.add(mod);
+                index.modBySlug.put(mod.slug(), mod);
+            }
+        } catch (RuntimeException e) {
+            LOG.warn("Broken wiki index {}: {}", root + "index.json", e.toString());
+        }
+        return index;
+    }
+
+    public String root() {
+        return root;
+    }
+
+    /** The classpath path of a bundle-relative path ("img/x.png"). */
+    public String resolve(String path) {
+        return root + (path.startsWith("/") ? path.substring(1) : path);
+    }
+
+    public List<Section> sections() {
+        return sections;
+    }
+
+    public List<PageInfo> pages() {
+        return pages;
+    }
+
+    public List<Mod> mods() {
+        return mods;
+    }
+
+    public PageInfo page(String slug) {
+        return pageBySlug.get(slug);
+    }
+
+    public Mod mod(String slug) {
+        return modBySlug.get(slug);
+    }
+
+    /** The parsed page of a slug ("getting-started", "mods/sodium"), cached; null when there is no such file. */
+    public synchronized WikiDoc document(String slug) {
+        WikiDoc doc = docs.get(slug);
+        if (doc == null && !docs.containsKey(slug)) {
+            String text = text(slug);
+            doc = text == null ? null : WikiParser.parse(text);
+            docs.put(slug, doc);
+        }
+        return doc;
+    }
+
+    /** The raw page file of a slug, or null. */
+    public String text(String slug) {
+        if (slug == null || !slug.matches("(mods/)?[a-z0-9-]+")) return null;
+        return read(root + "pages/" + slug + ".md");
+    }
+
+    private Image image(JsonElement e) {
+        if (!(e instanceof JsonObject o) || string(o, "path").isEmpty()) return null;
+        return new Image(resolve(string(o, "path")), integer(o, "w"), integer(o, "h"));
+    }
+
+    private static String read(String path) {
+        try (InputStream in = WikiIndex.class.getResourceAsStream(path)) {
+            return in == null ? null : new String(in.readAllBytes(), StandardCharsets.UTF_8);
+        } catch (Exception e) {
+            LOG.warn("Unreadable {}: {}", path, e.toString());
+            return null;
+        }
+    }
+
+    private static JsonArray array(JsonObject o, String key) {
+        return o.get(key) instanceof JsonArray a ? a : new JsonArray();
+    }
+
+    private static String string(JsonObject o, String key) {
+        JsonElement e = o.get(key);
+        return e == null || !e.isJsonPrimitive() ? "" : e.getAsString();
+    }
+
+    private static int integer(JsonObject o, String key) {
+        try {
+            JsonElement e = o.get(key);
+            return e == null || !e.isJsonPrimitive() ? 0 : e.getAsInt();
+        } catch (NumberFormatException ex) {
+            return 0;
+        }
+    }
+
+    private static boolean bool(JsonObject o, String key) {
+        JsonElement e = o.get(key);
+        return e != null && e.isJsonPrimitive() && e.getAsBoolean();
+    }
+
+    private static List<String> strings(JsonObject o, String key) {
+        List<String> out = new ArrayList<>();
+        for (JsonElement e : array(o, key)) if (e.isJsonPrimitive()) out.add(e.getAsString());
+        return List.copyOf(out);
+    }
+}

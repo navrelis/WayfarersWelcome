@@ -44,3 +44,10 @@ A wide table with long cells must wrap and never leave the column:
 |--:|---|--:|
 | 01 | **Ashes, Still Warm**: the prologue | 9 |
 | 02 | **The Blank Map** | 24 |
+
+A table with many columns stacks its rows in a narrow column:
+
+| Boss | Mod | Health | Where | Summon | Drops | Tier |
+|---|---|--:|---|---|---|:-:|
+| Ignis | Cataclysm | 450 | Burning Arena | [[Use]] an altar | Ignitium | A |
+| The Leviathan | Cataclysm | 520 | Sunken City | Abyssal Sacrifice | Tidal Claws | A |
