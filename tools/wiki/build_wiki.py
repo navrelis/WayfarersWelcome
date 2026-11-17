@@ -12,7 +12,6 @@ inline nodes) while resolving shortcodes, links and images -> check -> emit the 
 """
 import argparse
 import ast
-import fnmatch
 import hashlib
 import html
 import json
@@ -28,8 +27,8 @@ ROOT = HERE.parents[1]
 OUT = ROOT / "src/main/resources/wayfarerswelcome/wiki"
 DEFAULT_SOURCE = Path(r"../Website_Nytheria")
 
-IMAGE_MAX_WIDTH = 480
-SMALL_LABEL = "[x]"  # placeholder, replaced when the format is known
+SCREENSHOT_MAX_WIDTH = 640
+ICON_SIZE = 32
 
 
 # --------------------------------------------------------------------------- #
@@ -210,7 +209,6 @@ class Source:
         self.task_labels = py_literal(gen / "components.py", "TASK_LABELS")
         self.links = {k: (v if isinstance(v, str) else "") for k, v in read_json(self.root / "data/links.json", {}).items()}
         self.site_url = self.links.get("site_url", "").rstrip("/")
-        self.hub_group_rules = read_json(self.root / "data/hub_groups.json", {})
         self.redirects = self._redirects()
         self.mods = self._load_mods()
         self.mod_by_slug = {m.slug: m for m in self.mods}
@@ -345,50 +343,6 @@ class Source:
         if self.home and self.home.meta.get("dimensions"):
             stats["dimensions_total"] = self.home.meta["dimensions"]
         return stats
-
-    # -- navigation (same grouping the site's hub menus use) ------------------ #
-
-    def hubs(self):
-        """[(hub name, icon, [(group title, [page id, ...]), ...])] in the site's order. Page ids: content slugs and 'mods'."""
-        items = {}
-        for p in sorted(self.pages, key=lambda p: (p.order, p.title.lower())):
-            if not p.is_home:
-                items.setdefault(p.section, []).append((p.order, p.slug))
-        items.setdefault("Mods", []).insert(0, (-1, "mods"))
-        order = self.section_order + sorted(s for s in items if s not in self.section_order)
-        cat_index = {n: i for i, (n, _, _) in enumerate(self.categories)}
-        out = []
-        for hub in order:
-            if hub not in items:
-                continue
-            slugs = [s for _, s in sorted(items[hub], key=lambda x: x[0])]
-            rules = self.hub_group_rules.get(hub)
-            if not isinstance(rules, list) or not rules:
-                groups = [("", slugs)]
-            else:
-                buckets = {}
-                for slug in slugs:
-                    for r, rule in enumerate(rules):
-                        if not any(fnmatch.fnmatchcase("mods/index" if slug == "mods" else slug, pat) for pat in rule.get("match", [])):
-                            continue
-                        if rule.get("by") == "mod_category":
-                            title = (rule.get("overrides") or {}).get(slug) or self._page_mod_category(slug) or rule.get("fallback", "More")
-                            key = (r, cat_index.get(title, len(cat_index)), title)
-                        else:
-                            title = rule.get("title", "")
-                            key = (r, 0, title)
-                        break
-                    else:
-                        title, key = "More", (len(rules), 0, "More")
-                    buckets.setdefault(key, (title, []))[1].append(slug)
-                groups = [buckets[k] for k in sorted(buckets)]
-            out.append((hub, self.section_icons.get(hub, ""), groups))
-        return out
-
-    def _page_mod_category(self, slug):
-        name = slug[4:] if slug.startswith("mod-") else slug
-        mod = self.mod_by_slug.get(name) or next((m for m in self.mods if m.slug.startswith(name + "-")), None)
-        return mod.category if mod else ""
 
     def hero_of(self, page):
         return page.hero or self.hub_heroes.get(page.section, "")
@@ -954,8 +908,10 @@ class Markdown:
     def quest_groups(self, groups, only):
         out, num = [], 0
         for g in groups:
-            if g.get("hidden"):
-                continue  # sealed: the website shows "A hidden part" without names
+            if g.get("hidden"):  # sealed: the website shows "A hidden part" without names
+                if only is None or g["title"].lower() == only.lower():
+                    out.append({"hidden": True})
+                continue
             chapters = []
             for ch in g["chapters"]:
                 num += 1
@@ -1172,7 +1128,7 @@ class Wiki:
 
 
 # --------------------------------------------------------------------------- #
-# Images: ffmpeg, at most 480 px wide, 256-colour palette PNG (the RGB PNG when that is smaller)
+# Images: ffmpeg, palette PNG (the RGB PNG when that is smaller)
 # --------------------------------------------------------------------------- #
 
 def ffmpeg_png(src, dst, vf):
@@ -1182,10 +1138,17 @@ def ffmpeg_png(src, dst, vf):
     subprocess.run(cmd, check=True)
 
 
-def convert_image(src):
-    """PNG bytes of one site image (deterministic: bit-exact flags, fixed filter settings)."""
-    scale = f"scale='min({IMAGE_MAX_WIDTH},iw)':-2:flags=lanczos"
-    palette = f"{scale},split[a][b];[a]palettegen=max_colors=256:stats_mode=diff[p];[b][p]paletteuse=dither=floyd_steinberg"
+def convert_image(src, icon=False):
+    """PNG bytes of one site image (deterministic: bit-exact flags, fixed filter settings).
+
+    Screenshots: at most SCREENSHOT_MAX_WIDTH wide, 256 colours, floyd_steinberg. Mod icons: fit into ICON_SIZE, area filter
+    (an exact upscale of pixel art comes back as the original pixels), 128 colours, no dither."""
+    if icon:
+        scale = f"scale='min({ICON_SIZE},iw)':'min({ICON_SIZE},ih)':force_original_aspect_ratio=decrease:flags=area"
+        palette = f"{scale},split[a][b];[a]palettegen=max_colors=128[p];[b][p]paletteuse=dither=none"
+    else:
+        scale = f"scale='min({SCREENSHOT_MAX_WIDTH},iw)':-2:flags=lanczos"
+        palette = f"{scale},split[a][b];[a]palettegen=max_colors=256:stats_mode=diff[p];[b][p]paletteuse=dither=floyd_steinberg"
     with tempfile.TemporaryDirectory() as tmp:
         best = None
         for name, vf in (("pal", palette), ("rgb", scale)):
@@ -1197,13 +1160,530 @@ def convert_image(src):
         return best
 
 
-def image_names(ids):
-    """image id -> bundle file name (the file stem, the whole path when two images share a stem)."""
-    stems = {}
-    for i in sorted(ids):
-        stems.setdefault(Path(i).stem, []).append(i)
-    names = {}
-    for stem, group in stems.items():
-        for i in group:
-            names[i] = (stem if len(group) == 1 else slugify(i.rsplit(".", 1)[0])) + ".png"
-    return names
+def png_size(data):
+    return int.from_bytes(data[16:20], "big"), int.from_bytes(data[20:24], "big")
+
+
+# --------------------------------------------------------------------------- #
+# Emitter: the tree -> the bundle of docs/wiki-format.md
+# --------------------------------------------------------------------------- #
+
+EXTRA_CHARS = set("–—‘’“”•…€")
+CHAR_MAP = {" ": " ", "→": "->", "ω": "w", "️": "", "‍": ""}
+TYPE_LABELS = {"mod": "Mod", "resourcepack": "Resource Pack", "shader": "Shader", "datapack": "Data Pack"}
+ENV_LABELS = {"client": "Client", "server": "Server", "both": "Client & Server", "unknown": "Unknown"}
+SUMMARY_LIMIT = 180
+
+
+def clean(text, collapse=True):
+    """Only characters the guide fonts have: Latin-1, dashes, curly quotes, bullet, ellipsis, euro. Other symbols are dropped."""
+    out, dropped = [], False
+    for ch in text:
+        if ch in CHAR_MAP:
+            out.append(CHAR_MAP[ch])
+            dropped = dropped or CHAR_MAP[ch] == ""
+            continue
+        o = ord(ch)
+        if ch == "\n" or 0x20 <= o <= 0x7e or 0xa1 <= o <= 0xff or ch in EXTRA_CHARS:
+            out.append(ch)
+        else:
+            dropped = True
+    result = "".join(out)
+    return re.sub(r" {2,}", " ", result) if dropped and collapse else result
+
+
+def one_line(text):
+    return re.sub(r"\s+", " ", clean(text)).strip()
+
+
+def escape_text(text, cell=False):
+    text = re.sub(r"([\\*\[\]`~])", r"\\\1", clean(text, True))
+    text = re.sub(r"(https?)://", r"\1\\://", text)
+    return text.replace("|", "\\|") if cell else text
+
+
+def guard_line(line):
+    """Escapes a first character that would start a block."""
+    if re.match(r"[#>|:\-+]", line) or re.match(r"_{3,}", line):
+        return "\\" + line
+    m = re.match(r"(\d{1,9})([.)])\s", line)
+    return line[:m.end(1)] + "\\" + line[m.end(1):] if m else line
+
+
+def guard(text):
+    return "\\\n".join(guard_line(part) for part in text.split("\\\n"))
+
+
+class Emitter:
+    def __init__(self, wiki):
+        self.wiki = wiki
+        self.site = wiki.site
+        self.files = {}      # bundle path -> bytes
+        self.images = {}     # image id -> (bundle path, w, h)
+        self.todo = {}       # bundle path -> (source path, icon)
+
+    def warn(self, message):
+        self.wiki.warn(message)
+
+    # -- images ---------------------------------------------------------------- #
+
+    def want_image(self, image_id, icon=False, out_path=None):
+        """Registers an image for conversion; its (path, w, h) is known after convert_all()."""
+        if image_id is None or image_id in self.images:
+            return
+        path = out_path if icon else re.sub(r"\.[A-Za-z0-9]+$", "", image_id) + ".png"
+        self.todo[path] = (self.site.root / "static" / image_id, icon)
+        self.images[image_id] = (path, 0, 0)
+
+    def convert_all(self):
+        from concurrent.futures import ThreadPoolExecutor
+        items = sorted(self.todo.items())
+        with ThreadPoolExecutor(max_workers=8) as pool:
+            results = list(pool.map(lambda kv: convert_image(kv[1][0], kv[1][1]), items))
+        sizes = {}
+        for (path, _), data in zip(items, results):
+            self.files[path] = data
+            sizes[path] = png_size(data)
+        self.images = {i: (p, *sizes[p]) for i, (p, _, _) in self.images.items()}
+
+    def image_obj(self, image_id):
+        path, w, h = self.images[image_id]
+        return {"path": path, "w": w, "h": h}
+
+    # -- inline ---------------------------------------------------------------- #
+
+    def url(self, target, cell=False):
+        if target[0] == "ext":
+            url = target[1].replace(" ", "%20").replace("(", "%28").replace(")", "%29")
+            return url.replace("|", "%7C") if cell else url
+        slug, anchor = target[1], target[2]
+        return f"wiki:{slug}" + (f"#{anchor}" if anchor else "")
+
+    def inl(self, nodes, cell=False, flat=False):
+        out = []
+        for n in nodes:
+            kind = n[0]
+            if kind == "t":
+                if "{{" in n[1]:
+                    self.warn(f"[unresolved] text still holds a shortcode: {n[1][:60]}")
+                out.append(escape_text(n[1], cell))
+            elif kind in ("b", "i", "s"):
+                inner = self.inl(n[1], cell, flat)
+                lead = inner[:len(inner) - len(inner.lstrip())]
+                trail = inner[len(inner.rstrip()):]
+                core = inner.strip()
+                mark = {"b": "**", "i": "*", "s": "~~"}[kind]
+                out.append(f"{lead}{mark}{core}{mark}{trail}" if core else inner)
+            elif kind == "c":
+                code = clean(n[1], False)
+                run = max([len(r) for r in re.findall(r"`+", code)] + [0]) + 1
+                pad = " " if code.startswith("`") or code.endswith("`") else ""
+                out.append(f"{'`' * run}{pad}{code}{pad}{'`' * run}")
+            elif kind == "br":
+                out.append(" " if cell or flat else "\\\n")
+            elif kind == "k":
+                out.append("+".join(f"[[{clean(k)}]]" for k in n[1]))
+            elif kind == "a":
+                label = self.inl(n[2], cell, True)
+                out.append(f"[{label.strip() or escape_text(n[1][1])}]({self.url(n[1], cell)})")
+            elif kind == "img":
+                out.append(escape_text(n[2], cell))
+            elif kind == "blk":
+                self.warn("[markdown] a block shortcode sits inside a line of text")
+        return "".join(out)
+
+    # -- blocks ---------------------------------------------------------------- #
+
+    def blocks(self, blocks, depth=0, in_callout=False):
+        """List of text chunks (one per block, a list may give several); the caller joins them with blank lines."""
+        out = []
+        for b in blocks:
+            out.extend(self.block(b, depth, in_callout))
+        return out
+
+    def block(self, b, depth, in_callout):
+        kind = b[0]
+        if kind == "h":
+            text = self.inl(b[2], flat=True).strip()
+            if in_callout:
+                return [f"**{text}**"] if text else []
+            level = min(4, max(2, b[1]))
+            return [f"{'#' * level} {text} {{#{b[3]}}}"]
+        if kind == "p":
+            text = guard(self.inl(b[1]).strip())
+            return [text] if text else []
+        if kind == "hr":
+            return ["---"]
+        if kind == "code":
+            code = clean(b[2], False)
+            fence = "`" * max(3, max([len(r) for r in re.findall(r"^`+", code, re.M)] + [0]) + 1)
+            return [f"{fence}{b[1]}\n{code}\n{fence}"]
+        if kind == "quote":
+            lines = []
+            for x in b[1]:
+                if x[0] != "p":
+                    self.warn("[format] a blockquote holds more than paragraphs; shown as text")
+                    x = ("p", [("t", flat_text(x[2]) if x[0] == "h" else "")])
+                lines += ["> " + ln for ln in guard(self.inl(x[1]).strip()).split("\n")] + [">"]
+            return ["\n".join(lines[:-1])] if lines else []
+        if kind == "fig":
+            info = self.images.get(b[1]) if b[1] else None
+            if info is None:
+                return [escape_text(b[2])] if b[2] else []
+            path, w, h = info
+            alt = re.sub(r"[\[\]]", "", clean(b[2]))
+            cap = self.inl(b[3], flat=True).strip().replace('"', "'")
+            return [f'![{alt}]({path} ={w}x{h}' + (f' "{cap}")' if cap else ")")]
+        if kind == "table":
+            return [self.table(b)]
+        if kind == "callout":
+            return [self.callout(b, depth)]
+        if kind == "list":
+            return self.list(b)
+        if kind == "mods":
+            return [self.mod_bullets(b[1])]
+        if kind == "quests":
+            return self.quests(b[1], in_callout)
+        if kind == "credits":
+            return self.credits(b)
+        raise ValueError(f"unknown block {kind}")
+
+    def table(self, b):
+        aligns = [{"center": ":---:", "right": "---:", "": "---", "left": "---"}[a] for a in b[1]]
+
+        def row(cells):
+            return "| " + " | ".join(self.inl(c, cell=True).strip() for c in cells) + " |"
+
+        return "\n".join([row(b[2]), "|" + "|".join(aligns) + "|"] + [row(r) for r in b[3]])
+
+    def callout(self, b, depth):
+        kind, title = b[1], one_line(flat_text(b[2]))
+        if depth >= 2:
+            self.warn("[format] a callout nested deeper than two levels")
+        head = f":::{kind}" + ("" if title == CALLOUT_TITLES[kind] else f" {title}")
+        body = self.blocks(b[3], depth + 1, True)
+        return "\n".join([head, "\n\n".join(body), ":::"]) if body else f"{head}\n:::"
+
+    def list(self, b):
+        """Chunks: the list; a block that cannot sit inside an item ends the list and the next items start a new one."""
+        ordered, number = b[1], b[2]
+        chunks, lines = [], []
+        for task, blocks in b[3]:
+            item, extras = self.item(ordered, number, task, blocks, 0)
+            lines.extend(item)
+            number += 1
+            if extras:
+                chunks.append("\n".join(lines))
+                lines = []
+                chunks.extend(extras)
+        if lines:
+            chunks.append("\n".join(lines))
+        return chunks
+
+    def item(self, ordered, number, task, blocks, depth):
+        pad = "  " * depth
+        text, nested, extras = [], [], []
+        for x in blocks:
+            if x[0] == "p" and not nested:
+                text.append(self.inl(x[1]).strip())
+            elif x[0] == "list":
+                nested.append(x)
+            else:
+                extras.extend(self.block(x, 0, False))
+        mark = f"{number}. " if ordered else "- "
+        box = "" if task is None else "[x] " if task else "[ ] "
+        body = " ".join(text).replace("\\\n", "\\\n" + pad + "  ")
+        lines = [f"{pad}{mark}{box}{body}".rstrip() if body else f"{pad}{mark}".rstrip()]
+        for sub in nested:
+            n = sub[2]
+            for t2, bl2 in sub[3]:
+                inner, ex2 = self.item(sub[1], n, t2, bl2, depth + 1)
+                lines.extend(inner)
+                extras.extend(ex2)
+                n += 1
+        return lines, extras
+
+    # -- shortcode blocks ------------------------------------------------------ #
+
+    def mod_bullets(self, mods):
+        if not mods:
+            return "*No entries yet.*"
+        lines = []
+        for m in mods:
+            summary = one_line(truncate(m.blurb, SUMMARY_LIMIT)) or "No description available."
+            lines.append(f"- [{escape_text(m.name)}](wiki:{m.pid}): {escape_text(summary)}")
+        return "\n".join(lines)
+
+    def quests(self, groups, in_callout):
+        out = []
+        for g in groups:
+            if g.get("hidden"):
+                out.append(":::note A hidden part\nIt appears in your book when you reach it.\n:::")
+                continue
+            title = escape_text(g["title"])
+            out.append(f"**{title}**" if in_callout else f"#### {title} {{#quests-{slugify(g['title'])}}}")
+            n = len(g["chapters"])
+            out.append(f"*{n} chapter{'' if n == 1 else 's'}, {g['quests']} quest{'' if g['quests'] == 1 else 's'}*")
+            rows = ["| No. | Chapter | Quests |", "|--:|---|--:|"]
+            for c in g["chapters"]:
+                cell = f"**{escape_text(c['title'], True)}**" + (f": {escape_text(c['subtitle'], True)}" if c["subtitle"] else "")
+                rows.append(f"| {c['number']:02d} | {cell} | {c['count']} |")
+            out.append("\n".join(rows))
+        return out
+
+    def credits(self, b):
+        rows, uncredited = b[1], b[2]
+        groups = {}
+        for name, mods in rows:
+            low = name.casefold().lstrip("[(@_-.'\" ")
+            first = (low[:1] or "#").upper()
+            groups.setdefault(first if "A" <= first <= "Z" else "#", []).append((name, mods))
+        entries = len({m.slug for _, ms in rows for m in ms})
+        note = f" {uncredited} without author information {'is' if uncredited == 1 else 'are'} not listed." if uncredited else ""
+        out = [f"*{len(rows)} authors, {entries} entries.{note}*"]
+        for letter in sorted(groups, key=lambda x: (x == "#", x)):
+            anchor = "other" if letter == "#" else letter.lower()
+            out.append(f"### {'Other' if letter == '#' else letter} {{#credits-{anchor}}}")
+            lines = []
+            for name, mods in groups[letter]:
+                links = ", ".join(f"[{escape_text(m.name)}](wiki:{m.pid})" for m in mods)
+                lines.append(f"- {escape_text(name)}: {links}")
+            out.append("\n".join(lines))
+        return out
+
+    # -- pages ----------------------------------------------------------------- #
+
+    def front(self, title, slug, section, summary=""):
+        lines = ["---", f"title: {one_line(title)}", f"slug: {slug}", f"section: {one_line(section)}"]
+        if summary:
+            lines.append(f"summary: {one_line(summary)}")
+        return "\n".join(lines + ["---"]) + "\n"
+
+    def page_file(self, slug, title, section, summary, blocks):
+        return self.front(title, slug, section, summary) + "\n\n".join(self.blocks(blocks)) + "\n"
+
+    def mod_list_file(self):
+        parts = []
+        for name, _, _ in self.wiki.categories:
+            mods = sorted((m for m in self.site.mods if m.category == name), key=lambda m: (not m.key, m.name.lower()))
+            parts.append(f"## {escape_text(name)} {{#{slugify(name)}}}\n\n{self.mod_bullets(mods)}")
+        return self.front("Mods", "mods", "Mods") + "\n\n".join(parts) + "\n"
+
+    def mod_file(self, mod):
+        parts = [guard(escape_text(mod.blurb)) or "No description available."]
+        facts = [("Authors" if len(mod.authors) > 1 else "Author", ", ".join(mod.authors)),
+                 ("Category", mod.category), ("Type", TYPE_LABELS.get(mod.type, mod.type.title())),
+                 ("Environment", ENV_LABELS.get(mod.environment, "Unknown"))]
+        if mod.version:
+            facts.append(("Version", mod.version))
+        rows = ["| | |", "|---|---|"] + [f"| {k} | {escape_text(v, True)} |" for k, v in facts if v]
+        parts.append("\n".join(rows))
+        if mod.notes:
+            parts.append(":::note In Nytheria\n" + "\n\n".join(self.blocks(mod.notes, 1, True)) + "\n:::")
+        parts.extend(self.blocks(mod.details))
+        if mod.mentions:
+            ordered = sorted(mod.mentions, key=lambda p: (not p.is_home, p.title.casefold()))
+            bullets = "\n".join(f"- [{escape_text('Home' if p.is_home else p.title)}](wiki:{p.slug})" for p in ordered)
+            parts.append(f"## Mentioned in {{#mentioned-in}}\n\n{bullets}")
+        links = [(label, url) for label, url in (("CurseForge", mod.curseforge_url), ("Wiki / Docs", mod.wiki_url),
+                                                 ("Source code", mod.source_url)) if url]
+        if links:
+            bullets = "\n".join(f"- [{label}]({self.url(('ext', url))})" for label, url in links)
+            parts.append(f"## Links {{#links}}\n\n{bullets}")
+        return self.front(mod.name, mod.pid, "Mods") + "\n\n".join(parts) + "\n"
+
+    # -- the whole bundle ------------------------------------------------------ #
+
+    def build(self):
+        site, wiki = self.site, self.wiki
+        for page in site.pages:
+            if site.hero_of(page) and not page.is_home:
+                self.want_image(wiki.heroes[page.slug])
+        for hub in site.section_order:
+            self.want_image(wiki.image(site.hub_heroes.get(hub, ""), "hub hero"))
+        self.want_figures()
+        for mod in site.mods:
+            if mod.icon and (site.root / "static" / mod.icon).is_file():
+                self.want_image(mod.icon, True, f"img/mods/{mod.slug}.png")
+        self.convert_all()
+        for page in site.pages:
+            self.files[f"pages/{page.slug}.md"] = self.page_file(page.slug, page.title, "" if page.is_home else page.section,
+                                                                  page.summary, page.blocks).encode("utf-8")
+        self.files["pages/mods.md"] = self.mod_list_file().encode("utf-8")
+        for mod in site.mods:
+            self.files[f"pages/mods/{mod.slug}.md"] = self.mod_file(mod).encode("utf-8")
+        self.files["index.json"] = self.index_json().encode("utf-8")
+        return self.files
+
+    def want_figures(self):
+        def walk(blocks):
+            for b in blocks:
+                if b[0] == "fig":
+                    self.want_image(b[1])
+                elif b[0] == "list":
+                    for _, bs in b[3]:
+                        walk(bs)
+                elif b[0] == "callout":
+                    walk(b[3])
+                elif b[0] == "quote":
+                    walk(b[1])
+        for page in self.site.pages:
+            walk(page.blocks)
+        for mod in self.site.mods:
+            walk(mod.details)
+            walk(mod.notes)
+
+    def built_date(self):
+        """Date of the website's last commit (the same on every run), else of its newest content file."""
+        try:
+            out = subprocess.run(["git", "-C", str(self.site.root), "log", "-1", "--format=%cs"], capture_output=True,
+                                 text=True, check=True).stdout.strip()
+            if out:
+                return out
+        except (OSError, subprocess.CalledProcessError):
+            pass
+        import datetime
+        newest = max((p.stat().st_mtime for p in (self.site.root / "content").glob("*.md")), default=0)
+        return datetime.date.fromtimestamp(newest).isoformat()
+
+    def index_json(self):
+        site = self.site
+        dump = lambda o: json.dumps(o, ensure_ascii=False)  # noqa: E731
+        whole = lambda x: int(x) if float(x).is_integer() else x  # noqa: E731
+        by_section = {}
+        for p in sorted((p for p in site.pages if not p.is_home), key=lambda p: (p.order, p.title.lower())):
+            by_section.setdefault(p.section, []).append(p.slug)
+        by_section.setdefault("Mods", []).insert(0, "mods")
+        names = site.section_order + sorted(s for s in by_section if s not in site.section_order)
+        names = [s for s in names if s in by_section]
+        sections = [{"name": s, "icon": site.section_icons.get(s, ""), "pages": by_section[s]} for s in names]
+        entries = []
+
+        def page_entry(slug, title, section, order, summary, icon, hero):
+            return {"slug": slug, "title": one_line(title), "section": section, "order": whole(order),
+                    "summary": one_line(summary), "icon": icon, "hero": self.image_obj(hero) if hero else None}
+
+        if site.home:
+            entries.append(page_entry("index", site.home.title, "", site.home.order, site.home.summary, site.home.icon, None))
+        for s in names:
+            for slug in by_section[s]:
+                if slug == "mods":
+                    hero = self.wiki.image(site.hub_heroes.get(s, ""), "hub hero")
+                    text = f"All {len(site.mods)} mods, resource packs and shaders in Nytheria."
+                    entries.append(page_entry("mods", "Mods", s, -1, text, "chest", hero))
+                else:
+                    p = site.page_by_slug[slug]
+                    entries.append(page_entry(slug, p.title, s, p.order, p.summary, p.icon, self.wiki.heroes[slug]))
+        mods = []
+        for m in site.mods:
+            has_icon = bool(m.icon) and m.icon in self.images
+            mods.append({"slug": m.slug, "name": one_line(m.name), "authors": [one_line(a) for a in m.authors],
+                         "category": m.category, "type": m.type, "environment": m.environment,
+                         "summary": one_line(m.blurb), "custom": m.made_for_nytheria, "key": m.key,
+                         "icon": self.image_obj(m.icon) if has_icon else None})
+        lines = ["{", '  "format": 1,', f'  "built": {dump(self.built_date())},', f'  "source": {dump(site.site_url)},',
+                 '  "sections": [', ",\n".join("    " + dump(s) for s in sections), "  ],",
+                 '  "pages": [', ",\n".join("    " + dump(e) for e in entries), "  ],",
+                 '  "mods": [', ",\n".join("    " + dump(e) for e in mods), "  ]", "}"]
+        return "\n".join(lines) + "\n"
+
+
+# --------------------------------------------------------------------------- #
+# Main
+# --------------------------------------------------------------------------- #
+
+def verify(wiki, files):
+    """Checks the written bundle itself: every wiki: link and anchor, every image, characters, balanced callouts."""
+    ids = {}
+    for path, data in files.items():
+        if path.startswith("pages/"):
+            ids[path[6:-3]] = set(re.findall(r"\{#([A-Za-z0-9_-]+)\}", data.decode("utf-8")))
+    index = json.loads(files["index.json"].decode("utf-8"))
+    listed = {p["slug"] for p in index["pages"]} | {"mods/" + m["slug"] for m in index["mods"]}
+    for slug in sorted(listed ^ set(ids)):
+        wiki.warn(f"[bundle] page {slug} is in index.json or in pages/ but not in both")
+    for entry in index["pages"] + index["mods"]:
+        img = entry.get("hero") if "hero" in entry else entry.get("icon")
+        if img and img["path"] not in files:
+            wiki.warn(f"[bundle] image missing: {img['path']}")
+    for path, data in sorted(files.items()):
+        if not path.startswith("pages/"):
+            continue
+        text = data.decode("utf-8")
+        body = re.sub(r"^```.*?^```", "", text, flags=re.S | re.M)
+        for slug, anchor in re.findall(r"\]\(wiki:([a-z0-9/-]+)(?:#([A-Za-z0-9_-]+))?\)", body):
+            if slug not in ids:
+                wiki.warn(f"[bundle] {path}: link to missing page {slug}")
+            elif anchor and anchor not in ids[slug]:
+                wiki.warn(f"[bundle] {path}: link to missing section {slug}#{anchor}")
+        for img, w, h in re.findall(r"!\[[^\]]*\]\(([^\s)]+) =(\d+)x(\d+)", body):
+            if img not in files or png_size(files[img]) != (int(w), int(h)):
+                wiki.warn(f"[bundle] {path}: image {img} missing or of another size")
+        opens = len(re.findall(r"^\s*:::[a-z]+", body, re.M))
+        closes = len(re.findall(r"^\s*:::\s*$", body, re.M))
+        if opens != closes:
+            wiki.warn(f"[bundle] {path}: {opens} callouts opened, {closes} closed")
+        for needle in ("{{", "<!--", "](wiki:)", "](#"):
+            if needle in body:
+                wiki.warn(f"[bundle] {path}: contains '{needle}'")
+        bad = {c for c in text if ord(c) > 255 and c not in EXTRA_CHARS or 0x7f <= ord(c) <= 0xa0}
+        if bad:
+            wiki.warn(f"[bundle] {path}: characters the font lacks: {''.join(sorted(bad))}")
+
+
+def build_bundle(source):
+    wiki = Wiki(source)
+    emitter = Emitter(wiki)
+    files = emitter.build()
+    verify(wiki, files)
+    return wiki, emitter, files
+
+
+def disk_files(folder):
+    return {p.relative_to(folder).as_posix(): p for p in folder.rglob("*") if p.is_file()} if folder.is_dir() else {}
+
+
+def report(wiki, files):
+    pages = [p for p in files if p.startswith("pages/") and not p.startswith("pages/mods/")]
+    mods = [p for p in files if p.startswith("pages/mods/")]
+    imgs = [p for p in files if p.startswith("img/")]
+    icons = [p for p in imgs if p.startswith("img/mods/")]
+    size = lambda names: sum(len(files[n]) for n in names)  # noqa: E731
+    print(f"{len(pages)} pages ({size(pages) // 1024} KB), {len(mods)} mod pages ({size(mods) // 1024} KB), "
+          f"{len(imgs)} images ({size(imgs) / 1048576:.2f} MB, of them {len(icons)} mod icons {size(icons) // 1024} KB), "
+          f"index.json {len(files['index.json']) // 1024} KB, total {sum(len(d) for d in files.values()) / 1048576:.2f} MB")
+    print(f"{len(wiki.warnings)} warnings")
+    for w in wiki.warnings:
+        print("  " + w)
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    ap.add_argument("--check", action="store_true", help="exit 1 if a fresh build differs from the files on disk")
+    ap.add_argument("--source", default=str(DEFAULT_SOURCE), help="website checkout (default %(default)s)")
+    args = ap.parse_args()
+    wiki, _, files = build_bundle(args.source)
+    on_disk = disk_files(OUT)
+    if args.check:
+        bad = [f"missing or changed: {p}" for p, data in sorted(files.items()) if p not in on_disk or on_disk[p].read_bytes() != data]
+        bad += [f"stale file: {p}" for p in sorted(on_disk) if p not in files]
+        for line in bad[:30]:
+            print(line)
+        print("check failed" if bad else "check ok")
+        sys.exit(1 if bad else 0)
+    for p in sorted(on_disk):
+        if p not in files:
+            on_disk[p].unlink()
+    for p, data in sorted(files.items()):
+        target = OUT / p
+        target.parent.mkdir(parents=True, exist_ok=True)
+        if not target.is_file() or target.read_bytes() != data:
+            target.write_bytes(data)
+    for d in sorted((p for p in OUT.rglob("*") if p.is_dir()), reverse=True):
+        if not any(d.iterdir()):
+            d.rmdir()
+    report(wiki, files)
+
+
+if __name__ == "__main__":
+    main()
