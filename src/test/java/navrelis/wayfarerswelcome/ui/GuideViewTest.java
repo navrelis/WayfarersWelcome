@@ -1,6 +1,8 @@
 package navrelis.wayfarerswelcome.ui;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.nio.file.Files;
@@ -242,5 +244,13 @@ class GuideViewTest {
         assertEquals(3, played[0]);
         assertEquals(21, GuideView.blips(18, 21, true, () -> played[0]++), "back on mid-bubble: no burst, only the new blip");
         assertEquals(4, played[0]);
+    }
+
+    @Test
+    void typedCharactersAndPasteAreNotConsumedWithoutATextField() {
+        GuideView v = view(GuideView.Mode.INGAME);
+        assertFalse(v.charTyped('a'));
+        assertFalse(v.paste("abc"));
+        assertNull(v.pendingWikiTarget);
     }
 }

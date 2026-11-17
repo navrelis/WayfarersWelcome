@@ -7,6 +7,7 @@ import navrelis.wayfarerswelcome.ui.WelcomeView;
 import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.server.packs.resources.ReloadInstance;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -154,15 +155,24 @@ public final class BootOverlay {
     public static boolean key(int key, int action, int mods) {
         if (!inputActive() || key == 291 || key == 300) return false;
         try {
-            if (action != 0) BootSession.view().keyPressed(key, mods);
+            if (action == 0) return true;
+            if (Screen.isPaste(key)) BootSession.view().paste(Minecraft.getInstance().keyboardHandler.getClipboard());
+            else BootSession.view().keyPressed(key, mods);
         } catch (Throwable t) {
             fail(t);
         }
         return true;
     }
 
-    public static boolean charTyped() {
-        return inputActive();
+    /** KeyboardHandler.charTyped (a code point; Ctrl+V gives none, see {@link #key}); true = consumed. */
+    public static boolean charTyped(int codepoint) {
+        if (!inputActive()) return false;
+        try {
+            BootSession.view().charTyped(codepoint);
+        } catch (Throwable t) {
+            fail(t);
+        }
+        return true;
     }
 
     private static void fail(Throwable t) {

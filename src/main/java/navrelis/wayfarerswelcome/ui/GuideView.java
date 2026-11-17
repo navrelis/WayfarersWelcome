@@ -53,6 +53,8 @@ public final class GuideView implements WelcomeView {
     private final Assets assets = Assets.get();
     private final Random random = new Random();
     private Consumer<String> linkOpener = url -> {};
+    /** The wiki page of the last clicked link, if it was one (the wiki screen opens it); null otherwise. */
+    WikiLinks.Target pendingWikiTarget; // package-private for tests
     private LoadProgress progress = new LoadProgress(LoadProgress.Stage.EARLY, -1, "");
     private boolean close;
     private float shownFraction;
@@ -250,7 +252,8 @@ public final class GuideView implements WelcomeView {
         if (text.contains(x, y) && pageLayout != null) {
             String link = pageLayout.linkAt((float) (x - text.x), (float) (y - text.y + scroll));
             if (link != null) {
-                if (link.startsWith("https://") || link.startsWith("http://")) linkOpener.accept(link);
+                pendingWikiTarget = WikiLinks.route(link).orElse(null);
+                if (link.startsWith("https://") || link.startsWith("http://")) linkOpener.accept(link); // until the wiki screen takes wiki links
                 return true;
             }
         }
@@ -359,6 +362,11 @@ public final class GuideView implements WelcomeView {
             }
         }
         return true;
+    }
+
+    @Override
+    public boolean charTyped(int codepoint) {
+        return false; // no text field on screen yet
     }
 
     @Override

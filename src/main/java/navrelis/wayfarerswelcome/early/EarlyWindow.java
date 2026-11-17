@@ -15,6 +15,7 @@ import navrelis.wayfarerswelcome.render.RenderBackend;
 import navrelis.wayfarerswelcome.ui.LoadProgress;
 import navrelis.wayfarerswelcome.ui.WelcomeView;
 import net.fabricmc.loader.api.FabricLoader;
+import org.lwjgl.glfw.GLFWCharCallback;
 import org.lwjgl.glfw.GLFWCursorPosCallback;
 import org.lwjgl.glfw.GLFWImage;
 import org.lwjgl.glfw.GLFWKeyCallback;
@@ -321,13 +322,31 @@ public final class EarlyWindow {
         }));
         GLFWScrollCallback scroll = GLFWScrollCallback.create((w, dx, dy) -> guarded(() -> view.mouseScrolled(guiX(cursorX), guiY(cursorY), dy)));
         GLFWKeyCallback key = GLFWKeyCallback.create((w, k, scancode, action, mods) -> guarded(() -> {
-            if (action != Glfw.RELEASE) view.keyPressed(k, mods);
+            if (action == Glfw.RELEASE) return;
+            if (k == Glfw.KEY_V && (mods & Glfw.MOD_CONTROL) != 0) pasteClipboard();
+            else view.keyPressed(k, mods);
         }));
+        GLFWCharCallback character = GLFWCharCallback.create((w, codepoint) -> guarded(() -> view.charTyped(codepoint)));
         Glfw.setCallback(window, pos.address(), Glfw.SET_CURSOR_POS_CALLBACK);
         Glfw.setCallback(window, button.address(), Glfw.SET_MOUSE_BUTTON_CALLBACK);
         Glfw.setCallback(window, scroll.address(), Glfw.SET_SCROLL_CALLBACK);
         Glfw.setCallback(window, key.address(), Glfw.SET_KEY_CALLBACK);
-        return new Callback[] {pos, button, scroll, key};
+        Glfw.setCallback(window, character.address(), Glfw.SET_CHAR_CALLBACK);
+        return new Callback[] {pos, button, scroll, key, character};
+    }
+
+    /**
+     * Ctrl+V: the clipboard text as typed characters. It is read through the same own-JNI Glfw path, on this thread (the
+     * window's), so Ixeris and the handover gate see nothing. A clipboard that cannot be read is no reason to close the window.
+     */
+    private void pasteClipboard() {
+        String text;
+        try {
+            text = Glfw.clipboard(window);
+        } catch (Throwable t) {
+            return;
+        }
+        view.paste(text);
     }
 
     /** Callbacks run inside glfwPollEvents on this thread; a failure is rethrown after the poll. */

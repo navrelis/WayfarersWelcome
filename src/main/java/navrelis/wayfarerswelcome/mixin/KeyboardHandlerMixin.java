@@ -18,6 +18,6 @@ public abstract class KeyboardHandlerMixin {
 
     @Inject(method = "charTyped", at = @At("HEAD"), cancellable = true)
     private void wayfarerswelcome$charTyped(long window, int codePoint, int mods, CallbackInfo ci) {
-        if (window == Minecraft.getInstance().getWindow().getWindow() && BootOverlay.charTyped()) ci.cancel();
+        if (window == Minecraft.getInstance().getWindow().getWindow() && BootOverlay.charTyped(codePoint)) ci.cancel();
     }
 }

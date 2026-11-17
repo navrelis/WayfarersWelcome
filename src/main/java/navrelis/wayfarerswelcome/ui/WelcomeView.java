@@ -16,6 +16,20 @@ public interface WelcomeView {
 
     boolean keyPressed(int glfwKey, int mods);
 
+    /** A typed character (Unicode code point), after key mapping and shift; true = consumed. */
+    boolean charTyped(int codepoint);
+
+    /** Clipboard text (Ctrl+V in the host): typed as characters; true = consumed. */
+    default boolean paste(String text) {
+        boolean handled = false;
+        for (int i = 0; i < text.length(); ) {
+            int cp = text.codePointAt(i);
+            i += Character.charCount(cp);
+            handled |= charTyped(cp);
+        }
+        return handled;
+    }
+
     void setProgress(LoadProgress p);
 
     /** Only http/https urls are passed. */

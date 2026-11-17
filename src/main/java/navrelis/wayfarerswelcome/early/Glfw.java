@@ -42,11 +42,11 @@ final class Glfw {
      */
     static final int FALSE = 0, TRUE = 1, RELEASE = 0, PRESS = 1, ICONIFIED = 0x20002, RESIZABLE = 0x20003, VISIBLE = 0x20004,
             CLIENT_API = 0x22001, CONTEXT_VERSION_MAJOR = 0x22002, CONTEXT_VERSION_MINOR = 0x22003, OPENGL_FORWARD_COMPAT = 0x22006,
-            OPENGL_PROFILE = 0x22008, NO_API = 0, OPENGL_API = 0x30001, OPENGL_CORE_PROFILE = 0x32001;
+            OPENGL_PROFILE = 0x22008, NO_API = 0, OPENGL_API = 0x30001, OPENGL_CORE_PROFILE = 0x32001, KEY_V = 86, MOD_CONTROL = 2;
 
     static final long SET_CURSOR_POS_CALLBACK = fn("glfwSetCursorPosCallback"),
             SET_MOUSE_BUTTON_CALLBACK = fn("glfwSetMouseButtonCallback"), SET_SCROLL_CALLBACK = fn("glfwSetScrollCallback"),
-            SET_KEY_CALLBACK = fn("glfwSetKeyCallback");
+            SET_KEY_CALLBACK = fn("glfwSetKeyCallback"), SET_CHAR_CALLBACK = fn("glfwSetCharCallback");
 
     private Glfw() {}
 
@@ -185,6 +185,12 @@ final class Glfw {
     /** images: address of a GLFWimage array. */
     static void setWindowIcon(long window, int count, long images) {
         run(() -> JNI.invokePPV(window, count, images, SET_WINDOW_ICON));
+    }
+
+    /** The system clipboard's text, or "" if it has none. Window thread only (GLFW's clipboard calls belong to the thread that owns the window). */
+    static String clipboard(long window) {
+        long text = get(() -> JNI.invokePP(window, fn("glfwGetClipboardString")));
+        return text == 0L ? "" : MemoryUtil.memUTF8(text);
     }
 
     /** Returns the previous callback's address. */

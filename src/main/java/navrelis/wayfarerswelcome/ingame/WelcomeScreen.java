@@ -67,7 +67,13 @@ public final class WelcomeScreen extends Screen {
 
     @Override
     public boolean keyPressed(int key, int scancode, int mods) {
+        if (isPaste(key)) return view.paste(minecraft.keyboardHandler.getClipboard()) || super.keyPressed(key, scancode, mods);
         return closeIfDone(view.keyPressed(key, mods)) || super.keyPressed(key, scancode, mods);
+    }
+
+    @Override
+    public boolean charTyped(char codePoint, int modifiers) {
+        return view.charTyped(codePoint) || super.charTyped(codePoint, modifiers);
     }
 
     private boolean closeIfDone(boolean handled) {

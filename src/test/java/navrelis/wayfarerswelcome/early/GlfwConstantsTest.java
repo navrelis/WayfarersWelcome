@@ -24,5 +24,7 @@ class GlfwConstantsTest {
         assertEquals(GLFW.GLFW_NO_API, Glfw.NO_API);
         assertEquals(GLFW.GLFW_OPENGL_API, Glfw.OPENGL_API);
         assertEquals(GLFW.GLFW_OPENGL_CORE_PROFILE, Glfw.OPENGL_CORE_PROFILE);
+        assertEquals(GLFW.GLFW_KEY_V, Glfw.KEY_V);
+        assertEquals(GLFW.GLFW_MOD_CONTROL, Glfw.MOD_CONTROL);
     }
 }
