@@ -212,6 +212,39 @@ class GuideViewWikiTest {
         assertFalse(v.bubbleHidden, "another page brings it back");
     }
 
+    /** The bubble's own fill at its top left (inside its border), or true: whether the card is drawn. */
+    private boolean bubbleDrawn() {
+        v.render(b, -1, -1, 0);
+        int px = (v.bubble.x() + 2) * b.scale, py = (v.bubble.y() + 2) * b.scale;
+        return b.image.getRGB(px, py) == (WikiTheme.SITE.surface2() | 0xFF000000);
+    }
+
+    @Test
+    void theBubbleHidesOnAClickOrAKeyAndIsNeverDrawnUnderADropdown() {
+        open();
+        v.openWiki(new WikiLinks.Target("waystones", ""));
+        frames(2);
+        assertTrue(bubbleDrawn(), "the page's summary is in the card");
+        assertTrue(v.mouseClicked(b.guiWidth() / 2.0, b.guiHeight() / 2.0, 0)); // on the page
+        assertTrue(v.bubbleHidden, "any click hides it");
+        click(v.wikiMascot);
+        assertFalse(v.bubbleHidden, "her own click shows it again");
+        v.charTyped('a');
+        assertTrue(v.bubbleHidden, "a typed character hides it");
+        click(v.wikiMascot);
+        v.keyPressed(264, 0); // down
+        assertTrue(v.bubbleHidden, "a key hides it");
+        frames(1); // the page scrolled by the key: that was the last scroll seen
+        click(v.wikiMascot);
+        frames(1);
+        assertTrue(bubbleDrawn());
+        v.wiki.openMenu = v.wiki.header.level == 0 ? 0 : -1; // a section menu, or the folded "Menu"
+        frames(1);
+        assertFalse(v.bubbleHidden);
+        assertNotNull(v.wiki.dropdown(), "the menu is open");
+        assertFalse(bubbleDrawn(), "not drawn while a header menu is open");
+    }
+
     @Test
     void atBootTheEmberButtonShowsTheLoadAndThenContinues() {
         Path config = dir.resolve("config");

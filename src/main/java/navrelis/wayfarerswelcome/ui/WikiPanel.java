@@ -337,8 +337,11 @@ final class WikiPanel {
 
     /** The index of the section the open page belongs to, or -1. */
     int activeSection() {
-        if (page == null || page.section == null) return -1;
-        return index.sections().indexOf(page.section);
+        if (page == null) return -1;
+        if (page.mod != null) { // a mod page belongs to the Mods menu
+            for (int i = 0; i < index.sections().size(); i++) if (index.sections().get(i).name().equalsIgnoreCase("Mods")) return i;
+        }
+        return page.section == null ? -1 : index.sections().indexOf(page.section);
     }
 
     // ---- input ----
@@ -353,6 +356,7 @@ final class WikiPanel {
             SiteList.Row r = list.rowAt(x, y);
             if (r != null && r.clickable()) {
                 if (!open(r.slug(), r.anchor())) return true;
+                field.setText("");
                 field.setFocused(false);
                 closeDropdowns();
             }
@@ -482,7 +486,10 @@ final class WikiPanel {
         if (field.focused() && (key == 257 || key == 335)) {
             for (SiteList.Row r : results()) {
                 if (r.kind() == SiteList.Kind.RESULT) {
-                    open(r.slug(), r.anchor());
+                    if (open(r.slug(), r.anchor())) {
+                        field.setText("");
+                        field.setFocused(false);
+                    }
                     return true;
                 }
             }

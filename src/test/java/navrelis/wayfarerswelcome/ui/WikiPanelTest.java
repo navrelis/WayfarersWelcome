@@ -27,7 +27,11 @@ class WikiPanelTest {
 
     @BeforeEach
     void setUp() {
-        panel = new WikiPanel(INDEX, SEARCH, new WikiPanel.Listener() {
+        panel = new WikiPanel(INDEX, SEARCH, listener());
+    }
+
+    private WikiPanel.Listener listener() {
+        return new WikiPanel.Listener() {
             @Override
             public void toGuide() {
                 events.add("guide");
@@ -52,7 +56,7 @@ class WikiPanelTest {
             public void close() {
                 events.add("close");
             }
-        });
+        };
     }
 
     /** Lays out like a 1280x720 window at GUI scale 2 (640x360), or at another size. */
@@ -259,6 +263,35 @@ class WikiPanelTest {
         panel.paste("lore");
         assertTrue(panel.keyPressed(ENTER, 0));
         assertEquals("callouts", panel.slug());
+        assertEquals("", panel.field.text(), "the pill is empty again on the new page");
+        assertFalse(panel.field.focused());
+    }
+
+    @Test
+    void aClickedResultClearsTheField() {
+        panel.enter();
+        show();
+        panel.field.setFocused(true);
+        panel.paste("lore");
+        SiteList list = panel.dropdown();
+        assertTrue(panel.mouseClicked(list.box.x() + 10, list.box.y() + SiteList.PAD + 4, 0));
+        assertEquals("callouts", panel.slug());
+        assertEquals("", panel.field.text());
+        assertFalse(panel.field.focused());
+    }
+
+    @Test
+    void aModPageUnderlinesTheModsMenu() {
+        WikiIndex real = WikiPanel.bundle();
+        WikiPanel p = new WikiPanel(real, WikiSearch.of(real), listener());
+        assertTrue(p.open("mods/waystones", null));
+        p.prepare(640, 360, 2, GuideView.measure(Assets.get().body(2)));
+        int mods = -1;
+        for (int i = 0; i < real.sections().size(); i++) if (real.sections().get(i).name().equals("Mods")) mods = i;
+        assertTrue(mods >= 0);
+        assertEquals(mods, p.activeSection());
+        assertTrue(p.open("waystones", null));
+        assertNotEquals(mods, p.activeSection(), "a guide is not under Mods");
     }
 
     @Test

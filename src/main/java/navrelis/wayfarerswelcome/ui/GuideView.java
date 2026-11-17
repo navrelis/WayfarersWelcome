@@ -28,7 +28,7 @@ public final class GuideView implements WelcomeView {
     private static final float TYPE_SPEED = 40; // characters per second
     private static final float ALMOST = 0.99f; // combined bar fraction from which the label says "Almost there..."
     /** Seconds the speech bubble stays in wiki mode after its text is typed. */
-    static final float BUBBLE_HIDE = 10;
+    static final float BUBBLE_HIDE = 6;
     private static final String WORDMARK = Assets.ROOT + "textures/wordmark.png";
     private static final String BACKGROUND = Assets.ROOT + "textures/background.png";
     static final String MASCOT = Assets.ROOT + "textures/mascot/wayfarer.png";
@@ -322,7 +322,7 @@ public final class GuideView implements WelcomeView {
         return false;
     }
 
-    /** Wiki mode: the Wayfarer brings her bubble back, a click on the bubble finishes its typing, everything else is the wiki's. */
+    /** Wiki mode: the Wayfarer brings her bubble back, a click on the bubble finishes its typing, any other click hides it and is the wiki's. */
     private boolean wikiClicked(double x, double y, int button) {
         if (button == 0 && wikiMascot.contains(x, y)) {
             bubbleHidden = false;
@@ -333,6 +333,7 @@ public final class GuideView implements WelcomeView {
             typed = Float.MAX_VALUE;
             return true;
         }
+        bubbleHidden = true;
         return wiki.mouseClicked(x, y, button);
     }
 
@@ -391,6 +392,7 @@ public final class GuideView implements WelcomeView {
             return true;
         }
         if (wikiOpen) {
+            bubbleHidden = true;
             if (wiki.keyPressed(key, mods)) return true;
             // Escape with nothing left to close in the wiki: the in-game screen closes; Enter: Continue, as in the book
             if (key == 256 && mode == Mode.INGAME) requestClose();
@@ -428,11 +430,13 @@ public final class GuideView implements WelcomeView {
 
     @Override
     public boolean charTyped(int codepoint) {
+        if (wikiOpen) bubbleHidden = true;
         return wikiOpen && wiki.charTyped(codepoint);
     }
 
     @Override
     public boolean paste(String text) {
+        if (wikiOpen) bubbleHidden = true;
         return wikiOpen && wiki.paste(text);
     }
 
@@ -738,8 +742,8 @@ public final class GuideView implements WelcomeView {
 
     /**
      * Wiki mode: the wiki over the whole window (no book), the Wayfarer at the bottom right and her bubble to her left. The
-     * bubble goes when the page scrolls or {@link #BUBBLE_HIDE} seconds after it is typed (not under a voice line); a
-     * click on her brings it back. busy: the bubble is typing or a voice line is on.
+     * bubble goes when the page scrolls, on a click or a key, or {@link #BUBBLE_HIDE} seconds after it is typed (not under a
+     * voice line); a click on her brings it back, and it is not drawn while a dropdown is open. busy: the bubble is typing or a voice line is on.
      */
     private void renderWiki(RenderBackend b, int mx, int my, float dt, Font body, boolean busy) {
         // drawn after the page and header, under an open dropdown
@@ -751,7 +755,7 @@ public final class GuideView implements WelcomeView {
             if (bubbleIdle > BUBBLE_HIDE && !line) bubbleHidden = true;
             if (!introOver) return;
             drawMascot(b, wikiMascot);
-            if (bubbleHidden || bubbleSpans.isEmpty()) return;
+            if (bubbleHidden || bubbleSpans.isEmpty() || wiki.dropdown() != null) return; // never over a dropdown
             // the site's look: a dark rounded card with a hairline border, the tail on its right towards her
             WikiTheme t = WikiTheme.SITE;
             int border = SiteDraw.over(SiteList.lineStrong(t), t.surface2());
