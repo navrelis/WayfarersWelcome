@@ -49,6 +49,7 @@ class IntroTest {
     @AfterEach
     void reset() {
         Sfx.setPlayerVolume(1f, false);
+        GuiScale.setPreferred(0); // views apply the player state's guide size
     }
 
     private GuideView view(GuideView.Mode mode) {
@@ -161,7 +162,8 @@ class IntroTest {
     @Test
     void clickSkipsWithoutPressingAButton() {
         GuideView v = view(GuideView.Mode.BOOT);
-        at(v, now, 0.5, checks());
+        at(v, now, 0, checks());
+        at(v, now, 1.8, checks()); // the guide is fading in (the header is laid out), the intro still runs
         GuideView.Rect gear = v.wiki.header.gear;
         assertTrue(v.mouseClicked(gear.x() + 5, gear.y() + 5, 0), "the click is used up");
         assertFalse(v.settingsOpen, "the hidden gear was not pressed");
@@ -259,7 +261,7 @@ class IntroTest {
 
     // ---- drawing ----
 
-    /** The frame strip at two window sizes, everything on whole screen pixels inside the margin. */
+    /** The frame strip at two window sizes, everything on whole screen pixels (the site fills the window: no margin). */
     @Test
     void frameStrip() throws Exception {
         Path out = Path.of("build", "intro-preview");
@@ -271,13 +273,13 @@ class IntroTest {
             now[0] = START;
             GuideView v = view(GuideView.Mode.BOOT);
             for (double t : times) {
-                ImageBackend b = new ImageBackend(size[0], size[1], 6);
+                ImageBackend b = new ImageBackend(size[0], size[1], 0);
                 at(v, now, t, b);
                 String name = String.format("intro_%s_%04d", size[0] + "x" + size[1], Math.round(t * 1000));
                 ImageIO.write(b.image, "png", out.resolve(name + ".png").toFile());
                 assertEquals(List.of(), b.problems, name);
             }
-            ImageBackend b = new ImageBackend(size[0], size[1], 6);
+            ImageBackend b = new ImageBackend(size[0], size[1], 0);
             at(v, now, Intro.LENGTH + 1, b);
             ImageIO.write(b.image, "png", out.resolve("intro_" + size[0] + "x" + size[1] + "_end.png").toFile());
             assertFalse(v.introRunning());

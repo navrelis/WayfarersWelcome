@@ -64,6 +64,14 @@ public final class GuideView implements WelcomeView {
     private final Assets assets = Assets.get();
     private final Random random = new Random();
     private Consumer<String> linkOpener = url -> {};
+    /** Plays a page sound by name ("tip", "page", "tab"); package-private so tests can listen. */
+    static Consumer<String> sound = name -> {
+        switch (name) {
+            case "tip" -> Sfx.tip();
+            case "page" -> Sfx.page();
+            default -> Sfx.tab();
+        }
+    };
     private LoadProgress progress = new LoadProgress(LoadProgress.Stage.EARLY, -1, "");
     private boolean close;
     private float shownFraction;
@@ -245,11 +253,7 @@ public final class GuideView implements WelcomeView {
         bubbleIdle = 0;
         lastWikiScroll = SYNC;
         if (p != null) play(p.mascot());
-        if (tipPage) Sfx.tip();
-        else if (started) {
-            if (byHistory) Sfx.page();
-            else Sfx.tab();
-        }
+        if (started) sound.accept(tipPage ? "tip" : byHistory ? "page" : "tab"); // the start page opened by the constructor is silent
     }
 
     private void showPageBubble() {

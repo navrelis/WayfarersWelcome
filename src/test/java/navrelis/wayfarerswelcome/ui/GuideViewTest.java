@@ -37,6 +37,11 @@ class GuideViewTest {
         GuideView.lastSlug = null;
     }
 
+    @org.junit.jupiter.api.AfterEach
+    void resetScale() {
+        GuiScale.setPreferred(0); // views apply the player state's guide size
+    }
+
     private GuideView view(GuideView.Mode mode) {
         return view(mode, "config");
     }
@@ -47,6 +52,26 @@ class GuideViewTest {
         GuideView v = new GuideView(mode, Content.load(config));
         v.setProgress(new LoadProgress(LoadProgress.Stage.RESOURCES, 0.76f, "Loading resources"));
         return v;
+    }
+
+    /** The page the constructor opens (the Tips page on a later boot included) is silent; every later page plays its sound. */
+    @Test
+    void theStartPageIsSilent() {
+        java.util.List<String> heard = new java.util.ArrayList<>();
+        java.util.function.Consumer<String> real = GuideView.sound;
+        GuideView.sound = heard::add;
+        try {
+            view(GuideView.Mode.BOOT, "later"); // first launch
+            GuideView v = view(GuideView.Mode.BOOT, "later"); // later boot: the Tips page
+            assertEquals("guide/ingame_tips", v.wiki.slug());
+            assertEquals(List.of(), heard, "no sound for the start page");
+            goTo(v, "welcome");
+            assertEquals(List.of("tab"), heard);
+            goTo(v, "ingame_tips");
+            assertEquals(List.of("tab", "tip"), heard, "the Tips page sounds when opened later");
+        } finally {
+            GuideView.sound = real;
+        }
     }
 
     @Test
@@ -74,6 +99,7 @@ class GuideViewTest {
     void everyPageDrawsOnWholePixels() throws Exception {
         Path out = Path.of("build", "guide-preview", "pages");
         Files.createDirectories(out);
+        Defaults.copyIfMissing(dir.resolve("config"), Defaults.ROOT); // else Content.load reads an empty folder: the "error_pages" page
         List<Page> pages = Content.load(dir.resolve("config")).pages();
         for (int[] size : new int[][] {{854, 480}, {1920, 1080}}) {
             GuideView v = view(GuideView.Mode.BOOT);
@@ -168,7 +194,7 @@ class GuideViewTest {
             frames[i] = b.image;
             ImageIO.write(b.image, "png", out.resolve("boot_almost_there_" + i + "_1280x720.png").toFile());
         }
-        assertTrue(!same(frames[0], frames[1], v.bar) || !same(frames[1], frames[2], v.bar), "the sheen moves while the bar waits");
+        assertTrue(!same(frames[0], frames[1], v.bar, b.scale) || !same(frames[1], frames[2], v.bar, b.scale), "the sheen moves while the bar waits");
 
         v.setProgress(new LoadProgress(LoadProgress.Stage.RESOURCES, 0.5f, "Loading resources"));
         for (int i = 0; i < 30; i++) v.render(b, -1, -1, 0.1f);
@@ -177,10 +203,10 @@ class GuideViewTest {
         assertEquals("Ready. Press Continue.", v.labelText(v.targetFraction()));
     }
 
-    /** The two images agree inside r (GUI px; the backend's scale is 2). */
-    private static boolean same(java.awt.image.BufferedImage a, java.awt.image.BufferedImage c, GuideView.Rect r) {
-        for (int y = r.y() * 2; y < r.bottom() * 2; y++) {
-            for (int x = r.x() * 2; x < r.right() * 2; x++) if (a.getRGB(x, y) != c.getRGB(x, y)) return false;
+    /** The two images agree inside r (GUI px at the given GUI scale). */
+    private static boolean same(java.awt.image.BufferedImage a, java.awt.image.BufferedImage c, GuideView.Rect r, int s) {
+        for (int y = r.y() * s; y < r.bottom() * s; y++) {
+            for (int x = r.x() * s; x < r.right() * s; x++) if (a.getRGB(x, y) != c.getRGB(x, y)) return false;
         }
         return true;
     }
