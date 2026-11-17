@@ -1,0 +1,369 @@
+package navrelis.wayfarerswelcome.ui;
+
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.List;
+import navrelis.wayfarerswelcome.audio.Sfx;
+import navrelis.wayfarerswelcome.content.PlayerState;
+import navrelis.wayfarerswelcome.render.RenderBackend;
+
+/**
+ * The guide's settings as a card in the website look (the wiki header's dropdown style): the guide's sound volume (mute
+ * button, slider), the guide's GUI size, switches for the mascot's blips and the Wayfarer's voice lines and, at boot, for
+ * continuing automatically. It changes only the guide, never Minecraft's volume or GUI scale. Changes apply at once; the
+ * player state is saved when a slider drag ends or a control is clicked, not on every drag frame. Layout, input and drawing
+ * only: no Minecraft classes.
+ */
+final class SiteSettings {
+    static final int PAD = 8, ROW_H = 16, ROW_GAP = 3, EYEBROW_H = 10, EYEBROW_GAP = 5, RADIUS = 4, LABEL_GAP = 8, GAP = 4;
+    static final int KNOB = 8, TRACK_H = 4, TRACK_INSET = KNOB / 2, WHEEL_STEP = 5, MIN_SLIDER = 20, MAX_SLIDER = 72;
+    static final int PILL_W = 22, PILL_H = 12, PILL_KNOB = 8;
+    private static final String SOUND = "Guide sounds", SIZE = "Guide size", MASCOT = "Mascot sounds", VOICE = "Voice lines",
+            AUTO = "Continue automatically";
+
+    enum Control { MUTE, SLIDER, MINUS, PLUS, MASCOT, VOICE, AUTO }
+
+    /** One control's hit box and its row's box (label to the end of its value, the area of a switch and the wheel). */
+    private record Item(Control control, GuideView.Rect box, GuideView.Rect row) {}
+
+    private final PlayerState state;
+    private final Path stateFile;
+    private GuideView.Rect card = new GuideView.Rect(0, 0, 0, 0);
+    private final List<Item> items = new ArrayList<>();
+    private SitePage.Fonts fonts;
+    private int maxScale = 1, labelX, valueX, valueW;
+    private boolean boot, dragging;
+
+    SiteSettings(PlayerState state, Path stateFile) {
+        this.state = state;
+        this.stateFile = stateFile;
+    }
+
+    /** Puts the saved volume and size to work: the guide's sounds and GUI scale. */
+    static void apply(PlayerState s) {
+        Sfx.setPlayerVolume(s.sfxVolume, s.sfxMuted);
+        GuiScale.setPreferred(s.guideScale);
+    }
+
+    // ---- pure parts (unit tests) ----
+
+    /** Sound slider position (0..100) for a mouse x over a track at trackX of width trackW; the knob stays inside the track. */
+    static int percentAt(double mouseX, int trackX, int trackW) {
+        double range = trackW - 2 * TRACK_INSET;
+        if (range <= 0) return 0;
+        return clampPercent((int) Math.round((mouseX - trackX - TRACK_INSET) / range * 100));
+    }
+
+    /** Left edge of the knob for a percent: the inverse of {@link #percentAt} for the knob's centre. */
+    static int knobX(int percent, int trackX, int trackW) {
+        return trackX + TRACK_INSET + Math.round(clampPercent(percent) * (trackW - 2 * TRACK_INSET) / 100f) - KNOB / 2;
+    }
+
+    /** One mouse wheel notch: 5 % per notch, up (positive) is louder. */
+    static int wheelPercent(int percent, double amount) {
+        return clampPercent(percent + (int) Math.signum(amount) * WHEEL_STEP);
+    }
+
+    static int clampPercent(int p) {
+        return Math.max(0, Math.min(100, p));
+    }
+
+    /** The scale that is actually used for a preference (0 = auto) when the largest that fits is max. */
+    static int effectiveScale(int preferred, int max) {
+        return preferred <= 0 ? Math.max(1, max) : Math.max(1, Math.min(preferred, max));
+    }
+
+    /** "-" button: Auto, then max-1 down to 1. Stays at 1. */
+    static int smaller(int preferred, int max) {
+        int cur = effectiveScale(preferred, max);
+        return cur <= 1 ? preferred : cur - 1;
+    }
+
+    /** "+" button: up to max-1, and from there back to Auto (0). Auto stays Auto. */
+    static int larger(int preferred, int max) {
+        if (preferred <= 0) return 0;
+        int cur = effectiveScale(preferred, max);
+        return cur + 1 >= max ? 0 : cur + 1;
+    }
+
+    static boolean canShrink(int preferred, int max) {
+        return effectiveScale(preferred, max) > 1;
+    }
+
+    static boolean canGrow(int preferred) {
+        return preferred > 0;
+    }
+
+    /** "Auto" or "3x". */
+    static String sizeLabel(int preferred, int max) {
+        return preferred <= 0 ? "Auto" : effectiveScale(preferred, max) + "x";
+    }
+
+    // ---- layout ----
+
+    /**
+     * Lays the card out with its top-right corner at (right, top) and returns it. Rows: guide sounds, guide size, mascot
+     * sounds, voice lines and, when boot, continue automatically. The card is as wide as its content (the slider shrinks
+     * first), at most {@code right - SiteHeader.GUTTER} wide, so with right = window width - GUTTER it keeps a gutter on
+     * both sides. maxScale: the largest guide size that fits the window.
+     */
+    GuideView.Rect layout(int right, int top, int guiScale, int maxScale, SitePage.Fonts fonts, boolean boot) {
+        this.fonts = fonts;
+        this.maxScale = Math.max(1, maxScale);
+        this.boot = boot;
+        Font body = fonts.body();
+        int labelW = (int) Math.ceil(Math.max(Math.max(body.width(SOUND), body.width(SIZE)),
+                Math.max(Math.max(body.width(MASCOT), body.width(VOICE)), boot ? body.width(AUTO) : 0)));
+        valueW = (int) Math.ceil(body.width("100%"));
+        int sizeW = 0;
+        for (int s = 1; s <= this.maxScale; s++) sizeW = Math.max(sizeW, (int) Math.ceil(body.width(sizeLabel(s, this.maxScale))));
+        sizeW = Math.max(sizeW, (int) Math.ceil(body.width(sizeLabel(0, this.maxScale))));
+        int switchW = PILL_W + GAP + 2 + (int) Math.ceil(Math.max(body.width("On"), body.width("Off")));
+        int sizeRowW = ROW_H + GAP + sizeW + GAP + ROW_H;
+        int fixed = ROW_H + GAP + GAP + valueW; // the sound row without its slider
+        int maxW = Math.max(2 * PAD + 40, right - SiteHeader.GUTTER);
+
+        int controls = Math.max(Math.max(sizeRowW, switchW), fixed + MAX_SLIDER);
+        int w = 2 * PAD + labelW + LABEL_GAP + controls;
+        if (w > maxW) { // too narrow: the slider gives way first
+            int slider = Math.max(MIN_SLIDER, fixed + MAX_SLIDER - (w - maxW));
+            controls = Math.max(Math.max(sizeRowW, switchW), fixed + slider);
+            w = Math.min(maxW, 2 * PAD + labelW + LABEL_GAP + controls);
+        }
+        int sliderW = Math.max(MIN_SLIDER, Math.min(MAX_SLIDER, w - 2 * PAD - labelW - LABEL_GAP - fixed));
+        int rows = boot ? 5 : 4;
+        int h = PAD + EYEBROW_H + EYEBROW_GAP + rows * ROW_H + (rows - 1) * ROW_GAP + PAD;
+        int x = right - w;
+        card = new GuideView.Rect(x, top, w, h);
+
+        labelX = x + PAD;
+        int cx = labelX + labelW + LABEL_GAP;
+        int y = top + PAD + EYEBROW_H + EYEBROW_GAP;
+        int rowEnd = x + w - PAD;
+        items.clear();
+        valueX = cx + ROW_H + GAP + sliderW + GAP;
+        GuideView.Rect row = new GuideView.Rect(labelX, y, rowEnd - labelX, ROW_H);
+        items.add(new Item(Control.MUTE, new GuideView.Rect(cx, y, ROW_H, ROW_H), row));
+        items.add(new Item(Control.SLIDER, new GuideView.Rect(cx + ROW_H + GAP, y, sliderW, ROW_H), row));
+        y += ROW_H + ROW_GAP;
+        row = new GuideView.Rect(labelX, y, rowEnd - labelX, ROW_H);
+        items.add(new Item(Control.MINUS, new GuideView.Rect(cx, y, ROW_H, ROW_H), row));
+        items.add(new Item(Control.PLUS, new GuideView.Rect(cx + ROW_H + GAP + sizeW + GAP, y, ROW_H, ROW_H), row));
+        for (Control c : boot ? new Control[] {Control.MASCOT, Control.VOICE, Control.AUTO} : new Control[] {Control.MASCOT, Control.VOICE}) {
+            y += ROW_H + ROW_GAP;
+            row = new GuideView.Rect(labelX, y, rowEnd - labelX, ROW_H);
+            items.add(new Item(c, new GuideView.Rect(cx, y + (ROW_H - PILL_H) / 2, PILL_W, PILL_H), row));
+        }
+        return card;
+    }
+
+    /** The hit box of a control (the whole pill of a switch), or null if it is not shown. */
+    GuideView.Rect box(Control c) {
+        Item i = item(c);
+        return i == null ? null : i.box;
+    }
+
+    private Item item(Control c) {
+        for (Item i : items) if (i.control == c) return i;
+        return null;
+    }
+
+    boolean contains(double x, double y) {
+        return card.contains(x, y);
+    }
+
+    // ---- input ----
+
+    /** True for any click on the card (it takes the click, even between controls); false outside it. */
+    boolean mouseClicked(double x, double y) {
+        if (!card.contains(x, y)) return false;
+        for (Item i : items) {
+            if (!i.box.contains(x, y) && !(isSwitch(i.control) && i.row.contains(x, y))) continue;
+            switch (i.control) {
+                case MUTE -> {
+                    state.sfxMuted = !state.sfxMuted;
+                    changed();
+                }
+                case SLIDER -> {
+                    dragging = true;
+                    setPercent(percentAt(x, i.box.x(), i.box.w()));
+                }
+                case MINUS -> {
+                    if (canShrink(state.guideScale, maxScale)) {
+                        state.guideScale = smaller(state.guideScale, maxScale);
+                        changed();
+                    }
+                }
+                case PLUS -> {
+                    if (canGrow(state.guideScale)) {
+                        state.guideScale = larger(state.guideScale, maxScale);
+                        changed();
+                    }
+                }
+                case MASCOT -> {
+                    state.mascotSounds = !state.mascotSounds;
+                    changed();
+                }
+                case VOICE -> {
+                    state.voiceLines = !state.voiceLines;
+                    changed();
+                }
+                case AUTO -> {
+                    state.autoContinue = !state.autoContinue;
+                    changed();
+                }
+            }
+            return true;
+        }
+        return true;
+    }
+
+    boolean mouseDragged(double x, double y) {
+        if (!dragging) return false;
+        GuideView.Rect s = item(Control.SLIDER).box;
+        setPercent(percentAt(x, s.x(), s.w()));
+        return true;
+    }
+
+    boolean mouseReleased() {
+        if (!dragging) return false;
+        dragging = false;
+        changed();
+        return true;
+    }
+
+    /** The wheel over the sound row (label, mute, slider, value) changes the volume; true if it did. */
+    boolean mouseScrolled(double x, double y, double amount) {
+        if (amount == 0 || items.isEmpty() || !item(Control.SLIDER).row.contains(x, y)) return false;
+        setPercent(wheelPercent(percent(), amount));
+        changed();
+        return true;
+    }
+
+    boolean dragging() {
+        return dragging;
+    }
+
+    int percent() {
+        return clampPercent(Math.round(state.sfxVolume * 100));
+    }
+
+    private void setPercent(int p) {
+        state.sfxVolume = clampPercent(p) / 100f;
+        apply(state);
+    }
+
+    /** A control was used: put it to work, play the feedback sound and save. */
+    private void changed() {
+        apply(state);
+        Sfx.tab();
+        state.save(stateFile);
+    }
+
+    private static boolean isSwitch(Control c) {
+        return c == Control.MASCOT || c == Control.VOICE || c == Control.AUTO;
+    }
+
+    // ---- drawing ----
+
+    void draw(RenderBackend b, WikiTheme t, int mx, int my) {
+        if (fonts == null) return;
+        Font body = fonts.body();
+        int line = SiteDraw.over(SiteList.lineStrong(t), t.surface());
+        SiteDraw.framed(b, card.x(), card.y(), card.w(), card.h(), RADIUS, t.surface(), line);
+        fonts.label().drawLeft(b, "SETTINGS", labelX, card.y() + PAD, EYEBROW_H, t.accent());
+
+        boolean muted = state.sfxMuted;
+        Item sound = item(Control.SLIDER);
+        label(b, body, t, SOUND, sound.row);
+        button(b, t, item(Control.MUTE).box, true, mx, my);
+        speaker(b, t, item(Control.MUTE).box, muted);
+        slider(b, t, sound.box, muted);
+        String pct = percent() + "%";
+        body.drawLeft(b, pct, valueX + valueW - body.width(pct), sound.row.y(), ROW_H, muted ? t.muted() : t.text());
+
+        Item minus = item(Control.MINUS), plus = item(Control.PLUS);
+        label(b, body, t, SIZE, minus.row);
+        boolean shrink = canShrink(state.guideScale, maxScale), grow = canGrow(state.guideScale);
+        button(b, t, minus.box, shrink, mx, my);
+        sign(b, t, minus.box, false, shrink, mx, my);
+        button(b, t, plus.box, grow, mx, my);
+        sign(b, t, plus.box, true, grow, mx, my);
+        GuideView.Rect mid = new GuideView.Rect(minus.box.right(), minus.box.y(), plus.box.x() - minus.box.right(), ROW_H);
+        body.drawCentred(b, sizeLabel(state.guideScale, maxScale), mid.x(), mid.y(), mid.w(), mid.h(), t.text(), false);
+
+        switchRow(b, body, t, MASCOT, item(Control.MASCOT), state.mascotSounds, mx, my);
+        switchRow(b, body, t, VOICE, item(Control.VOICE), state.voiceLines, mx, my);
+        if (boot) switchRow(b, body, t, AUTO, item(Control.AUTO), state.autoContinue, mx, my);
+    }
+
+    private void label(RenderBackend b, Font body, WikiTheme t, String s, GuideView.Rect row) {
+        body.drawLeft(b, s, labelX, row.y(), ROW_H, t.text2());
+    }
+
+    private boolean hot(GuideView.Rect r, int mx, int my) {
+        return !dragging && r.contains(mx, my);
+    }
+
+    /** A small square button: surface-2 with a line border, lighter on hover, flat and dim when it can't be used. */
+    private void button(RenderBackend b, WikiTheme t, GuideView.Rect r, boolean enabled, int mx, int my) {
+        boolean hover = enabled && hot(r, mx, my);
+        int fill = hover ? t.surface3() : enabled ? t.surface2() : t.surface();
+        int border = hover ? SiteDraw.over(t.accent(), fill) : SiteDraw.over(SiteList.lineStrong(t), fill);
+        SiteDraw.framed(b, r.x(), r.y(), r.w(), r.h(), RADIUS, fill, border);
+    }
+
+    /** A 7 px minus or plus from rectangles, centred on the button. */
+    private void sign(RenderBackend b, WikiTheme t, GuideView.Rect r, boolean plus, boolean enabled, int mx, int my) {
+        int c = !enabled ? SiteDraw.alpha(t.text2(), 0.35f) : hot(r, mx, my) ? t.heading() : t.text2();
+        b.fill(Draw.centre(b, r.x(), r.w(), 7), Draw.centre(b, r.y(), r.h(), 2), 7, 2, c);
+        if (plus) b.fill(Draw.centre(b, r.x(), r.w(), 2), Draw.centre(b, r.y(), r.h(), 7), 2, 7, c);
+    }
+
+    /** A speaker of 10 x 8 GUI px: the box and cone, then sound waves, or a cross while muted. */
+    private void speaker(RenderBackend b, WikiTheme t, GuideView.Rect r, boolean muted) {
+        int ink = muted ? t.muted() : t.heading();
+        float x = Draw.centre(b, r.x(), r.w(), 10), y = Draw.centre(b, r.y(), r.h(), 8);
+        b.fill(x, y + 2, 2, 4, ink);
+        b.fill(x + 2, y + 1, 1, 6, ink);
+        b.fill(x + 3, y, 2, 8, ink);
+        if (muted) {
+            for (int i = 0; i < 4; i++) {
+                b.fill(x + 6 + i, y + 2 + i, 1, 1, ink);
+                b.fill(x + 6 + i, y + 5 - i, 1, 1, ink);
+            }
+        } else {
+            SiteDraw.chevron(b, x + 7, y + 4, 4, 'r', ink);
+        }
+    }
+
+    /** The track (line border, accent fill up to the knob) and a round knob; muted dims all of it. */
+    private void slider(RenderBackend b, WikiTheme t, GuideView.Rect r, boolean muted) {
+        int ty = r.y() + (r.h() - TRACK_H) / 2;
+        SiteDraw.framed(b, r.x(), ty, r.w(), TRACK_H, TRACK_H / 2f, t.surface2(), SiteDraw.over(SiteList.lineStrong(t), t.surface2()));
+        int knob = knobX(percent(), r.x(), r.w());
+        float a = muted ? 0.4f : 1f;
+        int fill = SiteDraw.over(SiteDraw.alpha(t.accent(), a), t.surface());
+        int fillW = knob + KNOB / 2 - r.x();
+        if (fillW > 2) SiteDraw.rounded(b, r.x(), ty, Math.min(fillW, r.w()), TRACK_H, TRACK_H / 2f, fill);
+        int ky = r.y() + (r.h() - KNOB) / 2;
+        SiteDraw.rounded(b, knob, ky, KNOB, KNOB, KNOB / 2f, muted ? SiteDraw.over(SiteDraw.alpha(t.heading(), 0.5f), t.surface()) : t.heading());
+        if (!muted) SiteDraw.rounded(b, knob + 2, ky + 2, KNOB - 4, KNOB - 4, (KNOB - 4) / 2f, t.accent());
+    }
+
+    /** A row with a pill switch (accent knob when on) and its On/Off text; the whole row answers the hover. */
+    private void switchRow(RenderBackend b, Font body, WikiTheme t, String label, Item i, boolean on, int mx, int my) {
+        boolean hover = hot(i.row, mx, my);
+        body.drawLeft(b, label, labelX, i.row.y(), ROW_H, hover ? t.heading() : t.text2());
+        GuideView.Rect p = i.box;
+        int fill = on ? SiteDraw.ACCENT_SOFT : hover ? t.surface3() : t.surface2();
+        int border = on ? SiteDraw.over(SiteDraw.alpha(t.accent(), hover ? 1f : 0.7f), fill)
+                : SiteDraw.over(hover ? t.text2() : SiteList.lineStrong(t), fill);
+        SiteDraw.framed(b, p.x(), p.y(), p.w(), p.h(), p.h() / 2f, fill, border);
+        int inset = (PILL_H - PILL_KNOB) / 2;
+        int kx = on ? p.x() + p.w() - inset - PILL_KNOB : p.x() + inset;
+        SiteDraw.rounded(b, kx, p.y() + inset, PILL_KNOB, PILL_KNOB, PILL_KNOB / 2f, on ? t.accent() : t.muted());
+        String text = on ? "On" : "Off";
+        body.drawLeft(b, text, p.right() + GAP + 2, p.y() - (ROW_H - PILL_H) / 2, ROW_H, on ? t.text() : t.muted());
+    }
+}
