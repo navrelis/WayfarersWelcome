@@ -69,18 +69,28 @@ final class WikiLayout {
 
     private final WikiDoc doc;
     private final WikiIndex index;
+    private final WikiTheme theme;
     private final Set<WikiBlock.Callout> open = Collections.newSetFromMap(new IdentityHashMap<>());
     final List<Op> ops = new ArrayList<>();
     private final List<Hit> hits = new ArrayList<>();
     private final Map<String, Float> anchors = new HashMap<>();
+    private final List<Heading> headings = new ArrayList<>();
     private float width = -1, height, y;
     private int scale;
     private Font heading, body;
 
-    /** index resolves image paths; the layout keeps which spoilers are open. */
+    /** A level 2 or 3 heading after layout: id is its anchor, y its top relative to the layout. */
+    record Heading(int level, String id, String text, float y) {}
+
+    /** index resolves image paths; the layout keeps which spoilers are open. The parchment book look. */
     WikiLayout(WikiDoc doc, WikiIndex index) {
+        this(doc, index, WikiTheme.BOOK);
+    }
+
+    WikiLayout(WikiDoc doc, WikiIndex index, WikiTheme theme) {
         this.doc = doc;
         this.index = index;
+        this.theme = theme;
     }
 
     /** Lays the page out for a width (GUI pixels) and GUI scale; nothing happens when both are unchanged. */
@@ -95,6 +105,7 @@ final class WikiLayout {
         ops.clear();
         hits.clear();
         anchors.clear();
+        headings.clear();
         Assets assets = Assets.get();
         heading = assets.font;
         body = assets.body(scale);
@@ -105,6 +116,11 @@ final class WikiLayout {
 
     float height() {
         return height;
+    }
+
+    /** The level 2 and 3 headings in page order (not those inside a closed spoiler), for an "On this page" list. */
+    List<Heading> headings() {
+        return Collections.unmodifiableList(headings);
     }
 
     /** The top of a heading relative to the layout, or -1 when there is no such anchor (or it is in a closed spoiler). */
@@ -175,6 +191,11 @@ final class WikiLayout {
         switch (block) {
             case WikiBlock.Heading h -> {
                 anchors.putIfAbsent(h.id(), y);
+                if (h.level() == 2 || h.level() == 3) {
+                    StringBuilder sb = new StringBuilder();
+                    for (WikiSpan sp : h.spans()) sb.append(sp.isBreak() ? " " : sp.text());
+                    headings.add(new Heading(h.level(), h.id(), sb.toString(), y));
+                }
                 if (h.level() == 4) {
                     text(body, flagged(h.spans(), WikiSpan.BOLD), x0, w, Palette.HEADING, WikiBlock.Align.LEFT);
                 } else {

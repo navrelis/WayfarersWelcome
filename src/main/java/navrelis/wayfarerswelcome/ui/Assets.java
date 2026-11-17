@@ -29,8 +29,12 @@ final class Assets {
 
     final Font font;
     private final Map<Integer, Font> bodyFaces = new ConcurrentHashMap<>();
+    private final Map<String, Font> displayFaces = new ConcurrentHashMap<>();
     final Map<String, Sprite> sprites = new HashMap<>();
     final Mascot mascot;
+
+    /** The website's display faces (Archivo): page title, section and subsection headings, navigation, small uppercase labels. */
+    enum Display { TITLE, H2, H3, NAV, LABEL }
 
     record Sprite(String path, int[] slice) {}
 
@@ -100,6 +104,14 @@ final class Assets {
             JsonObject o = json(base + ".json");
             return o == null ? font : Font.load(o, base + ".png");
         });
+    }
+
+    /**
+     * The Archivo face of a role baked for this GUI scale (widths in GUI pixels like body). Scale 1 or a missing face: the pixel font.
+     * (Skeleton: the pixel font until the faces are baked.)
+     */
+    Font display(Display size, int guiScale) {
+        return font;
     }
 
     /** Sprite path from gui.json, or the conventional file name when gui.json does not list it. */
