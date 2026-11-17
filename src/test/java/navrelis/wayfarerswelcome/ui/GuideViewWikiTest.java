@@ -184,6 +184,38 @@ class GuideViewWikiTest {
         assertEquals(0, v.scroll, "the guide's own page is untouched");
     }
 
+    /** Every page and mod of the real bundle: the summary in the bubble fits it (whole sentences or a word and "...") and is not empty. */
+    @Test
+    void everyWikiSummaryFitsTheBubble() {
+        navrelis.wayfarerswelcome.content.wiki.WikiIndex index = WikiPanel.bundle();
+        List<String> slugs = new ArrayList<>();
+        for (var page : index.pages()) slugs.add(page.slug());
+        for (var mod : index.mods()) slugs.add("mods/" + mod.slug());
+        assertTrue(slugs.size() > 500);
+        List<String> problems = new ArrayList<>();
+        for (int[] size : new int[][] {{1280, 720, 2}, {1280, 720, 3}, {854, 480, 2}}) {
+            Path config = dir.resolve("config");
+            Defaults.copyIfMissing(config, Defaults.ROOT);
+            var state = new navrelis.wayfarerswelcome.content.PlayerState();
+            state.guideScale = size[2];
+            state.save(config.resolve("player_state.json"));
+            v = new GuideView(GuideView.Mode.INGAME, Content.load(config));
+            b = new ImageBackend(size[0], size[1], 0);
+            assertEquals(size[2], b.guiScale());
+            frames(1);
+            for (String slug : slugs) {
+                if (!v.openWiki(new WikiLinks.Target(slug, ""))) {
+                    problems.add(slug + ": did not open");
+                    continue;
+                }
+                frames(1);
+                if (v.bubbleClipped()) problems.add(slug + " @" + size[0] + "s" + size[2] + ": bubble clipped");
+                if (v.bubbleChars() == 0) problems.add(slug + " @" + size[0] + "s" + size[2] + ": empty bubble");
+            }
+        }
+        assertEquals(List.of(), problems);
+    }
+
     /** Prints what the first layout pays for the wiki tab (run alone for a cold JVM); no assertion. */
     @Test
     void printIndexLoadTime() {
