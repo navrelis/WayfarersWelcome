@@ -42,7 +42,7 @@ final class WikiPanel {
     private final WikiIndex index;
     private final Listener listener;
     private final WikiNav nav = new WikiNav();
-    final TextField field = new TextField(SEARCH_LENGTH, "Search the wiki"); // package-private for tests
+    final TextField field = new TextField(SEARCH_LENGTH, "Search..."); // package-private for tests
     final SiteHeader header; // package-private for tests
     private volatile WikiSearch search;
     private boolean searchStarted;

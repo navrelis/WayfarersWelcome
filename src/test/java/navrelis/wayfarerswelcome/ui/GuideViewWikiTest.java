@@ -36,6 +36,11 @@ class GuideViewWikiTest {
         GuideView.lastSlug = null;
     }
 
+    @org.junit.jupiter.api.AfterEach
+    void resetScale() {
+        GuiScale.setPreferred(0); // views apply the player state's guide size
+    }
+
     private Content content;
     private GuideView v;
     private ImageBackend b;
@@ -104,6 +109,50 @@ class GuideViewWikiTest {
         GuideView.lastSlug = "no-such-page";
         open();
         assertEquals("guide/welcome", v.wiki.slug(), "a page that is gone: Welcome");
+    }
+
+    private PlayerState savedState() {
+        return PlayerState.load(dir.resolve("config").resolve("player_state.json"));
+    }
+
+    @Test
+    void theLastPageIsSavedAndTheNextGameOpensThere() {
+        open();
+        assertEquals("", savedState().lastPage, "the start page is not a page the player read");
+        assertTrue(v.wiki.open("waystones", null));
+        assertEquals("waystones", savedState().lastPage);
+        GuideView.lastSlug = null; // a new run of the game
+        open();
+        assertEquals("waystones", v.wiki.slug(), "the saved last_page");
+        new GuideView(GuideView.Mode.BOOT, content);
+        assertEquals("waystones", savedState().lastPage, "the boot guide's start page does not replace it");
+
+        PlayerState old = savedState();
+        old.lastPage = "first_steps"; // an id from an older version
+        old.save(dir.resolve("config").resolve("player_state.json"));
+        GuideView.lastSlug = null;
+        open();
+        assertEquals("guide/welcome", v.wiki.slug(), "an unknown last_page: Welcome");
+    }
+
+    /** The focused search field's placeholder is drawn whole (or not at all), never cut at the box's edge. */
+    @Test
+    void theSearchPlaceholderFitsTheFocusedFieldAtEverySize() {
+        for (int[] s : new int[][] {{1280, 720, 2}, {1920, 1080, 3}, {2560, 1440, 4}, {240, 320, 1}}) {
+            Path config = config();
+            PlayerState state = new PlayerState();
+            state.guideScale = s[2];
+            state.save(config.resolve("player_state.json"));
+            v = new GuideView(GuideView.Mode.INGAME, Content.load(config));
+            b = new ImageBackend(s[0], s[1], 0);
+            assertEquals(s[2], b.guiScale());
+            frames(1);
+            click(v.wiki.header.search); // in a narrow window this opens the wide search
+            assertTrue(v.wiki.field.focused());
+            frames(1);
+            GuideView.Rect r = v.wiki.header.search;
+            assertTrue(v.wiki.field.placeholderFits(r.w() - 11 - 2 * TextField.PAD), s[0] + "x" + s[1] + " s" + s[2] + ": " + r);
+        }
     }
 
     @Test

@@ -94,6 +94,9 @@ class GuideRenders {
                 shot(out, v, b, "ingame_welcome_" + tag, problems);
                 v.wiki.open("waystones", null);
                 shot(out, v, b, "ingame_wiki_" + tag, problems);
+                GuideView.Rect search = v.wiki.header.search;
+                v.mouseClicked(search.x() + search.w() / 2.0, search.y() + search.h() / 2.0, 0);
+                shot(out, v, b, "ingame_search_focus_" + tag, problems);
                 GuideView.Rect gear = v.wiki.header.gear;
                 v.mouseClicked(gear.x() + gear.w() / 2.0, gear.y() + gear.h() / 2.0, 0);
                 shot(out, v, b, "ingame_settings_" + tag, problems);
