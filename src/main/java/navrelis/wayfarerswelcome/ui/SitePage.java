@@ -46,6 +46,8 @@ final class SitePage {
     final WikiIndex.Mod mod;
     final WikiIndex.Section section;
     final String title, summary;
+    /** The hero headline: a guide page shows its own heading, everything else its page title (crumbs, section bar, menus and search keep `title`). */
+    private final String heroTitle;
     /** prev/next in the section (null at the ends); position: 1-based place in the section. */
     final String prev, next;
     final int position;
@@ -59,7 +61,9 @@ final class SitePage {
     /** Hero band height (0 for a mod page), section bar top (or -1 when there is none), article top, document height. */
     int heroH, barY = -1, articleTop, docH;
     private Fonts fonts;
-    private List<String> titleLines = List.of(), summaryLines = List.of();
+    /** The hero or mod header title as wrapped lines (read by tests). */
+    List<String> titleLines = List.of();
+    private List<String> summaryLines = List.of();
     private final List<Hit> hits = new ArrayList<>();
     private final List<TocEntry> toc = new ArrayList<>();
     private int tocTop, tocH, detailsH;
@@ -72,6 +76,7 @@ final class SitePage {
         mod = slug.startsWith("mods/") ? index.mod(slug.substring(5)) : null;
         title = info != null ? info.title() : mod != null ? mod.name() : doc.title();
         summary = info != null ? info.summary() : mod != null ? mod.summary() : "";
+        heroTitle = slug.startsWith(GuidePages.PREFIX) && !doc.title().isBlank() ? doc.title() : title;
         WikiIndex.Section in = null;
         if (info != null) for (WikiIndex.Section s : index.sections()) if (s.pages().contains(slug)) in = s;
         section = in;
@@ -157,7 +162,7 @@ final class SitePage {
 
     private void arrangeHero(Fonts f, int viewHeight) {
         int textW = colW + (rail ? GAP + RAIL_W : 0);
-        titleLines = SiteDraw.wrap(f.title(), title, textW, 3);
+        titleLines = SiteDraw.wrap(f.title(), heroTitle, textW, 3);
         summaryLines = summary.isBlank() ? List.of() : SiteDraw.wrap(f.body(), summary, Math.min(textW, colW), 4);
         boolean home = section == null && (info == null || info.section().isEmpty());
         int content = (home ? 0 : f.body().lineHeight + 6 + f.label().lineHeight + 3) + titleLines.size() * f.title().lineHeight

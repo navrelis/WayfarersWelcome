@@ -74,21 +74,17 @@ class WikiThemeTest {
 
     @Test
     void headingsListLevelsTwoAndThreeInPageOrder() {
-        WikiLayout book = new WikiLayout(WikiLayoutTest.INDEX.document("guide-basics"), WikiLayoutTest.INDEX);
-        book.layout(300, 3);
-        assertTrue(book.headings().size() >= 3, book.headings().toString());
+        WikiLayout site = new WikiLayout(WikiLayoutTest.INDEX.document("guide-basics"), WikiLayoutTest.INDEX, WikiTheme.SITE);
+        site.layout(300, 3);
+        assertTrue(site.headings().size() >= 3, site.headings().toString());
         float last = -1;
-        for (WikiLayout.Heading h : book.headings()) {
+        for (WikiLayout.Heading h : site.headings()) {
             assertTrue(h.level() == 2 || h.level() == 3);
-            assertEquals(book.anchorY(h.id()), h.y(), 0, h.id());
+            assertEquals(site.anchorY(h.id()), h.y(), 0, h.id());
             assertTrue(h.y() > last, "in page order");
             assertTrue(!h.text().isBlank());
             last = h.y();
         }
-        WikiLayout site = new WikiLayout(WikiLayoutTest.INDEX.document("guide-basics"), WikiLayoutTest.INDEX, WikiTheme.SITE);
-        site.layout(300, 3);
-        assertEquals(book.headings().stream().map(WikiLayout.Heading::id).toList(), site.headings().stream().map(WikiLayout.Heading::id).toList());
-        assertEquals(book.headings().stream().map(WikiLayout.Heading::text).toList(), site.headings().stream().map(WikiLayout.Heading::text).toList());
         assertThrows(UnsupportedOperationException.class, () -> site.headings().clear());
     }
 
@@ -134,7 +130,5 @@ class WikiThemeTest {
         assertEquals(0xFF0B0E1F, s.background());
         assertEquals(0xFFFFC861, s.link());
         assertEquals(0xFFFFF6DE, s.heading());
-        assertEquals(Palette.PARCHMENT, WikiTheme.BOOK.background());
-        assertEquals(Palette.LINK, WikiTheme.BOOK.link());
     }
 }
