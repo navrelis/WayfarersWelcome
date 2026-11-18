@@ -1,7 +1,13 @@
 # tools/font: the guide's body font
 
-`BakeBodyFont.java` bakes Inter (`source/Inter-VF.ttf`, SIL OFL 1.1, `source/OFL-Inter.txt`; copied from the
-NytheriaBrand kit `navrelis/fonts/`) into antialiased bitmap atlases. JDK only (Java2D), no other dependencies.
+`BakeBodyFont.java` bakes Inter (SIL OFL 1.1, `source/OFL-Inter.txt`) into antialiased bitmap atlases. JDK only (Java2D), no other dependencies.
+
+`source/Inter-Text.ttf` and `source/Inter-Display.ttf` are static weight-400 instances of the website's `inter-var.woff2` at optical
+size 14 and 32, with the site's `font-feature-settings: "cv11", "ss01"` applied to the cmap (`py -3.12 tools/font/make_inter_instances.py`;
+tools-only dependencies: `pip install fonttools brotli`). Shapes and kerning come from the text instance; the master also stores the
+display instance's advances (`adv_display`), and `ui/Face` interpolates the advances for each CSS size like Chrome's
+`font-optical-sizing: auto`. Every master carries the font's kerning pairs (`kerning`, applied by `ui/Font`), so text is as wide as on
+the site (checked against Chrome by `FaceWidthTest`, within 0.5 %).
 
 ```
 java tools/font/BakeBodyFont.java            # writes src/main/resources/wayfarerswelcome/font/body/
@@ -43,11 +49,11 @@ a whole screen pixel (`Font.draw`). Above scale 10 the scale 10 face is scaled u
 
 Choices (`BakeBodyFont.java` constants):
 - Size: the x-height is a whole number of pixels, `floor(5.2 * scale)`, about the pixel font's 5 GUI pixels.
-- Weight: Inter's variable font loads as Regular in Java2D; each outline is thickened by a 0.02 em stroke (advances grow
-  by the same amount), which reads about like Inter Medium and holds up better on the parchment.
+- Weight: Inter Regular (400); each outline is thickened by a 0.02 em stroke (ink only, the advances stay the font's),
+  which reads about like Inter Medium and holds up better on the parchment.
 - Baseline: capitals and descenders centred in the 12 GUI pixel line, then lowered until no glyph (brackets, accented
   capitals) starts above the line top, so the guide's scissors never cut a glyph.
-- Characters: the pixel font's set (ASCII, Latin-1, dashes, curly quotes, bullet, ellipsis, euro). No kerning.
+- Characters: the pixel font's set (ASCII, Latin-1, dashes, curly quotes, bullet, ellipsis, euro). Kerning: the font's pairs.
 
 ## Display faces (wiki, Archivo)
 

@@ -6,7 +6,7 @@ import java.awt.RenderingHints;
 import java.awt.Shape;
 import java.awt.font.FontRenderContext;
 import java.awt.font.GlyphVector;
-import java.awt.geom.AffineTransform;
+import java.awt.font.TextAttribute;
 import java.awt.geom.Area;
 import java.awt.geom.Rectangle2D;
 import java.awt.image.BufferedImage;
@@ -25,9 +25,11 @@ import java.util.zip.Deflater;
  * Bakes the guide's fonts as one high-resolution master atlas per face: the body font (Inter, SIL OFL 1.1) as
  * src/main/resources/wayfarerswelcome/font/body/body.alpha + body.json, and the five Archivo display faces of the site (see
  * DISPLAY) as font/display/<role>.alpha + .json (<face>.alpha: zlib-compressed coverage bytes; metrics in master pixels: em size, ascent,
- * descent, glyph offsets from the pen origin and the baseline). At run time the guide area-resamples a master to the exact
- * device pixel size it needs (ui/Face.java), with every glyph's pen origin and baseline on a whole device pixel.
- * Pure Java (JDK only); the Archivo instances come from tools/font/make_archivo_instances.py.
+ * descent, glyph offsets from the pen origin and the baseline, advances, kerning pairs). At run time the guide area-resamples a master
+ * to the exact device pixel size it needs (ui/Face.java), with every glyph's pen origin and baseline on a whole device pixel.
+ * Advances and kerning are the font's own (its GPOS kerning, through Java2D's HarfBuzz), so text is as wide as in a browser; the body
+ * also has the advances of Inter's display optical size, which ui/Face interpolates per size like a browser's font-optical-sizing.
+ * Pure Java (JDK only); the static instances come from tools/font/make_inter_instances.py and make_archivo_instances.py.
  *
  * Run from the repository root: java tools/font/BakeBodyFont.java [--check]
  * --check: bakes in memory and fails unless the committed files are byte-identical.
@@ -37,8 +39,10 @@ public class BakeBodyFont {
     static final Path OUT = Path.of("src/main/resources/wayfarerswelcome/font");
     /** The body master's em size in pixels: about 3x the site's 17px body at 125 %, so the run-time box filter has detail to work with. */
     static final int BODY_SIZE = 72;
-    /** Inter Regular thickened by this stroke (in em) reads about like a browser's Inter 400 on a dark page. */
+    /** Inter Regular thickened by this stroke (in em; the ink only, advances stay) reads about like a browser's Inter 400 on a dark page. */
     static final double EMBOLDEN = 0.02;
+    /** The optical sizes (CSS px) of tools/font/source/Inter-Text.ttf and Inter-Display.ttf. */
+    static final int OPSZ_TEXT = 14, OPSZ_DISPLAY = 32;
 
     /** A display face: file/role name, TTF instance, master em size in pixels, letter spacing in em, uppercase (lowercase letters draw as capitals). */
     record Role(String name, String ttf, int size, double tracking, boolean upper) {}
@@ -52,14 +56,16 @@ public class BakeBodyFont {
 
     public static void main(String[] args) throws Exception {
         boolean check = Arrays.asList(args).contains("--check");
-        Font inter = Font.createFont(Font.TRUETYPE_FONT, SOURCE.resolve("Inter-VF.ttf").toFile());
+        Font inter = Font.createFont(Font.TRUETYPE_FONT, SOURCE.resolve("Inter-Text.ttf").toFile());
+        Font interDisplay = Font.createFont(Font.TRUETYPE_FONT, SOURCE.resolve("Inter-Display.ttf").toFile());
         Map<String, byte[]> files = new LinkedHashMap<>();
-        bake(inter, "body/body", BODY_SIZE, EMBOLDEN * BODY_SIZE, false, 0, "Inter (SIL OFL 1.1, see OFL.txt) master baked by tools/font/BakeBodyFont.java",
-                charset(), files);
+        bake(inter, interDisplay, "body/body", BODY_SIZE, EMBOLDEN * BODY_SIZE, false, 0,
+                "Inter (SIL OFL 1.1, see OFL.txt) master baked by tools/font/BakeBodyFont.java; opsz " + OPSZ_TEXT + ", the *_display advances at opsz "
+                        + OPSZ_DISPLAY, charset(), files);
         files.put("body/OFL.txt", license("OFL-Inter.txt"));
         for (Role r : DISPLAY) {
             Font archivo = Font.createFont(Font.TRUETYPE_FONT, SOURCE.resolve(r.ttf).toFile());
-            bake(archivo, "display/" + r.name, r.size, 0, r.upper, r.tracking,
+            bake(archivo, null, "display/" + r.name, r.size, 0, r.upper, r.tracking,
                     "Archivo (SIL OFL 1.1, see OFL.txt) " + r.name + " master baked by tools/font/BakeBodyFont.java", displayCharset(), files);
         }
         files.put("display/OFL.txt", license("OFL-Archivo.txt"));
@@ -119,15 +125,20 @@ public class BakeBodyFont {
         }
     }
 
-    /** One master: em size in pixels, glyph offsets from the pen origin and the baseline. */
-    static void bake(Font face, String file, int size, double stroke, boolean upper, double tracking, String comment, List<Character> chars,
-            Map<String, byte[]> files) throws Exception {
+    /**
+     * One master: em size in pixels, glyph offsets from the pen origin and the baseline, advances, kerning. display (or null): the same
+     * font at its display optical size, whose advances go in as adv_display and space_advance_display.
+     */
+    static void bake(Font face, Font display, String file, int size, double stroke, boolean upper, double tracking, String comment,
+            List<Character> chars, Map<String, byte[]> files) throws Exception {
         FontRenderContext frc = new FontRenderContext(null, true, true);
-        Font f = face.deriveFont((float) size);
+        Font f = face.deriveFont((float) size), fd = display == null ? null : display.deriveFont((float) size);
+        List<Character> outlines = new ArrayList<>();
+        for (char c : chars) outlines.add(upper && f.canDisplay(Character.toUpperCase(c)) ? Character.toUpperCase(c) : c);
         List<Glyph> glyphs = new ArrayList<>();
-        for (char c : chars) glyphs.add(glyph(f, frc, upper && f.canDisplay(Character.toUpperCase(c)) ? Character.toUpperCase(c) : c, c, stroke, size * tracking));
+        for (int i = 0; i < chars.size(); i++) glyphs.add(glyph(f, frc, outlines.get(i), chars.get(i), stroke, size * tracking));
         var lm = f.getLineMetrics("Hg", frc);
-        double space = q(f.createGlyphVector(frc, " ").getGlyphMetrics(0).getAdvance() + stroke + size * tracking);
+        double space = q(advance(f, frc, ' ') + size * tracking);
 
         // shelf packing in character order, 2 px gap (the run-time box filter reads a pixel past the ink)
         int area = 0;
@@ -168,6 +179,10 @@ public class BakeBodyFont {
         json.append("  \"ascent\": ").append(num(q(lm.getAscent()))).append(",\n");
         json.append("  \"descent\": ").append(num(q(lm.getDescent()))).append(",\n");
         json.append("  \"space_advance\": ").append(num(space)).append(",\n");
+        if (fd != null) {
+            json.append("  \"opsz\": [").append(OPSZ_TEXT).append(", ").append(OPSZ_DISPLAY).append("],\n");
+            json.append("  \"space_advance_display\": ").append(num(q(advance(fd, frc, ' ') + size * tracking))).append(",\n");
+        }
         json.append("  \"underline_offset\": ").append(num(q(lm.getUnderlineOffset()))).append(",\n");
         json.append("  \"underline_thickness\": ").append(num(q(lm.getUnderlineThickness() + stroke))).append(",\n");
         json.append("  \"glyphs\": {\n");
@@ -175,23 +190,51 @@ public class BakeBodyFont {
             Glyph g = glyphs.get(i);
             json.append("    \"").append(escape(g.c)).append("\": {\"x\": ").append(pos[i][0]).append(", \"y\": ").append(pos[i][1])
                     .append(", \"w\": ").append(g.w()).append(", \"h\": ").append(g.h())
-                    .append(", \"xoff\": ").append(g.xoff).append(", \"yoff\": ").append(g.yoff).append(", \"adv\": ").append(num(g.adv))
-                    .append(i + 1 < glyphs.size() ? "},\n" : "}\n");
+                    .append(", \"xoff\": ").append(g.xoff).append(", \"yoff\": ").append(g.yoff).append(", \"adv\": ").append(num(g.adv));
+            if (fd != null) json.append(", \"adv_display\": ").append(num(q(advance(fd, frc, outlines.get(i)) + size * tracking)));
+            json.append(i + 1 < glyphs.size() ? "},\n" : "}\n");
         }
-        json.append("  }\n}\n");
+        json.append("  },\n  \"kerning\": {");
+        String sep = "\n";
+        for (Map.Entry<String, Double> k : kerning(f, frc, chars, outlines).entrySet()) {
+            json.append(sep).append("    \"").append(k.getKey()).append("\": ").append(num(k.getValue()));
+            sep = ",\n";
+        }
+        json.append("\n  }\n}\n");
         files.put(file + ".alpha", deflate(alpha));
         files.put(file + ".json", json.toString().getBytes(StandardCharsets.UTF_8));
+    }
+
+    static double advance(Font f, FontRenderContext frc, char c) {
+        return f.createGlyphVector(frc, String.valueOf(c)).getGlyphMetrics(0).getAdvance();
+    }
+
+    /**
+     * The font's kerning between every two characters (drawn as their outline characters): master pixels rounded to 1/64, zero pairs
+     * left out; each key is the two characters, JSON-escaped.
+     */
+    static Map<String, Double> kerning(Font f, FontRenderContext frc, List<Character> chars, List<Character> outlines) {
+        Font kf = f.deriveFont(Map.of(TextAttribute.KERNING, TextAttribute.KERNING_ON));
+        Map<String, Double> out = new LinkedHashMap<>();
+        for (int i = 0; i < chars.size(); i++) {
+            for (int j = 0; j < chars.size(); j++) {
+                char[] pair = {outlines.get(i), outlines.get(j)};
+                double k = q(kf.layoutGlyphVector(frc, pair, 0, 2, Font.LAYOUT_LEFT_TO_RIGHT).getGlyphPosition(1).getX()
+                        - f.layoutGlyphVector(frc, pair, 0, 2, Font.LAYOUT_LEFT_TO_RIGHT).getGlyphPosition(1).getX());
+                if (k != 0) out.put(escape(chars.get(i)) + escape(chars.get(j)), k);
+            }
+        }
+        return out;
     }
 
     /** One glyph at a whole-pixel pen origin: coverage image cropped to its ink (null if none), offsets from the pen and the baseline. */
     static Glyph glyph(Font f, FontRenderContext frc, char outlineOf, char c, double stroke, double tracking) {
         GlyphVector gv = f.createGlyphVector(frc, String.valueOf(outlineOf));
-        double adv = q(gv.getGlyphMetrics(0).getAdvance() + stroke + tracking);
+        double adv = q(gv.getGlyphMetrics(0).getAdvance() + tracking);
         Shape outline = gv.getOutline(0, 0);
         Area ink = new Area(outline);
+        // the stroke grows the outline by stroke/2 on every side, around the same centre: the advance stays the font's
         if (stroke > 0) ink.add(new Area(new BasicStroke((float) stroke, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND).createStrokedShape(outline)));
-        // the stroke grows the glyph by stroke/2 on the left: shift right so the left side bearing stays
-        ink.transform(AffineTransform.getTranslateInstance(stroke / 2, 0));
         Rectangle2D r = ink.getBounds2D();
         if (r.isEmpty()) return new Glyph(c, null, 0, 0, adv);
         int x0 = (int) Math.floor(r.getMinX()), y0 = (int) Math.floor(r.getMinY());
