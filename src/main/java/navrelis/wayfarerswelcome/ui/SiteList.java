@@ -22,7 +22,7 @@ final class SiteList implements SiteDropdown {
     }
 
     /** CSS px from the site's .hub-panel / .sm-group a (44 px rows, radius 8) and .search-panel results. */
-    static final int PAD = 12, ROW = 44, GROUP = 30, RESULT = 60, RADIUS = 12;
+    static final int PAD = 12, ROW = 44, GROUP = 30, RADIUS = 12;
 
     final List<Row> rows;
     final GuideView.Rect box;
@@ -61,7 +61,6 @@ final class SiteList implements SiteDropdown {
     static int height(Row r) {
         return switch (r.kind()) {
             case GROUP -> GROUP;
-            case RESULT -> RESULT;
             default -> ROW;
         };
     }
@@ -133,14 +132,7 @@ final class SiteList implements SiteDropdown {
                         SiteDraw.rounded(b, in, y, iw, h, 8, t.surface2());
                     }
                     int ink = selected || r == hover ? t.heading() : t.text2();
-                    float labelW = r.label().isEmpty() ? 0 : label.width(r.label()) + 12;
-                    if (r.kind() == Kind.RESULT) {
-                        body.drawLeft(b, GuideView.fit(body, r.title(), iw - 24 - labelW), in + 12, y + 8, 24, ink);
-                        if (r.sub() != null) body.drawLeft(b, GuideView.fit(body, r.sub(), iw - 24), in + 12, y + 32, 20, t.muted());
-                        if (labelW > 0) label.drawLeft(b, r.label(), in + iw - 12 - label.width(r.label()), y + 8, 24, t.muted());
-                    } else {
-                        body.drawLeft(b, GuideView.fit(body, r.title(), iw - 24), in + 12, y, h, ink);
-                    }
+                    body.drawLeft(b, GuideView.fit(body, r.title(), iw - 24), in + 12, y, h, ink);
                 }
             }
         }

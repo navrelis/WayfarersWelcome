@@ -1,6 +1,7 @@
 package navrelis.wayfarerswelcome.ui;
 
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 import navrelis.wayfarerswelcome.content.wiki.WikiIndex;
 import navrelis.wayfarerswelcome.content.wiki.WikiLink;
@@ -43,8 +44,6 @@ final class WikiPanel {
     private final WikiNav nav = new WikiNav();
     /** The query; it has the focus exactly while the search modal is open. */
     final TextField field = new TextField(SEARCH_LENGTH, "Search pages and mods..."); // package-private for tests
-    /** What the header's search pill draws: never focused and empty, the typing happens in the modal. */
-    private final TextField pill = new TextField(SEARCH_LENGTH, "Search");
     private final SiteSearchModal modal = new SiteSearchModal();
     final SiteHeader header; // package-private for tests
     private volatile WikiSearch search;
@@ -109,6 +108,7 @@ final class WikiPanel {
                 out.add(new SiteList.Row(SiteList.Kind.RESULT, r.slug(), section ? r.heading() : r.title(), section ? r.title() + " > " + r.heading() : sectionOf(r.slug()),
                         r.anchor(), section ? "SECTION" : mod ? "MOD" : "PAGE"));
             }
+            out.sort(Comparator.comparingInt(r -> List.of("PAGE", "MOD", "SECTION").indexOf(r.label()))); // like the site: pages, mods, sections (stable)
             results = out.isEmpty() ? List.of(new SiteList.Row(SiteList.Kind.INFO, "", "No results for \"" + q + "\".", "Check the spelling or try a shorter word.", null, "")) : out;
             resultsFor = q;
         }
@@ -233,7 +233,7 @@ final class WikiPanel {
         scale = guiScale;
         this.measure = measure;
         SiteHeader.Action action = listener.action();
-        header.layout(w, guiScale, fonts.nav(), fonts.body(), "Close".equals(action.label()) ? "Close" : "Loading 100%", false);
+        header.layout(w, guiScale, fonts.nav(), fonts.body(), "Close".equals(action.label()) ? "Close" : "Loading 100%");
         if (slug == null) return;
         if (page == null) page = new SitePage(index, slug, index.document(slug));
         page.arrange(w, viewH(), guiScale, fonts, measure);
@@ -295,7 +295,7 @@ final class WikiPanel {
             GuideView.Rect at;
             boolean panel = openMenu >= 0 && under != null; // a section menu: the site's full-width panel
             if (under != null) {
-                at = header.dropdownBox(under, w, false);
+                at = header.dropdownBox(under, w);
             } else {
                 GuideView.Rect bar = page.sectionMenuRect();
                 int y = top() + bar.bottom() - scroll + 2;
@@ -615,8 +615,8 @@ final class WikiPanel {
             }
         }
         SiteHeader.Action action = listener.action();
-        header.draw(b, t, fonts.nav(), fonts.body(), fonts.label(), openMenu, activeSection(), canBack(), canForward(), pill, action,
-                list != null || searchOpen ? -1 : mx, list != null || searchOpen ? -1 : my, dt);
+        header.draw(b, t, fonts.nav(), fonts.body(), fonts.label(), openMenu, activeSection(), canBack(), canForward(), action,
+                list != null || searchOpen ? -1 : mx, list != null || searchOpen ? -1 : my);
         overlay.run();
         if (searchOpen) {
             SiteSearchModal m = modal();

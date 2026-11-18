@@ -252,6 +252,31 @@ class WikiPanelTest {
     }
 
     @Test
+    void resultsAreGroupedPagesThenModsThenSectionsKeepingTheSearchOrder() {
+        WikiIndex real = WikiPanel.bundle();
+        WikiSearch search = WikiSearch.of(real);
+        WikiPanel p = new WikiPanel(real, search, listener());
+        p.open("waystones", null);
+        p.prepare(1280, 720, 1, GuideView.MEASURE);
+        p.keyPressed(KEY_K, CTRL);
+        p.paste("way");
+        List<SiteList.Row> rows = p.modal().rows();
+        List<String> order = List.of("PAGE", "MOD", "SECTION");
+        for (int i = 1; i < rows.size(); i++) {
+            assertTrue(order.indexOf(rows.get(i - 1).label()) <= order.indexOf(rows.get(i).label()), "row " + i + " " + rows.get(i - 1).label() + " then " + rows.get(i).label());
+        }
+        for (String label : order) assertTrue(rows.stream().anyMatch(r -> r.label().equals(label)), "the bundle has " + label + " hits for way");
+        List<String> expected = new ArrayList<>();
+        for (String label : order) {
+            for (var r : search.search("way", WikiPanel.SEARCH_MAX)) {
+                String l = r.heading() != null ? "SECTION" : r.slug().startsWith("mods/") ? "MOD" : "PAGE";
+                if (l.equals(label)) expected.add(r.slug() + "#" + r.anchor());
+            }
+        }
+        assertEquals(expected, rows.stream().map(r -> r.slug() + "#" + r.anchor()).toList(), "WikiSearch's order inside each group");
+    }
+
+    @Test
     void ctrlKTogglesAndTheDimAndTheEscChipClose() {
         enter();
         show();
@@ -465,7 +490,6 @@ class WikiPanelTest {
         assertTrue(panel.mouseClicked(cx(icon), cy(icon), 0));
         assertTrue(panel.field.focused(), "the icon opens the modal");
         show(480, 400, 1);
-        assertFalse(panel.header.searchWide, "the bar does not change: the typing is in the modal");
         for (char c : "lore".toCharArray()) panel.charTyped(c);
         SiteSearchModal m = panel.modal();
         assertTrue(m.compact);
@@ -621,7 +645,6 @@ class WikiPanelTest {
         show(480, 480, 1);
         panel.field.setFocused(true);
         show(480, 480, 1);
-        assertFalse(panel.header.searchWide, "the bar stays while the modal is open");
         assertEquals(SiteHeader.BUTTON_H, panel.header.gear.w(), "the gear stays");
         panel.keyPressed(ESCAPE, 0);
         events.clear();

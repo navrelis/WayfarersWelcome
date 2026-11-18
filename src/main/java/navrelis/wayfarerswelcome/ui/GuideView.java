@@ -580,7 +580,7 @@ public final class GuideView implements WelcomeView {
                 settings.draw(b, WikiTheme.SITE, mx, my);
                 return;
             }
-            if (bubbleHidden || bubbleSpans.isEmpty() || wiki.dropdown() != null) return; // never over a dropdown
+            if (bubbleHidden || bubbleSpans.isEmpty() || wiki.dropdown() != null || wiki.modal() != null) return; // never over a dropdown or the search
             // the site's look: a dark rounded card with a hairline border, the tail on its right towards her
             WikiTheme t = WikiTheme.SITE;
             int border = SiteDraw.over(SiteList.lineStrong(t), t.surface2());
@@ -667,7 +667,7 @@ public final class GuideView implements WelcomeView {
             if (filled > 0) SiteDraw.rounded(b, bar.x, bar.y, Math.max(filled, (int) Math.ceil(2 * r)), bar.h, r, t.accent());
             if (stalled(target)) sheen(b, bar.x, bar.y, filled, bar.h);
         }
-        boolean on = state.autoContinue, hover = autoSwitch.contains(mouseX, mouseY) && wiki.dropdown() == null && !settingsOpen;
+        boolean on = state.autoContinue, hover = autoSwitch.contains(mouseX, mouseY) && wiki.dropdown() == null && wiki.modal() == null && !settingsOpen;
         body.drawLeft(b, autoText, autoSwitch.x, y, BAND, hover ? t.heading() : t.text2());
         int pw = SiteSettings.PILL_W, ph = SiteSettings.PILL_H, knob = SiteSettings.PILL_KNOB;
         int px = autoSwitch.right() - pw, py = y + (BAND - ph) / 2;

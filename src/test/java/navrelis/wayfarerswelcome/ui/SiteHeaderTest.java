@@ -13,14 +13,14 @@ class SiteHeaderTest {
     /** The bundle's real sections (the website's six hubs). */
     private static final List<String> HUBS = List.of("Play together", "Story & quests", "World", "Guides", "Server", "Mods");
 
-    private static SiteHeader laid(int w, float scale, String widest, boolean searchOpen) {
-        return laid(SECTIONS, w, scale, widest, searchOpen);
+    private static SiteHeader laid(int w, float scale, String widest) {
+        return laid(SECTIONS, w, scale, widest);
     }
 
-    private static SiteHeader laid(List<String> sections, int w, float scale, String widest, boolean searchOpen) {
+    private static SiteHeader laid(List<String> sections, int w, float scale, String widest) {
         SiteHeader h = new SiteHeader(sections);
         SitePage.Fonts f = SitePage.Fonts.of(scale, w);
-        h.layout(w, scale, f.nav(), f.body(), widest, searchOpen);
+        h.layout(w, scale, f.nav(), f.body(), widest);
         return h;
     }
 
@@ -41,15 +41,13 @@ class SiteHeaderTest {
     @Test
     void nothingOverlapsAtEveryWidthIncludingThePhoneBar() {
         for (String widest : new String[] {"Close", "Loading 100%"}) {
-            for (boolean open : new boolean[] {false, true}) {
-                for (int w = 360; w <= 2100; w += 10) assertClean(laid(w, 1, widest, open), w, w + " " + widest + " open=" + open);
-            }
+            for (int w = 360; w <= 2100; w += 10) assertClean(laid(w, 1, widest), w, w + " " + widest);
         }
     }
 
     @Test
     void theBootBarAt360CssPxKeepsEveryPart() {
-        SiteHeader h = laid(360, 1, "Loading 100%", false);
+        SiteHeader h = laid(360, 1, "Loading 100%");
         assertEquals(3, h.level);
         assertClean(h, 360, "360");
         assertNotNull(h.menuRect(-1), "the folded Menu");
@@ -62,7 +60,7 @@ class SiteHeaderTest {
 
     @Test
     void theBootBarAt854CssPxIsClean() {
-        SiteHeader h = laid(854, 1, "Loading 100%", false);
+        SiteHeader h = laid(854, 1, "Loading 100%");
         assertClean(h, 854, "854");
         assertTrue(h.level >= 1);
     }
@@ -77,16 +75,16 @@ class SiteHeaderTest {
     @Test
     void theFullMenuRowFitsAt1920ByBootAndInGameAndAt1280InGame() {
         // the in-game guide has the site's six hubs plus its own "Guide" section: seven menus
-        for (String widest : new String[] {"Loading 100%", "Close"}) assertFullMenuRow(laid(1920, 1, widest, false), 1920, "1920 " + widest);
-        assertFullMenuRow(laid(1280, 1, "Close", false), 1280, "1280 in game");
-        assertFullMenuRow(laid(HUBS, 1280, 1, "Loading 100%", false), 1280, "1280 boot, the site's six hubs");
+        for (String widest : new String[] {"Loading 100%", "Close"}) assertFullMenuRow(laid(1920, 1, widest), 1920, "1920 " + widest);
+        assertFullMenuRow(laid(1280, 1, "Close"), 1280, "1280 in game");
+        assertFullMenuRow(laid(HUBS, 1280, 1, "Loading 100%"), 1280, "1280 boot, the site's six hubs");
     }
 
     @Test
     void theArrowsGoBeforeTheMenusFoldAndTheirHitsGoWithThem() {
         boolean seenNoArrows = false;
         for (int w = 2100; w >= 360; w -= 2) {
-            SiteHeader h = laid(HUBS, w, 1, "Loading 100%", false);
+            SiteHeader h = laid(HUBS, w, 1, "Loading 100%");
             boolean arrows = h.hits.stream().anyMatch(x -> x.part() == SiteHeader.Part.BACK || x.part() == SiteHeader.Part.FORWARD);
             if (h.level == 0 && !arrows) {
                 seenNoArrows = true;
@@ -101,7 +99,7 @@ class SiteHeaderTest {
 
     @Test
     void aWideBarKeepsAllSevenMenusInsideTheSitesWrap() {
-        SiteHeader h = laid(1920, 1, "Close", false);
+        SiteHeader h = laid(1920, 1, "Close");
         assertEquals(0, h.level);
         assertClean(h, 1920, "1920");
         assertEquals(7, h.hits.stream().filter(x -> x.part() == SiteHeader.Part.MENU).count());
@@ -109,7 +107,7 @@ class SiteHeaderTest {
         assertEquals(wrapLeft, h.logo.x(), "contents sit in the 1400 wrap");
         assertEquals(1920 - wrapLeft, h.close.right());
         assertEquals(SiteHeader.MENU_H, h.menuRect(0).h());
-        h = laid(2560, 1, "Close", false);
+        h = laid(2560, 1, "Close");
         assertEquals((2560 - SiteHeader.WRAP) / 2 + SiteHeader.GUTTER, h.logo.x());
     }
 }
