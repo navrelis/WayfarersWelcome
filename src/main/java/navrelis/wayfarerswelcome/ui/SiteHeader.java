@@ -2,6 +2,7 @@ package navrelis.wayfarerswelcome.ui;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import navrelis.wayfarerswelcome.render.RenderBackend;
 
 /**
@@ -11,7 +12,11 @@ import navrelis.wayfarerswelcome.render.RenderBackend;
  */
 final class SiteHeader {
     /** CSS px from the site's style.css: --header-h, --gutter, .icon-btn, .brand-mark; the wordmark 136 px wide (.brand-word). */
-    static final int H = 64, GUTTER = 24, BUTTON_H = 40, ARROW_W = 36, SEARCH_W = 210, ICON = 40, LOGO = 38, WORDMARK_H = 25;
+    static final int H = 64, GUTTER = 24, BUTTON_H = 40, ARROW_W = 28, SEARCH_W = 168, ICON = 40, LOGO = 38, WORDMARK_H = 25;
+    /** .header-inner max-width 1400 (the bar's contents sit in it, centred); a menu item (.hub-nav a + .hub-trigger) is 36 high. */
+    static final int WRAP = 1400, MENU_H = 36;
+    /** The site's hub labels (generator HUB_LABELS) where they differ from the section names of the bundle. */
+    private static final Map<String, String> HUB_LABELS = Map.of("Server", "Install & server");
     private static final String ICON_PATH = "/assets/wayfarerswelcome/icon.png", WORDMARK = Assets.ROOT + "textures/wordmark.png";
     private static final int WORDMARK_W = Math.round(WORDMARK_H * 319 / 59f);
 
@@ -25,15 +30,20 @@ final class SiteHeader {
 
     final List<String> sections;
     final List<Hit> hits = new ArrayList<>();
-    /** 0: everything; 1: menus folded into "Menu"; 2: also the search as an icon and no wordmark. */
+    /**
+     * 0: everything; 1: menus folded into "Menu"; 2: also the search as an icon and no wordmark; 3 (the site's phone bar):
+     * also no back/forward arrows, a 34 px logo, 36 px buttons, tighter gaps and a short ember button.
+     */
     int level;
-    /** Level 2 with the search field focused: the field takes the room of the menu and the arrows. */
+    /** Level 2 or 3 with the search field focused: the field takes the room of the menu and the arrows. */
     boolean searchWide;
     GuideView.Rect logo, search, back, forward, gear, close;
     private int width = -1;
     private float scale = -1;
     private String closeWidest = "";
     private boolean searchOpen;
+    /** Level 0 to 2 with the gaps between logo, menus and tools shrunk from 24 to 8 px (tried before folding more). */
+    private boolean tight;
 
     SiteHeader(List<String> sections) {
         this.sections = sections;
@@ -49,32 +59,51 @@ final class SiteHeader {
         scale = guiScale;
         this.closeWidest = closeWidest;
         this.searchOpen = searchOpen;
-        for (level = 0; level < 2; level++) if (place(nav, body)) return;
+        for (level = 0; level < 3; level++) {
+            for (tight = false; ; tight = true) {
+                if (place(nav, body)) return;
+                if (tight) break;
+            }
+        }
+        tight = false;
         place(nav, body);
+    }
+
+    /** The site's label of a section in the menu bar ("Server" is "Install & server"). */
+    static String label(String section) {
+        return HUB_LABELS.getOrDefault(section, section);
+    }
+
+    /** The ember button's text while loading: the room is that of "Continue", so "Loading 45%" shows as "45%". */
+    private String shortLabel(String label) {
+        return label.startsWith("Loading") ? label.substring("Loading".length()).strip() : label;
     }
 
     /** One try at the current level: true if everything fits. */
     private boolean place(Font nav, Font body) {
         hits.clear();
-        int y = (H - BUTTON_H) / 2;
-        int x = GUTTER;
-        int logoW = LOGO + (level < 2 ? 10 + WORDMARK_W : 0);
-        logo = new GuideView.Rect(x, (H - LOGO) / 2, logoW, LOGO);
+        boolean phone = level >= 3, arrows;
+        int btn = phone ? ICON - 4 : BUTTON_H, mark = phone ? LOGO - 4 : LOGO, gap = phone ? 10 : tight ? 8 : 24, tools = phone ? 2 : 6;
+        int y = (H - btn) / 2;
+        int x = Math.max(GUTTER, (width - WRAP) / 2 + GUTTER);
+        int logoW = mark + (level < 2 ? 10 + WORDMARK_W : 0);
+        logo = new GuideView.Rect(x, (H - mark) / 2, logoW, mark);
         hits.add(new Hit(Part.LOGO, 0, logo));
 
-        int right = width - GUTTER;
-        int closeW = (int) Math.ceil(nav.width(closeWidest)) + 36;
-        close = new GuideView.Rect(right - closeW, y, closeW, BUTTON_H);
-        gear = new GuideView.Rect(close.x() - 6 - BUTTON_H, y, BUTTON_H, BUTTON_H);
-        int searchW = level < 2 ? SEARCH_W : ICON;
-        search = new GuideView.Rect(gear.x() - 6 - searchW, y, searchW, BUTTON_H);
-        forward = new GuideView.Rect(search.x() - 6 - ARROW_W, y, ARROW_W, BUTTON_H);
-        back = new GuideView.Rect(forward.x() - ARROW_W, y, ARROW_W, BUTTON_H);
-        searchWide = level == 2 && searchOpen;
+        int right = width - x;
+        int closeW = (int) Math.ceil(nav.width(closeWidest.startsWith("Loading") ? "Continue" : closeWidest)) + (phone ? 24 : 36);
+        close = new GuideView.Rect(right - closeW, y, closeW, btn);
+        gear = new GuideView.Rect(close.x() - tools - btn, y, btn, btn);
+        int searchW = level < 2 ? SEARCH_W : btn;
+        search = new GuideView.Rect(gear.x() - tools - searchW, y, searchW, btn);
+        searchWide = level >= 2 && searchOpen;
+        arrows = !phone && !searchWide;
+        forward = new GuideView.Rect(search.x() - tools - ARROW_W, y, ARROW_W, btn);
+        back = new GuideView.Rect(forward.x() - ARROW_W, y, ARROW_W, btn);
         if (searchWide) {
-            int from = logo.right() + 24;
-            search = new GuideView.Rect(from, y, gear.x() - 6 - from, BUTTON_H);
-        } else {
+            int from = logo.right() + gap;
+            search = new GuideView.Rect(from, y, gear.x() - tools - from, btn);
+        } else if (arrows) {
             hits.add(new Hit(Part.BACK, 0, back));
             hits.add(new Hit(Part.FORWARD, 0, forward));
         }
@@ -83,9 +112,9 @@ final class SiteHeader {
         hits.add(new Hit(Part.CLOSE, 0, close));
 
         // the menus, centred in the room between the logo and the tools (like the site's hub nav)
-        int from = logo.right() + 24, to = back.x() - 24;
+        int toolsLeft = arrows ? back.x() : search.x(), from = logo.right() + gap, to = toolsLeft - gap;
         List<Integer> widths = new ArrayList<>();
-        List<String> labels = searchWide ? List.of() : level == 0 ? sections : List.of("Menu");
+        List<String> labels = searchWide ? List.of() : level == 0 ? sections.stream().map(SiteHeader::label).toList() : List.of("Menu");
         int total = 0;
         for (String s : labels) {
             int iw = itemWidth(nav, s);
@@ -93,13 +122,13 @@ final class SiteHeader {
             total += iw;
         }
         total += 2 * Math.max(0, labels.size() - 1);
-        if (total > to - from && level < 2) return false;
-        int mx = from + Math.max(0, (to - from - total) / 2);
+        if (total > to - from && !phone && !searchWide) return false;
+        int my = (H - MENU_H) / 2, mx = from + Math.max(0, (to - from - total) / 2);
         for (int i = 0; i < labels.size(); i++) {
-            hits.add(new Hit(Part.MENU, level == 0 ? i : -1, new GuideView.Rect(mx, y, widths.get(i), BUTTON_H)));
+            hits.add(new Hit(Part.MENU, level == 0 ? i : -1, new GuideView.Rect(mx, my, widths.get(i), MENU_H)));
             mx += widths.get(i) + 2;
         }
-        return level == 2 || logo.right() <= back.x();
+        return phone || searchWide || logo.right() <= toolsLeft;
     }
 
     static int itemWidth(Font nav, String label) {
@@ -139,7 +168,7 @@ final class SiteHeader {
             GuideView.Rect r = h.rect();
             boolean open = openMenu == h.index(), hover = r.contains(mx, my);
             if (open || hover) SiteDraw.rounded(b, r.x(), r.y(), r.w(), r.h(), r.h() / 2f, t.surface2());
-            String s = h.index() < 0 ? "Menu" : sections.get(h.index());
+            String s = h.index() < 0 ? "Menu" : label(sections.get(h.index()));
             int ink = open || hover || h.index() == active ? t.heading() : t.text2();
             nav.drawLeft(b, s, r.x() + 12, r.y(), r.h(), ink);
             float cw = nav.width(s);
@@ -149,11 +178,11 @@ final class SiteHeader {
             }
         }
 
-        if (!searchWide) {
+        if (!searchWide && level < 3) {
             arrow(b, t, back, 'l', canBack, mx, my);
             arrow(b, t, forward, 'r', canForward, mx, my);
         }
-        drawSearch(b, t, body, label, field, mx, my, dt);
+        drawSearch(b, t, label, field, mx, my, dt);
 
         // the settings gear: a ghost button
         boolean gh = gear.contains(mx, my);
@@ -175,7 +204,7 @@ final class SiteHeader {
                 b.popScissor();
             }
         }
-        nav.drawCentred(b, action.label(), close.x(), close.y(), close.w(), close.h(), action.enabled() ? SiteDraw.EMBER_TEXT : t.text2(), false);
+        nav.drawCentred(b, shortLabel(action.label()), close.x(), close.y(), close.w(), close.h(), action.enabled() ? SiteDraw.EMBER_TEXT : t.text2(), false);
     }
 
     private static void arrow(RenderBackend b, WikiTheme t, GuideView.Rect r, char dir, boolean enabled, int mx, int my) {
@@ -185,13 +214,14 @@ final class SiteHeader {
         SiteDraw.chevron(b, r.x() + r.w() / 2f + (dir == 'l' ? -1.5f : 1.5f), r.y() + r.h() / 2f, 10, dir, ink);
     }
 
-    private void drawSearch(RenderBackend b, WikiTheme t, Font body, Font label, TextField field, int mx, int my, float dt) {
+    private void drawSearch(RenderBackend b, WikiTheme t, Font label, TextField field, int mx, int my, float dt) {
+        Font body = Assets.get().body(14.4f, 14.4f * 1.3f, b.guiScale()); // .icon-btn .9rem
         GuideView.Rect r = search;
         boolean hover = r.contains(mx, my) || field.focused();
         int bg = field.focused() ? t.surface() : SiteDraw.over(0xD60B0E1F, t.background());
         SiteDraw.framed(b, r.x(), r.y(), r.w(), r.h(), r.h() / 2f, hover && !field.focused() ? t.surface2() : bg,
                 SiteDraw.over(field.focused() ? t.accent() : SiteList.lineStrong(t), t.background()));
-        boolean icon = level == 2 && !searchWide;
+        boolean icon = level >= 2 && !searchWide;
         magnifier(b, r.x() + (icon ? (r.w() - 14) / 2f : 14), r.y() + (r.h() - 14) / 2f, field.focused() ? t.accent() : t.muted(), bg);
         if (icon) return;
         if (field.focused() || !field.text().isEmpty()) {
