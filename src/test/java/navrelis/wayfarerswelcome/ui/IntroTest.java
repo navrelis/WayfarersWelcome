@@ -111,8 +111,9 @@ class IntroTest {
         assertTrue(seen.containsAll(List.of("wave_up", "wave_0", "wave_1", "happy_0", "happy_4")), "frames " + seen);
         assertEquals("idle_0", Intro.frame(m, 0));
         assertTrue(changes >= 10, "animated, not a still: " + changes);
-        assertEquals(2, Intro.upscale(240, 48));
-        assertEquals(4, Intro.upscale(1000, 48), "at most 4x");
+        assertEquals(2, Intro.upscale(240, 48), "at least 2 device px per texel");
+        assertEquals(9, Intro.upscale(1080, 48), "two fifths of 1080 px high");
+        assertEquals(12, Intro.upscale(1440, 48), "two fifths of 1440 px high");
     }
 
     @Test

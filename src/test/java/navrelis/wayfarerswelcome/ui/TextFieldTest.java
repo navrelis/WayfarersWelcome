@@ -173,7 +173,7 @@ class TextFieldTest {
         assertTrue(field.mouseClicked(10 + TextField.PAD + 13, 25, 0)); // nearest gap to 13 px is after two letters
         assertTrue(field.focused());
         assertEquals(2, field.caret());
-        assertTrue(field.mouseClicked(10 + TextField.PAD + 90, 25, 0));
+        assertTrue(field.mouseClicked(10 + TextField.PAD + 60, 25, 0));
         assertEquals(4, field.caret());
         assertTrue(field.mouseClicked(10, 25, 0));
         assertEquals(0, field.caret());

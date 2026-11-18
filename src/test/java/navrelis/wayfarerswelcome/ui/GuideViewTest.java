@@ -121,12 +121,15 @@ class GuideViewTest {
         }
     }
 
-    /** A new GUI scale with the same GUI size (a later guide-size setting) lays the bubble and the strip out again for the new font face. */
+    /** A new device scale with the same viewport size (a later guide-size setting) lays the bubble and the strip out again for the new font face. */
     @Test
     void relayoutWhenOnlyTheScaleChanges() {
         // own config folders: both open on the first-launch page
         GuideView v = view(GuideView.Mode.BOOT, "a"), fresh = view(GuideView.Mode.BOOT, "b");
-        ImageBackend small = new ImageBackend(800, 480, 0), big = new ImageBackend(1200, 720, 0), reference = new ImageBackend(1200, 720, 0);
+        GuiScale.setContentScale(1);
+        ImageBackend small = new ImageBackend(800, 480, 0);
+        GuiScale.setContentScale(1.5f);
+        ImageBackend big = new ImageBackend(1200, 720, 0), reference = new ImageBackend(1200, 720, 0);
         assertEquals(small.guiWidth(), big.guiWidth());
         assertEquals(small.guiHeight(), big.guiHeight());
         small.raster = false;
@@ -140,8 +143,8 @@ class GuideViewTest {
         fresh.render(reference, -1, -1, 0);
         assertEquals(List.of(), big.problems);
         for (GuideView.Rect r : List.of(v.bubble, v.stripLabel)) {
-            for (int y = r.y() * 3; y < r.bottom() * 3; y++) {
-                for (int x = r.x() * 3; x < r.right() * 3; x++) {
+            for (int y = Math.round(r.y() * 1.5f); y < Math.round(r.bottom() * 1.5f); y++) {
+                for (int x = Math.round(r.x() * 1.5f); x < Math.round(r.right() * 1.5f); x++) {
                     assertEquals(reference.image.getRGB(x, y), big.image.getRGB(x, y), "pixel " + x + "," + y + " in " + r);
                 }
             }

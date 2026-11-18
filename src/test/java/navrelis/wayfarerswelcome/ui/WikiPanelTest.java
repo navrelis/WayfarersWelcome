@@ -61,12 +61,12 @@ class WikiPanelTest {
         };
     }
 
-    /** Lays out like a 1280x720 window at GUI scale 2 (640x360), or at another size. */
+    /** Lays out like a 1280x720 window at content scale 1 (1280x720 CSS px), or at another size. */
     private void show() {
-        show(640, 360, 2);
+        show(1280, 720, 1);
     }
 
-    private void show(int w, int h, int scale) {
+    private void show(int w, int h, float scale) {
         panel.prepare(w, h, scale, GuideView.MEASURE);
     }
 
@@ -153,7 +153,7 @@ class WikiPanelTest {
     @Test
     void headerAndColumnsFitAWideAndASmallWindow() {
         enter();
-        for (int[] s : new int[][] {{640, 360, 2}, {427, 240, 3}}) {
+        for (int[] s : new int[][] {{1280, 720, 1}, {854, 480, 1}}) {
             show(s[0], s[1], s[2]);
             SiteHeader h = panel.header;
             String at = s[0] + "x" + s[1];
@@ -174,13 +174,13 @@ class WikiPanelTest {
             assertTrue(p.colX >= SitePage.GUTTER && p.colX + p.colW <= s[0] - SitePage.GUTTER, at + ": the article is inside the window");
             if (p.rail) assertTrue(p.railX + SitePage.RAIL_W <= s[0] - SitePage.GUTTER, at + ": the rail is inside the window");
         }
-        show(640, 360, 2);
-        assertEquals(0, panel.header.level, "640 wide: every section menu");
-        assertTrue(panel.page.rail, "and the rail");
-        show(427, 240, 3);
-        assertTrue(panel.page.rail, "427 wide (1280x720 at scale 3) still has the rail");
-        show(300, 240, 2);
-        assertFalse(panel.page.rail, "300 wide: no rail, the article takes the width");
+        show(1280, 720, 1);
+        assertEquals(0, panel.header.level, "1280 wide: every section menu");
+        assertTrue(panel.page.rail, "and the rail (1280 and wider)");
+        show(854, 480, 1);
+        assertFalse(panel.page.rail, "854 wide: the site hides the TOC under 1280 px");
+        show(600, 480, 1);
+        assertFalse(panel.page.rail, "600 wide: no rail, the article takes the width");
     }
 
     @Test
@@ -216,7 +216,7 @@ class WikiPanelTest {
     @Test
     void theFoldedMenuListsEverySection() {
         enter();
-        show(240, 200, 2);
+        show(480, 400, 1);
         assertTrue(panel.header.level >= 1, "a narrow bar folds its menus");
         Rect menu = panel.header.menuRect(-1);
         assertNotNull(menu);
@@ -292,7 +292,7 @@ class WikiPanelTest {
         WikiIndex real = WikiPanel.bundle();
         WikiPanel p = new WikiPanel(real, WikiSearch.of(real), listener());
         assertTrue(p.open("mods/waystones", null));
-        p.prepare(640, 360, 2, GuideView.MEASURE);
+        p.prepare(1280, 720, 1, GuideView.MEASURE);
         int mods = -1;
         for (int i = 0; i < real.sections().size(); i++) if (real.sections().get(i).name().equals("Mods")) mods = i;
         assertTrue(mods >= 0);
@@ -393,32 +393,32 @@ class WikiPanelTest {
         WikiIndex real = WikiPanel.bundle();
         assertEquals("21.1.46", real.mod("waystones").version());
         SitePage p = new SitePage(real, "mods/waystones", real.document("mods/waystones"));
-        p.arrange(640, 336, 1, SitePage.Fonts.of(1, 640), GuideView.MEASURE);
+        p.arrange(1280, 720, 1, SitePage.Fonts.of(1, 1280), GuideView.MEASURE);
         assertTrue(p.facts.stream().anyMatch(f -> f.label().equals("VERSION") && f.lines().equals(List.of("21.1.46"))), "VERSION in the card: " + p.facts);
     }
 
     @Test
     void aNarrowBarOpensItsSearchAsAField() {
         enter();
-        show(240, 200, 2);
-        assertEquals(2, panel.header.level, "240 wide: the search is an icon");
+        show(480, 400, 1);
+        assertEquals(2, panel.header.level, "480 wide: the search is an icon");
         Rect icon = panel.header.search;
         assertEquals(SiteHeader.ICON, icon.w());
         assertTrue(panel.mouseClicked(cx(icon), cy(icon), 0));
         assertTrue(panel.field.focused(), "the icon focuses the field");
-        show(240, 200, 2);
+        show(480, 400, 1);
         Rect field = panel.header.search;
         assertTrue(panel.header.searchWide);
-        assertTrue(field.w() > 60 && field.x() >= SiteHeader.GUTTER && field.right() <= 240 - SiteHeader.GUTTER, "the field has room: " + field);
+        assertTrue(field.w() > 60 && field.x() >= SiteHeader.GUTTER && field.right() <= 480 - SiteHeader.GUTTER, "the field has room: " + field);
         assertTrue(panel.header.hits.stream().noneMatch(h -> h.part() == SiteHeader.Part.MENU || h.part() == SiteHeader.Part.BACK), "menu and arrows make room");
         for (char c : "lore".toCharArray()) panel.charTyped(c);
         SiteList list = panel.dropdown();
         assertNotNull(list, "results drop down under the field");
-        assertTrue(list.box.x() >= SiteHeader.GUTTER && list.box.right() <= 240 - SiteHeader.GUTTER);
+        assertTrue(list.box.x() >= SiteHeader.GUTTER && list.box.right() <= 480 - SiteHeader.GUTTER);
         assertTrue(panel.keyPressed(ESCAPE, 0));
         assertTrue(panel.keyPressed(ESCAPE, 0));
         assertFalse(panel.field.focused());
-        show(240, 200, 2);
+        show(480, 400, 1);
         assertFalse(panel.header.searchWide, "the icon again");
     }
 
@@ -468,7 +468,7 @@ class WikiPanelTest {
     @Test
     void theWheelScrollsAnOpenDropdownFirst() {
         enter();
-        show(240, 90, 2);
+        show(480, 180, 1);
         Rect menu = panel.header.menuRect(-1);
         panel.mouseClicked(cx(menu), cy(menu), 0);
         SiteList list = panel.dropdown();
@@ -503,16 +503,16 @@ class WikiPanelTest {
         enter();
         show();
         int h0 = panel.viewH(), track0 = panel.scrollTrack().y();
-        assertEquals(360 - SiteHeader.H, h0);
+        assertEquals(720 - SiteHeader.H, h0);
         panel.setBand(20);
         show();
         assertEquals(h0 - 20, panel.viewH(), "the page is shorter by the band");
         assertEquals(track0 + 20, panel.scrollTrack().y());
-        assertEquals(panel.viewH() - 2, panel.scrollTrack().h());
+        assertEquals(panel.viewH() - 4, panel.scrollTrack().h());
         SitePage p = panel.page;
         int top = SiteHeader.H + 20;
         Rect next = null;
-        for (int x = 0; x < 640 && next == null; x++) {
+        for (int x = 0; x < 1280 && next == null; x++) {
             SitePage.Hit h = p.hitAt(x, top + p.barY + SitePage.BAR_H / 2.0, top, 0);
             if (h != null && h.kind() == SitePage.Kind.NEXT) next = h.rect();
         }
@@ -547,15 +547,15 @@ class WikiPanelTest {
     void theGearIsKeptAtEveryHeaderLevel() {
         enter();
         boolean[] seen = new boolean[3];
-        for (int w = 640; w >= 240; w -= 8) {
-            show(w, 240, 2);
+        for (int w = 1280; w >= 480; w -= 16) {
+            show(w, 480, 1);
             SiteHeader h = panel.header;
             seen[h.level] = true;
             Rect gear = h.gear, close = h.close;
             String at = "width " + w + " level " + h.level;
             assertEquals(SiteHeader.BUTTON_H, gear.w(), at);
             assertEquals(SiteHeader.BUTTON_H, gear.h(), at);
-            assertEquals(close.x() - 4, gear.right(), at + ": left of the ember button");
+            assertEquals(close.x() - 6, gear.right(), at + ": left of the ember button");
             assertTrue(gear.x() >= h.search.right(), at + ": right of the search");
             assertTrue(h.hits.stream().anyMatch(x -> x.part() == SiteHeader.Part.SETTINGS && x.rect() == gear), at);
             events.clear();
@@ -563,9 +563,9 @@ class WikiPanelTest {
             assertEquals(List.of("settings"), events, at);
         }
         assertTrue(seen[0] && seen[1] && seen[2], "the widths covered all three levels");
-        show(240, 240, 2);
+        show(480, 480, 1);
         panel.field.setFocused(true);
-        show(240, 240, 2);
+        show(480, 480, 1);
         assertTrue(panel.header.searchWide, "the focused field widens");
         assertEquals(SiteHeader.BUTTON_H, panel.header.gear.w(), "the gear stays");
         events.clear();

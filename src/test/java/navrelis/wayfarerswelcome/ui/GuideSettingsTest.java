@@ -71,7 +71,7 @@ class GuideSettingsTest {
                 ImageBackend b = frame(v, size[0], size[1]);
                 String name = mode + " " + size[0] + "x" + size[1];
                 assertEquals(b.guiWidth() - SiteHeader.GUTTER, v.card.right(), name + " right edge");
-                assertEquals(SiteHeader.H + 2, v.card.y(), name);
+                assertEquals(SiteHeader.H + 6, v.card.y(), name);
                 assertTrue(v.card.x() >= SiteHeader.GUTTER && v.card.bottom() <= b.guiHeight(), name + " inside: " + v.card);
                 assertEquals(mode == GuideView.Mode.BOOT, v.settings.box(SiteSettings.Control.AUTO) != null, name + " the auto row only at boot");
             }
@@ -111,11 +111,11 @@ class GuideSettingsTest {
     @Test
     void constructionAppliesTheSavedState() throws Exception {
         PlayerState s = new PlayerState();
-        s.guideScale = 2;
+        s.guideScale = 125;
         s.sfxVolume = 0.4f;
         s.save(config.resolve("player_state.json"));
         view(GuideView.Mode.BOOT);
-        assertEquals(2, GuiScale.pick(1920, 1080));
+        assertEquals(1.25f, GuiScale.pick(1920, 1080), 1e-6f);
         assertEquals(0.4f, PlayerState.load(config.resolve("player_state.json")).sfxVolume);
     }
 
@@ -127,15 +127,15 @@ class GuideSettingsTest {
         frame(v, 1920, 1080);
         click(v, v.settings.box(SiteSettings.Control.MINUS));
         v.mouseReleased(0, 0, 0);
-        assertEquals(3, GuiScale.pick(1920, 1080), "applied at once");
-        assertEquals(3, PlayerState.load(config.resolve("player_state.json")).guideScale, "and saved");
+        assertEquals(0.9f, GuiScale.pick(1920, 1080), 1e-6f, "applied at once");
+        assertEquals(90, PlayerState.load(config.resolve("player_state.json")).guideScale, "and saved");
         ImageBackend b = frame(v, 1920, 1080);
         b.raster = true;
         v.render(b, -1, -1, 0);
-        assertEquals(3, b.scale);
+        assertEquals(0.9f, b.scale, 1e-6f);
         assertEquals(List.of(), b.problems);
-        assertEquals(1920 / 3 - SiteHeader.GUTTER, v.card.right(), "the card is laid out again in the larger GUI");
-        assertEquals(1920 / 3, v.wiki.page.width, "and the page");
+        assertEquals(b.guiWidth() - SiteHeader.GUTTER, v.card.right(), "the card is laid out again in the larger viewport");
+        assertEquals(b.guiWidth(), v.wiki.page.width, "and the page");
     }
 
     @Test

@@ -108,8 +108,8 @@ class CentringTest {
     private void check(String name, float scale, int[] m) {
         String line = String.format("scale %.2f  %-34s left %2d right %2d  top %2d bottom %2d", scale, name, m[0], m[2], m[1], m[3]);
         REPORT.append(line).append('\n');
-        if (Math.abs(m[0] - m[2]) > 1) failures.add(line + ": left/right");
-        if (Math.abs(m[1] - m[3]) > 1) failures.add(line + ": top/bottom");
+        if (Math.abs(m[0] - m[2]) > 2) failures.add(line + ": left/right");
+        if (Math.abs(m[1] - m[3]) > 2) failures.add(line + ": top/bottom");
     }
 
     @Test

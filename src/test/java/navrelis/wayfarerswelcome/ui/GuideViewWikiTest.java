@@ -139,14 +139,12 @@ class GuideViewWikiTest {
     /** The focused search field's placeholder is drawn whole (or not at all), never cut at the box's edge. */
     @Test
     void theSearchPlaceholderFitsTheFocusedFieldAtEverySize() {
-        for (int[] s : new int[][] {{1280, 720, 2}, {1920, 1080, 3}, {2560, 1440, 4}, {240, 320, 1}}) {
+        for (float[] s : new float[][] {{1280, 720, 1}, {1920, 1080, 1.25f}, {2560, 1440, 1.25f}, {240, 320, 1}}) {
             Path config = config();
-            PlayerState state = new PlayerState();
-            state.guideScale = s[2];
-            state.save(config.resolve("player_state.json"));
             v = new GuideView(GuideView.Mode.INGAME, Content.load(config));
-            b = new ImageBackend(s[0], s[1], 0);
-            assertEquals(s[2], b.guiScale());
+            GuiScale.setContentScale(s[2]);
+            b = new ImageBackend((int) s[0], (int) s[1], 0);
+            assertTrue(b.guiScale() <= s[2] + 1e-6f, "the scale never exceeds the content scale; a 240 px window shrinks to fit 360 CSS px");
             frames(1);
             click(v.wiki.header.search); // in a narrow window this opens the wide search
             assertTrue(v.wiki.field.focused());
@@ -188,11 +186,15 @@ class GuideViewWikiTest {
         List<String> browser = new ArrayList<>();
         v.setLinkOpener(browser::add);
         SitePage page = v.wiki.page;
-        for (int y = SiteHeader.H; y < b.guiHeight() && "guide/links".equals(v.wiki.slug()); y += 3) {
-            for (int x = page.colX; x < page.colX + page.colW && "guide/links".equals(v.wiki.slug()); x += 4) {
-                v.mouseClicked(x, y, 0);
-                if (v.wiki.dropdown() != null) v.keyPressed(ESCAPE, 0);
+        for (int notch = 0; notch < 60 && "guide/links".equals(v.wiki.slug()); notch++) {
+            for (int y = SiteHeader.H + Math.max(0, page.barY + SitePage.BAR_H - v.wiki.scroll); y < b.guiHeight() && "guide/links".equals(v.wiki.slug()); y += 3) { // under the section bar (its prev/next go elsewhere)
+                for (int x = page.colX; x < page.colX + page.colW && "guide/links".equals(v.wiki.slug()); x += 4) {
+                    v.mouseClicked(x, y, 0);
+                    if (v.wiki.dropdown() != null) v.keyPressed(ESCAPE, 0);
+                }
             }
+            v.wiki.scroll += b.guiHeight() / 2; // the link may be below the fold
+            frames(1);
         }
         assertEquals(WikiPanel.HOME, v.wiki.slug(), "a link on the Links page opens the wiki; the other links went to the browser: " + browser);
     }
@@ -247,7 +249,7 @@ class GuideViewWikiTest {
         click(v.wiki.header.gear);
         assertTrue(v.settingsOpen);
         frames(1);
-        assertTrue(v.card.x() >= 0 && v.card.right() <= b.guiWidth() - SiteHeader.GUTTER && v.card.y() == SiteHeader.H + 2, v.card.toString());
+        assertTrue(v.card.x() >= 0 && v.card.right() <= b.guiWidth() - SiteHeader.GUTTER && v.card.y() == SiteHeader.H + 6, v.card.toString());
         assertFalse(bubbleDrawn(), "no bubble while the card is open");
         click(v.card); // on the card: it stays
         assertTrue(v.settingsOpen);
@@ -270,7 +272,7 @@ class GuideViewWikiTest {
     @Test
     void theBootStripSitsUnderTheHeaderAndItsSwitchTogglesAutoContinue() {
         boot(false);
-        assertEquals(SiteHeader.H + GuideView.BAND + 1, v.wiki.scrollTrack().y(), "the page starts under the strip");
+        assertEquals(SiteHeader.H + GuideView.BAND + 2, v.wiki.scrollTrack().y(), "the page starts under the strip");
         assertTrue(v.autoSwitch.y() == SiteHeader.H && v.autoSwitch.right() <= b.guiWidth() - SiteHeader.GUTTER);
         assertFalse(v.thinBar, "a full track at 1280x720");
         click(v.autoSwitch);
@@ -284,7 +286,7 @@ class GuideViewWikiTest {
         assertFalse(v.wantsToClose(), "off: waits for Continue");
 
         open();
-        assertEquals(SiteHeader.H + 1, v.wiki.scrollTrack().y(), "no strip in game");
+        assertEquals(SiteHeader.H + 2, v.wiki.scrollTrack().y(), "no strip in game");
     }
 
     @Test
@@ -313,7 +315,7 @@ class GuideViewWikiTest {
         GuiScale.setZoom(GuiScale.AUTO);
         GuiScale.setContentScale(0);
         assertTrue(v.thinBar);
-        assertEquals(new GuideView.Rect(0, SiteHeader.H + GuideView.BAND - 2, 240, 2), v.bar);
+        assertEquals(new GuideView.Rect(0, SiteHeader.H + GuideView.BAND - 3, b.guiWidth(), 3), v.bar); // 240 px wide: scale 2/3, 360x240 CSS px
         assertTrue(v.stripLabel.right() <= v.autoSwitch.x(), v.stripLabel + " / " + v.autoSwitch);
         assertEquals(List.of(), b.problems);
     }
@@ -355,10 +357,10 @@ class GuideViewWikiTest {
         assertFalse(v.bubbleHidden, "another page brings it back");
     }
 
-    /** The bubble's own fill at its top left (inside its border): whether the card is drawn. */
+    /** The bubble's own fill just inside its left edge at mid height (clear of the text and the rounded corners): whether the card is drawn. */
     private boolean bubbleDrawn() {
         v.render(b, -1, -1, 0);
-        int px = Math.round((v.bubble.x() + 2) * b.scale), py = Math.round((v.bubble.y() + 2) * b.scale);
+        int px = Math.round((v.bubble.x() + 4) * b.scale), py = Math.round((v.bubble.y() + v.bubble.h() / 2f) * b.scale);
         return b.image.getRGB(px, py) == (WikiTheme.SITE.surface2() | 0xFF000000);
     }
 
@@ -418,13 +420,10 @@ class GuideViewWikiTest {
         assertTrue(slugs.size() > 500);
         for (var p : Content.load(config()).pages()) if (!p.wayfarer().isEmpty()) slugs.add(GuidePages.slug(p));
         List<String> problems = new ArrayList<>();
-        for (int[] size : new int[][] {{1280, 720, 2}, {1280, 720, 3}, {854, 480, 2}}) {
-            Path config = config();
-            var state = new PlayerState();
-            state.guideScale = size[2];
-            state.save(config.resolve("player_state.json"));
-            v = new GuideView(GuideView.Mode.INGAME, Content.load(config));
-            b = new ImageBackend(size[0], size[1], 0);
+        for (float[] size : new float[][] {{1280, 720, 1}, {1280, 720, 1.5f}, {854, 480, 1}}) {
+            v = new GuideView(GuideView.Mode.INGAME, Content.load(config()));
+            GuiScale.setContentScale(size[2]);
+            b = new ImageBackend((int) size[0], (int) size[1], 0);
             assertEquals(size[2], b.guiScale());
             frames(1);
             for (String slug : slugs) {
