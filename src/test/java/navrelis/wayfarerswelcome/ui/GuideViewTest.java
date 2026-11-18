@@ -205,9 +205,9 @@ class GuideViewTest {
     }
 
     /** The two images agree inside r (GUI px at the given GUI scale). */
-    private static boolean same(java.awt.image.BufferedImage a, java.awt.image.BufferedImage c, GuideView.Rect r, int s) {
-        for (int y = r.y() * s; y < r.bottom() * s; y++) {
-            for (int x = r.x() * s; x < r.right() * s; x++) if (a.getRGB(x, y) != c.getRGB(x, y)) return false;
+    private static boolean same(java.awt.image.BufferedImage a, java.awt.image.BufferedImage c, GuideView.Rect r, float s) {
+        for (int y = Math.round(r.y() * s); y < Math.round(r.bottom() * s); y++) {
+            for (int x = Math.round(r.x() * s); x < Math.round(r.right() * s); x++) if (a.getRGB(x, y) != c.getRGB(x, y)) return false;
         }
         return true;
     }

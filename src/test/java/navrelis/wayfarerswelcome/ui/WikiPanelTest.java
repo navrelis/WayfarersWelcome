@@ -393,7 +393,7 @@ class WikiPanelTest {
         WikiIndex real = WikiPanel.bundle();
         assertEquals("21.1.46", real.mod("waystones").version());
         SitePage p = new SitePage(real, "mods/waystones", real.document("mods/waystones"));
-        p.arrange(640, 336, 2, SitePage.Fonts.of(2), GuideView.MEASURE);
+        p.arrange(640, 336, 1, SitePage.Fonts.of(1, 640), GuideView.MEASURE);
         assertTrue(p.facts.stream().anyMatch(f -> f.label().equals("VERSION") && f.lines().equals(List.of("21.1.46"))), "VERSION in the card: " + p.facts);
     }
 

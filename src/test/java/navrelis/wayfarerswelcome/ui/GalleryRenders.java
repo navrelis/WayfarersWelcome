@@ -18,7 +18,7 @@ import org.junit.jupiter.api.condition.EnabledIfEnvironmentVariable;
 import org.junit.jupiter.api.io.TempDir;
 
 /**
- * The CurseForge gallery images: 1920x1080, GUI scale 4, the real default pages and assets, drawn offline with the image
+ * The CurseForge gallery images: 1920x1080, content scale 1, the real default pages and assets, drawn offline with the image
  * backend into docs/curseforge/gallery/ (01_boot, 02_guide, 03_settings). Opt-in, so a normal build never writes into docs/.
  * Gradle's test JVM does not receive -D properties from the command line, so the switch is an environment variable. To
  * regenerate (PowerShell):
@@ -26,7 +26,8 @@ import org.junit.jupiter.api.io.TempDir;
  */
 @EnabledIfEnvironmentVariable(named = "WAYFARERSWELCOME_GALLERY", matches = "true")
 class GalleryRenders {
-    private static final int FB_W = 1920, FB_H = 1080, SCALE = 4;
+    private static final int FB_W = 1920, FB_H = 1080;
+    private static final float SCALE = 1;
     private static final Path OUT = Path.of("docs", "curseforge", "gallery");
     /** The in-game shots open on the Links page: a heading, a list and links. */
     private static final String INGAME_PAGE = "guide/performance";
@@ -68,7 +69,7 @@ class GalleryRenders {
     }
 
     private static ImageBackend backend() {
-        GuiScale.setPreferred(SCALE);
+        GuiScale.setContentScale(SCALE);
         ImageBackend b = new ImageBackend(FB_W, FB_H, 0);
         assertEquals(SCALE, b.guiScale());
         return b;

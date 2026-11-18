@@ -307,7 +307,7 @@ class GuideViewWikiTest {
     @Test
     void theStripBarBecomesALineInNarrowWindows() {
         boot(false);
-        GuiScale.setPreferred(1);
+        GuiScale.setContentScale(1);
         b = new ImageBackend(240, 320, 0);
         frames(2);
         GuiScale.setZoom(GuiScale.AUTO);
@@ -358,7 +358,7 @@ class GuideViewWikiTest {
     /** The bubble's own fill at its top left (inside its border): whether the card is drawn. */
     private boolean bubbleDrawn() {
         v.render(b, -1, -1, 0);
-        int px = (v.bubble.x() + 2) * b.scale, py = (v.bubble.y() + 2) * b.scale;
+        int px = Math.round((v.bubble.x() + 2) * b.scale), py = Math.round((v.bubble.y() + 2) * b.scale);
         return b.image.getRGB(px, py) == (WikiTheme.SITE.surface2() | 0xFF000000);
     }
 

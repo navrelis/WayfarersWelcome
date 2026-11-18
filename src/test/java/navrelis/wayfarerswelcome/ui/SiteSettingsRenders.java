@@ -25,14 +25,14 @@ class SiteSettingsRenders {
         Files.createDirectories(out);
         List<String> problems = new ArrayList<>();
         try {
-            for (int[] s : new int[][] {{1280, 720, 2}, {1280, 720, 4}, {240, 320, 1}}) {
+            for (int[] s : new int[][] {{1280, 720, 100}, {1920, 1080, 125}, {240, 320, 100}}) {
                 for (boolean boot : new boolean[] {false, true}) {
-                    GuiScale.setPreferred(s[2]);
+                    GuiScale.setContentScale(s[2] / 100f);
                     PlayerState st = new PlayerState();
                     st.sfxVolume = 0.5f;
                     st.voiceLines = false;
                     st.sfxMuted = boot; // the boot renders show the muted look, the in-game ones the normal one
-                    st.guideScale = boot ? 0 : 4;
+                    st.guideScale = GuiScale.AUTO;
                     SiteSettings card = new SiteSettings(st, out.resolve("state.json"));
                     for (boolean hover : new boolean[] {false, true}) {
                         ImageBackend b = new ImageBackend(s[0], s[1], 0);
@@ -50,7 +50,7 @@ class SiteSettingsRenders {
             }
         } finally {
             GuiScale.setZoom(GuiScale.AUTO);
-        GuiScale.setContentScale(0);
+            GuiScale.setContentScale(0);
         }
         assertEquals(List.of(), problems);
     }

@@ -27,7 +27,7 @@ class SiteSettingsTest {
         state = new PlayerState();
         state.sfxVolume = 0.5f;
         card = new SiteSettings(state, file);
-        lay(640, 4, false);
+        lay(1280, 1, false);
     }
 
     @AfterEach
@@ -37,8 +37,8 @@ class SiteSettingsTest {
         Sfx.setPlayerVolume(1f, false);
     }
 
-    private GuideView.Rect lay(int windowW, int scale, boolean boot) {
-        return rect = card.layout(windowW - SiteHeader.GUTTER, SiteHeader.H + 2, scale, 4, SitePage.Fonts.of(scale), boot);
+    private GuideView.Rect lay(int windowW, float scale, boolean boot) {
+        return rect = card.layout(windowW - SiteHeader.GUTTER, SiteHeader.H + 6, SitePage.Fonts.of(scale, windowW), boot);
     }
 
     private double cx(Control c) {
@@ -75,28 +75,29 @@ class SiteSettingsTest {
 
     @Test
     void sizeCyclesAutoDownToOneAndBackToAuto() {
-        int pref = 0;
-        StringBuilder down = new StringBuilder(SiteSettings.sizeLabel(pref, 4));
-        while (SiteSettings.canShrink(pref, 4)) {
-            pref = SiteSettings.smaller(pref, 4);
-            down.append(", ").append(SiteSettings.sizeLabel(pref, 4));
+        int pref = GuiScale.AUTO;
+        StringBuilder down = new StringBuilder(SiteSettings.sizeLabel(pref));
+        while (SiteSettings.canShrink(pref)) {
+            pref = SiteSettings.smaller(pref);
+            down.append(", ").append(SiteSettings.sizeLabel(pref));
         }
-        assertEquals("Auto, 3x, 2x, 1x", down.toString());
-        StringBuilder up = new StringBuilder(SiteSettings.sizeLabel(pref, 4));
+        assertEquals("Auto, 90%, 75%", down.toString());
+        StringBuilder up = new StringBuilder(SiteSettings.sizeLabel(pref));
         while (SiteSettings.canGrow(pref)) {
-            pref = SiteSettings.larger(pref, 4);
-            up.append(", ").append(SiteSettings.sizeLabel(pref, 4));
+            pref = SiteSettings.larger(pref);
+            up.append(", ").append(SiteSettings.sizeLabel(pref));
         }
-        assertEquals("1x, 2x, 3x, Auto", up.toString());
-        assertEquals("2x", SiteSettings.sizeLabel(3, 2), "saved 3x in a window that only fits 2x");
+        assertEquals("75%, 90%, Auto, 110%, 125%, 150%", up.toString());
+        assertEquals("Auto", SiteSettings.sizeLabel(3), "an old integer scale is auto");
+        assertEquals("125%", SiteSettings.sizeLabel(123), "snaps to the nearest step");
     }
 
     // ---- layout ----
 
     @Test
     void theCardFitsAtEveryWindowWidthAndScale() {
-        for (int scale = 1; scale <= 6; scale++) {
-            for (int w : new int[] {240, 320, 427, 640}) {
+        for (float scale : new float[] {0.75f, 1, 1.25f, 2}) {
+            for (int w : new int[] {480, 640, 854, 1280}) {
                 for (boolean boot : new boolean[] {false, true}) {
                     GuideView.Rect r = lay(w, scale, boot);
                     String at = w + " wide, scale " + scale + ", boot " + boot + ": " + r;
@@ -115,19 +116,19 @@ class SiteSettingsTest {
 
     @Test
     void theContinueRowIsOnlyThereAtBoot() {
-        lay(640, 4, false);
+        lay(1280, 1, false);
         assertNull(card.box(Control.AUTO));
         int inGame = rect.h();
-        lay(640, 4, true);
+        lay(1280, 1, true);
         assertNotNull(card.box(Control.AUTO));
         assertEquals(inGame + SiteSettings.ROW_H + SiteSettings.ROW_GAP, rect.h());
-        lay(640, 4, false);
+        lay(1280, 1, false);
         assertNull(card.box(Control.AUTO), "a later in-game layout drops it again");
     }
 
     @Test
     void rowsAreInOrderInOneColumnWithoutOverlap() {
-        lay(640, 2, true);
+        lay(1280, 1, true);
         List<Control> order = List.of(Control.SLIDER, Control.MINUS, Control.MASCOT, Control.VOICE, Control.AUTO);
         for (int i = 1; i < order.size(); i++) {
             assertTrue(card.box(order.get(i - 1)).bottom() <= card.box(order.get(i)).y(), order.get(i) + " below " + order.get(i - 1));
@@ -192,39 +193,24 @@ class SiteSettingsTest {
 
     @Test
     void sizeButtonsStepThroughTheScalesAndSave() {
-        state.guideScale = 0;
-        assertTrue(click(Control.PLUS), "a disabled + is swallowed");
-        assertEquals(0, state.guideScale);
-        assertFalse(Files.exists(file));
+        state.guideScale = GuiScale.AUTO;
         assertTrue(click(Control.MINUS));
-        assertEquals(3, state.guideScale);
-        assertEquals(3, GuiScale.pick(1920, 1080), "applied at once");
-        assertEquals(3, PlayerState.load(file).guideScale);
+        assertEquals(90, state.guideScale);
+        assertEquals(0.9f, GuiScale.pick(1920, 1080), 1e-6f, "applied at once");
+        assertEquals(90, PlayerState.load(file).guideScale);
         click(Control.MINUS);
-        click(Control.MINUS);
-        click(Control.MINUS);
-        assertEquals(1, state.guideScale, "minus stops at 1");
-        click(Control.PLUS);
-        click(Control.PLUS);
-        click(Control.PLUS);
-        assertEquals(0, state.guideScale, "plus from max-1 goes back to Auto");
-        assertEquals(0, PlayerState.load(file).guideScale);
-    }
-
-    @Test
-    void theSizeStaysWithinTheLargestThatFits() {
-        card.layout(632, 26, 2, 2, SitePage.Fonts.of(2), false);
-        state.guideScale = 4; // saved on a bigger window
-        assertTrue(click(Control.MINUS));
-        assertEquals(1, state.guideScale, "from the shown 2x one step down");
-        click(Control.PLUS);
-        assertEquals(0, state.guideScale, "the largest that fits is Auto");
+        assertEquals(75, state.guideScale);
+        assertTrue(click(Control.MINUS), "a disabled - is swallowed");
+        assertEquals(75, state.guideScale, "minus stops at the smallest");
+        for (int i = 0; i < 7; i++) click(Control.PLUS);
+        assertEquals(150, state.guideScale, "plus stops at the largest");
+        assertEquals(150, PlayerState.load(file).guideScale);
     }
 
     @Test
     void everySwitchFlipsOnlyItselfAndSaves() {
         boolean[] start = {state.mascotSounds, state.voiceLines, state.autoContinue};
-        lay(640, 4, true);
+        lay(1280, 1, true);
         assertTrue(click(Control.MASCOT));
         assertEquals(!start[0], PlayerState.load(file).mascotSounds);
         assertEquals(start[1], PlayerState.load(file).voiceLines);
@@ -258,18 +244,18 @@ class SiteSettingsTest {
     @Test
     void applyPutsTheSavedStateToWork() {
         PlayerState s = new PlayerState();
-        s.guideScale = 2;
+        s.guideScale = 125;
         SiteSettings.apply(s);
-        assertEquals(2, GuiScale.pick(1920, 1080));
+        assertEquals(1.25f, GuiScale.pick(1920, 1080), 1e-6f);
     }
 
     // ---- drawing ----
 
     @Test
     void drawsOnWholeScreenPixelsAtEveryScale() {
-        for (int[] s : new int[][] {{240, 320, 1}, {1280, 720, 2}, {1920, 1080, 3}, {2560, 1440, 4}}) {
+        for (int[] s : new int[][] {{240, 320, 100}, {1280, 720, 100}, {1920, 1080, 125}, {2560, 1440, 100}}) {
             for (boolean boot : new boolean[] {false, true}) {
-                GuiScale.setPreferred(s[2]);
+                GuiScale.setContentScale(s[2] / 100f);
                 ImageBackend b = new ImageBackend(s[0], s[1], 0);
                 b.raster = false;
                 SiteSettings c = new SiteSettings(new PlayerState(), dir.resolve("x.json"));
