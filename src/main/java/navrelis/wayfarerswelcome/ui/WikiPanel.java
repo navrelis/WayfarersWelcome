@@ -1,6 +1,7 @@
 package navrelis.wayfarerswelcome.ui;
 
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 import navrelis.wayfarerswelcome.content.wiki.WikiIndex;
 import navrelis.wayfarerswelcome.content.wiki.WikiLink;
@@ -33,20 +34,21 @@ final class WikiPanel {
 
     static final String HOME = "index";
     static final int SEARCH_MAX = 30, SCROLL_W = 10, LINE = WikiLayout.LINE;
-    private static final int SEARCH_LENGTH = 60, SEARCH_DROPDOWN_W = 680, NO_MENU = Integer.MIN_VALUE;
+    private static final int SEARCH_LENGTH = 60, NO_MENU = Integer.MIN_VALUE;
     private static final int KEY_K = 75, CTRL = 2, ALT = 4;
-    private static final List<SiteList.Row> PREPARING = List.of(new SiteList.Row(SiteList.Kind.INFO, "", "Preparing the search...", null, null, ""));
-    private static final List<SiteList.Row> NOTHING = List.of(new SiteList.Row(SiteList.Kind.INFO, "", "Nothing found.", null, null, ""));
+    private static final List<SiteList.Row> PREPARING = List.of(new SiteList.Row(SiteList.Kind.INFO, "", "Loading the search index...", null, null, ""));
     private static WikiIndex bundle;
 
     private final WikiIndex index;
     private final Listener listener;
     private final WikiNav nav = new WikiNav();
-    final TextField field = new TextField(SEARCH_LENGTH, "Search..."); // package-private for tests
+    /** The query; it has the focus exactly while the search modal is open. */
+    final TextField field = new TextField(SEARCH_LENGTH, "Search pages and mods..."); // package-private for tests
+    private final SiteSearchModal modal = new SiteSearchModal();
     final SiteHeader header; // package-private for tests
     private volatile WikiSearch search;
     private boolean searchStarted;
-    private List<SiteList.Row> results = NOTHING;
+    private List<SiteList.Row> results = List.of();
     private String resultsFor;
 
     SitePage page; // package-private for tests
@@ -102,11 +104,12 @@ final class WikiPanel {
         if (!q.equals(resultsFor)) {
             List<SiteList.Row> out = new ArrayList<>();
             for (WikiSearch.Result r : search.search(q, SEARCH_MAX)) {
-                boolean mod = r.slug().startsWith("mods/");
-                String sub = r.heading() != null ? r.heading() : sectionOf(r.slug());
-                out.add(new SiteList.Row(SiteList.Kind.RESULT, r.slug(), r.title(), sub, r.anchor(), mod ? "MOD" : ""));
+                boolean mod = r.slug().startsWith("mods/"), section = r.heading() != null;
+                out.add(new SiteList.Row(SiteList.Kind.RESULT, r.slug(), section ? r.heading() : r.title(), section ? r.title() + " > " + r.heading() : sectionOf(r.slug()),
+                        r.anchor(), section ? "SECTION" : mod ? "MOD" : "PAGE"));
             }
-            results = out.isEmpty() ? NOTHING : out;
+            out.sort(Comparator.comparingInt(r -> List.of("PAGE", "MOD", "SECTION").indexOf(r.label()))); // like the site: pages, mods, sections (stable)
+            results = out.isEmpty() ? List.of(new SiteList.Row(SiteList.Kind.INFO, "", "No results for \"" + q + "\".", "Check the spelling or try a shorter word.", null, "")) : out;
             resultsFor = q;
         }
         return results;
@@ -230,7 +233,7 @@ final class WikiPanel {
         scale = guiScale;
         this.measure = measure;
         SiteHeader.Action action = listener.action();
-        header.layout(w, guiScale, fonts.nav(), fonts.body(), "Close".equals(action.label()) ? "Close" : "Loading 100%", field.focused());
+        header.layout(w, guiScale, fonts.nav(), fonts.body(), "Close".equals(action.label()) ? "Close" : "Loading 100%");
         if (slug == null) return;
         if (page == null) page = new SitePage(index, slug, index.document(slug));
         page.arrange(w, viewH(), guiScale, fonts, measure);
@@ -263,19 +266,13 @@ final class WikiPanel {
         return page == null ? 0 : page.maxScroll();
     }
 
-    /** The dropdown that is open (a header menu, the section bar's list, or the search results), or null. */
+    /** The dropdown that is open (a header menu or the section bar's list), or null; none while the search modal is. */
     SiteDropdown dropdown() {
-        if (fonts == null) return null;
+        if (fonts == null || field.focused()) return null;
         String key;
         List<SiteList.Row> rows;
         GuideView.Rect under;
-        boolean right = false;
-        if (field.focused() && !field.text().isBlank()) {
-            rows = results();
-            key = "search:" + rows.hashCode();
-            under = header.search;
-            right = true;
-        } else if (openMenu != NO_MENU) {
+        if (openMenu != NO_MENU) {
             rows = menuRows(openMenu);
             key = "menu:" + openMenu;
             under = header.menuRect(openMenu);
@@ -294,12 +291,11 @@ final class WikiPanel {
         }
         key += "@" + width + "x" + height + "s" + scale + (under == null ? ":" + scroll : "");
         if (!key.equals(dropdownKey)) {
-            int w = right ? Math.min(SEARCH_DROPDOWN_W, width - 2 * SiteHeader.GUTTER)
-                    : Math.min(Math.max(300, SiteList.width(rows, fonts.body(), fonts.label())), width - 2 * SiteHeader.GUTTER);
+            int w = Math.min(Math.max(300, SiteList.width(rows, fonts.body(), fonts.label())), width - 2 * SiteHeader.GUTTER);
             GuideView.Rect at;
-            boolean panel = openMenu >= 0 && under != null && !right; // a section menu: the site's full-width panel
+            boolean panel = openMenu >= 0 && under != null; // a section menu: the site's full-width panel
             if (under != null) {
-                at = header.dropdownBox(under, w, right);
+                at = header.dropdownBox(under, w);
             } else {
                 GuideView.Rect bar = page.sectionMenuRect();
                 int y = top() + bar.bottom() - scroll + 2;
@@ -314,6 +310,39 @@ final class WikiPanel {
             dropdownKey = key;
         }
         return dropdown;
+    }
+
+    /** The search modal with the rows of the current query, laid out for the window; null while the search is closed. */
+    SiteSearchModal modal() {
+        if (!field.focused()) return null;
+        modal.setRows(results(), field.text().strip());
+        modal.layout(width, height);
+        return modal;
+    }
+
+    private String iconPath(String slug) {
+        WikiIndex.Mod m = slug.startsWith("mods/") ? index.mod(slug.substring(5)) : null;
+        return m == null || m.icon() == null ? null : m.icon().path();
+    }
+
+    private void closeSearch() {
+        field.setText("");
+        field.setFocused(false);
+    }
+
+    /** A clicked or entered result: its page opens and the search closes. */
+    private void openResult(SiteList.Row r) {
+        if (open(r.slug(), r.anchor())) closeSearch();
+    }
+
+    /** A click while the modal is open: a row opens, the dim and the Esc chip close it, the input sets the caret. */
+    private boolean searchClicked(double x, double y) {
+        SiteSearchModal m = modal();
+        SiteList.Row r = m.click(x, y);
+        if (r != null) openResult(r);
+        else if (m.onEsc(x, y) || m.outside(x, y)) closeSearch();
+        else if (field.contains(x, y)) field.mouseClicked(x, y, 0);
+        return true;
     }
 
     /** A section's pages; the folded "Menu" (-1): Home, then every section as a group with its pages. */
@@ -358,6 +387,7 @@ final class WikiPanel {
         if (button == 3) return back() || true;
         if (button == 4) return forward() || true;
         if (button != 0 || fonts == null) return false;
+        if (field.focused()) return searchClicked(x, y);
         SiteDropdown list = dropdown();
         if (list != null && list.box().contains(x, y)) {
             SiteList.Row r = list.rowAt(x, y);
@@ -371,7 +401,6 @@ final class WikiPanel {
         }
         if (y < SiteHeader.H) return headerClicked(x, y);
         if (y < top()) return false; // the guide's strip
-        field.setFocused(false);
         boolean hadMenu = openMenu != NO_MENU || sectionMenu;
         if (scrollTrack().contains(x, y) && maxScroll() > 0) {
             closeDropdowns();
@@ -419,8 +448,6 @@ final class WikiPanel {
 
     private boolean headerClicked(double x, double y) {
         SiteHeader.Hit hit = header.hitAt(x, y);
-        boolean search = hit.part() == SiteHeader.Part.SEARCH;
-        if (!search) field.setFocused(false);
         int wasMenu = openMenu;
         closeDropdowns();
         switch (hit.part()) {
@@ -430,9 +457,7 @@ final class WikiPanel {
             case MENU -> openMenu = wasMenu == hit.index() ? NO_MENU : hit.index();
             case BACK -> back();
             case FORWARD -> forward();
-            case SEARCH -> {
-                if (!field.mouseClicked(x, y, 0)) field.setFocused(true);
-            }
+            case SEARCH -> field.setFocused(true);
             case SETTINGS -> listener.settings();
             case CLOSE -> {
                 if (listener.action().enabled()) listener.close();
@@ -468,6 +493,10 @@ final class WikiPanel {
 
     /** The wheel scrolls an open dropdown under the pointer first, else the page. */
     boolean mouseScrolled(double x, double y, double amount) {
+        if (field.focused()) {
+            modal().scrollBy(amount);
+            return true;
+        }
         SiteDropdown list = dropdown();
         if (list != null && list.box().contains(x, y)) {
             list.scrollBy(amount);
@@ -479,27 +508,30 @@ final class WikiPanel {
     }
 
     /**
-     * Ctrl+K: the search. Escape: an open menu, then the field (clear, then leave). Enter in the field: the first result.
+     * Ctrl+K: the search modal (again: closes it). In it: Escape closes, Up/Down select, Enter opens the selected result.
+     * Escape also closes an open menu.
      * Alt+Left/Right and Backspace (not while typing): history. Arrows, Page Up/Down, Home, End: the page.
      */
     boolean keyPressed(int key, int mods) {
         if (key == KEY_K && (mods & CTRL) != 0) {
             closeDropdowns();
-            field.setFocused(true);
+            if (field.focused()) closeSearch();
+            else field.setFocused(true);
             return true;
         }
         if (key == 256 && (openMenu != NO_MENU || sectionMenu)) {
             closeDropdowns();
             return true;
         }
-        if (field.focused() && (key == 257 || key == 335)) {
-            for (SiteList.Row r : results()) {
-                if (r.kind() == SiteList.Kind.RESULT) {
-                    if (open(r.slug(), r.anchor())) {
-                        field.setText("");
-                        field.setFocused(false);
-                    }
-                    return true;
+        if (field.focused() && (key == 256 || key == 257 || key == 335 || key == 264 || key == 265)) {
+            SiteSearchModal m = modal();
+            switch (key) {
+                case 256 -> closeSearch();
+                case 264 -> m.move(1);
+                case 265 -> m.move(-1);
+                default -> {
+                    SiteList.Row r = m.selectedRow();
+                    if (r != null) openResult(r);
                 }
             }
             return true;
@@ -563,7 +595,8 @@ final class WikiPanel {
         prepare(b.guiWidth(), b.guiHeight(), b.guiScale(), measure);
         WikiTheme t = WikiTheme.SITE;
         SiteDropdown list = dropdown();
-        boolean overList = list != null && list.box().contains(mx, my);
+        boolean searchOpen = field.focused();
+        boolean overList = searchOpen || list != null && list.box().contains(mx, my);
         int pmx = overList || my < top() ? -1 : mx, pmy = overList || my < top() ? -1 : my;
         b.fill(0, 0, width, height, t.background());
         if (page != null) {
@@ -583,9 +616,14 @@ final class WikiPanel {
             }
         }
         SiteHeader.Action action = listener.action();
-        header.draw(b, t, fonts.nav(), fonts.body(), fonts.label(), openMenu, activeSection(), canBack(), canForward(), field, action,
-                list != null ? -1 : mx, list != null ? -1 : my, dt);
+        header.draw(b, t, fonts.nav(), fonts.body(), fonts.label(), openMenu, activeSection(), canBack(), canForward(), action,
+                list != null || searchOpen ? -1 : mx, list != null || searchOpen ? -1 : my);
         overlay.run();
+        if (searchOpen) {
+            SiteSearchModal m = modal();
+            m.pointer(mx, my);
+            m.draw(b, t, field, this::iconPath, dt, mx, my);
+        }
         if (list != null) list.draw(b, t, fonts.body(), fonts.label(), page == null ? null : page.slug, mx, my);
     }
 

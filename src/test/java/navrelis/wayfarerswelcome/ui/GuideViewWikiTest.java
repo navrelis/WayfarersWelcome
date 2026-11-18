@@ -136,7 +136,7 @@ class GuideViewWikiTest {
         assertEquals("guide/welcome", v.wiki.slug(), "an unknown last_page: Welcome");
     }
 
-    /** The focused search field's placeholder is drawn whole (or not at all), never cut at the box's edge. */
+    /** The search modal's placeholder is drawn whole (or not at all), never cut at the box's edge. */
     @Test
     void theSearchPlaceholderFitsTheFocusedFieldAtEverySize() {
         for (float[] s : new float[][] {{1280, 720, 1}, {1920, 1080, 1.25f}, {2560, 1440, 1.25f}, {240, 320, 1}}) {
@@ -146,11 +146,11 @@ class GuideViewWikiTest {
             b = new ImageBackend((int) s[0], (int) s[1], 0);
             assertTrue(b.guiScale() <= s[2] + 1e-6f, "the scale never exceeds the content scale; a 240 px window shrinks to fit 360 CSS px");
             frames(1);
-            click(v.wiki.header.search); // in a narrow window this opens the wide search
+            click(v.wiki.header.search); // the pill or, in a narrow window, its icon
             assertTrue(v.wiki.field.focused());
             frames(1);
-            GuideView.Rect r = v.wiki.header.search;
-            assertTrue(v.wiki.field.placeholderFits(r.w() - 11 - 2 * TextField.PAD), s[0] + "x" + s[1] + " s" + s[2] + ": " + r);
+            SiteSearchModal m = v.wiki.modal();
+            assertTrue(v.wiki.field.placeholderFits(m.textW()), s[0] + "x" + s[1] + " s" + s[2] + ": " + m.panel);
         }
     }
 
@@ -224,20 +224,17 @@ class GuideViewWikiTest {
     }
 
     @Test
-    void escapeInTheSearchFieldClearsAndUnfocusesWithoutClosingTheScreen() {
+    void escapeClosesTheSearchModalWithoutClosingTheScreen() {
         open();
         click(v.wiki.header.search);
         assertTrue(v.wiki.field.focused());
         for (char c : "way".toCharArray()) v.charTyped(c);
         assertEquals("way", v.wiki.field.text());
 
-        assertTrue(v.keyPressed(ESCAPE, 0)); // first: clears the text
+        assertTrue(v.keyPressed(ESCAPE, 0)); // closes the modal and forgets the query
         assertFalse(v.wantsToClose());
         assertEquals("", v.wiki.field.text());
-        assertTrue(v.wiki.field.focused());
-        assertTrue(v.keyPressed(ESCAPE, 0)); // second: leaves the field
         assertFalse(v.wiki.field.focused());
-        assertFalse(v.wantsToClose(), "the field took the Escape keys");
 
         assertTrue(v.keyPressed(ESCAPE, 0));
         assertTrue(v.wantsToClose(), "with nothing to unfocus, Escape closes the in-game screen");

@@ -14,7 +14,7 @@ import org.junit.jupiter.api.Test;
 class WikiPanelTest {
     private static final WikiIndex INDEX = WikiLayoutTest.INDEX;
     private static final WikiSearch SEARCH = WikiSearch.of(INDEX);
-    private static final int BACKSPACE = 259, LEFT = 263, RIGHT = 262, ENTER = 257, ESCAPE = 256, DOWN = 264, END = 269, KEY_K = 75, CTRL = 2, ALT = 4;
+    private static final int BACKSPACE = 259, LEFT = 263, RIGHT = 262, ENTER = 257, ESCAPE = 256, DOWN = 264, UP = 265, END = 269, KEY_K = 75, CTRL = 2, ALT = 4;
 
     private final List<String> events = new ArrayList<>(), slugs = new ArrayList<>();
     private SiteHeader.Action action = new SiteHeader.Action("Close", true, -1);
@@ -230,40 +230,116 @@ class WikiPanelTest {
     }
 
     @Test
-    void searchShowsResultsUnderThePillAndOpensThem() {
+    void searchShowsResultsInTheModalAndOpensThem() {
         enter();
         show();
+        assertNull(panel.modal(), "closed");
         assertTrue(panel.keyPressed(KEY_K, CTRL), "Ctrl+K: the search");
         assertTrue(panel.field.focused());
         for (char c : "lore".toCharArray()) assertTrue(panel.charTyped(c));
         assertEquals("lore", panel.field.text());
-        SiteDropdown list = panel.dropdown();
-        assertNotNull(list);
-        assertEquals(SiteList.Kind.RESULT, list.rows().get(0).kind());
-        assertEquals(panel.header.search.right(), list.box().right(), "right-aligned with the search pill");
+        assertNull(panel.dropdown(), "no dropdown under the pill");
+        SiteSearchModal m = panel.modal();
+        assertNotNull(m);
+        assertEquals(SiteList.Kind.RESULT, m.rows().get(0).kind());
+        assertEquals(new Rect(300, 72, 680, m.panel.h()), m.panel, "680 wide, centred, 10 % from the top");
         events.clear();
-        assertTrue(panel.mouseClicked(list.box().x() + 10, list.box().y() + SiteList.PAD + 4, 0)); // the first result
+        assertTrue(panel.mouseClicked(m.panel.x() + 40, m.rowY(0) + 10, 0)); // the first result
         assertEquals("callouts", panel.slug());
         assertEquals(1, events.size());
         assertFalse(panel.field.focused());
-        assertNull(panel.dropdown(), "the results close with the field");
+        assertNull(panel.modal(), "the modal closes with the field");
     }
 
     @Test
-    void searchPillClickFocusesAndTheModLabelShows() {
+    void resultsAreGroupedPagesThenModsThenSectionsKeepingTheSearchOrder() {
+        WikiIndex real = WikiPanel.bundle();
+        WikiSearch search = WikiSearch.of(real);
+        WikiPanel p = new WikiPanel(real, search, listener());
+        p.open("waystones", null);
+        p.prepare(1280, 720, 1, GuideView.MEASURE);
+        p.keyPressed(KEY_K, CTRL);
+        p.paste("way");
+        List<SiteList.Row> rows = p.modal().rows();
+        List<String> order = List.of("PAGE", "MOD", "SECTION");
+        for (int i = 1; i < rows.size(); i++) {
+            assertTrue(order.indexOf(rows.get(i - 1).label()) <= order.indexOf(rows.get(i).label()), "row " + i + " " + rows.get(i - 1).label() + " then " + rows.get(i).label());
+        }
+        for (String label : order) assertTrue(rows.stream().anyMatch(r -> r.label().equals(label)), "the bundle has " + label + " hits for way");
+        List<String> expected = new ArrayList<>();
+        for (String label : order) {
+            for (var r : search.search("way", WikiPanel.SEARCH_MAX)) {
+                String l = r.heading() != null ? "SECTION" : r.slug().startsWith("mods/") ? "MOD" : "PAGE";
+                if (l.equals(label)) expected.add(r.slug() + "#" + r.anchor());
+            }
+        }
+        assertEquals(expected, rows.stream().map(r -> r.slug() + "#" + r.anchor()).toList(), "WikiSearch's order inside each group");
+    }
+
+    @Test
+    void ctrlKTogglesAndTheDimAndTheEscChipClose() {
+        enter();
+        show();
+        panel.keyPressed(KEY_K, CTRL);
+        assertNotNull(panel.modal());
+        panel.keyPressed(KEY_K, CTRL);
+        assertNull(panel.modal(), "Ctrl+K again closes it");
+        panel.keyPressed(KEY_K, CTRL);
+        panel.paste("lore");
+        assertTrue(panel.mouseClicked(5, 700, 0), "a click on the dim");
+        assertNull(panel.modal());
+        assertEquals("", panel.field.text());
+        assertEquals("guide-basics", panel.slug(), "it only closed");
+        panel.keyPressed(KEY_K, CTRL);
+        SiteSearchModal m = panel.modal();
+        assertTrue(panel.mouseClicked(m.panel.x() + 100, m.panel.y() + 3, 0), "the panel's own padding");
+        assertNotNull(panel.modal(), "a click on the panel keeps it open");
+        assertTrue(panel.mouseClicked(m.esc.x() + 2, m.esc.y() + 2, 0));
+        assertNull(panel.modal(), "the Esc chip");
+    }
+
+    @Test
+    void arrowKeysSelectAndEnterOpensTheSelectedRow() {
+        enter();
+        show();
+        panel.keyPressed(KEY_K, CTRL);
+        panel.paste("a");
+        SiteSearchModal m = panel.modal();
+        assertTrue(m.count() >= 2, "the fixture has several pages with an a");
+        String second = m.rows().get(1).slug();
+        assertTrue(panel.keyPressed(DOWN, 0));
+        assertEquals(1, panel.modal().selected());
+        assertTrue(panel.keyPressed(UP, 0));
+        assertTrue(panel.keyPressed(UP, 0));
+        assertEquals(m.count() - 1, panel.modal().selected(), "wraps to the last");
+        assertTrue(panel.keyPressed(DOWN, 0));
+        assertTrue(panel.keyPressed(DOWN, 0));
+        assertEquals(1, panel.modal().selected());
+        assertTrue(panel.keyPressed(ENTER, 0));
+        assertEquals(second, panel.slug());
+        assertNull(panel.modal());
+    }
+
+    @Test
+    void searchPillClickOpensTheModalAndTheBadgesShow() {
         enter();
         show();
         Rect pill = panel.header.search;
         panel.mouseClicked(cx(pill), cy(pill), 0);
         assertTrue(panel.field.focused());
         panel.paste("test mod");
-        SiteList.Row first = panel.dropdown().rows().get(0);
+        SiteList.Row first = panel.modal().rows().get(0);
         assertEquals("mods/test-mod", first.slug());
         assertEquals("MOD", first.label());
-        assertTrue(panel.keyPressed(ESCAPE, 0)); // clears
-        assertNull(panel.dropdown());
-        assertTrue(panel.keyPressed(ESCAPE, 0)); // leaves
-        assertFalse(panel.field.focused());
+        panel.field.setText("lore");
+        assertEquals("PAGE", panel.modal().rows().get(0).label());
+        panel.field.setText("box");
+        SiteList.Row section = panel.modal().rows().get(0);
+        assertEquals("SECTION", section.label(), "a heading hit: " + section);
+        assertEquals("Callouts > " + section.title(), section.sub(), "page > heading");
+        assertTrue(panel.keyPressed(ESCAPE, 0)); // closes at once
+        assertNull(panel.modal());
+        assertEquals("", panel.field.text(), "and forgets the query");
         assertFalse(panel.keyPressed(ESCAPE, 0), "then Escape is the guide's again");
     }
 
@@ -274,7 +350,7 @@ class WikiPanelTest {
         panel.paste("lore");
         assertTrue(panel.keyPressed(ENTER, 0));
         assertEquals("callouts", panel.slug());
-        assertEquals("", panel.field.text(), "the pill is empty again on the new page");
+        assertEquals("", panel.field.text(), "the query is empty again on the new page");
         assertFalse(panel.field.focused());
     }
 
@@ -284,8 +360,8 @@ class WikiPanelTest {
         show();
         panel.field.setFocused(true);
         panel.paste("lore");
-        SiteDropdown list = panel.dropdown();
-        assertTrue(panel.mouseClicked(list.box().x() + 10, list.box().y() + SiteList.PAD + 4, 0));
+        SiteSearchModal m = panel.modal();
+        assertTrue(panel.mouseClicked(m.panel.x() + 40, m.rowY(0) + 10, 0));
         assertEquals("callouts", panel.slug());
         assertEquals("", panel.field.text());
         assertFalse(panel.field.focused());
@@ -311,11 +387,14 @@ class WikiPanelTest {
         show();
         panel.field.setFocused(true);
         panel.paste("zzzzqqq");
-        SiteDropdown list = panel.dropdown();
-        assertEquals(SiteList.Kind.INFO, list.rows().get(0).kind());
+        SiteSearchModal m = panel.modal();
+        assertEquals(SiteList.Kind.INFO, m.rows().get(0).kind());
+        assertTrue(m.rows().get(0).title().contains("zzzzqqq"));
         events.clear();
-        assertTrue(panel.mouseClicked(list.box().x() + 10, list.box().y() + SiteList.PAD + 4, 0));
+        assertTrue(panel.mouseClicked(m.panel.x() + 40, m.list.y() + 10, 0));
         assertEquals(List.of(), events, "the info row is not a link");
+        assertTrue(panel.keyPressed(ENTER, 0), "Enter has nothing to open");
+        assertTrue(panel.field.focused());
     }
 
     @Test
@@ -402,28 +481,22 @@ class WikiPanelTest {
     }
 
     @Test
-    void aNarrowBarOpensItsSearchAsAField() {
+    void aNarrowBarOpensTheSameModalFromItsIcon() {
         enter();
         show(480, 400, 1);
         assertEquals(2, panel.header.level, "480 wide: the search is an icon");
         Rect icon = panel.header.search;
         assertEquals(SiteHeader.ICON, icon.w());
         assertTrue(panel.mouseClicked(cx(icon), cy(icon), 0));
-        assertTrue(panel.field.focused(), "the icon focuses the field");
+        assertTrue(panel.field.focused(), "the icon opens the modal");
         show(480, 400, 1);
-        Rect field = panel.header.search;
-        assertTrue(panel.header.searchWide);
-        assertTrue(field.w() > 60 && field.x() >= SiteHeader.GUTTER && field.right() <= 480 - SiteHeader.GUTTER, "the field has room: " + field);
-        assertTrue(panel.header.hits.stream().noneMatch(h -> h.part() == SiteHeader.Part.MENU || h.part() == SiteHeader.Part.BACK), "menu and arrows make room");
         for (char c : "lore".toCharArray()) panel.charTyped(c);
-        SiteDropdown list = panel.dropdown();
-        assertNotNull(list, "results drop down under the field");
-        assertTrue(list.box().x() >= SiteHeader.GUTTER && list.box().right() <= 480 - SiteHeader.GUTTER);
-        assertTrue(panel.keyPressed(ESCAPE, 0));
+        SiteSearchModal m = panel.modal();
+        assertTrue(m.compact);
+        assertEquals(new Rect(8, 12, 464, m.panel.h()), m.panel, "8 px gutters, 12 from the top");
+        assertTrue(m.panel.bottom() <= 400 - 12);
         assertTrue(panel.keyPressed(ESCAPE, 0));
         assertFalse(panel.field.focused());
-        show(480, 400, 1);
-        assertFalse(panel.header.searchWide, "the icon again");
     }
 
     @Test
@@ -446,7 +519,9 @@ class WikiPanelTest {
         assertTrue(panel.keyPressed(BACKSPACE, 0));
         assertEquals("a", panel.field.text());
         assertEquals("guide-basics", panel.slug(), "Backspace edits the field while typing");
-        assertFalse(panel.keyPressed(265, 0), "up is not the page's while typing");
+        int before = panel.scroll;
+        assertTrue(panel.keyPressed(265, 0), "up belongs to the open search");
+        assertEquals(before, panel.scroll, "and does not scroll the page");
     }
 
     @Test
@@ -543,8 +618,8 @@ class WikiPanelTest {
         assertTrue(panel.mouseClicked(320, SiteHeader.H + 18, 0), "the first row under the band is the page's");
         assertTrue(panel.mouseClicked(320, SiteHeader.H - 1, 0), "the header is the wiki's");
         panel.field.setFocused(true);
-        panel.mouseClicked(320, SiteHeader.H + 5, 0);
-        assertTrue(panel.field.focused(), "a click in the band leaves the search alone");
+        assertTrue(panel.mouseClicked(320, SiteHeader.H + 5, 0));
+        assertFalse(panel.field.focused(), "the dim covers the band: a click there closes the search");
     }
 
     @Test
@@ -570,8 +645,8 @@ class WikiPanelTest {
         show(480, 480, 1);
         panel.field.setFocused(true);
         show(480, 480, 1);
-        assertTrue(panel.header.searchWide, "the focused field widens");
         assertEquals(SiteHeader.BUTTON_H, panel.header.gear.w(), "the gear stays");
+        panel.keyPressed(ESCAPE, 0);
         events.clear();
         panel.mouseClicked(cx(panel.header.gear), cy(panel.header.gear), 0);
         assertEquals(List.of("settings"), events);
