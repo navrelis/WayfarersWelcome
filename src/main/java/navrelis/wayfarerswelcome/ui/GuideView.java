@@ -333,7 +333,7 @@ public final class GuideView implements WelcomeView {
             if (!settings.mouseClicked(x, y)) settingsOpen = false;
             return true;
         }
-        if (button == 0 && wiki.dropdown() == null) {
+        if (button == 0 && wiki.dropdown() == null && wiki.modal() == null) { // the search modal owns the clicks
             if (mascot.contains(x, y)) {
                 bubbleHidden = false;
                 bubbleIdle = 0;
