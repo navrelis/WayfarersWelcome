@@ -320,6 +320,24 @@ class GuideViewWikiTest {
         assertEquals(List.of(), b.problems);
     }
 
+    /** Pixel art stays crisp at a fractional content scale: every art pixel of the mascot is a whole number of device pixels. */
+    @Test
+    void theWayfarerIsDrawnOnWholeDevicePixelsPerArtPixel() {
+        Assets.Mascot m = Assets.get().mascot;
+        for (float[] s : new float[][] {{1920, 1080, 1}, {2560, 1440, 1.25f}, {2560, 1440, 1}, {1280, 720, 0.9f}, {2560, 1440, 1.5f}}) {
+            GuiScale.setContentScale(s[2]);
+            open();
+            b = new ImageBackend((int) s[0], (int) s[1], 0);
+            frames(2);
+            float[] drawn = b.lastBlit.get(GuideView.MASCOT);
+            assertNotNull(drawn, "the mascot was drawn");
+            float perArt = drawn[2] * b.scale / m.frameW();
+            assertEquals(Math.round(perArt), perArt, 1e-3, s[0] + "x" + s[1] + " @" + s[2] + ": device px per art px " + perArt);
+            assertEquals(drawn[3] * b.scale / m.frameH(), perArt, 1e-3, "square art pixels");
+            assertTrue(perArt >= 1);
+        }
+    }
+
     @Test
     void theWayfarerStandsBottomRightWithHerBubbleToHerLeft() {
         open();
