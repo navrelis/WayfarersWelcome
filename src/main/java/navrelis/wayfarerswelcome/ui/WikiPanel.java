@@ -392,6 +392,7 @@ final class WikiPanel {
                     closeDropdowns();
                     scroll = clamp(page.anchorScroll(hit.anchor()), 0, maxScroll());
                 }
+                case LINK -> { closeDropdowns(); follow(hit.slug()); }
                 default -> {
                     closeDropdowns();
                     if (hit.slug() != null) open(hit.slug(), null);
