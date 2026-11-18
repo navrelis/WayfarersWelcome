@@ -25,7 +25,7 @@ class SiteSettingsRenders {
         Files.createDirectories(out);
         List<String> problems = new ArrayList<>();
         try {
-            for (int[] s : new int[][] {{1280, 720, 100}, {1920, 1080, 125}, {240, 320, 100}}) {
+            for (int[] s : new int[][] {{1280, 720, 100}, {1920, 1080, 125}, {240, 320, 100}, {440, 600, 100}}) {
                 for (boolean boot : new boolean[] {false, true}) {
                     GuiScale.setContentScale(s[2] / 100f);
                     PlayerState st = new PlayerState();

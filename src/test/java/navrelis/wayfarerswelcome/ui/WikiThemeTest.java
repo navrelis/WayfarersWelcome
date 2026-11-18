@@ -113,6 +113,31 @@ class WikiThemeTest {
         assertEquals(List.of(), problems.stream().limit(10).toList());
     }
 
+    /** Callouts, code blocks, tables and the lore box have the site's radius (8, lore 4): the corner pixel is the page, the middle of the edge the box. */
+    @Test
+    void boxesHaveRoundCorners() {
+        String md = ":::tip\ntext\n:::\n\n```\ncode\n```\n\n| a | b |\n|---|---|\n| 1 | 2 |\n| 3 | 4 |\n";
+        for (float scale : new float[] {1, 1.25f}) {
+            GuiScale.setContentScale(scale);
+            ImageBackend b = new ImageBackend(1920, 1080, 0);
+            WikiLayout l = new WikiLayout(WikiParser.parse(md), WikiLayoutTest.INDEX, WikiTheme.SITE);
+            l.layout(740, b.scale);
+            List<WikiLayout.FillOp> boxes = l.ops.stream().filter(o -> o instanceof WikiLayout.FillOp f && f.radius() > 0).map(o -> (WikiLayout.FillOp) o).toList();
+            assertTrue(boxes.size() >= 3, "callout bar and tint, code block and table: " + boxes.size());
+            for (WikiLayout.FillOp f : boxes) assertTrue(f.radius() >= 7 && f.radius() <= 8, "radius 8, the table header 7: " + f);
+            b.fill(0, 0, b.width, b.height, WikiTheme.SITE.background());
+            l.draw(b, 20, 20, 0, 1e6f, null);
+            for (WikiLayout.FillOp f : boxes) {
+                int cx = Math.round((20 + f.x()) * b.scale), cy = Math.round((20 + f.y()) * b.scale);
+                assertEquals(WikiTheme.SITE.background() | 0xFF000000, b.image.getRGB(cx, cy), "the corner of " + f + " is cut round at " + scale);
+                int mid = Math.round((20 + f.x() + f.w() / 2) * b.scale);
+                assertTrue(b.image.getRGB(mid, cy + 1) != (WikiTheme.SITE.background() | 0xFF000000), "the middle of its top edge is the box at " + scale);
+            }
+            assertEquals(List.of(), b.problems);
+        }
+        GuiScale.setContentScale(0);
+    }
+
     @Test
     void themesCarryTheWebsiteTokens() {
         WikiTheme s = WikiTheme.SITE;

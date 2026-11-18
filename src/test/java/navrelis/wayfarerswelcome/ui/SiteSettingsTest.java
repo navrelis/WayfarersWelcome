@@ -249,6 +249,32 @@ class SiteSettingsTest {
         assertEquals(1.25f, GuiScale.pick(1920, 1080), 1e-6f);
     }
 
+    @Test
+    void theCardFitsInsideTheWindowWithAGutterFrom360To440CssPx() {
+        for (boolean boot : new boolean[] {false, true}) {
+            for (int w = 360; w <= 440; w += 10) {
+                Font body = SitePage.Fonts.of(1, w).body();
+                GuideView.Rect r = lay(w, 1, boot);
+                String name = w + (boot ? " boot " : " game ") + r;
+                assertTrue(r.x() >= SiteHeader.GUTTER && r.right() <= w - SiteHeader.GUTTER, name + ": card inside the window with a gutter");
+                for (Control c : Control.values()) {
+                    GuideView.Rect box = card.box(c);
+                    if (box == null) continue;
+                    assertTrue(box.x() >= r.x() + SiteSettings.PAD && box.right() <= r.right() - SiteSettings.PAD, name + ": " + c + " " + box);
+                }
+                // nothing runs into its neighbour: the labels end before their controls, the volume value before the card's edge
+                GuideView.Rect mute = card.box(Control.MUTE), slider = card.box(Control.SLIDER);
+                int labelsEnd = mute.x() - SiteSettings.NARROW_LABEL_GAP;
+                for (String label : new String[] {"Guide sounds", "Guide size", "Mascot sounds", "Voice lines"}) {
+                    assertTrue(r.x() + SiteSettings.PAD + body.width(label) <= labelsEnd, name + ": " + label);
+                }
+                if (boot) assertTrue(r.x() + SiteSettings.PAD + body.width(card.autoLabel) <= labelsEnd, name + ": " + card.autoLabel);
+                assertTrue(slider.right() + SiteSettings.GAP + body.width("100%") <= r.right() - SiteSettings.PAD + 1, name + ": the value " + slider + " " + body.width("100%") + " " + mute);
+                assertTrue(slider.w() >= SiteSettings.NARROW_MIN_SLIDER, name + ": slider " + slider.w());
+            }
+        }
+    }
+
     // ---- drawing ----
 
     @Test

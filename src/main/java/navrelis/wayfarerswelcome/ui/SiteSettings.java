@@ -22,7 +22,9 @@ final class SiteSettings {
     /** CSS px per art pixel of the speaker icon (drawn at a whole number of device px each). */
     private static final float ICON_ART = 2;
     private static final String SOUND = "Guide sounds", SIZE = "Guide size", MASCOT = "Mascot sounds", VOICE = "Voice lines",
-            AUTO = "Continue automatically";
+            AUTO = "Continue automatically", AUTO_SHORT = "Auto-continue";
+    /** CSS px between the labels and the controls when the card is squeezed. */
+    static final int NARROW_LABEL_GAP = 12, NARROW_MIN_SLIDER = 40;
 
     enum Control { MUTE, SLIDER, MINUS, PLUS, MASCOT, VOICE, AUTO }
 
@@ -34,7 +36,9 @@ final class SiteSettings {
     private GuideView.Rect card = new GuideView.Rect(0, 0, 0, 0);
     private final List<Item> items = new ArrayList<>();
     private SitePage.Fonts fonts;
-    private int labelX, valueX, valueW;
+    private int labelX, valueX, valueW, labelGap = LABEL_GAP;
+    /** The continue-automatically row's label; the short one when the card has to fit a narrow window. */
+    String autoLabel = AUTO; // package-private for tests
     private boolean boot, dragging;
 
     SiteSettings(PlayerState state, Path stateFile) {
@@ -111,8 +115,9 @@ final class SiteSettings {
         this.fonts = fonts;
         this.boot = boot;
         Font body = fonts.body();
-        int labelW = (int) Math.ceil(Math.max(Math.max(body.width(SOUND), body.width(SIZE)),
-                Math.max(Math.max(body.width(MASCOT), body.width(VOICE)), boot ? body.width(AUTO) : 0)));
+        autoLabel = AUTO;
+        labelGap = LABEL_GAP;
+        int labelW = labelWidth(body);
         valueW = (int) Math.ceil(body.width("100%"));
         int sizeW = 0;
         for (int z : GuiScale.ZOOMS) sizeW = Math.max(sizeW, (int) Math.ceil(body.width(sizeLabel(z))));
@@ -122,20 +127,25 @@ final class SiteSettings {
         int maxW = Math.max(2 * PAD + 100, right - SiteHeader.GUTTER);
 
         int controls = Math.max(Math.max(sizeRowW, switchW), fixed + MAX_SLIDER);
-        int w = 2 * PAD + labelW + LABEL_GAP + controls;
-        if (w > maxW) { // too narrow: the slider gives way first
-            int slider = Math.max(MIN_SLIDER, fixed + MAX_SLIDER - (w - maxW));
-            controls = Math.max(Math.max(sizeRowW, switchW), fixed + slider);
-            w = Math.min(maxW, 2 * PAD + labelW + LABEL_GAP + controls);
+        int w = 2 * PAD + labelW + labelGap + controls, minSlider = MIN_SLIDER;
+        // too narrow: the slider gives way first; when even its shortest does not fit, the longest label, the gap after the labels
+        // and then the slider's shortest give way too
+        if (2 * PAD + labelW + labelGap + Math.max(Math.max(sizeRowW, switchW), fixed + MIN_SLIDER) > maxW) {
+            autoLabel = AUTO_SHORT;
+            labelGap = NARROW_LABEL_GAP;
+            labelW = labelWidth(body);
+            minSlider = NARROW_MIN_SLIDER;
+            w = 2 * PAD + labelW + labelGap + controls;
         }
-        int sliderW = Math.max(MIN_SLIDER, Math.min(MAX_SLIDER, w - 2 * PAD - labelW - LABEL_GAP - fixed));
+        w = Math.min(w, maxW);
+        int sliderW = Math.max(minSlider, Math.min(MAX_SLIDER, w - 2 * PAD - labelW - labelGap - fixed));
         int rows = boot ? 5 : 4;
         int h = PAD + EYEBROW_H + EYEBROW_GAP + rows * ROW_H + (rows - 1) * ROW_GAP + PAD;
         int x = right - w;
         card = new GuideView.Rect(x, top, w, h);
 
         labelX = x + PAD;
-        int cx = labelX + labelW + LABEL_GAP;
+        int cx = labelX + labelW + labelGap;
         int y = top + PAD + EYEBROW_H + EYEBROW_GAP;
         int rowEnd = x + w - PAD;
         items.clear();
@@ -153,6 +163,11 @@ final class SiteSettings {
             items.add(new Item(c, new GuideView.Rect(cx, y + (ROW_H - PILL_H) / 2, PILL_W, PILL_H), row));
         }
         return card;
+    }
+
+    private int labelWidth(Font body) {
+        return (int) Math.ceil(Math.max(Math.max(body.width(SOUND), body.width(SIZE)),
+                Math.max(Math.max(body.width(MASCOT), body.width(VOICE)), boot ? body.width(autoLabel) : 0)));
     }
 
     /** The hit box of a control (the whole pill of a switch), or null if it is not shown. */
@@ -292,7 +307,7 @@ final class SiteSettings {
 
         switchRow(b, body, t, MASCOT, item(Control.MASCOT), state.mascotSounds, mx, my);
         switchRow(b, body, t, VOICE, item(Control.VOICE), state.voiceLines, mx, my);
-        if (boot) switchRow(b, body, t, AUTO, item(Control.AUTO), state.autoContinue, mx, my);
+        if (boot) switchRow(b, body, t, autoLabel, item(Control.AUTO), state.autoContinue, mx, my);
     }
 
     private void label(RenderBackend b, Font body, WikiTheme t, String s, GuideView.Rect row) {

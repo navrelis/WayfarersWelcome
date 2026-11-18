@@ -27,8 +27,10 @@ public final class GuideView implements WelcomeView {
     static final float MASCOT_ART = 2.67f;
     /** The boot strip under the header: height, the progress track's height, the narrowest track before it becomes a line. */
     static final int BAND = 44;
+    /** CSS px: the free margin right of the page from which the bubble goes into it, and the gap it keeps to the page. */
+    private static final int MARGIN_MIN = 200, MARGIN_GAP = 12;
     private static final int TRACK_H = 8, MIN_TRACK = 120, THIN_H = 3, STRIP_BG = 0xFF11152E;
-    private static final String AUTO = "Continue automatically", LABEL_SAMPLE = "Loading resources... 100%";
+    private static final String AUTO = "Continue automatically", AUTO_SHORT = "Auto", LABEL_SAMPLE = "Loading resources... 100%";
     /** The article column's width, the site's 740 px. */
     static final int MEASURE = 740;
     private static final float TYPE_SPEED = 40; // characters per second
@@ -121,9 +123,13 @@ public final class GuideView implements WelcomeView {
     private SitePage.Fonts fonts;
     /** The Wayfarer at the bottom right; the bubble (x and width to her left; y and height follow its text); the settings card. */
     Rect mascot, bubbleBase, bubble, card; // package-private for tests
+    /** The bubble stands above the Wayfarer (tail down) because the free margin right of the page is too narrow for it beside her. */
+    boolean bubbleAbove; // package-private for tests
     /** The boot strip: its label, the progress track (a 2 px line along the strip's bottom when narrow), the auto-continue switch. */
     Rect stripLabel, bar, autoSwitch; // package-private for tests
     boolean thinBar; // package-private for tests
+    /** What the strip's switch says: "Continue automatically", or "Auto" when the track is a thin line. */
+    private String autoText = AUTO;
 
     GuideView(Mode mode, Content content) {
         this.mode = mode;
@@ -453,9 +459,7 @@ public final class GuideView implements WelcomeView {
         int mw = (int) Math.ceil((m != null ? m.frameW() : 44) * k), mh = (int) Math.ceil((m != null ? m.frameH() : 48) * k);
         int band = mode == Mode.BOOT ? BAND : 0;
         mascot = new Rect(w - mw - 16 - WikiPanel.SCROLL_W, Math.max(SiteHeader.H + band + 6, h - mh - 10), mw, mh);
-        int bw = Math.max(BUBBLE_MIN_W, Math.min(BUBBLE_W, mascot.x - TAIL - 6 - 20));
-        bubbleBase = new Rect(mascot.x - TAIL - 6 - bw, 0, bw, STRIP_H);
-        bubbleLayout = null;
+        bubbleLayout = null; // placeBubble follows with the next layout of the text
         if (mode == Mode.BOOT) {
             Font body = fonts.body();
             int y = SiteHeader.H, g = SiteHeader.GUTTER;
@@ -464,7 +468,12 @@ public final class GuideView implements WelcomeView {
             int labelW = Math.max((int) Math.ceil(body.width(LABEL_SAMPLE)), (autoSwitch.x - g) / 3);
             int tx = g + labelW + 24, tr = autoSwitch.x - 32;
             thinBar = tr - tx < MIN_TRACK;
+            autoText = AUTO;
             if (thinBar) {
+                // a narrow window: the switch says "Auto", so the label keeps room for its whole text ("Ready. Press Continue.")
+                autoText = AUTO_SHORT;
+                sw = (int) Math.ceil(body.width(AUTO_SHORT)) + 16 + SiteSettings.PILL_W;
+                autoSwitch = new Rect(w - g - sw, y, sw, BAND);
                 stripLabel = new Rect(g, y, Math.max(0, autoSwitch.x - 20 - g), BAND - THIN_H);
                 bar = new Rect(0, y + BAND - THIN_H, w, THIN_H);
             } else {
@@ -475,6 +484,32 @@ public final class GuideView implements WelcomeView {
             autoSwitch = stripLabel = bar = new Rect(0, 0, 0, 0);
         }
         card = settings.layout(w - SiteHeader.GUTTER, SiteHeader.H + 6, fonts, mode == Mode.BOOT);
+    }
+
+    /**
+     * The bubble's x and width (y and height follow its text). When the free margin right of the page (its rail, else its
+     * column) is at least {@link #MARGIN_MIN}, it stays inside that margin: left of her, or above her when the margin is
+     * too narrow for both; otherwise it sits left of her as it always did (over the page).
+     */
+    private void placeBubble(int w, int h) {
+        wiki.prepare(w, h, lastScale, MEASURE); // the page's columns, also on the first frame and after a page opened
+        SitePage p = wiki.page;
+        int pageRight = p == null ? w : p.rail ? p.railX + SitePage.RAIL_W : p.colX + p.colW;
+        bubbleAbove = false;
+        int bw = Math.max(BUBBLE_MIN_W, Math.min(BUBBLE_W, mascot.x - TAIL - 6 - 20));
+        int x = mascot.x - TAIL - 6 - bw;
+        if (w - WikiPanel.SCROLL_W - pageRight >= MARGIN_MIN) {
+            int room = mascot.x - TAIL - 6 - (pageRight + MARGIN_GAP);
+            if (room >= BUBBLE_MIN_W) {
+                bw = Math.min(BUBBLE_W, room);
+                x = mascot.x - TAIL - 6 - bw;
+            } else {
+                bubbleAbove = true;
+                bw = Math.min(BUBBLE_W, mascot.right() - (pageRight + MARGIN_GAP));
+                x = mascot.right() - bw;
+            }
+        }
+        bubbleBase = new Rect(x, 0, bw, STRIP_H);
     }
 
     // ---- drawing ----
@@ -492,6 +527,7 @@ public final class GuideView implements WelcomeView {
         float intro = introOver ? Intro.LENGTH : Intro.time(now);
         updateVoice(now);
         if (!introOver && intro >= Intro.LENGTH) endIntro(now);
+        if (bubbleLayout == null) placeBubble(w, h);
         int textW = bubbleBase.w - 2 * BUBBLE_TEXT_X;
         if (bubbleLayout == null || bubbleLayoutWidth != textW || bubbleLayoutScale != lastScale) {
             if (wikiSummary != null) bubbleSpans = List.of(Span.plain(fitSummary(body, textW)));
@@ -500,7 +536,7 @@ public final class GuideView implements WelcomeView {
             bubbleLayoutScale = lastScale;
             // as tall as its text (at least room for the tail), centred beside her, inside the window under the header
             int bh = Math.max(Math.min(BUBBLE_MAX, (int) Math.ceil(bubbleLayout.height) + 2 * BUBBLE_TEXT_Y), 64);
-            int by = Math.min(mascot.y + mascot.h * 2 / 5 - bh / 2, lastH - 10 - bh);
+            int by = bubbleAbove ? mascot.y - TAIL - 2 - bh : Math.min(mascot.y + mascot.h * 2 / 5 - bh / 2, lastH - 10 - bh);
             bubble = new Rect(bubbleBase.x, Math.max(SiteHeader.H + (mode == Mode.BOOT ? BAND : 0) + 6, by), bubbleBase.w, bh);
         }
         boolean line = voice.active() != null;
@@ -549,7 +585,8 @@ public final class GuideView implements WelcomeView {
             WikiTheme t = WikiTheme.SITE;
             int border = SiteDraw.over(SiteList.lineStrong(t), t.surface2());
             SiteDraw.framed(b, bubble.x, bubble.y, bubble.w, bubble.h, 12, t.surface2(), border);
-            tail(b, bubble.right(), Math.max(bubble.y + 20, Math.min(mascot.y + mascot.h * 2 / 5, bubble.bottom() - 20)), t.surface2(), border);
+            if (bubbleAbove) tailDown(b, Math.max(bubble.x + 20, Math.min(mascot.x + mascot.w / 2, bubble.right() - 20)), bubble.bottom(), t.surface2(), border);
+            else tail(b, bubble.right(), Math.max(bubble.y + 20, Math.min(mascot.y + mascot.h * 2 / 5, bubble.bottom() - 20)), t.surface2(), border);
             int tx = bubble.x + BUBBLE_TEXT_X, ty = bubble.y + BUBBLE_TEXT_Y;
             b.pushScissor(tx, ty, bubbleLayoutWidth + 2, bubble.h - 2 * BUBBLE_TEXT_Y + 4);
             bubbleLayout.draw(b, tx, ty, (int) Math.min(typed, Integer.MAX_VALUE), ty, bubble.bottom());
@@ -567,6 +604,19 @@ public final class GuideView implements WelcomeView {
             float col = x - px + j * px; // the first column opens the card's border
             b.fill(col, cy - (half + 1) * px, px, (2 * half + 3) * px, border);
             b.fill(col, cy - half * px, px, (2 * half + 1) * px, fill);
+        }
+    }
+
+    /** The same tail out of the bottom edge y, centred on cx, pointing down (the bubble stands above her). */
+    private static void tailDown(RenderBackend b, int cx, int y, int fill, int border) {
+        float s = b.guiScale();
+        int n = Math.max(1, Math.round(TAIL * s));
+        float px = 1f / s;
+        for (int j = 0; j < n; j++) {
+            int half = n - 1 - j;
+            float row = y - px + j * px;
+            b.fill(cx - (half + 1) * px, row, (2 * half + 3) * px, px, border);
+            b.fill(cx - half * px, row, (2 * half + 1) * px, px, fill);
         }
     }
 
@@ -618,7 +668,7 @@ public final class GuideView implements WelcomeView {
             if (stalled(target)) sheen(b, bar.x, bar.y, filled, bar.h);
         }
         boolean on = state.autoContinue, hover = autoSwitch.contains(mouseX, mouseY) && wiki.dropdown() == null && !settingsOpen;
-        body.drawLeft(b, AUTO, autoSwitch.x, y, BAND, hover ? t.heading() : t.text2());
+        body.drawLeft(b, autoText, autoSwitch.x, y, BAND, hover ? t.heading() : t.text2());
         int pw = SiteSettings.PILL_W, ph = SiteSettings.PILL_H, knob = SiteSettings.PILL_KNOB;
         int px = autoSwitch.right() - pw, py = y + (BAND - ph) / 2;
         int fill = on ? SiteDraw.ACCENT_SOFT : hover ? t.surface3() : t.surface2();
@@ -655,7 +705,7 @@ public final class GuideView implements WelcomeView {
         if (progress.stage() == LoadProgress.Stage.DONE) return state.autoContinue ? "Ready." : "Ready. Press Continue.";
         if (stalled(target)) return "Almost there...";
         String base = !progress.label().isEmpty() ? progress.label()
-                : progress.stage() == LoadProgress.Stage.EARLY ? "Starting " + content.variables().getOrDefault("pack_name", "the game") + "..." : "Loading resources...";
+                : progress.stage() == LoadProgress.Stage.EARLY ? "Starting " + content.variables().getOrDefault("pack_name", "the game") + "..." : thinBar ? "Loading..." : "Loading resources...";
         return target < 0 ? base : base + " " + (int) (shownFraction * 100) + "%";
     }
 

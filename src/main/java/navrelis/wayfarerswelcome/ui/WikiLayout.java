@@ -25,6 +25,8 @@ final class WikiLayout {
     /** CSS px: list indent (1.4rem), kbd and code side padding, table cell padding when narrow, the narrowest column, a code block line. */
     private static final float INDENT = 22.4f, KEY_PAD = 6, CODE_PAD = 6, MIN_COLUMN = 44, CODE_LINE = 22;
     private static final int CELL_PAD = 6;
+    /** CSS px: --radius-sm (callouts, code blocks, tables, spoilers, images), the lore box's radius, --radius (webp images). */
+    private static final float RADIUS = 8, LORE_RADIUS = 4, IMAGE_RADIUS = 12;
     /** CSS px per art pixel of the checkbox and keycap sprites (drawn at a whole number of device px each). */
     static final float SPRITE_ART = 2;
 
@@ -34,10 +36,19 @@ final class WikiLayout {
 
     record SpriteOp(String name, float x, float y, float w, float h) implements Op {}
 
-    record FillOp(float x, float y, float w, float h, int color, String link) implements Op {}
+    /** radius > 0: a box with rounded corners (SiteDraw.rounded); border != 0 also draws a one screen pixel border (SiteDraw.framed). */
+    record FillOp(float x, float y, float w, float h, int color, String link, float radius, int border) implements Op {
+        FillOp(float x, float y, float w, float h, int color, String link) {
+            this(x, y, w, h, color, link, 0, 0);
+        }
+    }
 
-    /** path: the full classpath path; loaded the first time it is drawn. */
-    record ImageOp(String path, float x, float y, float w, float h) implements Op {}
+    /** path: the full classpath path; loaded the first time it is drawn. radius > 0: the corners are cut round over the ground colour bg. */
+    record ImageOp(String path, float x, float y, float w, float h, float radius, int bg) implements Op {
+        ImageOp(String path, float x, float y, float w, float h) {
+            this(path, x, y, w, h, 0, 0);
+        }
+    }
 
     /** A clickable area: a link target or a spoiler to toggle. */
     private record Hit(float x, float y, float w, float h, String link, WikiBlock.Callout toggle) {
@@ -81,7 +92,9 @@ final class WikiLayout {
     private final List<Heading> headings = new ArrayList<>();
     private float width = -1, height, y;
     private float scale;
-    private Font body, h2, h3, nav, label, callTitle, code;
+    private Font body, cell, h2, h3, nav, label, callTitle, code;
+    /** What the blocks being laid out stand on (the page, or a callout's tint), for the round corners of images. */
+    private int ground;
     /** Distance between two lines of body text. */
     private int pitch = LINE;
     /** One screen pixel in GUI pixels (hairlines and small shapes are drawn on whole screen pixels). */
@@ -118,6 +131,8 @@ final class WikiLayout {
         label = assets.display(Assets.Display.LABEL, scale);
         callTitle = assets.display(Assets.Display.NAV, 16.32f, scale); // .callout-title 1.02rem
         code = assets.body(13.76f, CODE_LINE, scale); // .codeblock pre .86rem / 1.6
+        cell = assets.body(14.88f, 14.88f * Assets.BODY_LINE, scale); // table .93rem
+        ground = theme.background();
         pitch = body.lineHeight;
         hair = 1f / scale;
         y = 0;
@@ -176,14 +191,32 @@ final class WikiLayout {
                 case FillOp f -> {
                     if (oy + f.y() + f.h() < clipTop || oy + f.y() > clipBottom) continue;
                     int c = f.link() != null && f.link().equals(hovered) && f.color() == theme.link() ? theme.linkHover() : f.color();
-                    b.fill(ox + f.x(), oy + f.y(), f.w(), f.h(), c);
+                    if (f.radius() <= 0) b.fill(ox + f.x(), oy + f.y(), f.w(), f.h(), c);
+                    else if (f.border() == 0) SiteDraw.rounded(b, ox + f.x(), oy + f.y(), f.w(), f.h(), f.radius(), c);
+                    else SiteDraw.framed(b, ox + f.x(), oy + f.y(), f.w(), f.h(), f.radius(), c, f.border());
                 }
                 case ImageOp i -> {
                     if (oy + i.y() + i.h() < clipTop || oy + i.y() > clipBottom) continue;
                     RenderBackend.Texture t = Assets.texture(b, i.path(), Math.max(1, Math.round(i.w() * b.guiScale())), Math.max(1, Math.round(i.h() * b.guiScale())));
                     if (t != null) b.blit(t, ox + i.x(), oy + i.y(), i.w(), i.h(), 0, 0, 1, 1, Palette.WHITE);
                     else b.fill(ox + i.x(), oy + i.y(), i.w(), i.h(), theme.codeBg());
+                    if (i.radius() > 0) cornerMask(b, ox + i.x(), oy + i.y(), i.w(), i.h(), i.radius(), i.bg());
                 }
+            }
+        }
+    }
+
+    /** Paints what lies outside the round corners of a box (the curve of SiteDraw.rounded) in the colour of the ground. */
+    private static void cornerMask(RenderBackend b, float x, float y, float w, float h, float r, int argb) {
+        float s = b.guiScale(), row = 1f / s;
+        int rows = Math.round(Math.min(r, Math.min(w, h) / 2) * s);
+        for (int i = 0; i < rows; i++) {
+            double dy = rows - i - 0.5;
+            float inset = (float) Math.ceil(rows - Math.sqrt(Math.max(0, (double) rows * rows - dy * dy)) - 0.25) / s;
+            if (inset <= 0) continue;
+            for (float ry : new float[] {y + i * row, y + h - (i + 1) * row}) {
+                b.fill(x, ry, inset, row, argb);
+                b.fill(x + w - inset, ry, inset, row, argb);
             }
         }
     }
@@ -319,15 +352,7 @@ final class WikiLayout {
             }
         }
         y += 16;
-        rounded(index, x0, top, w, y - top, theme.codeBg());
-    }
-
-    /** A box with corners stepped over two screen pixels, inserted at an op index (opaque colours only); returns how many ops it added. */
-    private int rounded(int at, float x, float y, float w, float h, int color) {
-        ops.add(at, new FillOp(x + 2 * hair, y, w - 4 * hair, h, color, null));
-        ops.add(at + 1, new FillOp(x + hair, y + hair, w - 2 * hair, h - 2 * hair, color, null));
-        ops.add(at + 2, new FillOp(x, y + 2 * hair, w, h - 4 * hair, color, null));
-        return 3;
+        ops.add(index, new FillOp(x0, top, w, y - top, theme.codeBg(), null, RADIUS, 0));
     }
 
     /** How many characters of s fit in width (at least one). */
@@ -384,18 +409,22 @@ final class WikiLayout {
             } else if (!untitled) {
                 y += 6;
             }
+            int outer = ground;
+            ground = bg;
             blocks(c.blocks(), ix, iw, lore ? 0xFF3E2A14 : theme.text());
+            ground = outer;
             y += spoiler ? 4 + 10 : lore ? 12 + 10 : 6 + 10;
         } else {
             y += 12;
         }
-        int at = index + rounded(index, x0, top, w, y - top, bg);
-        if (spoiler) {
-            for (float[] r : new float[][] {{x0, top, w, hair}, {x0, y - hair, w, hair}, {x0, top, hair, y - top}, {x0 + w - hair, top, hair, y - top}}) {
-                ops.add(at++, new FillOp(r[0], r[1], r[2], r[3], theme.lineStrong(), null));
-            }
-        } else if (!lore) {
-            ops.add(at, new FillOp(x0, top + 1, bx, y - top - 2, bar, null));
+        float h = y - top;
+        if (spoiler) { // border 1px dashed line-strong (drawn solid), radius-sm
+            ops.add(index, new FillOp(x0, top, w, h, bg, null, RADIUS, SiteDraw.over(theme.lineStrong(), bg)));
+        } else if (lore) { // inset 1px rgba(146,80,31,.25), radius 4
+            ops.add(index, new FillOp(x0, top, w, h, bg, null, LORE_RADIUS, SiteDraw.over(0x4092501F, bg)));
+        } else { // the bar is the box in the kind's colour with the tint drawn 4px in from the left, both radius-sm
+            ops.add(index, new FillOp(x0 + bx, top, w - bx, h, bg, null, RADIUS, 0));
+            ops.add(index, new FillOp(x0, top, w, h, bar, null, RADIUS, 0));
         }
         if (spoiler) hits.add(new Hit(x0, top, w, (closed ? y : titleBottom) - top, null, c));
     }
@@ -416,7 +445,8 @@ final class WikiLayout {
         float dw = (float) Math.floor(Math.min(w, i.width() / scale) * scale) / scale;
         float dh = Math.max(1, Math.round(dw * i.height() / i.width() * scale)) / scale;
         float dx = x0 + (float) Math.floor((w - dw) / 2 * scale) / scale;
-        ops.add(new ImageOp(index.resolve(i.path()), dx, y, dw, dh));
+        String path = index.resolve(i.path());
+        ops.add(new ImageOp(path, dx, y, dw, dh, path.endsWith(".webp") ? IMAGE_RADIUS : RADIUS, ground));
         y += dh;
         if (!i.caption().isEmpty()) { // figcaption: margin-top 12, an 18 x 2 brass dash, gap 10
             y += 12;
@@ -441,7 +471,7 @@ final class WikiLayout {
         float[] min = new float[n], max = new float[n];
         for (int r = 0; r < rows.size(); r++) {
             List<List<WikiSpan>> row = rows.get(r);
-            Font rowFont = r == 0 && hasHeader ? label : body;
+            Font rowFont = r == 0 && hasHeader ? label : cell;
             for (int c = 0; c < n; c++) {
                 float lineW = 0;
                 for (Word word : words(rowFont, row.get(c))) {
@@ -502,7 +532,7 @@ final class WikiLayout {
         float top = y, padY = pad >= 14 ? 10 : 6;
         for (int r = 0; r < rows.size(); r++) {
             boolean head = r == 0 && hasHeader;
-            Font f = head ? label : body;
+            Font f = head ? label : cell;
             List<List<Line>> cells = new ArrayList<>();
             int lines = 1;
             for (int c = 0; c < n; c++) {
@@ -511,7 +541,12 @@ final class WikiLayout {
                 lines = Math.max(lines, l.size());
             }
             float rowTop = y, rowH = lines * pitch(f) + 2 * padY;
-            if (head) ops.add(new FillOp(x0 + hair, rowTop, tw - 2 * hair, rowH, theme.surface2(), null));
+            if (head) { // clipped by the table's round corners: a round box that runs on under the row, with the surface laid back over the run
+                boolean more = rows.size() > 1;
+                float run = more ? RADIUS : 0;
+                ops.add(new FillOp(x0 + hair, rowTop + hair, tw - 2 * hair, rowH - hair + run, theme.surface2(), null, RADIUS - hair, 0));
+                if (more) ops.add(new FillOp(x0 + hair, rowTop + rowH, tw - 2 * hair, run, theme.surface(), null));
+            }
             float cx = x0 + pad;
             for (int c = 0; c < n; c++) {
                 y = rowTop + padY;
@@ -521,11 +556,7 @@ final class WikiLayout {
             y = rowTop + rowH;
             if (r < rows.size() - 1) ops.add(new FillOp(x0 + hair, y - hair, tw - 2 * hair, hair, theme.line(), null));
         }
-        ops.add(index, new FillOp(x0, top, tw, y - top, theme.surface(), null));
-        float h = y - top;
-        for (float[] r : new float[][] {{x0, top, tw, hair}, {x0, y - hair, tw, hair}, {x0, top, hair, h}, {x0 + tw - hair, top, hair, h}}) {
-            ops.add(new FillOp(r[0], r[1], r[2], r[3], theme.line(), null));
-        }
+        ops.add(index, new FillOp(x0, top, tw, y - top, theme.surface(), null, RADIUS, SiteDraw.over(theme.line(), theme.surface())));
     }
 
     /** A table too wide for the column: each body row as a block of "Header: value" lines between rules. */

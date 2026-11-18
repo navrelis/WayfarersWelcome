@@ -320,6 +320,78 @@ class GuideViewWikiTest {
         assertEquals(List.of(), b.problems);
     }
 
+    @Test
+    void theStripLabelShowsWholeAtThe360CssPxWindow() {
+        for (boolean auto : new boolean[] {false, true}) {
+            boot(auto);
+            GuiScale.setContentScale(1);
+            b = new ImageBackend(240, 320, 0);
+            for (var p : List.of(new LoadProgress(LoadProgress.Stage.RESOURCES, 0.5f, ""), new LoadProgress(LoadProgress.Stage.RESOURCES, 0.995f, ""),
+                    new LoadProgress(LoadProgress.Stage.DONE, 1, ""))) {
+                v.setProgress(p);
+                frames(30);
+                String label = v.labelText(v.targetFraction());
+                Font body = SitePage.Fonts.of(b.scale, b.guiWidth()).body();
+                assertEquals(360, b.guiWidth());
+                assertTrue(v.thinBar);
+                assertTrue(body.width(label) <= v.stripLabel.w(), "'" + label + "' (" + body.width(label) + ") fits " + v.stripLabel);
+                assertTrue(v.stripLabel.right() <= v.autoSwitch.x(), v.stripLabel + " / " + v.autoSwitch);
+                assertTrue(v.autoSwitch.x() >= SiteHeader.GUTTER && v.autoSwitch.right() <= b.guiWidth());
+            }
+        }
+        GuiScale.setZoom(GuiScale.AUTO);
+        GuiScale.setContentScale(0);
+    }
+
+    private static boolean overlaps(GuideView.Rect a, GuideView.Rect c) {
+        return a.x() < c.right() && c.x() < a.right() && a.y() < c.bottom() && c.y() < a.bottom();
+    }
+
+    /** At 1920x1080 @1.0 and 2560x1440 @1.25 the free margin right of the rail is wide enough: the bubble covers neither the article nor the rail. */
+    @Test
+    void theBubbleStaysInTheMarginRightOfTheArticleAndItsRail() {
+        for (float[] s : new float[][] {{1920, 1080, 1}, {2560, 1440, 1.25f}}) {
+            for (String slug : List.of("guide/welcome", "dimension-overworld", "mods/waystones")) {
+                GuiScale.setContentScale(s[2]);
+                open();
+                b = new ImageBackend((int) s[0], (int) s[1], 0);
+                assertTrue(v.wiki.open(slug, null), slug);
+                frames(3);
+                String name = s[0] + "x" + s[1] + "@" + s[2] + " " + slug;
+                SitePage p = v.wiki.page;
+                assertTrue(p.rail, name + " has a rail");
+                GuideView.Rect article = new GuideView.Rect(p.colX, SiteHeader.H, p.colW, b.guiHeight() - SiteHeader.H);
+                GuideView.Rect rail = new GuideView.Rect(p.railX, SiteHeader.H, SitePage.RAIL_W, b.guiHeight() - SiteHeader.H);
+                assertFalse(overlaps(v.bubble, article), name + " bubble " + v.bubble + " over the article " + article);
+                assertFalse(overlaps(v.bubble, rail), name + " bubble " + v.bubble + " over the rail " + rail);
+                assertFalse(overlaps(v.bubble, v.mascot), name + " bubble apart from her");
+                assertTrue(v.bubble.right() <= b.guiWidth() - WikiPanel.SCROLL_W && v.bubble.y() >= SiteHeader.H, name + " " + v.bubble);
+                assertTrue(v.bubbleChars() > 0 && !v.bubbleHidden, name);
+            }
+        }
+        GuiScale.setZoom(GuiScale.AUTO);
+        GuiScale.setContentScale(0);
+    }
+
+    /** A margin of 200 to the width of her and a narrow bubble: the bubble stands above her, still clear of the page. */
+    @Test
+    void aNarrowMarginPutsTheBubbleAboveHerAndAWindowWithNoMarginKeepsItBesideHer() {
+        GuiScale.setContentScale(1);
+        open();
+        b = new ImageBackend(1600, 900, 0);
+        assertTrue(v.wiki.open("dimension-overworld", null));
+        frames(3);
+        SitePage p = v.wiki.page;
+        assertTrue(v.bubbleAbove, "1600 wide: room right of the rail, not beside her: " + v.bubble + " / " + v.mascot);
+        assertTrue(v.bubble.x() >= p.railX + SitePage.RAIL_W && v.bubble.bottom() <= v.mascot.y() && v.bubble.right() <= b.guiWidth());
+        b = new ImageBackend(1280, 720, 0);
+        frames(3);
+        assertFalse(v.bubbleAbove, "1280 wide: no margin, the bubble stays beside her");
+        assertTrue(v.bubble.right() <= v.mascot.x());
+        GuiScale.setZoom(GuiScale.AUTO);
+        GuiScale.setContentScale(0);
+    }
+
     /** Pixel art stays crisp at a fractional content scale: every art pixel of the mascot is a whole number of device pixels. */
     @Test
     void theWayfarerIsDrawnOnWholeDevicePixelsPerArtPixel() {

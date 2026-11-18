@@ -24,7 +24,7 @@ import org.junit.jupiter.api.io.TempDir;
  */
 @EnabledIfEnvironmentVariable(named = "WAYFARERSWELCOME_GUIDE_RENDERS", matches = ".+")
 class GuideRenders {
-    private static final int[][] SIZES = {{1920, 1080, 100}, {2560, 1440, 125}, {1280, 720, 100}, {240, 320, 100}};
+    private static final int[][] SIZES = {{1920, 1080, 100}, {2560, 1440, 125}, {1600, 900, 100}, {1280, 720, 100}, {240, 320, 100}};
 
     @TempDir
     Path dir;
@@ -95,6 +95,9 @@ class GuideRenders {
                 shot(out, v, b, "ingame_welcome_" + tag, problems);
                 v.wiki.open("waystones", null);
                 shot(out, v, b, "ingame_wiki_" + tag, problems);
+                v.wiki.open("mods/waystones", null);
+                shot(out, v, b, "ingame_mod_" + tag, problems);
+                v.wiki.open("waystones", null);
                 GuideView.Rect search = v.wiki.header.search;
                 v.mouseClicked(search.x() + search.w() / 2.0, search.y() + search.h() / 2.0, 0);
                 shot(out, v, b, "ingame_search_focus_" + tag, problems);
