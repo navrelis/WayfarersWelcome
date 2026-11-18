@@ -56,7 +56,7 @@ final class WikiPanel {
     /** The section whose dropdown is open, -1 the folded "Menu", NO_MENU none; sectionMenu: the section bar's page list. */
     int openMenu = NO_MENU; // package-private for tests
     boolean sectionMenu; // package-private for tests
-    private SiteList dropdown;
+    private SiteDropdown dropdown;
     private String dropdownKey;
     private int width, height, measure;
     private float scale = -1;
@@ -264,7 +264,7 @@ final class WikiPanel {
     }
 
     /** The dropdown that is open (a header menu, the section bar's list, or the search results), or null. */
-    SiteList dropdown() {
+    SiteDropdown dropdown() {
         if (fonts == null) return null;
         String key;
         List<SiteList.Row> rows;
@@ -297,6 +297,7 @@ final class WikiPanel {
             int w = right ? Math.min(SEARCH_DROPDOWN_W, width - 2 * SiteHeader.GUTTER)
                     : Math.min(Math.max(300, SiteList.width(rows, fonts.body(), fonts.label())), width - 2 * SiteHeader.GUTTER);
             GuideView.Rect at;
+            boolean panel = openMenu >= 0 && under != null && !right; // a section menu: the site's full-width panel
             if (under != null) {
                 at = header.dropdownBox(under, w, right);
             } else {
@@ -305,9 +306,10 @@ final class WikiPanel {
                 at = new GuideView.Rect(Math.max(SiteHeader.GUTTER, Math.min(bar.x(), width - SiteHeader.GUTTER - w)), y, w, 0);
             }
             int maxH = Math.max(SiteList.ROW * 3, height - at.y() - 8);
-            int keep = dropdown == null || dropdownKey == null || !dropdownKey.startsWith(key.substring(0, key.indexOf('@'))) ? -1 : dropdown.scroll;
-            dropdown = new SiteList(rows, at.x(), at.y(), w, maxH);
-            if (keep >= 0) dropdown.scroll = Math.min(keep, dropdown.maxScroll());
+            int keep = dropdown == null || dropdownKey == null || !dropdownKey.startsWith(key.substring(0, key.indexOf('@'))) ? -1 : dropdown.scroll();
+            dropdown = panel ? SiteMenuPanel.of(rows, width, SiteHeader.H, Math.max(SiteList.ROW * 3, height - 80), scale)
+                    : new SiteList(rows, at.x(), at.y(), w, maxH);
+            if (keep >= 0) dropdown.scrollTo(Math.min(keep, dropdown.maxScroll()));
             else if (page != null) dropdown.reveal(page.slug);
             dropdownKey = key;
         }
@@ -356,8 +358,8 @@ final class WikiPanel {
         if (button == 3) return back() || true;
         if (button == 4) return forward() || true;
         if (button != 0 || fonts == null) return false;
-        SiteList list = dropdown();
-        if (list != null && list.box.contains(x, y)) {
+        SiteDropdown list = dropdown();
+        if (list != null && list.box().contains(x, y)) {
             SiteList.Row r = list.rowAt(x, y);
             if (r != null && r.clickable()) {
                 if (!open(r.slug(), r.anchor())) return true;
@@ -465,8 +467,8 @@ final class WikiPanel {
 
     /** The wheel scrolls an open dropdown under the pointer first, else the page. */
     boolean mouseScrolled(double x, double y, double amount) {
-        SiteList list = dropdown();
-        if (list != null && list.box.contains(x, y)) {
+        SiteDropdown list = dropdown();
+        if (list != null && list.box().contains(x, y)) {
             list.scrollBy(amount);
             return true;
         }
@@ -559,8 +561,8 @@ final class WikiPanel {
     void render(RenderBackend b, int mx, int my, float dt, int measure, Runnable overlay) {
         prepare(b.guiWidth(), b.guiHeight(), b.guiScale(), measure);
         WikiTheme t = WikiTheme.SITE;
-        SiteList list = dropdown();
-        boolean overList = list != null && list.box.contains(mx, my);
+        SiteDropdown list = dropdown();
+        boolean overList = list != null && list.box().contains(mx, my);
         int pmx = overList || my < top() ? -1 : mx, pmy = overList || my < top() ? -1 : my;
         b.fill(0, 0, width, height, t.background());
         if (page != null) {

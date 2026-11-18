@@ -7,7 +7,7 @@ import navrelis.wayfarerswelcome.render.RenderBackend;
  * A dropdown panel of the wiki header (a section's pages, the collapsed "Menu", search results): a rounded surface box
  * with a line border, rows that scroll inside it with the wheel, the current page marked like the site's hub panel.
  */
-final class SiteList {
+final class SiteList implements SiteDropdown {
     enum Kind { GROUP, PAGE, RESULT, INFO }
 
     /** sub: a result's heading (or its section), shown under the title; kind label: "MOD" or "" (results only). */
@@ -38,6 +38,26 @@ final class SiteList {
         box = new GuideView.Rect(x, y, w, Math.max(ROW + 2 * PAD, h));
     }
 
+    @Override
+    public List<Row> rows() {
+        return rows;
+    }
+
+    @Override
+    public GuideView.Rect box() {
+        return box;
+    }
+
+    @Override
+    public int scroll() {
+        return scroll;
+    }
+
+    @Override
+    public void scrollTo(int scroll) {
+        this.scroll = scroll;
+    }
+
     static int height(Row r) {
         return switch (r.kind()) {
             case GROUP -> GROUP;
@@ -56,12 +76,14 @@ final class SiteList {
         return (int) Math.ceil(w) + 2 * PAD + 24 + 8;
     }
 
-    int maxScroll() {
+    @Override
+    public int maxScroll() {
         return Math.max(0, offsets[rows.size()] - (box.h() - 2 * PAD));
     }
 
     /** Scrolls so the row of this slug is in view (the current page of a long list). */
-    void reveal(String slug) {
+    @Override
+    public void reveal(String slug) {
         for (int i = 0; i < rows.size(); i++) {
             if (rows.get(i).clickable() && rows.get(i).slug().equals(slug)) {
                 int view = box.h() - 2 * PAD;
@@ -71,14 +93,16 @@ final class SiteList {
         }
     }
 
-    boolean scrollBy(double amount) {
+    @Override
+    public boolean scrollBy(double amount) {
         int before = scroll;
         scroll = Math.max(0, Math.min(maxScroll(), scroll - (int) Math.round(amount * ROW * 2)));
         return scroll != before || box.h() > 0;
     }
 
     /** The row under a point, or null. */
-    Row rowAt(double x, double y) {
+    @Override
+    public Row rowAt(double x, double y) {
         if (!box.contains(x, y)) return null;
         int rel = (int) Math.floor(y - box.y() - PAD + scroll);
         for (int i = 0; i < rows.size(); i++) {
@@ -87,7 +111,8 @@ final class SiteList {
         return null;
     }
 
-    void draw(RenderBackend b, WikiTheme t, Font body, Font label, String current, int mx, int my) {
+    @Override
+    public void draw(RenderBackend b, WikiTheme t, Font body, Font label, String current, int mx, int my) {
         SiteDraw.framed(b, box.x(), box.y(), box.w(), box.h(), RADIUS, t.surface(), SiteDraw.over(lineStrong(t), t.surface()));
         int in = box.x() + PAD, iw = box.w() - 2 * PAD - (maxScroll() > 0 ? 8 : 0);
         b.pushScissor(box.x() + 1, box.y() + PAD, box.w() - 2, box.h() - 2 * PAD);

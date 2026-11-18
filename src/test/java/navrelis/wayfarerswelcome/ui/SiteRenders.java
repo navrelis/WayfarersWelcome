@@ -12,7 +12,6 @@ import javax.imageio.ImageIO;
 import navrelis.wayfarerswelcome.content.Content;
 import navrelis.wayfarerswelcome.content.Defaults;
 import navrelis.wayfarerswelcome.content.PlayerState;
-import navrelis.wayfarerswelcome.content.wiki.WikiIndex;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.condition.EnabledIfEnvironmentVariable;
 import org.junit.jupiter.api.io.TempDir;
@@ -62,9 +61,6 @@ class SiteRenders {
         Path out = Path.of(System.getenv("WAYFARERSWELCOME_SITE_RENDERS"));
         Files.createDirectories(out);
         List<String> problems = new ArrayList<>();
-        WikiIndex index = WikiPanel.bundle();
-        int guides = -1;
-        for (int i = 0; i < index.sections().size(); i++) if (index.sections().get(i).pages().contains("waystones")) guides = i;
         try {
             for (int[] s : SIZES) {
                 String tag = s[0] + "x" + s[1] + "_s" + s[2];
@@ -89,7 +85,7 @@ class SiteRenders {
 
                 v.wiki.open("waystones", null);
                 frames(v, b, 40);
-                v.wiki.openMenu = v.wiki.header.level == 0 ? guides : -1;
+                v.wiki.openMenu = v.wiki.header.level == 0 ? v.wiki.header.sections.indexOf("Guides") : -1;
                 frames(v, b, 40);
                 shot(out, b, v, "menu_open_" + tag + ".png", problems);
                 v.wiki.openMenu = Integer.MIN_VALUE;

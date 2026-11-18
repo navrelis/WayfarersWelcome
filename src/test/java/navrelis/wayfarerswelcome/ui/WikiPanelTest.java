@@ -191,10 +191,10 @@ class WikiPanelTest {
         assertNotNull(guides);
         assertTrue(panel.mouseClicked(cx(guides), cy(guides), 0));
         assertEquals(0, panel.openMenu);
-        SiteList list = panel.dropdown();
+        SiteDropdown list = panel.dropdown();
         assertNotNull(list);
-        assertTrue(list.box.y() >= SiteHeader.H, "under the header");
-        assertEquals(List.of("guide-basics", "lists-and-tables"), list.rows.stream().map(SiteList.Row::slug).toList());
+        assertTrue(list.box().y() >= SiteHeader.H, "under the header");
+        assertEquals(List.of("guide-basics", "lists-and-tables"), list.rows().stream().map(SiteList.Row::slug).toList());
         assertTrue(panel.mouseClicked(cx(guides), cy(guides), 0), "a second click closes it");
         assertNull(panel.dropdown());
         panel.mouseClicked(cx(guides), cy(guides), 0);
@@ -203,7 +203,11 @@ class WikiPanelTest {
         panel.mouseClicked(cx(guides), cy(guides), 0);
         list = panel.dropdown();
         events.clear();
-        assertTrue(panel.mouseClicked(list.box.x() + 10, list.box.y() + SiteList.PAD + SiteList.ROW + 4, 0)); // the second row
+        SiteMenuPanel menu = assertInstanceOf(SiteMenuPanel.class, list, "a section menu is the full-width panel");
+        assertEquals(new Rect(0, SiteHeader.H, 1280, menu.box.h()), menu.box);
+        Rect second = menu.cells.get(1);
+        assertNotEquals(menu.cells.get(0).x(), second.x(), "two pages: one per column");
+        assertTrue(panel.mouseClicked(second.x() + 10, menu.box.y() + second.y() + 4, 0)); // the second row
         assertEquals("lists-and-tables", panel.slug());
         assertEquals(List.of("open:Lists & Tables"), events);
         assertNull(panel.dropdown(), "opening a page closes the menu");
@@ -221,7 +225,7 @@ class WikiPanelTest {
         Rect menu = panel.header.menuRect(-1);
         assertNotNull(menu);
         panel.mouseClicked(cx(menu), cy(menu), 0);
-        List<String> titles = panel.dropdown().rows.stream().map(SiteList.Row::title).toList();
+        List<String> titles = panel.dropdown().rows().stream().map(SiteList.Row::title).toList();
         assertEquals(List.of("GUIDES", "Guide Basics", "Lists & Tables", "STORY & QUESTS", "Callouts"), titles);
     }
 
@@ -233,12 +237,12 @@ class WikiPanelTest {
         assertTrue(panel.field.focused());
         for (char c : "lore".toCharArray()) assertTrue(panel.charTyped(c));
         assertEquals("lore", panel.field.text());
-        SiteList list = panel.dropdown();
+        SiteDropdown list = panel.dropdown();
         assertNotNull(list);
-        assertEquals(SiteList.Kind.RESULT, list.rows.get(0).kind());
-        assertEquals(panel.header.search.right(), list.box.right(), "right-aligned with the search pill");
+        assertEquals(SiteList.Kind.RESULT, list.rows().get(0).kind());
+        assertEquals(panel.header.search.right(), list.box().right(), "right-aligned with the search pill");
         events.clear();
-        assertTrue(panel.mouseClicked(list.box.x() + 10, list.box.y() + SiteList.PAD + 4, 0)); // the first result
+        assertTrue(panel.mouseClicked(list.box().x() + 10, list.box().y() + SiteList.PAD + 4, 0)); // the first result
         assertEquals("callouts", panel.slug());
         assertEquals(1, events.size());
         assertFalse(panel.field.focused());
@@ -253,7 +257,7 @@ class WikiPanelTest {
         panel.mouseClicked(cx(pill), cy(pill), 0);
         assertTrue(panel.field.focused());
         panel.paste("test mod");
-        SiteList.Row first = panel.dropdown().rows.get(0);
+        SiteList.Row first = panel.dropdown().rows().get(0);
         assertEquals("mods/test-mod", first.slug());
         assertEquals("MOD", first.label());
         assertTrue(panel.keyPressed(ESCAPE, 0)); // clears
@@ -280,8 +284,8 @@ class WikiPanelTest {
         show();
         panel.field.setFocused(true);
         panel.paste("lore");
-        SiteList list = panel.dropdown();
-        assertTrue(panel.mouseClicked(list.box.x() + 10, list.box.y() + SiteList.PAD + 4, 0));
+        SiteDropdown list = panel.dropdown();
+        assertTrue(panel.mouseClicked(list.box().x() + 10, list.box().y() + SiteList.PAD + 4, 0));
         assertEquals("callouts", panel.slug());
         assertEquals("", panel.field.text());
         assertFalse(panel.field.focused());
@@ -307,10 +311,10 @@ class WikiPanelTest {
         show();
         panel.field.setFocused(true);
         panel.paste("zzzzqqq");
-        SiteList list = panel.dropdown();
-        assertEquals(SiteList.Kind.INFO, list.rows.get(0).kind());
+        SiteDropdown list = panel.dropdown();
+        assertEquals(SiteList.Kind.INFO, list.rows().get(0).kind());
         events.clear();
-        assertTrue(panel.mouseClicked(list.box.x() + 10, list.box.y() + SiteList.PAD + 4, 0));
+        assertTrue(panel.mouseClicked(list.box().x() + 10, list.box().y() + SiteList.PAD + 4, 0));
         assertEquals(List.of(), events, "the info row is not a link");
     }
 
@@ -370,9 +374,9 @@ class WikiPanelTest {
         Rect menu = panel.page.sectionMenuRect();
         panel.mouseClicked(cx(menu), SiteHeader.H + cy(menu), 0);
         assertTrue(panel.sectionMenu);
-        SiteList list = panel.dropdown();
-        assertEquals(List.of("guide-basics", "lists-and-tables"), list.rows.stream().map(SiteList.Row::slug).toList());
-        assertTrue(list.box.y() >= SiteHeader.H + menu.bottom());
+        SiteDropdown list = panel.dropdown();
+        assertEquals(List.of("guide-basics", "lists-and-tables"), list.rows().stream().map(SiteList.Row::slug).toList());
+        assertTrue(list.box().y() >= SiteHeader.H + menu.bottom());
     }
 
     @Test
@@ -412,9 +416,9 @@ class WikiPanelTest {
         assertTrue(field.w() > 60 && field.x() >= SiteHeader.GUTTER && field.right() <= 480 - SiteHeader.GUTTER, "the field has room: " + field);
         assertTrue(panel.header.hits.stream().noneMatch(h -> h.part() == SiteHeader.Part.MENU || h.part() == SiteHeader.Part.BACK), "menu and arrows make room");
         for (char c : "lore".toCharArray()) panel.charTyped(c);
-        SiteList list = panel.dropdown();
+        SiteDropdown list = panel.dropdown();
         assertNotNull(list, "results drop down under the field");
-        assertTrue(list.box.x() >= SiteHeader.GUTTER && list.box.right() <= 480 - SiteHeader.GUTTER);
+        assertTrue(list.box().x() >= SiteHeader.GUTTER && list.box().right() <= 480 - SiteHeader.GUTTER);
         assertTrue(panel.keyPressed(ESCAPE, 0));
         assertTrue(panel.keyPressed(ESCAPE, 0));
         assertFalse(panel.field.focused());
@@ -471,10 +475,10 @@ class WikiPanelTest {
         show(480, 180, 1);
         Rect menu = panel.header.menuRect(-1);
         panel.mouseClicked(cx(menu), cy(menu), 0);
-        SiteList list = panel.dropdown();
+        SiteDropdown list = panel.dropdown();
         assertTrue(list.maxScroll() > 0, "the folded menu is taller than this window");
-        assertTrue(panel.mouseScrolled(list.box.x() + 5, list.box.y() + 5, -2));
-        assertTrue(list.scroll > 0, "the dropdown scrolled");
+        assertTrue(panel.mouseScrolled(list.box().x() + 5, list.box().y() + 5, -2));
+        assertTrue(list.scroll() > 0, "the dropdown scrolled");
         assertEquals(0, panel.scroll, "the page did not");
     }
 
