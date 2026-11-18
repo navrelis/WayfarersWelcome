@@ -32,6 +32,7 @@ public final class WikiIndex {
             String summary, boolean custom, boolean key, Image icon) {}
 
     private final String root;
+    private WikiSite site = WikiSite.NONE;
     private final List<Section> sections = new ArrayList<>();
     private final List<PageInfo> pages = new ArrayList<>();
     private final List<Mod> mods = new ArrayList<>();
@@ -72,6 +73,7 @@ public final class WikiIndex {
         out.pageBySlug.putAll(pageBySlug);
         for (PageInfo p : infos) out.pageBySlug.put(p.slug(), p);
         out.modBySlug.putAll(modBySlug);
+        out.site = site;
         out.given.putAll(docs);
         return out;
     }
@@ -121,7 +123,20 @@ public final class WikiIndex {
         } catch (RuntimeException e) {
             LOG.warn("Broken wiki index {}: {}", root + "index.json", e.toString());
         }
+        String home = read(root + "site.json");
+        if (home != null) {
+            try {
+                index.site = WikiSite.parse(JsonParser.parseString(home).getAsJsonObject(), index::image);
+            } catch (RuntimeException e) {
+                LOG.warn("Broken wiki home data {}: {}", root + "site.json", e.toString());
+            }
+        }
         return index;
+    }
+
+    /** The home page and the footer (site.json); both null when the bundle has none. */
+    public WikiSite site() {
+        return site;
     }
 
     public String root() {
