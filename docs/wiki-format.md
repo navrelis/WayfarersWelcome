@@ -229,3 +229,27 @@ Fonts and colours come from the guide: headings in the pixel font, body in the I
 `src/test/resources/wiki-fixture/` is a tiny bundle that uses every construct of section 3: `index.json`, three pages
 (`guide-basics`, `lists-and-tables`, `callouts`), one mod page (`mods/test-mod`) and one 32 x 16 PNG
 (`img/shots/tiny.png`).
+
+## 8. site.json: home page and footer
+
+`wiki/site.json` (written by `tools/wiki/build_wiki.py` from the site's `index.html`, read by `WikiIndex.site()` into `WikiSite`)
+holds what the website's home page and footer show. A missing or broken file gives `WikiSite.NONE`: no home page (slug `index`
+is the ordinary page) and no footer. Every key may be missing (empty string, list or null image).
+
+```json
+{ "format": 1,
+  "home": {
+    "hero": {"image": IMG, "logo": IMG, "pitch": "...", "primary": LINK, "secondary": {LINK + "note": "..."}, "install": LINK, "meta": "A · B · C", "credit": "..."},
+    "numbers": [{"n": "1,725", "label": "quests"}],
+    "beats": [BEAT, ...] },
+  "footer": {"logo": IMG, "sky": IMG, "tagline": "...", "columns": [{"title": "...", "links": [{LINK + "tag": "Affiliate link"}]}],
+            "credits": [RUN, ...], "disclaimer": "...", "built": "Built 2026-11-18"} }
+```
+
+- `IMG`: `{"path": "img/...", "w": px, "h": px}` (path relative to the bundle). `LINK`: `{"label", "target", "button"}`;
+  `target` is `wiki:slug[#id]` or an https address. `RUN`: `{"t": text, "b": bold, "link": target}`.
+- `BEAT.kind` is `beat` (`id`, `flip`, `eyebrow`, `title`, `paragraphs[]`, `note`, `steps[]` of run lists, `links[]`, `affiliate`,
+  `images[]`: one picture, or the nine of the dimensions mosaic, `caption`), `plate` (`image`: a picture between two beats) or
+  `trailer` (`title`, `image`: the poster, `label`, `note`, `target`: opened in the browser, no video plays in the game).
+- The UI: `ui/SiteHome` (home), `ui/SiteFooter` (footer on every page), `ui/SiteNextCard` (previous/next cards under an article);
+  their links are `SitePage.Kind.LINK` hits that `WikiPanel` hands to `follow`.
