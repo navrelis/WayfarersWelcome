@@ -80,7 +80,7 @@ final class SiteFooter extends SiteBlock {
         }
 
         // the bottom: credits (with its link), disclaimer, build date
-        List<List<Placed>> credits = flow(footer.credits(), smallF, innerW);
+        List<List<Placed>> credits = joinLinks(flow(footer.credits(), smallF, innerW), smallF.width(" "));
         List<String> disclaimer = SiteDraw.wrap(smallF, footer.disclaimer(), innerW, 4);
         int bottomTop = (int) Math.ceil(innerTop + innerH) + 36;
         float creditsY = bottomTop + 1 + 18 + 4;
@@ -149,6 +149,22 @@ final class SiteFooter extends SiteBlock {
             }
             if (!footer.built().isEmpty()) SiteDraw.text(b, smallF, footer.built(), left, oy + builtY, DIM);
         });
+    }
+
+    /** Neighbouring words of one link become one piece (one hover, one underline across the space), as on the site. */
+    private static List<List<Placed>> joinLinks(List<List<Placed>> lines, float space) {
+        List<List<Placed>> out = new java.util.ArrayList<>();
+        for (List<Placed> line : lines) {
+            List<Placed> joined = new java.util.ArrayList<>();
+            for (Placed p : line) {
+                Placed last = joined.isEmpty() ? null : joined.get(joined.size() - 1);
+                if (last != null && p.link() != null && p.link().equals(last.link()) && p.x() - (last.x() + last.w()) <= space + 0.01f) {
+                    joined.set(joined.size() - 1, new Placed(last.text() + " " + p.text(), last.x(), last.bold(), last.link(), p.x() + p.w() - last.x()));
+                } else joined.add(p);
+            }
+            out.add(joined);
+        }
+        return out;
     }
 
     /** The pixel sky (cover, centre 70%, shown nearest) faded in from the page at the top and out at the bottom: bands of a few device px. */

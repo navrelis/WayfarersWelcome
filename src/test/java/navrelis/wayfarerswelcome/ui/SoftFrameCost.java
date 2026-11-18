@@ -46,7 +46,7 @@ class SoftFrameCost {
             GuiScale.setContentScale(s[0] == 2560 ? 1.25f : 1);
             SoftBackend b = new SoftBackend();
             b.begin(s[0], s[1]);
-            for (String page : new String[] {null, "waystones", "mods/waystones"}) {
+            for (String page : new String[] {null, WikiPanel.HOME, "waystones", "mods/waystones"}) {
                 GuideView v = new GuideView(GuideView.Mode.BOOT, Content.load(dir));
                 v.setProgress(new LoadProgress(LoadProgress.Stage.EARLY, 0.4f, "Starting mods..."));
                 if (page != null) v.wiki.open(page, null);
