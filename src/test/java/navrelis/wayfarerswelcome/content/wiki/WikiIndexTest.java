@@ -29,6 +29,22 @@ class WikiIndexTest {
     }
 
     @Test
+    void modIdFileTagsLinksAndDescriptionAreReadAndOldBundlesStillLoad() {
+        WikiIndex fields = WikiIndex.load("/wiki-mod-fields/");
+        WikiIndex.Mod full = fields.mod("full");
+        assertEquals("full_id", full.modId());
+        assertEquals("full-1.0.jar", full.file());
+        assertEquals(List.of("one", "two"), full.tags());
+        assertEquals(List.of(new WikiIndex.Link("CurseForge", "https://example.org/cf"), new WikiIndex.Link("Source code", "https://example.org/src")),
+                full.links(), "a link without an address is dropped");
+        assertEquals("The mod's own words.", full.description());
+        WikiIndex.Mod old = fields.mod("old");
+        assertEquals("", old.modId() + old.file() + old.description());
+        assertTrue(old.tags().isEmpty() && old.links().isEmpty());
+        assertTrue(index.mod("test-mod").links().isEmpty(), "a bundle built before the fields were added");
+    }
+
+    @Test
     void documentsAreCachedAndMissingOnesNull() {
         WikiDoc d = index.document("callouts");
         assertEquals("Callouts", d.title());

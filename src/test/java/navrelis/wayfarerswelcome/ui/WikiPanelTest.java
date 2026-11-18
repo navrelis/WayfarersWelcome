@@ -492,7 +492,7 @@ class WikiPanelTest {
         assertEquals("21.1.46", real.mod("waystones").version());
         SitePage p = new SitePage(real, "mods/waystones", real.document("mods/waystones"));
         p.arrange(1280, 720, 1, SitePage.Fonts.of(1, 1280), GuideView.MEASURE);
-        assertTrue(p.facts.stream().anyMatch(f -> f.label().equals("VERSION") && f.lines().equals(List.of("21.1.46"))), "VERSION in the card: " + p.facts);
+        assertTrue(p.details.facts.stream().anyMatch(f -> f.label().equals("VERSION") && f.lines().equals(List.of("21.1.46"))), "VERSION in the card: " + p.details.facts);
     }
 
     @Test

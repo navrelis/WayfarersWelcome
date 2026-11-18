@@ -28,8 +28,16 @@ public final class WikiIndex {
 
     public record PageInfo(String slug, String title, String section, int order, String summary, String icon, Image hero) {}
 
+    /** An external address of a mod (CurseForge, wiki, source) with the label of its button. */
+    public record Link(String label, String url) {}
+
+    /**
+     * modId, file, tags, links and description (the mod's own text, empty when it equals the summary) are empty in a bundle
+     * built before they were added.
+     */
     public record Mod(String slug, String name, List<String> authors, String category, String type, String environment, String version,
-            String summary, boolean custom, boolean key, Image icon) {}
+            String summary, boolean custom, boolean key, Image icon, String modId, String file, List<String> tags, List<Link> links,
+            String description) {}
 
     private final String root;
     private WikiSite site = WikiSite.NONE;
@@ -116,7 +124,8 @@ public final class WikiIndex {
             for (JsonElement e : array(o, "mods")) {
                 JsonObject m = e.getAsJsonObject();
                 Mod mod = new Mod(string(m, "slug"), string(m, "name"), strings(m, "authors"), string(m, "category"), string(m, "type"),
-                        string(m, "environment"), string(m, "version"), string(m, "summary"), bool(m, "custom"), bool(m, "key"), index.image(m.get("icon")));
+                        string(m, "environment"), string(m, "version"), string(m, "summary"), bool(m, "custom"), bool(m, "key"), index.image(m.get("icon")),
+                        string(m, "mod_id"), string(m, "file"), strings(m, "tags"), links(m), string(m, "description"));
                 index.mods.add(mod);
                 index.modBySlug.put(mod.slug(), mod);
             }
@@ -222,6 +231,14 @@ public final class WikiIndex {
     private static boolean bool(JsonObject o, String key) {
         JsonElement e = o.get(key);
         return e != null && e.isJsonPrimitive() && e.getAsBoolean();
+    }
+
+    private static List<Link> links(JsonObject o) {
+        List<Link> out = new ArrayList<>();
+        for (JsonElement e : array(o, "links")) {
+            if (e instanceof JsonObject l && !string(l, "url").isEmpty()) out.add(new Link(string(l, "label"), string(l, "url")));
+        }
+        return List.copyOf(out);
     }
 
     private static List<String> strings(JsonObject o, String key) {

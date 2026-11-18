@@ -494,7 +494,7 @@ public final class GuideView implements WelcomeView {
     private void placeBubble(int w, int h) {
         wiki.prepare(w, h, lastScale, MEASURE); // the page's columns, also on the first frame and after a page opened
         SitePage p = wiki.page;
-        int pageRight = p == null ? w : p.rail ? p.railX + SitePage.RAIL_W : p.colX + p.colW;
+        int pageRight = p == null ? w : p.rail ? p.railX + p.railW : p.colX + p.colW;
         bubbleAbove = false;
         int bw = Math.max(BUBBLE_MIN_W, Math.min(BUBBLE_W, mascot.x - TAIL - 6 - 20));
         int x = mascot.x - TAIL - 6 - bw;

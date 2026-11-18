@@ -18,7 +18,7 @@ import org.junit.jupiter.api.io.TempDir;
 
 /**
  * Offline renders of the full-window wiki (website look, real bundle): home, Waystones at the top and halfway, the
- * Waystones mod page, a section menu open, a search open, and the boot guide's wiki while loading, at five window sizes (the last one is narrow: the search is an icon that opens a field).
+ * Waystones and Sodium mod pages (top, and Sodium's end), a section menu open, a search open, and the boot guide's wiki while loading, at five window sizes (the last one is narrow: the search is an icon that opens a field).
  * Opt-in; the variable names the output folder (PowerShell):
  * <pre>$env:WAYFARERSWELCOME_SITE_RENDERS = "C:\some\folder"; .\gradlew.bat cleanTest test --tests "*SiteRenders" --console=plain</pre>
  */
@@ -82,6 +82,13 @@ class SiteRenders {
                 v.wiki.open("mods/waystones", null);
                 frames(v, b, 40);
                 shot(out, b, v, "mod_waystones_" + tag + ".png", problems);
+
+                v.wiki.open("mods/sodium", null);
+                frames(v, b, 40);
+                shot(out, b, v, "mod_sodium_" + tag + ".png", problems);
+                v.wiki.scroll = v.wiki.maxScroll();
+                frames(v, b, 40);
+                shot(out, b, v, "mod_sodium_end_" + tag + ".png", problems);
 
                 v.wiki.open("waystones", null);
                 frames(v, b, 40);
