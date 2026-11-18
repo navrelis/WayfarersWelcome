@@ -2,7 +2,7 @@ package navrelis.wayfarerswelcome.ui;
 
 import navrelis.wayfarerswelcome.render.RenderBackend;
 
-/** GUI sprites from gui.json: nine-slice (edges stretched) or plain, with fill fallbacks. */
+/** GUI sprites from gui.json: nine-slice (edges stretched, corners at whole device px per art px) or plain, with fill fallbacks. */
 final class Draw {
     private Draw() {}
 
@@ -19,13 +19,14 @@ final class Draw {
             return;
         }
         int[] sl = s.slice();
-        if (sl == null || w < sl[0] + sl[2] || h < sl[1] + sl[3]) {
+        float k = GuiScale.art(b.guiScale(), WikiLayout.SPRITE_ART);
+        if (sl == null || w < (sl[0] + sl[2]) * k || h < (sl[1] + sl[3]) * k) {
             b.blit(t, x, y, w, h, 0, 0, 1, 1, Palette.WHITE);
             return;
         }
         float tw = t.width(), th = t.height();
-        float[] xs = {x, x + sl[0], x + w - sl[2], x + w};
-        float[] ys = {y, y + sl[1], y + h - sl[3], y + h};
+        float[] xs = {x, x + sl[0] * k, x + w - sl[2] * k, x + w};
+        float[] ys = {y, y + sl[1] * k, y + h - sl[3] * k, y + h};
         float[] us = {0, sl[0] / tw, (tw - sl[2]) / tw, 1};
         float[] vs = {0, sl[1] / th, (th - sl[3]) / th, 1};
         for (int j = 0; j < 3; j++) {

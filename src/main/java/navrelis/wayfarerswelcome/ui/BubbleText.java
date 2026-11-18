@@ -11,8 +11,8 @@ import navrelis.wayfarerswelcome.render.RenderBackend;
  * body font's widths depend on the scale), in the site's colours. Coordinates are relative to the text's origin.
  */
 final class BubbleText {
-    static final int LINE = 12;
-    private static final int KEY_PAD = 3;
+    static final int LINE = WikiLayout.LINE;
+    private static final int KEY_PAD = 6;
     private static final Set<String> UNITS = Set.of("GB", "MB", "%", "s", "ms", "fps", "FPS", "chunks", "blocks");
 
     sealed interface Op {}
@@ -172,10 +172,11 @@ final class BubbleText {
         Span s = p.span;
         String link = s.link();
         if (s.key()) {
-            // 13 px cap from 1 px above the line; letters higher than body text so they clear its thick bottom edge
-            // (2 px for the pixel font, 1 px for the body font, whose capitals start higher in the line)
-            ops.add(new SpriteOp("keycap", x, y - 1, p.width, LINE + 1));
-            ops.add(new TextOp(x + KEY_PAD, y - (font.texels > 1 ? 1 : 2), p.text, Palette.CREAM, link, font));
+            // a cap about 24 px high centred on the line (a whole number of device px per art px); letters raised one art
+            // px so they clear its thick bottom edge (font.texels is the device scale for a face)
+            float k = GuiScale.art(font.texels, WikiLayout.SPRITE_ART), capH = Math.round(24 / k) * k;
+            ops.add(new SpriteOp("keycap", x, y + (LINE - capH) / 2, p.width, capH));
+            ops.add(new TextOp(x + KEY_PAD, y - k, p.text, Palette.CREAM, link, font));
             return;
         }
         WikiTheme t = WikiTheme.SITE;

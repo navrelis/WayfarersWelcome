@@ -10,7 +10,7 @@ import navrelis.wayfarerswelcome.render.RenderBackend;
  * {@link #charTyped}, {@link #paste} and {@link #keyPressed} (GLFW key codes). The field only reacts while it has focus.
  */
 final class TextField {
-    static final int PAD = 4, MODS_CONTROL = 2;
+    static final int PAD = 12, MODS_CONTROL = 2;
     private static final int BACKSPACE = 259, DELETE = 261, HOME = 268, END = 269, LEFT = 263, RIGHT = 262, ESCAPE = 256;
     private static final float BLINK_SECONDS = 0.53f;
     private static final int PLACEHOLDER = 0xFF8A7A60;

@@ -15,8 +15,8 @@ final class Intro {
     /** Rise in, the first wave frame, caption in and out, guide fade, glide to the strip (seconds). */
     private static final float RISE = 0.45f, FADE_IN = 0.3f, WAVE_AT = 0.2f, CAPTION_IN = 0.35f, CAPTION_SHOWN = 0.6f,
             CAPTION_OUT = 1.45f, CAPTION_GONE = 1.65f, GUIDE_FROM = 1.5f, GUIDE_IN = 2.1f, GLIDE_FROM = 1.55f;
-    /** GUI pixels: how far she rises, the caption's slide, the gap between her feet and the ribbon, the ribbon's height. */
-    private static final int RISE_BY = 14, CAPTION_BY = 4, GAP = 4, RIBBON_H = 16, RIBBON_PAD = 5;
+    /** CSS px: how far she rises, the caption's slide, the gap between her feet and the ribbon, the ribbon's height. */
+    private static final int RISE_BY = 36, CAPTION_BY = 10, GAP = 10, RIBBON_H = 40, RIBBON_PAD = 14;
     static final String CAPTION = "Welcome, traveller!";
     /** She waves, then is happy; the last happy frame holds until she lands. */
     private static final String[] SEQUENCE = {"wave", "happy"};
@@ -88,32 +88,36 @@ final class Intro {
         return last;
     }
 
-    /** Whole GUI pixels per mascot texel in the middle: about two fifths of the height, 2x to 4x. */
-    static int upscale(int guiHeight, int frameH) {
-        return Math.max(2, Math.min(4, guiHeight * 2 / 5 / frameH));
+    /** Whole device pixels per mascot texel in the middle: about two fifths of the window's height, at least 2. */
+    static int upscale(int deviceHeight, int frameH) {
+        return Math.max(2, deviceHeight * 2 / 5 / frameH);
     }
 
     // ---- drawing ----
 
     /** Draws the intro's foreground at t over whatever is below; target = her place at the bottom right; font: the nav font. */
     static void draw(RenderBackend b, float t, GuideView.Rect target, Font font) {
-        int w = b.guiWidth(), h = b.guiHeight(), s = Math.max(1, b.guiScale());
+        int w = b.guiWidth(), h = b.guiHeight();
+        float s = b.guiScale();
         Assets.Mascot m = Assets.get().mascot;
-        int fw = m != null ? m.frameW() : 44, fh = m != null ? m.frameH() : 48, k = upscale(h, fh);
+        int fw = m != null ? m.frameW() : 44, fh = m != null ? m.frameH() : 48;
+        // device px per texel: large in the middle, the guide's size at her place; whole numbers all the way, so the art stays crisp
+        int big = upscale(Math.round(h * s), fh), small = Math.round(GuiScale.art(s, GuideView.MASCOT_ART) * s);
+        float k = big / s;
         // her and the ribbon as one group, a little above the middle
-        int top = (h - fh * k - GAP - RIBBON_H) / 2 - h / 24, cx = w / 2;
+        int top = Math.round((h - fh * k - GAP - RIBBON_H) / 2 - h / 24f), cx = w / 2;
         float g = glide(t);
+        float n = Math.round(lerp(big, small, g)) / s;
         float x = lerp(cx - fw * k / 2f, target.x(), g), y = lerp(top + rise(t), target.y(), g);
-        float x0 = snap(x, s), y0 = snap(y, s), x1 = snap(x + lerp(fw * k, fw, g), s), y1 = snap(y + lerp(fh * k, fh, g), s);
-        wayfarer(b, m, frame(m, t), x0, y0, x1 - x0, y1 - y0, alpha(opacity(t)));
+        wayfarer(b, m, frame(m, t), snap(x, s), snap(y, s), fw * n, fh * n, alpha(opacity(t)));
         float c = caption(t);
-        if (c > 0) ribbon(b, font, cx, top + fh * k + GAP + Math.round((1 - c) * CAPTION_BY), alpha(c));
+        if (c > 0) ribbon(b, font, cx, Math.round(top + fh * k + GAP + (1 - c) * CAPTION_BY), alpha(c));
     }
 
     private static void wayfarer(RenderBackend b, Assets.Mascot m, String frame, float x, float y, float w, float h, int alpha) {
         RenderBackend.Texture sheet = m == null ? null : Assets.texture(b, GuideView.MASCOT);
         if (sheet == null) { // the guide's fallback figure, scaled
-            int s = Math.max(1, b.guiScale());
+            float s = b.guiScale();
             float k = w / 44;
             b.fill(snap(x + 12 * k, s), snap(y + 16 * k, s), snap(20 * k, s), snap(32 * k, s), alpha << 24 | Palette.PLUM & 0xFFFFFF);
             b.fill(snap(x + 14 * k, s), snap(y + 4 * k, s), snap(16 * k, s), snap(14 * k, s), alpha << 24 | Palette.PARCHMENT & 0xFFFFFF);
@@ -131,7 +135,7 @@ final class Intro {
         int tw = (int) Math.ceil(font.width(CAPTION)), rw = tw + 2 * RIBBON_PAD + 4, x = cx - rw / 2;
         float a = alpha / 255f;
         int border = SiteDraw.over(SiteList.lineStrong(t), t.surface2());
-        SiteDraw.framed(b, x, y, rw, RIBBON_H, 4, SiteDraw.alpha(t.surface2(), a), SiteDraw.alpha(border, a));
+        SiteDraw.framed(b, x, y, rw, RIBBON_H, 12, SiteDraw.alpha(t.surface2(), a), SiteDraw.alpha(border, a));
         font.drawLeft(b, CAPTION, x + (rw - tw) / 2, y, RIBBON_H, SiteDraw.alpha(t.heading(), a));
     }
 
@@ -151,7 +155,7 @@ final class Intro {
     }
 
     /** Rounded to a whole screen pixel. */
-    private static float snap(float v, int scale) {
+    private static float snap(float v, float scale) {
         return Math.round(v * scale) / (float) scale;
     }
 

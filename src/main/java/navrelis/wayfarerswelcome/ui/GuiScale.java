@@ -48,6 +48,14 @@ public final class GuiScale {
         return Math.max(0.25f, Math.min(s, Math.min(framebufferWidth / (float) MIN_WIDTH, framebufferHeight / (float) MIN_HEIGHT)));
     }
 
+    /**
+     * Layout pixels per art pixel for pixel art meant at about cssPerArt layout pixels each: a whole number of device
+     * pixels (at least one), so every art pixel is the same size on screen at any scale.
+     */
+    public static float art(float scale, float cssPerArt) {
+        return Math.max(1, Math.round(cssPerArt * scale)) / scale;
+    }
+
     /** Layout pixels for a framebuffer size at a scale, rounded up so fills reach the window's edge. */
     public static int size(int framebufferSize, float scale) {
         return (int) Math.ceil(framebufferSize / scale - 1e-4f);

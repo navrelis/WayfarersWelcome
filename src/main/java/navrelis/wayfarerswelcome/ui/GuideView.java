@@ -21,15 +21,16 @@ import navrelis.wayfarerswelcome.render.RenderBackend;
 public final class GuideView implements WelcomeView {
     public enum Mode { BOOT, INGAME }
 
-    /** The bubble's height a wiki summary is cut to, the tallest bubble, its tail, the text's x inside it. */
-    private static final int STRIP_H = 56, BUBBLE_MAX = 80, TAIL = 5, BUBBLE_TEXT_X = 6;
+    /** CSS px: the bubble's height a wiki summary is cut to, the tallest bubble, its tail, the text's x and y inside it, its widths. */
+    private static final int STRIP_H = 136, BUBBLE_MAX = 190, TAIL = 13, BUBBLE_TEXT_X = 16, BUBBLE_TEXT_Y = 10, BUBBLE_MIN_W = 160, BUBBLE_W = 360;
+    /** CSS px per mascot art pixel (about; drawn at a whole number of device px each). */
+    static final float MASCOT_ART = 2.67f;
     /** The boot strip under the header: height, the progress track's height, the narrowest track before it becomes a line. */
-    static final int BAND = 18;
-    private static final int TRACK_H = 6, MIN_TRACK = 48, STRIP_BG = 0xFF11152E;
+    static final int BAND = 44;
+    private static final int TRACK_H = 8, MIN_TRACK = 120, THIN_H = 3, STRIP_BG = 0xFF11152E;
     private static final String AUTO = "Continue automatically", LABEL_SAMPLE = "Loading resources... 100%";
-    /** Characters per article line the guide is made for, and the sentence (from the default pages) that measures the average character. */
-    private static final int MEASURE = 72;
-    private static final String MEASURE_SAMPLE = "The Wayfarer was an old traveller. She mapped this land with campfires along the road and wrote it all down in a journal.";
+    /** The article column's width, the site's 740 px. */
+    static final int MEASURE = 740;
     private static final float TYPE_SPEED = 40; // characters per second
     private static final float ALMOST = 0.99f; // combined bar fraction from which the label says "Almost there..."
     /** Seconds the speech bubble stays after its text is typed. */
@@ -89,7 +90,8 @@ public final class GuideView implements WelcomeView {
     private String wikiSummary;
     private BubbleText bubbleLayout;
     /** The width and GUI scale the bubble's layout was made for (body font widths depend on the scale). */
-    private int bubbleLayoutWidth, bubbleLayoutScale;
+    private int bubbleLayoutWidth;
+    private float bubbleLayoutScale;
     float typed; // package-private for tests
     /** Non-space bubble characters already voiced (one blip per 3). */
     private int voiced;
@@ -114,7 +116,8 @@ public final class GuideView implements WelcomeView {
     private float animTime, blinkIn = 3;
     private boolean oneShot;
 
-    private int lastW = -1, lastH = -1, lastScale = -1;
+    private int lastW = -1, lastH = -1;
+    private float lastScale = -1;
     private SitePage.Fonts fonts;
     /** The Wayfarer at the bottom right; the bubble (x and width to her left; y and height follow its text); the settings card. */
     Rect mascot, bubbleBase, bubble, card; // package-private for tests
@@ -443,26 +446,27 @@ public final class GuideView implements WelcomeView {
     private void layout(RenderBackend b, int w, int h) {
         lastW = w;
         lastH = h;
-        if (b.guiScale() != lastScale) fonts = SitePage.Fonts.of(b.guiScale());
         lastScale = b.guiScale();
+        fonts = SitePage.Fonts.of(lastScale, w);
         Assets.Mascot m = assets.mascot;
-        int mw = m != null ? m.frameW() : 44, mh = m != null ? m.frameH() : 48;
+        float k = GuiScale.art(lastScale, MASCOT_ART);
+        int mw = (int) Math.ceil((m != null ? m.frameW() : 44) * k), mh = (int) Math.ceil((m != null ? m.frameH() : 48) * k);
         int band = mode == Mode.BOOT ? BAND : 0;
-        mascot = new Rect(w - mw - 6 - WikiPanel.SCROLL_W, Math.max(SiteHeader.H + band + 2, h - mh - 4), mw, mh);
-        int bw = Math.max(60, Math.min(200, mascot.x - TAIL - 2 - 8));
-        bubbleBase = new Rect(mascot.x - TAIL - 2 - bw, 0, bw, STRIP_H);
+        mascot = new Rect(w - mw - 16 - WikiPanel.SCROLL_W, Math.max(SiteHeader.H + band + 6, h - mh - 10), mw, mh);
+        int bw = Math.max(BUBBLE_MIN_W, Math.min(BUBBLE_W, mascot.x - TAIL - 6 - 20));
+        bubbleBase = new Rect(mascot.x - TAIL - 6 - bw, 0, bw, STRIP_H);
         bubbleLayout = null;
         if (mode == Mode.BOOT) {
             Font body = fonts.body();
             int y = SiteHeader.H, g = SiteHeader.GUTTER;
-            int sw = (int) Math.ceil(body.width(AUTO)) + 6 + SiteSettings.PILL_W;
+            int sw = (int) Math.ceil(body.width(AUTO)) + 16 + SiteSettings.PILL_W;
             autoSwitch = new Rect(w - g - sw, y, sw, BAND);
             int labelW = Math.max((int) Math.ceil(body.width(LABEL_SAMPLE)), (autoSwitch.x - g) / 3);
-            int tx = g + labelW + 10, tr = autoSwitch.x - 12;
+            int tx = g + labelW + 24, tr = autoSwitch.x - 32;
             thinBar = tr - tx < MIN_TRACK;
             if (thinBar) {
-                stripLabel = new Rect(g, y, Math.max(0, autoSwitch.x - 8 - g), BAND - 2);
-                bar = new Rect(0, y + BAND - 2, w, 2);
+                stripLabel = new Rect(g, y, Math.max(0, autoSwitch.x - 20 - g), BAND - THIN_H);
+                bar = new Rect(0, y + BAND - THIN_H, w, THIN_H);
             } else {
                 stripLabel = new Rect(g, y, labelW, BAND);
                 bar = new Rect(tx, y + (BAND - TRACK_H) / 2, tr - tx, TRACK_H);
@@ -470,12 +474,7 @@ public final class GuideView implements WelcomeView {
         } else {
             autoSwitch = stripLabel = bar = new Rect(0, 0, 0, 0);
         }
-        card = settings.layout(w - SiteHeader.GUTTER, SiteHeader.H + 2, lastScale, GuiScale.lastMax(), fonts, mode == Mode.BOOT);
-    }
-
-    /** The width (GUI px) of a column with {@link #MEASURE} body characters per line (the average character of a sample sentence). */
-    static int measure(Font body) {
-        return (int) Math.ceil(MEASURE * body.width(MEASURE_SAMPLE) / MEASURE_SAMPLE.length());
+        card = settings.layout(w - SiteHeader.GUTTER, SiteHeader.H + 6, fonts, mode == Mode.BOOT);
     }
 
     // ---- drawing ----
@@ -493,16 +492,16 @@ public final class GuideView implements WelcomeView {
         float intro = introOver ? Intro.LENGTH : Intro.time(now);
         updateVoice(now);
         if (!introOver && intro >= Intro.LENGTH) endIntro(now);
-        int textW = bubbleBase.w - BUBBLE_TEXT_X - 5;
+        int textW = bubbleBase.w - 2 * BUBBLE_TEXT_X;
         if (bubbleLayout == null || bubbleLayoutWidth != textW || bubbleLayoutScale != lastScale) {
             if (wikiSummary != null) bubbleSpans = List.of(Span.plain(fitSummary(body, textW)));
             bubbleLayout = BubbleText.text(body, bubbleSpans, textW);
             bubbleLayoutWidth = textW;
             bubbleLayoutScale = lastScale;
             // as tall as its text (at least room for the tail), centred beside her, inside the window under the header
-            int bh = Math.max(Math.min(BUBBLE_MAX, (int) Math.ceil(bubbleLayout.height) + 8), 24);
-            int by = Math.min(mascot.bottom() - STRIP_H / 2 - bh / 2, lastH - 4 - bh);
-            bubble = new Rect(bubbleBase.x, Math.max(SiteHeader.H + (mode == Mode.BOOT ? BAND : 0) + 2, by), bubbleBase.w, bh);
+            int bh = Math.max(Math.min(BUBBLE_MAX, (int) Math.ceil(bubbleLayout.height) + 2 * BUBBLE_TEXT_Y), 64);
+            int by = Math.min(mascot.y + mascot.h * 2 / 5 - bh / 2, lastH - 10 - bh);
+            bubble = new Rect(bubbleBase.x, Math.max(SiteHeader.H + (mode == Mode.BOOT ? BAND : 0) + 6, by), bubbleBase.w, bh);
         }
         boolean line = voice.active() != null;
         if (introOver) typed = Math.min(typed + dt * (line ? lineSpeed : TYPE_SPEED), Float.MAX_VALUE); // the bubble waits for the guide
@@ -532,7 +531,7 @@ public final class GuideView implements WelcomeView {
      */
     private void renderSite(RenderBackend b, int mx, int my, float dt, Font body, boolean busy) {
         // drawn after the page and header, under an open dropdown
-        wiki.render(b, mx, my, dt, measure(body), () -> {
+        wiki.render(b, mx, my, dt, MEASURE, () -> {
             boolean line = voice.active() != null;
             if (lastWikiScroll != SYNC && wiki.scroll != lastWikiScroll && !line) bubbleHidden = true;
             lastWikiScroll = wiki.scroll;
@@ -549,18 +548,19 @@ public final class GuideView implements WelcomeView {
             // the site's look: a dark rounded card with a hairline border, the tail on its right towards her
             WikiTheme t = WikiTheme.SITE;
             int border = SiteDraw.over(SiteList.lineStrong(t), t.surface2());
-            SiteDraw.framed(b, bubble.x, bubble.y, bubble.w, bubble.h, 4, t.surface2(), border);
-            tail(b, bubble.right(), Math.max(bubble.y + 7, Math.min(mascot.y + 14, bubble.bottom() - 8)), t.surface2(), border);
-            int tx = bubble.x + BUBBLE_TEXT_X, ty = bubble.y + 4;
-            b.pushScissor(tx, ty, bubbleLayoutWidth + 2, bubble.h - 6);
+            SiteDraw.framed(b, bubble.x, bubble.y, bubble.w, bubble.h, 12, t.surface2(), border);
+            tail(b, bubble.right(), Math.max(bubble.y + 20, Math.min(mascot.y + mascot.h * 2 / 5, bubble.bottom() - 20)), t.surface2(), border);
+            int tx = bubble.x + BUBBLE_TEXT_X, ty = bubble.y + BUBBLE_TEXT_Y;
+            b.pushScissor(tx, ty, bubbleLayoutWidth + 2, bubble.h - 2 * BUBBLE_TEXT_Y + 4);
             bubbleLayout.draw(b, tx, ty, (int) Math.min(typed, Integer.MAX_VALUE), ty, bubble.bottom());
             b.popScissor();
         });
     }
 
-    /** The bubble's tail: a triangle of TAIL GUI px out of the right edge x, centred on cy, outlined by one screen pixel. */
+    /** The bubble's tail: a triangle of TAIL CSS px out of the right edge x, centred on cy, outlined by one screen pixel. */
     private static void tail(RenderBackend b, int x, int cy, int fill, int border) {
-        int s = Math.max(1, b.guiScale()), n = TAIL * s;
+        float s = b.guiScale();
+        int n = Math.max(1, Math.round(TAIL * s));
         float px = 1f / s;
         for (int j = 0; j < n; j++) {
             int half = n - 1 - j;
@@ -578,7 +578,7 @@ public final class GuideView implements WelcomeView {
         int max = wikiSummary.length();
         while (true) {
             String text = WikiPanel.bubbleText(wikiSummary, max);
-            if (max <= 4 || Math.ceil(BubbleText.text(body, List.of(Span.plain(text)), width).height) + 8 <= STRIP_H) return text;
+            if (max <= 4 || Math.ceil(BubbleText.text(body, List.of(Span.plain(text)), width).height) + 2 * BUBBLE_TEXT_Y <= STRIP_H) return text;
             max = Math.min(max - 1, text.length() - 1);
         }
     }
@@ -590,8 +590,9 @@ public final class GuideView implements WelcomeView {
             b.fill(0, 0, w, h, argb & 0xFF000000 | Palette.NAVY & 0xFFFFFF);
             return;
         }
-        int s = (int) Math.ceil(Math.max(w / (float) bg.width(), h / (float) bg.height()));
-        int bw = bg.width() * s, bh = bg.height() * s;
+        float sc = b.guiScale(); // whole device px per texel, covering the window
+        float s = (float) Math.ceil(Math.max(w * sc / bg.width(), h * sc / bg.height())) / sc;
+        float bw = bg.width() * s, bh = bg.height() * s;
         b.blit(bg, (w - bw) / 2, (h - bh) / 2, bw, bh, 0, 0, 1, 1, argb);
     }
 
@@ -600,7 +601,7 @@ public final class GuideView implements WelcomeView {
         WikiTheme t = WikiTheme.SITE;
         int y = SiteHeader.H;
         b.fill(0, y, lastW, BAND, STRIP_BG);
-        SiteDraw.hline(b, 0, y + BAND - 1f / Math.max(1, b.guiScale()), lastW, t.line());
+        SiteDraw.hline(b, 0, y + BAND - 1f / b.guiScale(), lastW, t.line());
         float target = targetFraction();
         body.drawLeft(b, fit(body, labelText(target), stripLabel.w), stripLabel.x, stripLabel.y, stripLabel.h, t.text2());
         int track = SiteDraw.over(SiteList.lineStrong(t), t.surface2());
@@ -629,7 +630,7 @@ public final class GuideView implements WelcomeView {
 
     /** A light band sliding over the filled part every two seconds, so a bar waiting at 99 % visibly lives. */
     private void sheen(RenderBackend b, int x, int y, int filled, int h) {
-        int band = Math.max(1, Math.min(16, filled / 4));
+        int band = Math.max(1, Math.min(40, filled / 4));
         int from = (int) (time / 2 % 1 * (filled + band)) - band;
         int x0 = Math.max(0, from), x1 = Math.min(filled, from + band);
         if (x1 > x0) b.fill(x + x0, y, x1 - x0, h, SiteDraw.alpha(WikiTheme.SITE.heading(), 0.45f));
@@ -705,15 +706,16 @@ public final class GuideView implements WelcomeView {
     private void drawMascot(RenderBackend b, Rect mascot) {
         Assets.Mascot m = assets.mascot;
         RenderBackend.Texture sheet = m == null ? null : Assets.texture(b, MASCOT);
+        float k = GuiScale.art(b.guiScale(), MASCOT_ART);
         if (sheet == null) {
-            b.fill(mascot.x + 12, mascot.y + 16, 20, 32, Palette.PLUM);
-            b.fill(mascot.x + 14, mascot.y + 4, 16, 14, Palette.PARCHMENT);
+            b.fill(mascot.x + 12 * k, mascot.y + 16 * k, 20 * k, 32 * k, Palette.PLUM);
+            b.fill(mascot.x + 14 * k, mascot.y + 4 * k, 16 * k, 14 * k, Palette.PARCHMENT);
             return;
         }
         int[] f = m.frames().get(frameName(m));
         if (f == null) return;
         float sw = sheet.width(), sh = sheet.height();
-        b.blit(sheet, mascot.x, mascot.y, m.frameW(), m.frameH(), f[0] / sw, f[1] / sh, (f[0] + m.frameW()) / sw, (f[1] + m.frameH()) / sh, Palette.WHITE);
+        b.blit(sheet, mascot.x, mascot.y, m.frameW() * k, m.frameH() * k, f[0] / sw, f[1] / sh, (f[0] + m.frameW()) / sw, (f[1] + m.frameH()) / sh, Palette.WHITE);
     }
 
     String frameName(Assets.Mascot m) { // package-private for tests

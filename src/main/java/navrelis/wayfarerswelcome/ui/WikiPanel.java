@@ -32,8 +32,8 @@ final class WikiPanel {
     }
 
     static final String HOME = "index";
-    static final int SEARCH_MAX = 30, SCROLL_W = 4, LINE = WikiLayout.LINE;
-    private static final int SEARCH_LENGTH = 60, SEARCH_DROPDOWN_W = 220, NO_MENU = Integer.MIN_VALUE;
+    static final int SEARCH_MAX = 30, SCROLL_W = 10, LINE = WikiLayout.LINE;
+    private static final int SEARCH_LENGTH = 60, SEARCH_DROPDOWN_W = 680, NO_MENU = Integer.MIN_VALUE;
     private static final int KEY_K = 75, CTRL = 2, ALT = 4;
     private static final List<SiteList.Row> PREPARING = List.of(new SiteList.Row(SiteList.Kind.INFO, "", "Preparing the search...", null, null, ""));
     private static final List<SiteList.Row> NOTHING = List.of(new SiteList.Row(SiteList.Kind.INFO, "", "Nothing found.", null, null, ""));
@@ -58,7 +58,8 @@ final class WikiPanel {
     boolean sectionMenu; // package-private for tests
     private SiteList dropdown;
     private String dropdownKey;
-    private int width, height, scale = -1, measure;
+    private int width, height, measure;
+    private float scale = -1;
     private SitePage.Fonts fonts;
     private int pendingScroll = -1;
     private String pendingAnchor;
@@ -218,12 +219,12 @@ final class WikiPanel {
     // ---- layout ----
 
     /**
-     * Lays the header and the current page out for a window (GUI px) and applies a wanted scroll (an anchor, or where the
+     * Lays the header and the current page out for a window (CSS px) and applies a wanted scroll (an anchor, or where the
      * history left it). measure: the article column's width (the guide's line length). Called by {@link #render}.
      */
-    void prepare(int w, int h, int guiScale, int measure) {
+    void prepare(int w, int h, float guiScale, int measure) {
         String slug = slug();
-        if (guiScale != scale) fonts = SitePage.Fonts.of(guiScale);
+        if (guiScale != scale || w != width) fonts = SitePage.Fonts.of(guiScale, w);
         width = w;
         height = h;
         scale = guiScale;
@@ -294,7 +295,7 @@ final class WikiPanel {
         key += "@" + width + "x" + height + "s" + scale + (under == null ? ":" + scroll : "");
         if (!key.equals(dropdownKey)) {
             int w = right ? Math.min(SEARCH_DROPDOWN_W, width - 2 * SiteHeader.GUTTER)
-                    : Math.min(Math.max(120, SiteList.width(rows, fonts.body(), fonts.label())), width - 2 * SiteHeader.GUTTER);
+                    : Math.min(Math.max(300, SiteList.width(rows, fonts.body(), fonts.label())), width - 2 * SiteHeader.GUTTER);
             GuideView.Rect at;
             if (under != null) {
                 at = header.dropdownBox(under, w, right);
@@ -537,13 +538,13 @@ final class WikiPanel {
 
     /** The scroll bar's track: the window's right edge under the header and the band. */
     GuideView.Rect scrollTrack() {
-        return new GuideView.Rect(width - SCROLL_W - 1, top() + 1, SCROLL_W, Math.max(0, viewH() - 2));
+        return new GuideView.Rect(width - SCROLL_W - 2, top() + 2, SCROLL_W, Math.max(0, viewH() - 4));
     }
 
     private int thumbHeight() {
         GuideView.Rect t = scrollTrack();
         int doc = page == null ? 1 : page.docH;
-        return Math.min(t.h(), Math.max(12, t.h() * viewH() / Math.max(1, Math.max(viewH(), doc))));
+        return Math.min(t.h(), Math.max(32, t.h() * viewH() / Math.max(1, Math.max(viewH(), doc))));
     }
 
     private void dragTo(double y) {
@@ -575,7 +576,7 @@ final class WikiPanel {
                 int th = thumbHeight();
                 int ty = tr.y() + (tr.h() - th) * scroll / maxScroll();
                 boolean hot = draggingThumb || tr.contains(mx, my);
-                SiteDraw.rounded(b, tr.x() + 1, ty, tr.w() - 1, th, 1.5f, hot ? SiteList.lineStrong(t) : SiteDraw.alpha(SiteList.lineStrong(t), 0.7f));
+                SiteDraw.rounded(b, tr.x() + 2, ty, tr.w() - 2, th, (tr.w() - 2) / 2f, hot ? SiteList.lineStrong(t) : SiteDraw.alpha(SiteList.lineStrong(t), 0.7f));
             }
         }
         SiteHeader.Action action = listener.action();
