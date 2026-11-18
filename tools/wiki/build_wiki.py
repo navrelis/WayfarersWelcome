@@ -22,12 +22,18 @@ import tempfile
 import unicodedata
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import site_html  # noqa: E402
+
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 OUT = ROOT / "src/main/resources/wayfarerswelcome/wiki"
 DEFAULT_SOURCE = Path(r"../Website_Nytheria")
 
 SCREENSHOT_MAX_WIDTH = 640
+# Home page images (docs/wiki-format.md section 8): each at most 1.5 x its size on the site at 1920 px.
+HERO_WIDTH, POSTER_WIDTH, LOCKUP_WIDTH, FOOTER_LOCKUP_WIDTH, PLATE_WIDTH, SKY_WIDTH = 1600, 960, 990, 390, 800, 960
+SKY_CROP = "1920:680:0:400"  # the lower part of night_1920.webp: the footer's sky shows rows around 70 % of the picture
 ICON_SIZE = 32
 
 
@@ -1138,16 +1144,17 @@ def ffmpeg_png(src, dst, vf):
     subprocess.run(cmd, check=True)
 
 
-def convert_image(src, icon=False):
+def convert_image(src, icon=False, width=SCREENSHOT_MAX_WIDTH, crop=None):
     """PNG bytes of one site image (deterministic: bit-exact flags, fixed filter settings).
 
-    Screenshots: at most SCREENSHOT_MAX_WIDTH wide, 256 colours, floyd_steinberg. Mod icons: fit into ICON_SIZE, area filter
-    (an exact upscale of pixel art comes back as the original pixels), 128 colours, no dither."""
+    Screenshots: at most `width` wide (default SCREENSHOT_MAX_WIDTH, after an optional ffmpeg crop "w:h:x:y"), 256 colours,
+    floyd_steinberg. Mod icons: fit into ICON_SIZE, area filter (an exact upscale of pixel art comes back as the original
+    pixels), 128 colours, no dither."""
     if icon:
         scale = f"scale='min({ICON_SIZE},iw)':'min({ICON_SIZE},ih)':force_original_aspect_ratio=decrease:flags=area"
         palette = f"{scale},split[a][b];[a]palettegen=max_colors=128[p];[b][p]paletteuse=dither=none"
     else:
-        scale = f"scale='min({SCREENSHOT_MAX_WIDTH},iw)':-2:flags=lanczos"
+        scale = ("crop=" + crop + "," if crop else "") + f"scale='min({width},iw)':-2:flags=lanczos"
         palette = f"{scale},split[a][b];[a]palettegen=max_colors=256:stats_mode=diff[p];[b][p]paletteuse=dither=floyd_steinberg"
     with tempfile.TemporaryDirectory() as tmp:
         best = None
@@ -1220,7 +1227,8 @@ class Emitter:
         self.site = wiki.site
         self.files = {}      # bundle path -> bytes
         self.images = {}     # image id -> (bundle path, w, h)
-        self.todo = {}       # bundle path -> (source path, icon)
+        self.todo = {}       # bundle path -> (source path, icon, width, crop)
+        self.home_raw = None
 
     def warn(self, message):
         self.wiki.warn(message)
@@ -1232,19 +1240,20 @@ class Emitter:
         if image_id is None or image_id in self.images:
             return
         path = out_path if icon else re.sub(r"\.[A-Za-z0-9]+$", "", image_id) + ".png"
-        self.todo[path] = (self.site.root / "static" / image_id, icon)
+        self.todo[path] = (self.site.root / "static" / image_id, icon, SCREENSHOT_MAX_WIDTH, None)
         self.images[image_id] = (path, 0, 0)
 
     def convert_all(self):
         from concurrent.futures import ThreadPoolExecutor
         items = sorted(self.todo.items())
         with ThreadPoolExecutor(max_workers=8) as pool:
-            results = list(pool.map(lambda kv: convert_image(kv[1][0], kv[1][1]), items))
+            results = list(pool.map(lambda kv: convert_image(kv[1][0], kv[1][1], kv[1][2], kv[1][3]), items))
         sizes = {}
         for (path, _), data in zip(items, results):
             self.files[path] = data
             sizes[path] = png_size(data)
         self.images = {i: (p, *sizes[p]) for i, (p, _, _) in self.images.items()}
+        self.sizes = sizes
 
     def image_obj(self, image_id):
         path, w, h = self.images[image_id]
@@ -1498,6 +1507,7 @@ class Emitter:
         for mod in site.mods:
             if mod.icon and (site.root / "static" / mod.icon).is_file():
                 self.want_image(mod.icon, True, f"img/mods/{mod.slug}.png")
+        self.plan_home()
         self.convert_all()
         for page in site.pages:
             self.files[f"pages/{page.slug}.md"] = self.page_file(page.slug, page.title, "" if page.is_home else page.section,
@@ -1506,7 +1516,106 @@ class Emitter:
         for mod in site.mods:
             self.files[f"pages/mods/{mod.slug}.md"] = self.mod_file(mod).encode("utf-8")
         self.files["index.json"] = self.index_json().encode("utf-8")
+        home = self.site_json()
+        if home:
+            self.files["site.json"] = home.encode("utf-8")
         return self.files
+
+    # -- home page and footer: site.json ---------------------------------------- #
+
+    def home_image(self, src, where, width=None, out=None, crop=None):
+        """Registers an image named as the built page names it ('assets/img/...'); returns its bundle path, or None.
+        Without a width it is the 640 px screenshot the pages use, else its own PNG `out` of that width."""
+        image_id = self.wiki.image(src[len("assets/"):] if src.startswith("assets/") else src, where)
+        if image_id is None:
+            return None
+        if width is None:
+            self.want_image(image_id)
+            return re.sub(r"\.[A-Za-z0-9]+$", "", image_id) + ".png"
+        self.todo[out] = (self.site.root / "static" / image_id, False, width, crop)
+        return out
+
+    def plan_home(self):
+        """Reads site/index.html and registers its images; the rest happens in site_json() once the PNGs exist."""
+        path = self.site.root / "site" / "index.html"
+        if not path.is_file():
+            self.warn("[home] site/index.html not found: the bundle has no home page data (site.json)")
+            return
+        home, footer = site_html.parse_home(site_html.parse(path.read_text(encoding="utf-8")))
+        hero = home["hero"]
+        hero["image"] = self.home_image(hero["image"], "home hero", HERO_WIDTH, "img/home/hero.png")
+        hero["logo"] = self.home_image(hero["logo"], "home logo", LOCKUP_WIDTH, "img/home/lockup.png")
+        for b in home["beats"]:
+            if b["kind"] == "beat":
+                b["images"] = [self.home_image(i, "home " + b["id"]) for i in b["images"]]
+            elif b["kind"] == "plate":
+                b["image"] = self.home_image(b["image"], "home plate", PLATE_WIDTH, "img/home/plate.png")
+            else:
+                b["image"] = self.home_image(b["image"], "home trailer", POSTER_WIDTH, "img/home/trailer.png")
+        footer["logo"] = self.home_image(footer["logo"], "footer logo", FOOTER_LOCKUP_WIDTH, "img/home/footer-lockup.png")
+        footer["sky"] = self.home_image("assets/brand/night_1920.webp", "footer sky", SKY_WIDTH, "img/home/footer-sky.png", SKY_CROP)
+        self.home_raw = (home, footer)
+
+    def target(self, href, where):
+        """A site address as a bundle link target ('wiki:slug#id' or an https address), '' when it points nowhere."""
+        resolved = self.wiki.resolve_link(href, "index", where)
+        return self.url(resolved) if resolved else ""
+
+    def png(self, path):
+        if not path:
+            return None
+        w, h = png_size(self.files[path])
+        return {"path": path, "w": w, "h": h}
+
+    def runs(self, runs, where):
+        """Inline runs of the built page as {"t", "b"?, "link"?} (a link run holds a bundle link target)."""
+        out = []
+        for r in runs:
+            run = {"t": clean(r["t"])}
+            if r["b"]:
+                run["b"] = True
+            if r["href"]:
+                run["link"] = self.target(r["href"], where)
+            out.append(run)
+        return out
+
+    def site_json(self):
+        """The home page (hero, numbers, beats) and the footer every page ends with, from the built site/index.html."""
+        if not self.home_raw:
+            return None
+        home, footer = self.home_raw
+        dump = lambda o: json.dumps(o, ensure_ascii=False)  # noqa: E731
+        link = lambda l, where: {"label": one_line(l["label"]), "target": self.target(l["href"], where)}  # noqa: E731
+        hero = home["hero"]
+        out_hero = {"image": self.png(hero["image"]), "logo": self.png(hero["logo"]), "pitch": one_line(hero["pitch"]),
+                    "primary": link(hero["primary"], "home hero"),
+                    "secondary": dict(link(hero["secondary"], "home hero"), note=one_line(hero["secondary"]["note"])),
+                    "install": link(hero["install"], "home hero"), "meta": one_line(hero["meta"]), "credit": one_line(hero["credit"])}
+        beats = []
+        for b in home["beats"]:
+            if b["kind"] == "beat":
+                where = "home " + b["id"]
+                beats.append({"kind": "beat", "id": b["id"], "flip": b["flip"], "eyebrow": one_line(b["eyebrow"]),
+                              "title": one_line(b["title"]), "paragraphs": [one_line(p) for p in b["paragraphs"]],
+                              "note": one_line(b["note"]), "affiliate": one_line(b["affiliate"]),
+                              "steps": [self.runs(r, where) for r in b["steps"]],
+                              "links": [dict(link(l, where), button=l["button"]) for l in b["links"]],
+                              "images": [self.png(i) for i in b["images"]], "caption": one_line(b["caption"])})
+            elif b["kind"] == "plate":
+                beats.append({"kind": "plate", "image": self.png(b["image"])})
+            else:
+                beats.append({"kind": "trailer", "title": one_line(b["title"]), "image": self.png(b["image"]),
+                              "label": one_line(b["label"]), "note": one_line(b["note"]),
+                              "target": self.target(b["href"], "home trailer")})
+        columns = [{"title": one_line(c["title"]),
+                    "links": [dict(link(l, "footer"), tag=one_line(l["tag"])) for l in c["links"]]} for c in footer["columns"]]
+        out_footer = {"logo": self.png(footer["logo"]), "sky": self.png(footer["sky"]), "tagline": one_line(footer["tagline"]),
+                      "columns": columns, "credits": self.runs(footer["credits"], "footer"), "disclaimer": one_line(footer["disclaimer"]),
+                      "built": one_line(footer["built"])}
+        numbers = [{"n": one_line(n["n"]), "label": one_line(n["label"])} for n in home["numbers"]]
+        lines = ["{", '  "format": 1,', '  "home": {', f'    "hero": {dump(out_hero)},', f'    "numbers": {dump(numbers)},',
+                 '    "beats": [', ",\n".join("      " + dump(b) for b in beats), "    ]", "  },", f'  "footer": {dump(out_footer)}', "}"]
+        return "\n".join(lines) + "\n"
 
     def want_figures(self):
         def walk(blocks):
@@ -1599,6 +1708,21 @@ def verify(wiki, files):
         img = entry.get("hero") if "hero" in entry else entry.get("icon")
         if img and img["path"] not in files:
             wiki.warn(f"[bundle] image missing: {img['path']}")
+    if "site.json" in files:
+        text = files["site.json"].decode("utf-8")
+        for path in re.findall(r'"path": "([^"]+)"', text):
+            if path not in files:
+                wiki.warn(f"[bundle] site.json: image missing: {path}")
+        for slug, anchor in re.findall(r'"(?:target|link)": "wiki:([a-z0-9/-]+)(?:#([A-Za-z0-9_-]+))?"', text):
+            if slug not in ids:
+                wiki.warn(f"[bundle] site.json: link to missing page {slug}")
+            elif anchor and anchor not in ids[slug]:
+                wiki.warn(f"[bundle] site.json: link to missing section {slug}#{anchor}")
+        if '"target": ""' in text or '"link": ""' in text:
+            wiki.warn("[bundle] site.json: a link points nowhere")
+        bad = {c for c in text if ord(c) > 255 and c not in EXTRA_CHARS or 0x7f <= ord(c) <= 0xa0}
+        if bad:
+            wiki.warn(f"[bundle] site.json: characters the font lacks: {''.join(sorted(bad))}")
     for path, data in sorted(files.items()):
         if not path.startswith("pages/"):
             continue
