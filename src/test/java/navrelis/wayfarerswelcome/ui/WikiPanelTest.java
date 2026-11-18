@@ -252,7 +252,7 @@ class WikiPanelTest {
     }
 
     @Test
-    void resultsAreGroupedPagesThenModsThenSectionsKeepingTheSearchOrder() {
+    void resultsListTitleMatchesFirstThenPagesModsSectionsKeepingTheSearchOrder() {
         WikiIndex real = WikiPanel.bundle();
         WikiSearch search = WikiSearch.of(real);
         WikiPanel p = new WikiPanel(real, search, listener());
@@ -263,17 +263,36 @@ class WikiPanelTest {
         List<SiteList.Row> rows = p.modal().rows();
         List<String> order = List.of("PAGE", "MOD", "SECTION");
         for (int i = 1; i < rows.size(); i++) {
-            assertTrue(order.indexOf(rows.get(i - 1).label()) <= order.indexOf(rows.get(i).label()), "row " + i + " " + rows.get(i - 1).label() + " then " + rows.get(i).label());
+            SiteList.Row a = rows.get(i - 1), b = rows.get(i);
+            int ka = (WikiPanel.titleMatches(a.title(), "way") ? 0 : 3) + order.indexOf(a.label()), kb = (WikiPanel.titleMatches(b.title(), "way") ? 0 : 3) + order.indexOf(b.label());
+            assertTrue(ka <= kb, "row " + i + " " + a.label() + " " + a.title() + " then " + b.label() + " " + b.title());
         }
+        assertEquals("waystones", rows.get(0).slug());
+        assertEquals("PAGE", rows.get(0).label(), "the Waystones guide is a page hit: its title matches");
+        assertNull(rows.get(0).anchor());
+        SiteList.Row section = rows.stream().filter(r -> r.label().equals("SECTION")).findFirst().orElseThrow();
+        assertEquals(section.title() + "", section.sub().substring(section.sub().indexOf(" > ") + 3), "a section's sub line is page > heading");
         for (String label : order) assertTrue(rows.stream().anyMatch(r -> r.label().equals(label)), "the bundle has " + label + " hits for way");
         List<String> expected = new ArrayList<>();
-        for (String label : order) {
-            for (var r : search.search("way", WikiPanel.SEARCH_MAX)) {
-                String l = r.heading() != null ? "SECTION" : r.slug().startsWith("mods/") ? "MOD" : "PAGE";
-                if (l.equals(label)) expected.add(r.slug() + "#" + r.anchor());
+        for (boolean title : new boolean[] {true, false}) {
+            for (String label : order) {
+                for (var r : search.search("way", WikiPanel.SEARCH_MAX)) {
+                    String l = r.heading() != null ? "SECTION" : r.slug().startsWith("mods/") ? "MOD" : "PAGE";
+                    if (l.equals(label) && WikiPanel.titleMatches(r.heading() != null ? r.heading() : r.title(), "way") == title) expected.add(r.slug() + "#" + r.anchor());
+                }
             }
         }
         assertEquals(expected, rows.stream().map(r -> r.slug() + "#" + r.anchor()).toList(), "WikiSearch's order inside each group");
+    }
+
+    @Test
+    void aTitleMatchIsAWordPrefixOfAnyQueryWord() {
+        assertTrue(WikiPanel.titleMatches("Fresh Waystones Texture", "way"));
+        assertTrue(WikiPanel.titleMatches("Wayfarer's Journal", "JOUR way"));
+        assertTrue(WikiPanel.titleMatches("The three-way rule", "way"), "a hyphen splits words");
+        assertFalse(WikiPanel.titleMatches("Stellar View", "way"));
+        assertFalse(WikiPanel.titleMatches("Subway", "way"), "inside a word is not a title match");
+        assertFalse(WikiPanel.titleMatches("Tips", ""));
     }
 
     @Test
@@ -333,10 +352,6 @@ class WikiPanelTest {
         assertEquals("MOD", first.label());
         panel.field.setText("lore");
         assertEquals("PAGE", panel.modal().rows().get(0).label());
-        panel.field.setText("box");
-        SiteList.Row section = panel.modal().rows().get(0);
-        assertEquals("SECTION", section.label(), "a heading hit: " + section);
-        assertEquals("Callouts > " + section.title(), section.sub(), "page > heading");
         assertTrue(panel.keyPressed(ESCAPE, 0)); // closes at once
         assertNull(panel.modal());
         assertEquals("", panel.field.text(), "and forgets the query");

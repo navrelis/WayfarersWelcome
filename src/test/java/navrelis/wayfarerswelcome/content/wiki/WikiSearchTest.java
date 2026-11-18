@@ -55,6 +55,15 @@ class WikiSearchTest {
     }
 
     @Test
+    void aTitleWithTheQueryWordAsPrefixIsAPageHitEvenIfAHeadingMatchesBetter() {
+        WikiSearch s = new WikiSearch(List.of(page("waystones", "Waystones", "Shrines.", "## Warp Stone and waystones {#warp}\nWay way way. Waystones waystones.")));
+        WikiSearch.Result r = s.search("way", 5).get(0);
+        assertNull(r.heading(), "the title matches: the page itself");
+        assertNull(r.anchor());
+        assertEquals("warp", s.search("warp", 5).get(0).anchor(), "a word only the heading has is still a section hit");
+    }
+
+    @Test
     void maxResults() {
         assertEquals(2, SEARCH.search("waystone", 2).size());
     }

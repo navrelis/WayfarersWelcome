@@ -3,6 +3,7 @@ package navrelis.wayfarerswelcome.ui;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Locale;
 import navrelis.wayfarerswelcome.content.wiki.WikiIndex;
 import navrelis.wayfarerswelcome.content.wiki.WikiLink;
 import navrelis.wayfarerswelcome.content.wiki.WikiSearch;
@@ -108,11 +109,19 @@ final class WikiPanel {
                 out.add(new SiteList.Row(SiteList.Kind.RESULT, r.slug(), section ? r.heading() : r.title(), section ? r.title() + " > " + r.heading() : sectionOf(r.slug()),
                         r.anchor(), section ? "SECTION" : mod ? "MOD" : "PAGE"));
             }
-            out.sort(Comparator.comparingInt(r -> List.of("PAGE", "MOD", "SECTION").indexOf(r.label()))); // like the site: pages, mods, sections (stable)
+            // like the site: title matches first, then pages, mods, sections (stable)
+            out.sort(Comparator.comparingInt((SiteList.Row r) -> titleMatches(r.title(), q) ? 0 : 1).thenComparingInt(r -> List.of("PAGE", "MOD", "SECTION").indexOf(r.label())));
             results = out.isEmpty() ? List.of(new SiteList.Row(SiteList.Kind.INFO, "", "No results for \"" + q + "\".", "Check the spelling or try a shorter word.", null, "")) : out;
             resultsFor = q;
         }
         return results;
+    }
+
+    /** Whether a word of the query is the start of a word of the title (case-insensitive). */
+    static boolean titleMatches(String title, String query) {
+        String words = " " + title.toLowerCase(Locale.ROOT).replaceAll("[^\\p{L}\\p{N}]+", " ") + " ";
+        for (String w : query.toLowerCase(Locale.ROOT).split("[^\\p{L}\\p{N}]+")) if (!w.isEmpty() && words.contains(" " + w)) return true;
+        return false;
     }
 
     private String sectionOf(String slug) {

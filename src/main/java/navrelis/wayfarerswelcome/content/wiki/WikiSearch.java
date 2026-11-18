@@ -107,7 +107,7 @@ public final class WikiSearch {
             if (p.title.lower().trim().equals(String.join(" ", terms))) total += 100;
             int section = 0;
             for (int i = 1; i < sectionScore.length; i++) if (sectionScore[i] > sectionScore[section]) section = i;
-            boolean titleHit = terms.stream().allMatch(t -> score(p.title, t, 1, 1) > 0 || score(p.summary, t, 1, 1) > 0);
+            boolean titleHit = terms.stream().allMatch(t -> score(p.title, t, 2, 2) > 0 || score(p.summary, t, 2, 2) > 0); // 2: a word prefix scores 1 + 1, not 0
             hits.add(new Hit(p, total, section, !titleHit && sectionScore[section] > 0));
         }
         hits.sort(Comparator.comparingInt((Hit h) -> -h.score).thenComparingInt(h -> h.p.position));
