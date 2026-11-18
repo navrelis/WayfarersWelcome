@@ -1,0 +1,12 @@
+{
+  "format": 1,
+  "home": {
+    "hero": {"pitch": "Hello", "primary": {"label": "Go", "target": "wiki:a"}},
+    "beats": [
+      {"kind": "beat", "title": "T", "images": [{"path": "img/x.png", "w": 4, "h": 2}, {"w": 1}]},
+      {"kind": "plate"},
+      {"kind": "trailer", "title": "See", "target": "https://example.com/v"}
+    ]
+  },
+  "footer": {"columns": [{"title": "C", "links": [{"label": "L", "target": "wiki:b", "tag": "Affiliate link"}]}], "credits": [{"t": "x "}, {"t": "y", "link": "wiki:credits"}]}
+}

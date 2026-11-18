@@ -6,6 +6,7 @@ import java.util.Locale;
 import navrelis.wayfarerswelcome.content.wiki.WikiBlock;
 import navrelis.wayfarerswelcome.content.wiki.WikiDoc;
 import navrelis.wayfarerswelcome.content.wiki.WikiIndex;
+import navrelis.wayfarerswelcome.content.wiki.WikiSite;
 import navrelis.wayfarerswelcome.content.wiki.WikiSpan;
 import navrelis.wayfarerswelcome.render.RenderBackend;
 
@@ -42,9 +43,12 @@ final class SitePage {
         }
     }
 
-    enum Kind { PAGE, ANCHOR, PREV, NEXT, SECTION_MENU }
+    enum Kind { PAGE, ANCHOR, PREV, NEXT, SECTION_MENU, LINK }
 
-    /** Something clickable in the page chrome: a page (breadcrumb, prev/next), a heading of this page, the section menu. */
+    /**
+     * Something clickable in the page chrome: a page (breadcrumb, prev/next), a heading of this page, the section menu, or a
+     * link of the home page, footer and next-page cards (slug: the link target, "wiki:slug" or an https address).
+     */
     record Hit(Kind kind, String slug, String anchor, GuideView.Rect rect) {}
 
     record Fact(String label, List<String> lines) {}
@@ -52,6 +56,7 @@ final class SitePage {
     record TocEntry(WikiLayout.Heading heading, List<String> lines, int y, int h) {}
 
     final String slug;
+    private final WikiIndex index;
     final WikiLayout layout;
     final WikiIndex.PageInfo info;
     final WikiIndex.Mod mod;
@@ -79,6 +84,13 @@ final class SitePage {
     List<String> titleLines = List.of();
     private List<String> summaryLines = List.of();
     private final List<Hit> hits = new ArrayList<>();
+    /** The home page, the next-page cards and the footer (null when the page has none) with their links. */
+    private SiteHome home;
+    private SiteNextCard card;
+    private SiteFooter footer;
+    private final List<Hit> blockHits = new ArrayList<>();
+    /** Where the article ends (document y): the right column does not run past it. */
+    private int articleEnd;
     private final List<TocEntry> toc = new ArrayList<>();
     private int tocTop, tocH, detailsH;
     private int crumbRight;
@@ -87,6 +99,7 @@ final class SitePage {
 
     SitePage(WikiIndex index, String slug, WikiDoc doc) {
         this.slug = slug;
+        this.index = index;
         info = index.page(slug);
         mod = slug.startsWith("mods/") ? index.mod(slug.substring(5)) : null;
         title = info != null ? info.title() : mod != null ? mod.name() : doc.title();
@@ -100,6 +113,8 @@ final class SitePage {
         next = at >= 0 && at < in.pages().size() - 1 ? in.pages().get(at + 1) : null;
         position = at + 1;
         layout = new WikiLayout(mod == null ? doc : withoutFacts(doc), index, WikiTheme.SITE);
+        WikiSite.Home site = slug.equals(WikiPanel.HOME) ? index.site().home() : null;
+        if (site != null) home = new SiteHome(site);
     }
 
     /** A mod page starts with the summary and a table of facts: the header and the DETAILS card show those instead. */
@@ -159,6 +174,17 @@ final class SitePage {
         colX = (w - total) / 2;
         railX = colX + colW + GAP;
 
+        if (home != null) {
+            rail = false;
+            titleLines = List.of();
+            summaryLines = List.of();
+            heroH = 0;
+            barY = -1;
+            home.arrange(w, viewHeight, guiScale);
+            articleTop = articleEnd = home.bottom;
+            relayout();
+            return;
+        }
         if (mod != null) arrangeMod(f);
         else arrangeHero(f, viewHeight);
         relayout();
@@ -166,9 +192,43 @@ final class SitePage {
 
     /** Lays the article out again (a spoiler opened or closed): the document height and the "On this page" entries follow. */
     void relayout() {
+        blockHits.clear();
+        if (home != null) {
+            blockHits.addAll(home.hits);
+            docH = footer(home.bottom);
+            return;
+        }
         layout.layout(colW, scale);
-        docH = articleTop + (int) Math.ceil(layout.height()) + 88 + 60; // the site's padding, and room for the Wayfarer
+        articleEnd = articleTop + (int) Math.ceil(layout.height());
+        int y = articleEnd;
+        card = null;
+        List<SiteNextCard.Card> cards = new ArrayList<>();
+        if (prev != null) cards.add(new SiteNextCard.Card("Previous in " + section.name(), "wiki:" + prev, titleOf(prev)));
+        if (next != null) cards.add(new SiteNextCard.Card("Next in " + section.name(), "wiki:" + next, titleOf(next)));
+        if (!cards.isEmpty()) {
+            card = new SiteNextCard(cards);
+            card.arrange(colX, colW, y + 56, scale);
+            blockHits.addAll(card.hits);
+            y = card.bottom;
+        }
+        docH = footer(y + 88); // the site's padding
         arrangeRail(fonts);
+    }
+
+    /** The footer from document y y (with room for the Wayfarer at the bottom); without site data, just that room. Returns the document height. */
+    private int footer(int y) {
+        footer = null;
+        WikiSite.Footer data = index.site().footer();
+        if (data == null) return y + 60;
+        footer = new SiteFooter(data);
+        footer.arrange(width, scale, y, 60);
+        blockHits.addAll(footer.hits);
+        return footer.bottom;
+    }
+
+    private String titleOf(String slug) {
+        WikiIndex.PageInfo p = index.page(slug);
+        return p == null ? slug : p.title();
     }
 
     /** The section bar's page menu (document coordinates), or null when the page has no section bar. */
@@ -325,6 +385,7 @@ final class SitePage {
 
     /** The scroll that shows a heading near the top of the view, or -1 when the page has no such heading. */
     int anchorScroll(String id) {
+        if (home != null) return -1;
         float y = layout.anchorY(id);
         return y < 0 ? -1 : Math.max(0, (int) y + articleTop - 6);
     }
@@ -335,6 +396,7 @@ final class SitePage {
      * one in the upper half.
      */
     WikiLayout.Heading activeHeading(int scroll) {
+        if (home != null) return null;
         float line = scroll > 0 && scroll >= maxScroll() ? viewH / 2f : ACTIVE_TOP;
         WikiLayout.Heading active = null;
         for (WikiLayout.Heading h : layout.headings()) {
@@ -354,7 +416,7 @@ final class SitePage {
             for (TocEntry e : toc) if (e.heading() == a) at = e.y();
             y -= Math.max(0, Math.min(tocH - room, at - room / 2));
         }
-        return y;
+        return Math.max(top + articleTop - scroll, Math.min(y, top + articleEnd - scroll - tocH)); // it stops where the article ends
     }
 
     /** The clickable chrome under a screen point (top: the screen y of document y 0). */
@@ -362,6 +424,9 @@ final class SitePage {
         for (Hit h : hits) {
             GuideView.Rect r = h.rect();
             if (r.contains(x, y - top + scroll)) return h;
+        }
+        for (Hit h : blockHits) {
+            if (h.rect().contains(x, y - top + scroll)) return h;
         }
         if (rail && x >= railX && x < railX + RAIL_W) {
             int ry = railScreenY(top, scroll);
@@ -385,11 +450,18 @@ final class SitePage {
         Fonts f = fonts;
         int oy = top - scroll; // screen y of document y 0
         b.fill(0, top, width, viewH, t.background());
+        if (home != null) {
+            home.draw(b, oy, scroll, scroll + viewH, mx, my);
+            if (footer != null) footer.draw(b, oy, scroll, scroll + viewH, mx, my);
+            return;
+        }
         if (mod != null) drawModHeader(b, t, f, oy, mx, my);
         else drawHero(b, t, f, oy, mx, my);
         if (barY >= 0) drawBar(b, t, f, oy + barY, mx, my, sectionMenuOpen != null);
         layout.draw(b, colX, oy + articleTop, top, top + viewH, hoveredLink);
         if (rail) drawRail(b, t, f, top, scroll, mx, my);
+        if (card != null) card.draw(b, oy, scroll, scroll + viewH, mx, my);
+        if (footer != null) footer.draw(b, oy, scroll, scroll + viewH, mx, my);
     }
 
     private void drawHero(RenderBackend b, WikiTheme t, Fonts f, int oy, int mx, int my) {
