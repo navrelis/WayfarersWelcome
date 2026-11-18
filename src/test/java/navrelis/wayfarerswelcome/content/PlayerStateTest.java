@@ -39,15 +39,18 @@ class PlayerStateTest {
     }
 
     @Test
-    void mascotSoundsDefaultOnAndRoundTrips() throws Exception {
-        assertTrue(new PlayerState().mascotSounds);
-        assertTrue(load("{\"voice_lines\": false}").mascotSounds, "old file without the key");
+    void mascotSoundsDefaultOffAndRoundTrips() throws Exception {
+        assertFalse(new PlayerState().mascotSounds);
+        assertFalse(PlayerState.load(dir.resolve("nope.json")).mascotSounds, "no file");
+        assertFalse(load("{\"voice_lines\": false}").mascotSounds, "file without the key");
+        assertFalse(load("{}").mascotSounds);
         assertFalse(load("{\"mascot_sounds\": false}").mascotSounds);
+        assertTrue(load("{\"mascot_sounds\": true}").mascotSounds, "an explicit true stays on");
         PlayerState s = new PlayerState();
-        s.mascotSounds = false;
+        s.mascotSounds = true;
         s.save(dir.resolve("p.json"));
         PlayerState r = PlayerState.load(dir.resolve("p.json"));
-        assertFalse(r.mascotSounds);
+        assertTrue(r.mascotSounds);
         assertTrue(r.voiceLines, "the two switches are independent");
     }
 

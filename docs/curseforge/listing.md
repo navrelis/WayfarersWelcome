@@ -54,14 +54,18 @@ Left out on purpose: Adventure and RPG (it adds no gameplay), Performance (it do
 ```
 Wayfarers Welcome 1.1.0, the in-game wiki.
 
-- The whole guide is now a full-window view that looks like the Nytheria website, during the boot and in game, and the book is gone. It has a header with section menus, hero banners and an "On this page" list. Offline, with all website pages and 427 mod pages. The guide pages are in the Guide menu.
-- At boot a strip under the header shows the loading bar and the "Continue automatically" switch. Continue is the button at the top right. The settings are in a card under the gear button in the header.
-- Mod pages have a details card with type, version and authors.
-- Search from the header, with a results dropdown. Ctrl+K jumps to the search.
+- The whole guide now looks like the Nytheria website (nytheria.pages.dev) at the same window size, in the boot window and in game, and the book is gone. It is sized by your display scale like a browser, and the settings card has guide size steps from 75 to 150 %.
+- The header has every menu of the site. A menu's name opens its first page, the arrow next to it opens the menu. On narrow windows the menus fold into one "Menu". The guide pages are in the Guide menu.
+- The home page is like the site's: hero, numbers, the story beats and the footer. Offline, with all website pages and 427 mod pages.
+- Search window with Ctrl+K or the search button. It finds pages, mods and sections.
+- Mod pages have a details card with type, runs on, version, mod id, file and tags, and link buttons that open your browser.
+- Text is drawn at the same width as in a browser.
+- At boot a strip under the header shows the loading bar and the "Continue automatically" switch. Continue is the button at the top right.
+- The settings are in a card under the gear button in the header.
 - Links between pages are followed inside the wiki. Links to other sites open your browser.
 - Go back and forward with the header arrows, Alt+Left and Alt+Right, or the mouse side buttons.
 - The Wayfarer sits at the bottom right and says the summary of each page in a bubble. It hides by itself, on a click or key, or when you scroll. Click her to show it again.
-- Images in the wiki are scaled down smoothly instead of losing pixel rows.
+- Mascot sounds are now off by default; turn them on in the settings card.
 ```
 
 ### Changelog (1.0.0)
