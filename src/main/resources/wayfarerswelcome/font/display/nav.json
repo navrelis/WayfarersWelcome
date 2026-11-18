@@ -1,6 +1,8 @@
 {
   "_comment": "Archivo (SIL OFL 1.1, see OFL.txt) nav master baked by tools/font/BakeBodyFont.java; metrics in master pixels, yoff from the baseline",
   "size": 64,
+  "width": 1024,
+  "height": 362,
   "ascent": 56.1875,
   "descent": 13.4375,
   "space_advance": 12.796875,

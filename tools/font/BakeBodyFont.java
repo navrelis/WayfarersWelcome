@@ -164,6 +164,7 @@ public class BakeBodyFont {
         json.append("{\n");
         json.append("  \"_comment\": \"").append(comment).append("; metrics in master pixels, yoff from the baseline\",\n");
         json.append("  \"size\": ").append(size).append(",\n");
+        json.append("  \"width\": ").append(width).append(",\n  \"height\": ").append(height).append(",\n");
         json.append("  \"ascent\": ").append(num(q(lm.getAscent()))).append(",\n");
         json.append("  \"descent\": ").append(num(q(lm.getDescent()))).append(",\n");
         json.append("  \"space_advance\": ").append(num(space)).append(",\n");

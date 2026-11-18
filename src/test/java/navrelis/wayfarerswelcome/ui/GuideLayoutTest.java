@@ -33,7 +33,8 @@ class GuideLayoutTest {
     void keySpanStaysOneKeycapWhenItFits() {
         BubbleText l = BubbleText.text(FONT, SPANS, 400);
         assertEquals(List.of("/ftbteams party create"), keyTexts(l));
-        assertEquals(FONT.width("/ftbteams party create") + 6, keycaps(l).get(0).w());
+        assertEquals(Math.ceil(FONT.width("/ftbteams party create")) + 12, // KEY_PAD 6 each side
+                 keycaps(l).get(0).w());
         assertEquals(BubbleText.LINE, l.height);
     }
 

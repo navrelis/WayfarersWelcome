@@ -1,6 +1,8 @@
 {
   "_comment": "Inter (SIL OFL 1.1, see OFL.txt) master baked by tools/font/BakeBodyFont.java; metrics in master pixels, yoff from the baseline",
   "size": 72,
+  "width": 1024,
+  "height": 583,
   "ascent": 69.75,
   "descent": 17.375,
   "space_advance": 21.6875,

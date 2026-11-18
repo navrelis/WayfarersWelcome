@@ -1,6 +1,8 @@
 {
   "_comment": "Archivo (SIL OFL 1.1, see OFL.txt) h2 master baked by tools/font/BakeBodyFont.java; metrics in master pixels, yoff from the baseline",
   "size": 112,
+  "width": 2048,
+  "height": 628,
   "ascent": 98.34375,
   "descent": 23.515625,
   "space_advance": 26.984375,
