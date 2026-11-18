@@ -39,7 +39,8 @@ class GuideViewTest {
 
     @org.junit.jupiter.api.AfterEach
     void resetScale() {
-        GuiScale.setPreferred(0); // views apply the player state's guide size
+        GuiScale.setZoom(GuiScale.AUTO);
+        GuiScale.setContentScale(0); // views apply the player state's guide size
     }
 
     private GuideView view(GuideView.Mode mode) {

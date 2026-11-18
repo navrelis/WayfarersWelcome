@@ -32,7 +32,8 @@ class SiteSettingsTest {
 
     @AfterEach
     void reset() {
-        GuiScale.setPreferred(0);
+        GuiScale.setZoom(GuiScale.AUTO);
+        GuiScale.setContentScale(0);
         Sfx.setPlayerVolume(1f, false);
     }
 
@@ -272,7 +273,7 @@ class SiteSettingsTest {
                 ImageBackend b = new ImageBackend(s[0], s[1], 0);
                 b.raster = false;
                 SiteSettings c = new SiteSettings(new PlayerState(), dir.resolve("x.json"));
-                GuideView.Rect r = c.layout(b.width - SiteHeader.GUTTER, SiteHeader.H + 2, b.scale, 4, SitePage.Fonts.of(b.scale), boot);
+                GuideView.Rect r = c.layout(b.width - SiteHeader.GUTTER, SiteHeader.H + 6, SitePage.Fonts.of(b.scale, b.width), boot);
                 c.draw(b, WikiTheme.SITE, r.x() + 20, r.y() + 30);
                 assertEquals(List.of(), b.problems, s[0] + "x" + s[1] + " boot " + boot);
             }

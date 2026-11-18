@@ -15,9 +15,12 @@ import navrelis.wayfarerswelcome.render.RenderBackend;
  * only: no Minecraft classes.
  */
 final class SiteSettings {
-    static final int PAD = 8, ROW_H = 16, ROW_GAP = 3, EYEBROW_H = 10, EYEBROW_GAP = 5, RADIUS = 4, LABEL_GAP = 8, GAP = 4;
-    static final int KNOB = 8, TRACK_H = 4, TRACK_INSET = KNOB / 2, WHEEL_STEP = 5, MIN_SLIDER = 20, MAX_SLIDER = 72;
-    static final int PILL_W = 22, PILL_H = 12, PILL_KNOB = 8;
+    /** CSS px (the site's cards: radius 12, buttons 36 high with radius 8, pill switches 44 x 24). */
+    static final int PAD = 16, ROW_H = 36, ROW_GAP = 8, EYEBROW_H = 24, EYEBROW_GAP = 10, RADIUS = 12, BUTTON_RADIUS = 8, LABEL_GAP = 24, GAP = 8;
+    static final int KNOB = 18, TRACK_H = 6, TRACK_INSET = KNOB / 2, WHEEL_STEP = 5, MIN_SLIDER = 56, MAX_SLIDER = 180;
+    static final int PILL_W = 44, PILL_H = 24, PILL_KNOB = 18;
+    /** CSS px per art pixel of the speaker icon (drawn at a whole number of device px each). */
+    private static final float ICON_ART = 2;
     private static final String SOUND = "Guide sounds", SIZE = "Guide size", MASCOT = "Mascot sounds", VOICE = "Voice lines",
             AUTO = "Continue automatically";
 
@@ -116,7 +119,7 @@ final class SiteSettings {
         int switchW = PILL_W + GAP + 2 + (int) Math.ceil(Math.max(body.width("On"), body.width("Off")));
         int sizeRowW = ROW_H + GAP + sizeW + GAP + ROW_H;
         int fixed = ROW_H + GAP + GAP + valueW; // the sound row without its slider
-        int maxW = Math.max(2 * PAD + 40, right - SiteHeader.GUTTER);
+        int maxW = Math.max(2 * PAD + 100, right - SiteHeader.GUTTER);
 
         int controls = Math.max(Math.max(sizeRowW, switchW), fixed + MAX_SLIDER);
         int w = 2 * PAD + labelW + LABEL_GAP + controls;
@@ -305,30 +308,31 @@ final class SiteSettings {
         boolean hover = enabled && hot(r, mx, my);
         int fill = hover ? t.surface3() : enabled ? t.surface2() : t.surface();
         int border = hover ? SiteDraw.over(t.accent(), fill) : SiteDraw.over(SiteList.lineStrong(t), fill);
-        SiteDraw.framed(b, r.x(), r.y(), r.w(), r.h(), RADIUS, fill, border);
+        SiteDraw.framed(b, r.x(), r.y(), r.w(), r.h(), BUTTON_RADIUS, fill, border);
     }
 
-    /** A 7 px minus or plus from rectangles, centred on the button. */
+    /** A 14 x 2 px minus or plus from rectangles, centred on the button. */
     private void sign(RenderBackend b, WikiTheme t, GuideView.Rect r, boolean plus, boolean enabled, int mx, int my) {
         int c = !enabled ? SiteDraw.alpha(t.text2(), 0.35f) : hot(r, mx, my) ? t.heading() : t.text2();
-        b.fill(Draw.centre(b, r.x(), r.w(), 7), Draw.centre(b, r.y(), r.h(), 2), 7, 2, c);
-        if (plus) b.fill(Draw.centre(b, r.x(), r.w(), 2), Draw.centre(b, r.y(), r.h(), 7), 2, 7, c);
+        b.fill(Draw.centre(b, r.x(), r.w(), 14), Draw.centre(b, r.y(), r.h(), 2), 14, 2, c);
+        if (plus) b.fill(Draw.centre(b, r.x(), r.w(), 2), Draw.centre(b, r.y(), r.h(), 14), 2, 14, c);
     }
 
-    /** A speaker of 10 x 8 GUI px: the box and cone, then sound waves, or a cross while muted. */
+    /** A speaker of 10 x 8 art px (whole device px each): the box and cone, then sound waves, or a cross while muted. */
     private void speaker(RenderBackend b, WikiTheme t, GuideView.Rect r, boolean muted) {
         int ink = muted ? t.muted() : t.heading();
-        float x = Draw.centre(b, r.x(), r.w(), 10), y = Draw.centre(b, r.y(), r.h(), 8);
-        b.fill(x, y + 2, 2, 4, ink);
-        b.fill(x + 2, y + 1, 1, 6, ink);
-        b.fill(x + 3, y, 2, 8, ink);
+        float k = GuiScale.art(b.guiScale(), ICON_ART);
+        float x = Draw.centre(b, r.x(), r.w(), 10 * k), y = Draw.centre(b, r.y(), r.h(), 8 * k);
+        b.fill(x, y + 2 * k, 2 * k, 4 * k, ink);
+        b.fill(x + 2 * k, y + k, k, 6 * k, ink);
+        b.fill(x + 3 * k, y, 2 * k, 8 * k, ink);
         if (muted) {
             for (int i = 0; i < 4; i++) {
-                b.fill(x + 6 + i, y + 2 + i, 1, 1, ink);
-                b.fill(x + 6 + i, y + 5 - i, 1, 1, ink);
+                b.fill(x + (6 + i) * k, y + (2 + i) * k, k, k, ink);
+                b.fill(x + (6 + i) * k, y + (5 - i) * k, k, k, ink);
             }
         } else {
-            SiteDraw.chevron(b, x + 7, y + 4, 4, 'r', ink);
+            SiteDraw.chevron(b, x + 7 * k, y + 4 * k, 4 * k, 'r', ink);
         }
     }
 
@@ -340,10 +344,10 @@ final class SiteSettings {
         float a = muted ? 0.4f : 1f;
         int fill = SiteDraw.over(SiteDraw.alpha(t.accent(), a), t.surface());
         int fillW = knob + KNOB / 2 - r.x();
-        if (fillW > 2) SiteDraw.rounded(b, r.x(), ty, Math.min(fillW, r.w()), TRACK_H, TRACK_H / 2f, fill);
+        if (fillW > 4) SiteDraw.rounded(b, r.x(), ty, Math.min(fillW, r.w()), TRACK_H, TRACK_H / 2f, fill);
         int ky = r.y() + (r.h() - KNOB) / 2;
         SiteDraw.rounded(b, knob, ky, KNOB, KNOB, KNOB / 2f, muted ? SiteDraw.over(SiteDraw.alpha(t.heading(), 0.5f), t.surface()) : t.heading());
-        if (!muted) SiteDraw.rounded(b, knob + 2, ky + 2, KNOB - 4, KNOB - 4, (KNOB - 4) / 2f, t.accent());
+        if (!muted) SiteDraw.rounded(b, knob + 4, ky + 4, KNOB - 8, KNOB - 8, (KNOB - 8) / 2f, t.accent());
     }
 
     /** A row with a pill switch (accent knob when on) and its On/Off text; the whole row answers the hover. */

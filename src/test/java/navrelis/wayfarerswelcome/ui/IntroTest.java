@@ -49,7 +49,8 @@ class IntroTest {
     @AfterEach
     void reset() {
         Sfx.setPlayerVolume(1f, false);
-        GuiScale.setPreferred(0); // views apply the player state's guide size
+        GuiScale.setZoom(GuiScale.AUTO);
+        GuiScale.setContentScale(0); // views apply the player state's guide size
     }
 
     private GuideView view(GuideView.Mode mode) {

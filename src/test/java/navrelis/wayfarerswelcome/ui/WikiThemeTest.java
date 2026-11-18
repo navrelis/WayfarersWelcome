@@ -19,48 +19,37 @@ import org.junit.jupiter.api.Test;
 class WikiThemeTest {
     private static final Assets A = Assets.get();
 
+    private static final float[] SCALES = {0.75f, 1, 1.1f, 1.25f, 1.5f, 2};
+
     @Test
     void displayFacesLoadForEveryRoleAndScale() {
         for (Assets.Display d : Assets.Display.values()) {
-            assertSame(A.font, A.display(d, 1), "scale 1 keeps the pixel font: " + d);
-            for (int s = Assets.DISPLAY_MIN_SCALE; s <= Assets.DISPLAY_MAX_SCALE; s++) {
+            for (float s : SCALES) {
                 Font f = A.display(d, s);
                 assertNotSame(A.font, f, d + " " + s);
-                assertEquals(s, f.texels, "one texel per screen pixel: " + d + " " + s);
-                assertTrue(f.lineHeight > 0 && f.width("Wayfarers") > 0);
+                assertEquals(s, f.texels, "atlas texels are device px: " + d + " " + s);
+                assertEquals(Math.round(d.size * d.line), f.lineHeight, d + " " + s);
+                assertTrue(f.width("Wayfarers") > 0);
             }
-            assertSame(A.display(d, Assets.DISPLAY_MAX_SCALE), A.display(d, Assets.DISPLAY_MAX_SCALE + 4), "above the largest face, the largest face");
         }
     }
 
     @Test
     void sizesGrowFromLabelToTitle() {
-        for (int s = 2; s <= 6; s++) {
-            int title = A.display(Assets.Display.TITLE, s).lineHeight, h2 = A.display(Assets.Display.H2, s).lineHeight;
-            int h3 = A.display(Assets.Display.H3, s).lineHeight, nav = A.display(Assets.Display.NAV, s).lineHeight;
-            int label = A.display(Assets.Display.LABEL, s).lineHeight;
-            assertTrue(title > h2 && h2 > h3 && h3 >= nav && nav >= label, s + ": " + title + " " + h2 + " " + h3 + " " + nav + " " + label);
-            assertTrue(A.display(Assets.Display.H2, s).width("Quick facts") > A.body(s).width("Quick facts"));
+        for (float s : SCALES) {
+            float title = A.display(Assets.Display.TITLE, s).width("Quick facts"), h2 = A.display(Assets.Display.H2, s).width("Quick facts");
+            float h3 = A.display(Assets.Display.H3, s).width("Quick facts"), nav = A.display(Assets.Display.NAV, s).width("Quick facts");
+            assertTrue(title > h2 && h2 > h3 && h3 > nav, s + ": " + title + " " + h2 + " " + h3 + " " + nav);
+            assertTrue(h2 > A.body(s).width("Quick facts"));
         }
     }
 
     @Test
-    void everyFaceHasTheHeadingCharactersInsideItsLine() {
+    void everyFaceHasTheHeadingCharacters() {
         for (Assets.Display d : Assets.Display.values()) {
-            for (int s = 2; s <= 6; s++) {
-                Font f = A.display(d, s);
-                for (char c = 0x21; c <= 0x7E; c++) assertTrue(f.has(c), d + " " + s + " has " + c);
-                for (char c : "–—‘’“”•…éÜ".toCharArray()) assertTrue(f.has(c), d + " " + s + " has " + (int) c);
-                JsonObject face = Assets.json(Assets.FONT_ROOT + "display/" + d.name().toLowerCase() + "_" + s + ".json");
-                int line = face.get("line_height").getAsInt();
-                assertEquals(0, line % s, "a whole number of GUI pixels");
-                for (Map.Entry<String, JsonElement> e : face.getAsJsonObject("glyphs").entrySet()) {
-                    if (e.getKey().charAt(0) > 0x7E) continue;
-                    JsonObject g = e.getValue().getAsJsonObject();
-                    int top = g.get("yoff").getAsInt();
-                    assertTrue(top >= 0 && top + g.get("h").getAsInt() <= line, d + " " + s + " glyph " + e.getKey() + " inside the line");
-                }
-            }
+            Font f = A.display(d, 1.25f);
+            for (char c = 0x21; c <= 0x7E; c++) assertTrue(f.has(c), d + " has " + c);
+            for (char c : "–—‘’“”•…éÜ".toCharArray()) assertTrue(f.has(c), d + " has " + (int) c);
         }
     }
 

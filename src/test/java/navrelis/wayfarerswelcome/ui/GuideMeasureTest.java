@@ -15,11 +15,11 @@ import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
-/** The article column is as wide as 72 body characters need (or the window allows); the boot overlay's parts stay apart; previews in build/measure-preview/. */
+/** The article column is the site's 740 px (or what the window allows); the boot overlay's parts stay apart; previews in build/measure-preview/. */
 class GuideMeasureTest {
-    private static final String SAMPLE = "The Wayfarer was an old traveller. She mapped this land with campfires along the road and wrote it all down in a journal.";
-    /** GUI width, height, scale (framebuffer = GUI x scale). */
-    private static final int[][] SIZES = {{240, 320, 1}, {400, 240, 2}, {427, 240, 2}, {480, 270, 4}, {640, 360, 3}, {853, 480, 3}, {960, 540, 2}, {1280, 720, 2}};
+    /** Framebuffer width, height, content scale x 100. */
+    private static final int[][] SIZES = {{240, 320, 100}, {854, 480, 100}, {1280, 720, 100}, {1366, 768, 100}, {1920, 1080, 100}, {1920, 1080, 125},
+            {2560, 1440, 125}, {3840, 2160, 150}, {3840, 2160, 200}};
 
     @TempDir
     Path dir;
@@ -33,7 +33,7 @@ class GuideMeasureTest {
 
     @AfterEach
     void autoScale() {
-        GuiScale.setPreferred(0);
+        GuiScale.setContentScale(0);
     }
 
     private GuideView view() {
@@ -53,32 +53,24 @@ class GuideMeasureTest {
     }
 
     @Test
-    void sampleSentenceIsFromTheDefaultPages() throws Exception {
-        String page = Files.readString(Path.of("src", "main", "resources", "wayfarerswelcome", "defaults", "pages", "10_welcome.md"));
-        assertTrue(page.contains(SAMPLE));
-    }
-
-    @Test
     void theArticleHoldsTheMeasureAndTheOverlayStaysApart() {
         for (int[] size : SIZES) {
             String name = size[0] + "x" + size[1] + "@" + size[2];
             GuideView v = view();
-            GuiScale.setPreferred(size[2]);
-            ImageBackend b = new ImageBackend(size[0] * size[2], size[1] * size[2], 0);
-            assertEquals(size[0], b.guiWidth(), name);
-            assertEquals(size[2], b.guiScale(), name);
+            GuiScale.setContentScale(size[2] / 100f);
+            ImageBackend b = new ImageBackend(size[0], size[1], 0);
+            int w = b.guiWidth(), h = b.guiHeight();
+            assertTrue(w >= GuiScale.MIN_WIDTH && h >= GuiScale.MIN_HEIGHT, name + " at least 360 x 240: " + w + "x" + h);
             b.raster = false;
             for (int i = 0; i < 40; i++) v.render(b, -1, -1, 0.1f);
             assertEquals(List.of(), b.problems, name);
 
-            int measure = (int) Math.ceil(72 * Assets.get().body(size[2]).width(SAMPLE) / SAMPLE.length());
-            assertEquals(measure, GuideView.measure(Assets.get().body(size[2])), name);
             SitePage page = v.wiki.page;
-            assertTrue(page.colW <= measure, name + " column " + page.colW + " <= measure " + measure);
-            if (size[0] - 2 * SitePage.GUTTER - SitePage.GAP - SitePage.RAIL_W >= measure) assertEquals(measure, page.colW, name + " the column is the measure");
+            assertTrue(page.colW <= GuideView.MEASURE, name + " column " + page.colW + " <= 740");
+            if (w >= SitePage.RAIL_FROM) assertEquals(GuideView.MEASURE, page.colW, name + " the column is the site's 740 px");
 
-            GuideView.Rect window = new GuideView.Rect(0, 0, size[0], size[1]);
-            GuideView.Rect under = new GuideView.Rect(0, SiteHeader.H + GuideView.BAND, size[0], size[1] - SiteHeader.H - GuideView.BAND);
+            GuideView.Rect window = new GuideView.Rect(0, 0, w, h);
+            GuideView.Rect under = new GuideView.Rect(0, SiteHeader.H + GuideView.BAND, w, h - SiteHeader.H - GuideView.BAND);
             assertTrue(inside(v.mascot, under), name + " the Wayfarer under the strip: " + v.mascot);
             assertTrue(inside(v.bubble, under), name + " the bubble under the strip: " + v.bubble);
             assertTrue(apart(v.mascot, v.bubble), name + " bubble beside her");
@@ -88,13 +80,15 @@ class GuideMeasureTest {
             for (int i = 0; i < strip.size(); i++) {
                 for (int j = i + 1; j < strip.size(); j++) assertTrue(apart(strip.get(i), strip.get(j)), name + " " + strip.get(i) + " overlaps " + strip.get(j));
             }
-            if (v.thinBar) assertEquals(new GuideView.Rect(0, SiteHeader.H + GuideView.BAND - 2, size[0], 2), v.bar, name + " a line along the strip's bottom");
+            if (v.thinBar) {
+                assertTrue(v.bar.x() == 0 && v.bar.w() == w && v.bar.bottom() == SiteHeader.H + GuideView.BAND, name + " a line along the strip's bottom: " + v.bar);
+            }
         }
     }
 
-    private void preview(Path out, int fw, int fh, int scale, String name) throws Exception {
+    private void preview(Path out, int fw, int fh, float contentScale, String name) throws Exception {
         GuideView v = view();
-        GuiScale.setPreferred(scale);
+        GuiScale.setContentScale(contentScale);
         ImageBackend b = new ImageBackend(fw, fh, 0);
         b.raster = false;
         v.render(b, -1, -1, 0);
@@ -110,11 +104,11 @@ class GuideMeasureTest {
     void previews() throws Exception {
         Path out = Path.of("build", "measure-preview");
         Files.createDirectories(out);
-        preview(out, 854, 480, 4, "first_days_854x480");
-        preview(out, 1280, 720, 4, "first_days_1280x720");
-        preview(out, 1920, 1080, 4, "first_days_1920x1080_scale4");
+        preview(out, 854, 480, 1, "first_days_854x480");
+        preview(out, 1280, 720, 1, "first_days_1280x720");
+        preview(out, 1920, 1080, 1, "first_days_1920x1080");
         preview(out, 1920, 1080, 0, "first_days_1920x1080_auto");
-        preview(out, 2560, 1440, 4, "first_days_2560x1440");
-        preview(out, 3440, 1440, 4, "first_days_3440x1440");
+        preview(out, 2560, 1440, 1.25f, "first_days_2560x1440_s125");
+        preview(out, 3440, 1440, 1.25f, "first_days_3440x1440_s125");
     }
 }

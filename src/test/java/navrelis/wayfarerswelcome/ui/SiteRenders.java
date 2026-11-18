@@ -112,7 +112,8 @@ class SiteRenders {
                 shot(out, bb, boot, "boot_loading_" + tag + ".png", problems);
             }
         } finally {
-            GuiScale.setPreferred(0);
+            GuiScale.setZoom(GuiScale.AUTO);
+        GuiScale.setContentScale(0);
         }
         assertEquals(List.of(), problems);
     }

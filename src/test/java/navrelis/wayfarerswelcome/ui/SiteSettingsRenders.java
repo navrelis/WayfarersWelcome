@@ -38,7 +38,7 @@ class SiteSettingsRenders {
                         ImageBackend b = new ImageBackend(s[0], s[1], 0);
                         b.fill(0, 0, b.width, b.height, WikiTheme.SITE.background());
                         SiteDraw.hline(b, 0, SiteHeader.H - 1f / b.scale, b.width, SiteDraw.over(WikiTheme.SITE.line(), WikiTheme.SITE.background()));
-                        GuideView.Rect r = card.layout(b.width - SiteHeader.GUTTER, SiteHeader.H + 2, b.scale, 4, SitePage.Fonts.of(b.scale), boot);
+                        GuideView.Rect r = card.layout(b.width - SiteHeader.GUTTER, SiteHeader.H + 6, SitePage.Fonts.of(b.scale, b.width), boot);
                         GuideView.Rect pill = card.box(Control.VOICE);
                         card.draw(b, WikiTheme.SITE, hover ? pill.x() + 4 : -1, hover ? pill.y() + 4 : -1);
                         problems.addAll(b.problems);
@@ -49,7 +49,8 @@ class SiteSettingsRenders {
                 }
             }
         } finally {
-            GuiScale.setPreferred(0);
+            GuiScale.setZoom(GuiScale.AUTO);
+        GuiScale.setContentScale(0);
         }
         assertEquals(List.of(), problems);
     }

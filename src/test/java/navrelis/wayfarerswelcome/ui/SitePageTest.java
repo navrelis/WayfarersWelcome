@@ -23,7 +23,7 @@ class SitePageTest {
         for (Page p : content.pages()) {
             String slug = GuidePages.slug(p);
             SitePage page = new SitePage(index, slug, index.document(slug));
-            page.arrange(1600, 900, 2, SitePage.Fonts.of(2), 400);
+            page.arrange(1600, 900, 1, SitePage.Fonts.of(1, 1600), GuideView.MEASURE);
             String doc = index.document(slug).title();
             assertEquals(doc, String.join(" ", page.titleLines), slug);
             assertEquals(p.tab(), page.title, "crumbs, section bar and search keep the page's tab: " + slug);
@@ -36,7 +36,7 @@ class SitePageTest {
     void wikiPageHeroKeepsThePageInfoTitle() {
         WikiIndex index = WikiLayoutTest.INDEX;
         SitePage page = new SitePage(index, "guide-basics", index.document("guide-basics"));
-        page.arrange(1600, 900, 2, SitePage.Fonts.of(2), 400);
+        page.arrange(1600, 900, 1, SitePage.Fonts.of(1, 1600), GuideView.MEASURE);
         assertEquals(index.page("guide-basics").title(), String.join(" ", page.titleLines));
     }
 }

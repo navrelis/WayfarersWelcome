@@ -14,9 +14,9 @@ import navrelis.wayfarerswelcome.render.Downscale;
 import navrelis.wayfarerswelcome.render.RenderBackend;
 
 /**
- * Software RenderBackend for tests: draws into a framebuffer-sized image with the guide's GUI scale (nearest sampling,
- * scissor, alpha blend) and records layout problems: draws outside the window margin (the background excepted) and
- * draws that do not start and end on whole screen pixels.
+ * Software RenderBackend for tests: draws into a framebuffer-sized image with the guide's device scale (every edge at
+ * round(v x scale) like the real backends, nearest sampling, scissor, alpha blend) and records layout problems: draws
+ * outside the window margin (the background excepted). The last blit of each texture is kept (pixel art checks).
  */
 final class ImageBackend implements RenderBackend {
     private record Tex(String path, BufferedImage image) implements Texture {
@@ -30,8 +30,11 @@ final class ImageBackend implements RenderBackend {
     }
 
     final BufferedImage image;
-    final int scale, width, height, margin;
+    final float scale;
+    final int width, height, margin;
     final List<String> problems = new ArrayList<>();
+    /** Texture path -> the last blit's x, y, w, h (layout px). */
+    final Map<String, float[]> lastBlit = new HashMap<>();
     /** False: only check, do not draw (fast warm-up frames). */
     boolean raster = true;
     private final Map<String, Tex> textures = new HashMap<>();
@@ -46,8 +49,8 @@ final class ImageBackend implements RenderBackend {
     ImageBackend(int framebufferWidth, int framebufferHeight, int margin) {
         image = new BufferedImage(framebufferWidth, framebufferHeight, BufferedImage.TYPE_INT_ARGB);
         scale = GuiScale.pick(framebufferWidth, framebufferHeight);
-        width = framebufferWidth / scale;
-        height = framebufferHeight / scale;
+        width = GuiScale.size(framebufferWidth, scale);
+        height = GuiScale.size(framebufferHeight, scale);
         this.margin = margin;
     }
 
@@ -81,8 +84,18 @@ final class ImageBackend implements RenderBackend {
     }
 
     @Override
+    public Texture texture(String key, int w, int h, int[] argb) {
+        return textures.computeIfAbsent(key, k -> {
+            BufferedImage img = new BufferedImage(w, h, BufferedImage.TYPE_INT_ARGB);
+            img.setRGB(0, 0, w, h, argb, 0, w);
+            return new Tex(k, img);
+        });
+    }
+
+    @Override
     public void blit(Texture t, float x, float y, float w, float h, float u0, float v0, float u1, float v1, int argb) {
         Tex tex = (Tex) t;
+        lastBlit.put(tex.path, new float[] {x, y, w, h});
         draw(tex.path, x, y, w, h, (fx, fy) -> {
             int tx = Math.min(tex.width() - 1, Math.max(0, (int) Math.floor((u0 + fx * (u1 - u0)) * tex.width())));
             int ty = Math.min(tex.height() - 1, Math.max(0, (int) Math.floor((v0 + fy * (v1 - v0)) * tex.height())));
@@ -100,12 +113,6 @@ final class ImageBackend implements RenderBackend {
     }
 
     private void draw(String what, float x, float y, float w, float h, Shader shader) {
-        for (float v : new float[] {x, y, x + w, y + h}) {
-            if (Math.abs(v * scale - Math.round(v * scale)) > 1e-3) {
-                problems.add(what + " not on whole screen pixels: " + x + "," + y + " " + w + "x" + h);
-                break;
-            }
-        }
         int x0 = Math.round(x * scale), y0 = Math.round(y * scale), x1 = Math.round((x + w) * scale), y1 = Math.round((y + h) * scale);
         int cx0 = Math.max(x0, 0), cy0 = Math.max(y0, 0), cx1 = Math.min(x1, image.getWidth()), cy1 = Math.min(y1, image.getHeight());
         int[] sc = scissors.peek();
@@ -116,8 +123,8 @@ final class ImageBackend implements RenderBackend {
             cy1 = Math.min(cy1, sc[3]);
         }
         if (cx0 >= cx1 || cy0 >= cy1) return;
-        int m = margin * scale;
-        if (!what.endsWith("background.png") && (cx0 < m || cy0 < m || cx1 > width * scale - m || cy1 > height * scale - m)) {
+        int m = Math.round(margin * scale);
+        if (!what.endsWith("background.png") && (cx0 < m || cy0 < m || cx1 > image.getWidth() - m || cy1 > image.getHeight() - m)) {
             problems.add(what + " outside the margin: " + x + "," + y + " " + w + "x" + h);
         }
         if (!raster) return;
@@ -148,8 +155,8 @@ final class ImageBackend implements RenderBackend {
     }
 
     @Override
-    public void pushScissor(int x, int y, int w, int h) {
-        int[] r = {x * scale, y * scale, (x + w) * scale, (y + h) * scale};
+    public void pushScissor(float x, float y, float w, float h) {
+        int[] r = {Math.round(x * scale), Math.round(y * scale), Math.round((x + w) * scale), Math.round((y + h) * scale)};
         int[] top = scissors.peek();
         if (top != null) r = new int[] {Math.max(r[0], top[0]), Math.max(r[1], top[1]), Math.min(r[2], top[2]), Math.min(r[3], top[3])};
         scissors.push(r);
@@ -171,7 +178,7 @@ final class ImageBackend implements RenderBackend {
     }
 
     @Override
-    public int guiScale() {
+    public float guiScale() {
         return scale;
     }
 }

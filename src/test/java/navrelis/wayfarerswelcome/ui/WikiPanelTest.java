@@ -22,7 +22,8 @@ class WikiPanelTest {
 
     @AfterAll
     static void reset() {
-        GuiScale.setPreferred(0);
+        GuiScale.setZoom(GuiScale.AUTO);
+        GuiScale.setContentScale(0);
     }
 
     @BeforeEach
@@ -66,7 +67,7 @@ class WikiPanelTest {
     }
 
     private void show(int w, int h, int scale) {
-        panel.prepare(w, h, scale, GuideView.measure(Assets.get().body(scale)));
+        panel.prepare(w, h, scale, GuideView.MEASURE);
     }
 
     private static double cx(Rect r) {
@@ -168,7 +169,7 @@ class WikiPanelTest {
                 }
             }
             SitePage p = panel.page;
-            int measure = GuideView.measure(Assets.get().body(s[2]));
+            int measure = GuideView.MEASURE;
             assertTrue(p.colW <= measure, at + ": the article keeps the guide's measure");
             assertTrue(p.colX >= SitePage.GUTTER && p.colX + p.colW <= s[0] - SitePage.GUTTER, at + ": the article is inside the window");
             if (p.rail) assertTrue(p.railX + SitePage.RAIL_W <= s[0] - SitePage.GUTTER, at + ": the rail is inside the window");
@@ -291,7 +292,7 @@ class WikiPanelTest {
         WikiIndex real = WikiPanel.bundle();
         WikiPanel p = new WikiPanel(real, WikiSearch.of(real), listener());
         assertTrue(p.open("mods/waystones", null));
-        p.prepare(640, 360, 2, GuideView.measure(Assets.get().body(2)));
+        p.prepare(640, 360, 2, GuideView.MEASURE);
         int mods = -1;
         for (int i = 0; i < real.sections().size(); i++) if (real.sections().get(i).name().equals("Mods")) mods = i;
         assertTrue(mods >= 0);
@@ -392,7 +393,7 @@ class WikiPanelTest {
         WikiIndex real = WikiPanel.bundle();
         assertEquals("21.1.46", real.mod("waystones").version());
         SitePage p = new SitePage(real, "mods/waystones", real.document("mods/waystones"));
-        p.arrange(640, 336, 2, SitePage.Fonts.of(2), GuideView.measure(Assets.get().body(2)));
+        p.arrange(640, 336, 2, SitePage.Fonts.of(2), GuideView.MEASURE);
         assertTrue(p.facts.stream().anyMatch(f -> f.label().equals("VERSION") && f.lines().equals(List.of("21.1.46"))), "VERSION in the card: " + p.facts);
     }
 

@@ -51,7 +51,8 @@ class WikiSiteRenders {
                 }
             }
         } finally {
-            GuiScale.setPreferred(0);
+            GuiScale.setZoom(GuiScale.AUTO);
+        GuiScale.setContentScale(0);
         }
         assertEquals(List.of(), problems);
     }

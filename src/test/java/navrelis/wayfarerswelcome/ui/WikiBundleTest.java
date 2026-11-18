@@ -24,7 +24,8 @@ class WikiBundleTest {
 
     @AfterAll
     static void reset() {
-        GuiScale.setPreferred(0);
+        GuiScale.setZoom(GuiScale.AUTO);
+        GuiScale.setContentScale(0);
     }
 
     private static List<String> slugs() {

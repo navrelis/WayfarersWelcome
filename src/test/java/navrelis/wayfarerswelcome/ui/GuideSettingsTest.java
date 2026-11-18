@@ -41,7 +41,8 @@ class GuideSettingsTest {
 
     @AfterEach
     void reset() {
-        GuiScale.setPreferred(0);
+        GuiScale.setZoom(GuiScale.AUTO);
+        GuiScale.setContentScale(0);
         Sfx.setPlayerVolume(1f, false);
     }
 

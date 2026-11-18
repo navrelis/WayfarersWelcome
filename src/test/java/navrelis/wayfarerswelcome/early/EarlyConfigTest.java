@@ -77,26 +77,29 @@ class EarlyConfigTest {
 
     @Test
     void guiScale() {
-        assertEquals(2, EarlyConfig.guiScale(854, 480));
-        assertEquals(4, EarlyConfig.guiScale(1920, 1080));
-        assertEquals(6, EarlyConfig.guiScale(2560, 1440));
-        assertEquals(1, EarlyConfig.guiScale(400, 240));
-        assertEquals(1, EarlyConfig.guiScale(300, 100));
-        assertEquals(1, EarlyConfig.guiScale(0, 0));
-        assertEquals(427, EarlyConfig.guiSize(854, 2));
-        assertEquals(480, EarlyConfig.guiSize(1920, 4));
+        assertEquals(1f, EarlyConfig.guiScale(854, 480));
+        assertEquals(1f, EarlyConfig.guiScale(1920, 1080));
+        assertEquals(4 / 3f, EarlyConfig.guiScale(2560, 1440), 1e-6);
+        assertEquals(1f, EarlyConfig.guiScale(400, 240));
+        assertEquals(100 / 240f, EarlyConfig.guiScale(300, 100), 1e-6, "keeps 360 x 240 layout px");
+        assertEquals(854, EarlyConfig.guiSize(854, 1));
+        assertEquals(2048, EarlyConfig.guiSize(2560, 1.25f));
+        assertEquals(1093, EarlyConfig.guiSize(1366, 1.25f), "rounded up");
     }
 
     @Test
-    void guiScaleHonoursThePlayersPreference() {
+    void guiScaleHonoursThePlayersZoomAndTheContentScale() {
         try {
-            GuiScale.setPreferred(3);
-            assertEquals(3, EarlyConfig.guiScale(1920, 1080));
-            assertEquals(2, EarlyConfig.guiScale(854, 480), "never larger than what fits");
+            GuiScale.setContentScale(1.25f);
+            assertEquals(1.25f, EarlyConfig.guiScale(2560, 1440));
+            GuiScale.setZoom(150);
+            assertEquals(1.875f, EarlyConfig.guiScale(2560, 1440), 1e-6);
+            assertEquals(1.5f, EarlyConfig.guiScale(854, 360), "never fewer than 240 layout px high");
         } finally {
-            GuiScale.setPreferred(0);
+            GuiScale.setZoom(GuiScale.AUTO);
+            GuiScale.setContentScale(0);
         }
-        assertEquals(4, EarlyConfig.guiScale(1920, 1080));
+        assertEquals(1f, EarlyConfig.guiScale(1920, 1080));
     }
 
     @Test

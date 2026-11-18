@@ -38,7 +38,8 @@ class GuideViewWikiTest {
 
     @org.junit.jupiter.api.AfterEach
     void resetScale() {
-        GuiScale.setPreferred(0); // views apply the player state's guide size
+        GuiScale.setZoom(GuiScale.AUTO);
+        GuiScale.setContentScale(0); // views apply the player state's guide size
     }
 
     private Content content;
@@ -309,7 +310,8 @@ class GuideViewWikiTest {
         GuiScale.setPreferred(1);
         b = new ImageBackend(240, 320, 0);
         frames(2);
-        GuiScale.setPreferred(0);
+        GuiScale.setZoom(GuiScale.AUTO);
+        GuiScale.setContentScale(0);
         assertTrue(v.thinBar);
         assertEquals(new GuideView.Rect(0, SiteHeader.H + GuideView.BAND - 2, 240, 2), v.bar);
         assertTrue(v.stripLabel.right() <= v.autoSwitch.x(), v.stripLabel + " / " + v.autoSwitch);
@@ -435,7 +437,8 @@ class GuideViewWikiTest {
                 if (v.bubbleChars() == 0) problems.add(slug + " @" + size[0] + "s" + size[2] + ": empty bubble");
             }
         }
-        GuiScale.setPreferred(0);
+        GuiScale.setZoom(GuiScale.AUTO);
+        GuiScale.setContentScale(0);
         assertEquals(List.of(), problems);
     }
 
