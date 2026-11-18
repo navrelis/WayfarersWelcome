@@ -1,0 +1,8 @@
+{"format": 1, "sections": [], "pages": [], "mods": [
+ {"slug": "full", "name": "Full", "authors": ["A"], "category": "Performance", "type": "mod", "environment": "both", "version": "1.0", "summary": "S.",
+  "custom": false, "key": false, "icon": null, "mod_id": "full_id", "file": "full-1.0.jar", "tags": ["one", "two"],
+  "links": [{"label": "CurseForge", "url": "https://example.org/cf"}, {"label": "Broken", "url": ""}, {"label": "Source code", "url": "https://example.org/src"}],
+  "description": "The mod's own words."},
+ {"slug": "old", "name": "Old", "authors": [], "category": "Performance", "type": "mod", "environment": "client", "version": "", "summary": "S.",
+  "custom": false, "key": false, "icon": null}
+]}

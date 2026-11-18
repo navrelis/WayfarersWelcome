@@ -51,8 +51,6 @@ final class SitePage {
      */
     record Hit(Kind kind, String slug, String anchor, GuideView.Rect rect) {}
 
-    record Fact(String label, List<String> lines) {}
-
     record TocEntry(WikiLayout.Heading heading, List<String> lines, int y, int h) {}
 
     final String slug;
@@ -67,15 +65,17 @@ final class SitePage {
     /** prev/next in the section (null at the ends); position: 1-based place in the section. */
     final String prev, next;
     final int position;
-    final List<Fact> facts = new ArrayList<>();
-    private final List<String[]> factSource = new ArrayList<>();
+    /** A mod page's DETAILS card (null for other pages) and the pages that mention the mod (from its page file). */
+    final SiteModDetails details;
+    private final List<SiteModBody.Mention> mentions = new ArrayList<>();
+    private SiteModBody modBody;
 
     // ---- arrangement ----
     int width, viewH;
     float scale = -1;
     /** The site's --wrap column (photo band, section bar): left edge and width. */
     int wrapX, wrapW;
-    int colX, colW, railX;
+    int colX, colW, railX, railW;
     boolean rail;
     /** Hero band height (0 for a mod page), section bar top (or -1 when there is none), article top, document height. */
     int heroH, barY = -1, articleTop, docH;
@@ -96,6 +96,14 @@ final class SitePage {
     private int crumbRight;
     private int crumbY, labelY, titleY, summaryY, authorsY, chipsY;
     private GuideView.Rect icon;
+    /** A mod page's header: breadcrumbs, the title face, chips with their places, and where the inline DETAILS card sits (no rail). */
+    private record ChipAt(SiteChip.Chip chip, int x, int y, int w, int h) {}
+
+    private final List<String> crumbTexts = new ArrayList<>();
+    private final List<GuideView.Rect> crumbRects = new ArrayList<>();
+    private final List<ChipAt> modChips = new ArrayList<>();
+    private Font crumbFont, modTitle, modLabel;
+    private int modTop, detailsY;
 
     SitePage(WikiIndex index, String slug, WikiDoc doc) {
         this.slug = slug;
@@ -112,23 +120,39 @@ final class SitePage {
         prev = at > 0 ? in.pages().get(at - 1) : null;
         next = at >= 0 && at < in.pages().size() - 1 ? in.pages().get(at + 1) : null;
         position = at + 1;
-        layout = new WikiLayout(mod == null ? doc : withoutFacts(doc), index, WikiTheme.SITE);
+        details = mod == null ? null : new SiteModDetails(mod);
+        layout = new WikiLayout(mod == null ? doc : modDoc(doc), index, WikiTheme.SITE);
         WikiSite.Home site = slug.equals(WikiPanel.HOME) ? index.site().home() : null;
         if (site != null) home = new SiteHome(site);
     }
 
-    /** A mod page starts with the summary and a table of facts: the header and the DETAILS card show those instead. */
-    private WikiDoc withoutFacts(WikiDoc doc) {
+    /**
+     * A mod page file starts with the summary and maybe a table of facts, and ends with "Mentioned in" and "Links": the
+     * header, the DETAILS card and the page's bottom sections show those, so the article is what is left. Links stay in the
+     * article when the bundle has none of its own.
+     */
+    private WikiDoc modDoc(WikiDoc doc) {
         List<WikiBlock> blocks = doc.blocks();
         int from = 0;
         if (!blocks.isEmpty() && blocks.get(0) instanceof WikiBlock.Paragraph) from = 1;
-        if (blocks.size() > from && blocks.get(from) instanceof WikiBlock.Table t) {
-            for (List<List<WikiSpan>> row : t.rows()) {
-                if (row.size() >= 2) factSource.add(new String[] {plain(row.get(0)), plain(row.get(1))});
+        if (blocks.size() > from && blocks.get(from) instanceof WikiBlock.Table) from++;
+        List<WikiBlock> kept = new ArrayList<>();
+        boolean skip = false, mentioned = false;
+        for (WikiBlock b : blocks.subList(from, blocks.size())) {
+            if (b instanceof WikiBlock.Heading h && h.level() == 2) {
+                mentioned = "mentioned-in".equals(h.id());
+                skip = mentioned || "links".equals(h.id()) && !mod.links().isEmpty();
             }
-            from++;
+            if (!skip) {
+                kept.add(b);
+            } else if (mentioned && b instanceof WikiBlock.ListBlock l) {
+                for (WikiBlock.Item item : l.items()) {
+                    String link = item.spans().stream().map(WikiSpan::link).filter(x -> x != null).findFirst().orElse(null);
+                    if (link != null) mentions.add(new SiteModBody.Mention(plain(item.spans()), link));
+                }
+            }
         }
-        return new WikiDoc(doc.title(), blocks.subList(from, blocks.size()));
+        return new WikiDoc(doc.title(), kept);
     }
 
     static String plain(List<WikiSpan> spans) {
@@ -149,8 +173,8 @@ final class SitePage {
 
     static String typeName(String type) {
         return switch (type == null ? "" : type) {
-            case "resourcepack" -> "Resource pack";
-            case "datapack" -> "Data pack";
+            case "resourcepack" -> "Resource Pack";
+            case "datapack" -> "Data Pack";
             case "shader" -> "Shader";
             default -> "Mod";
         };
@@ -166,11 +190,12 @@ final class SitePage {
         hits.clear();
         // columns: the article at the guide's measure, the right column beside it while the window has room
         int room = w - 2 * GUTTER;
-        rail = w >= RAIL_FROM && room >= MIN_ARTICLE + GAP + RAIL_W;
+        railW = mod != null ? SiteModDetails.WIDTH : RAIL_W;
+        rail = w >= RAIL_FROM && room >= MIN_ARTICLE + GAP + railW;
         wrapW = Math.min(room, WRAP - 2 * GUTTER);
         wrapX = (w - wrapW) / 2;
-        colW = Math.min(measure, rail ? room - GAP - RAIL_W : room);
-        int total = colW + (rail ? GAP + RAIL_W : 0);
+        colW = Math.min(measure, rail ? room - GAP - railW : room);
+        int total = colW + (rail ? GAP + railW : 0);
         colX = (w - total) / 2;
         railX = colX + colW + GAP;
 
@@ -201,6 +226,12 @@ final class SitePage {
         layout.layout(colW, scale);
         articleEnd = articleTop + (int) Math.ceil(layout.height());
         int y = articleEnd;
+        if (mod != null) {
+            modBody = new SiteModBody(index, mod, mentions);
+            modBody.arrange(colX, colW, (layout.height() > 0 ? articleEnd : modTop) + 44, scale);
+            blockHits.addAll(modBody.hits);
+            y = articleEnd = modBody.bottom;
+        }
         card = null;
         List<SiteNextCard.Card> cards = new ArrayList<>();
         if (prev != null) cards.add(new SiteNextCard.Card("Previous in " + section.name(), "wiki:" + prev, titleOf(prev)));
@@ -291,69 +322,112 @@ final class SitePage {
         hits.add(new Hit(Kind.NEXT, next, null, new GuideView.Rect(x, barY + 6, 40, 40)));
     }
 
+    /**
+     * A mod page (style.css .mod-hero): breadcrumbs "Home / Mod List / Category / Mod", the icon beside the MOD label, the
+     * title, "by authors" and the chips, then the summary as the lead; the rail starts at the breadcrumbs.
+     */
     private void arrangeMod(Fonts f) {
         heroH = 0;
         barY = -1;
+        Assets a = Assets.get();
+        crumbFont = a.body(13.44f, 13.44f * 1.68f, scale);
+        modTitle = a.display(Assets.Display.TITLE, Math.max(32f, Math.min(49.6f, 20.8f + 0.024f * width)), scale);
+        modLabel = a.display(Assets.Display.LABEL, 12.48f, scale);
         int y = PAGE_TOP;
         crumbY = y;
         crumbRight = colX + colW;
-        int x = colX;
-        for (String[] c : List.of(new String[] {"Home", WikiPanel.HOME}, new String[] {"Mods", "mods"})) {
-            int cw = (int) Math.ceil(f.small().width(c[0]));
-            hits.add(new Hit(Kind.PAGE, c[1], null, new GuideView.Rect(x, y, cw, f.small().lineHeight)));
-            x += cw + (int) Math.ceil(f.small().width(" / "));
+        crumbTexts.clear();
+        crumbRects.clear();
+        List<String[]> crumbs = new ArrayList<>();
+        crumbs.add(new String[] {"Home", WikiPanel.HOME, ""});
+        crumbs.add(new String[] {"Mod List", "mods", ""});
+        if (!mod.category().isBlank()) crumbs.add(new String[] {mod.category(), SiteChip.categoryLink(mod.category()), "link"});
+        int x = colX, sep = 16 + (int) Math.ceil(crumbFont.width("/"));
+        for (String[] c : crumbs) {
+            int cw = (int) Math.ceil(crumbFont.width(c[0]));
+            GuideView.Rect r = new GuideView.Rect(x, y, cw, crumbFont.lineHeight);
+            hits.add(new Hit(c[2].isEmpty() ? Kind.PAGE : Kind.LINK, c[1], null, r));
+            crumbTexts.add(c[0]);
+            crumbRects.add(r);
+            x += cw + sep;
         }
-        y += f.small().lineHeight + 18;
-        icon = new GuideView.Rect(colX, y, ICON_BOX, ICON_BOX);
-        int tx = colX + ICON_BOX + 22;
-        titleLines = SiteDraw.wrap(f.title(), title, colX + colW - tx, 2);
-        labelY = y;
-        titleY = labelY + f.label().lineHeight + 10;
-        authorsY = titleY + titleLines.size() * f.title().lineHeight + 8;
-        chipsY = authorsY + (mod.authors().isEmpty() ? 0 : f.body().lineHeight + 8);
-        int bottom = Math.max(icon.bottom(), chipsY + chipH(f));
-        summaryLines = mod.summary().isBlank() ? List.of() : SiteDraw.wrap(f.body(), mod.summary(), colW, 5);
-        summaryY = bottom + 16;
-        articleTop = summaryY + summaryLines.size() * f.body().lineHeight + 32;
-    }
-
-    private static int chipH(Fonts f) {
-        return f.label().lineHeight + 8;
+        // .mod-hero: icon 112 and the text column 22 apart, centred on each other
+        int heroY = y + crumbFont.lineHeight + 18, textW = colW - ICON_BOX - 22;
+        titleLines = SiteDraw.wrap(modTitle, title, textW, 3);
+        int titleRel = 26, titleEnd = titleRel + titleLines.size() * modTitle.lineHeight;
+        boolean by = !mod.authors().isEmpty();
+        int authorsRel = titleEnd + 6, chipsRel = by ? authorsRel + f.body().lineHeight + 8 : titleEnd + 4;
+        Font chipFont = SiteChip.font(scale);
+        modChips.clear();
+        List<List<SiteChip.Chip>> rows = new ArrayList<>();
+        List<SiteChip.Chip> line = new ArrayList<>();
+        int cx = 0;
+        for (SiteChip.Chip c : SiteChip.of(mod, WikiTheme.SITE, true)) {
+            int cw = SiteChip.width(chipFont, c.text());
+            if (!line.isEmpty() && cx + cw > textW) {
+                rows.add(line);
+                line = new ArrayList<>();
+                cx = 0;
+            }
+            line.add(c);
+            cx += cw + 6;
+        }
+        if (!line.isEmpty()) rows.add(line);
+        int chipsH = 0, textH;
+        for (List<SiteChip.Chip> row : rows) chipsH += (row.stream().anyMatch(SiteChip.Chip::badge) ? SiteChip.BADGE_H : SiteChip.H) + (chipsH > 0 ? 6 : 0);
+        textH = chipsRel + chipsH;
+        int block = Math.max(ICON_BOX, textH), textTop = heroY + (block - textH) / 2;
+        icon = new GuideView.Rect(colX, heroY + (block - ICON_BOX) / 2, ICON_BOX, ICON_BOX);
+        labelY = textTop;
+        titleY = textTop + titleRel;
+        authorsY = textTop + authorsRel;
+        chipsY = textTop + chipsRel;
+        int cy = chipsY;
+        for (List<SiteChip.Chip> row : rows) {
+            int h = row.stream().anyMatch(SiteChip.Chip::badge) ? SiteChip.BADGE_H : SiteChip.H;
+            int px = icon.right() + 22;
+            for (SiteChip.Chip c : row) {
+                int cw = SiteChip.width(chipFont, c.text());
+                modChips.add(new ChipAt(c, px, cy, cw, h));
+                if (c.target() != null) hits.add(new Hit(Kind.LINK, c.target(), null, new GuideView.Rect(px, cy, cw, h)));
+                px += cw + 6;
+            }
+            cy += h + 6;
+        }
+        Font lead = lead(f);
+        summaryLines = SiteDraw.wrap(lead, mod.summary().isBlank() ? "No description available." : mod.summary(), Math.min(colW, lead.width("0") * 62), 5);
+        summaryY = heroY + block + 16;
+        modTop = summaryY + summaryLines.size() * lead.lineHeight;
+        if (!rail) {
+            // no room for the rail: the DETAILS card sits under the lead, as the site stacks it
+            details.arrange(colW, scale);
+            detailsY = modTop + 28;
+            for (SiteModDetails.Button btn : details.buttons) {
+                GuideView.Rect r = btn.rect();
+                hits.add(new Hit(Kind.LINK, btn.url(), null, new GuideView.Rect(colX + r.x(), detailsY + r.y(), r.w(), r.h())));
+            }
+            modTop = detailsY + details.height;
+        }
+        articleTop = modTop + 29; // .page-mod .article > .prose margin-top 1.8rem
     }
 
     /** The DETAILS card (mod pages) and the "On this page" entries, top to bottom in the right column. */
     private void arrangeRail(Fonts f) {
         toc.clear();
-        facts.clear();
         detailsH = 0;
         if (!rail) return;
-        int inner = RAIL_W - 40;
-        if (mod != null) {
-            List<String[]> source = new ArrayList<>(factSource);
-            if (source.isEmpty()) {
-                source.add(new String[] {"Type", typeName(mod.type())});
-                if (!runsOn(mod.environment()).isEmpty()) source.add(new String[] {"Runs on", runsOn(mod.environment())});
-                if (!mod.version().isEmpty()) source.add(new String[] {"Version", mod.version()});
-                source.add(new String[] {"Category", mod.category()});
-                if (!mod.authors().isEmpty()) source.add(new String[] {"Authors", String.join(", ", mod.authors())});
-            }
-            int h = 20 + f.label().lineHeight + 10;
-            for (String[] s : source) {
-                String label = s[0].equals("Environment") ? "Runs on" : s[0];
-                List<String> lines = SiteDraw.wrap(f.small(), s[1], inner, 3);
-                facts.add(new Fact(upper(label), lines));
-                h += 8 + f.label().lineHeight + lines.size() * f.small().lineHeight + 6;
-            }
-            detailsH = h + 14;
+        if (details != null) {
+            details.arrange(railW, scale);
+            detailsH = details.height;
         }
-        int y = mod != null ? detailsH + 24 : 0;
+        int y = mod != null ? detailsH + 16 : 0;
         List<WikiLayout.Heading> headings = layout.headings();
         if (!headings.isEmpty()) {
             tocTop = y;
             y += f.label().lineHeight + 10;
             for (WikiLayout.Heading h : headings) {
                 int indent = h.level() >= 3 ? 28 : 14; // .toc li a padding-left
-                List<String> lines = SiteDraw.wrap(f.small(), h.text(), RAIL_W - indent, 2);
+                List<String> lines = SiteDraw.wrap(f.small(), h.text(), railW - indent, 2);
                 int eh = lines.size() * f.small().lineHeight + 10; // padding 5 + 5
                 toc.add(new TocEntry(h, lines, y, eh));
                 y += eh;
@@ -407,7 +481,8 @@ final class SitePage {
 
     /** The right column's top in screen y: with the page until it reaches the header, then it stays (sticky). */
     int railScreenY(int top, int scroll) {
-        int y = Math.max(top + articleTop - scroll, top + 10);
+        int start = mod != null ? PAGE_TOP : articleTop, stick = mod != null ? 28 : 10; // the site's sticky offsets
+        int y = Math.max(top + start - scroll, top + stick);
         int room = viewH - 20;
         if (tocH > room) {
             // too tall to stay whole: slide it so the current heading stays in view
@@ -416,7 +491,7 @@ final class SitePage {
             for (TocEntry e : toc) if (e.heading() == a) at = e.y();
             y -= Math.max(0, Math.min(tocH - room, at - room / 2));
         }
-        return Math.max(top + articleTop - scroll, Math.min(y, top + articleEnd - scroll - tocH)); // it stops where the article ends
+        return Math.max(top + start - scroll, Math.min(y, top + articleEnd - scroll - tocH)); // it stops where the article ends
     }
 
     /** The clickable chrome under a screen point (top: the screen y of document y 0). */
@@ -428,8 +503,10 @@ final class SitePage {
         for (Hit h : blockHits) {
             if (h.rect().contains(x, y - top + scroll)) return h;
         }
-        if (rail && x >= railX && x < railX + RAIL_W) {
+        if (rail && x >= railX && x < railX + railW) {
             int ry = railScreenY(top, scroll);
+            String url = details == null ? null : details.linkAt(x - railX, y - ry);
+            if (url != null) return new Hit(Kind.LINK, url, null, null);
             for (TocEntry e : toc) {
                 if (y >= ry + e.y() && y < ry + e.y() + e.h()) return new Hit(Kind.ANCHOR, slug, e.heading().id(), null);
             }
@@ -459,6 +536,7 @@ final class SitePage {
         else drawHero(b, t, f, oy, mx, my);
         if (barY >= 0) drawBar(b, t, f, oy + barY, mx, my, sectionMenuOpen != null);
         layout.draw(b, colX, oy + articleTop, top, top + viewH, hoveredLink);
+        if (modBody != null) modBody.draw(b, oy, scroll, scroll + viewH, mx, my);
         if (rail) drawRail(b, t, f, top, scroll, mx, my);
         if (card != null) card.draw(b, oy, scroll, scroll + viewH, mx, my);
         if (footer != null) footer.draw(b, oy, scroll, scroll + viewH, mx, my);
@@ -510,14 +588,14 @@ final class SitePage {
         float x = colX;
         for (Hit h : hits) {
             if (h.kind() != Kind.PAGE) continue;
-            String text = h.slug().equals(WikiPanel.HOME) ? "Home" : h.slug().equals("mods") && mod != null ? "Mods" : section.name();
+            String text = h.slug().equals(WikiPanel.HOME) ? "Home" : section.name();
             boolean hover = h.rect().contains(mx, my - oy);
             f.small().draw(b, text, h.rect().x(), oy + crumbY, hover ? t.linkHover() : ink);
             x = h.rect().right();
             f.small().draw(b, " / ", x, oy + crumbY, SiteDraw.alpha(ink, 0.6f));
             x += (int) Math.ceil(f.small().width(" / "));
         }
-        f.small().draw(b, GuideView.fit(f.small(), title, crumbRight - x), x, oy + crumbY, mod != null ? t.text() : SiteDraw.alpha(t.text(), 0.95f));
+        f.small().draw(b, GuideView.fit(f.small(), title, crumbRight - x), x, oy + crumbY, SiteDraw.alpha(t.text(), 0.95f));
     }
 
     private void drawBar(RenderBackend b, WikiTheme t, Fonts f, int y, int mx, int my, boolean open) {
@@ -549,69 +627,50 @@ final class SitePage {
     }
 
     private void drawModHeader(RenderBackend b, WikiTheme t, Fonts f, int oy, int mx, int my) {
-        drawCrumbs(b, t, f, oy, t.muted(), mx, my);
+        float sx = 0;
+        for (int i = 0; i < crumbRects.size(); i++) {
+            GuideView.Rect r = crumbRects.get(i);
+            crumbFont.draw(b, crumbTexts.get(i), r.x(), oy + crumbY, r.contains(mx, my - oy) ? t.linkHover() : t.muted());
+            sx = r.right();
+            SiteDraw.text(b, crumbFont, "/", sx + 8, oy + crumbY, SiteDraw.alpha(t.muted(), 0.6f));
+            sx += 16 + (int) Math.ceil(crumbFont.width("/"));
+        }
+        crumbFont.draw(b, GuideView.fit(crumbFont, title, crumbRight - sx), sx, oy + crumbY, t.text());
         int iy = oy + icon.y();
         SiteDraw.framed(b, icon.x(), iy, icon.w(), icon.h(), 22, t.surface(), SiteDraw.over(t.line(), t.background()));
         RenderBackend.Texture tex = mod.icon() == null ? null : Assets.texture(b, mod.icon().path());
         if (tex != null) {
-            b.blit(tex, icon.x() + 10, iy + 10, icon.w() - 20, icon.h() - 20, 0, 0, 1, 1, Palette.WHITE);
+            b.blit(tex, icon.x() + 11, iy + 11, icon.w() - 22, icon.h() - 22, 0, 0, 1, 1, Palette.WHITE);
         } else {
-            f.title().drawCentred(b, mod.name().isEmpty() ? "?" : mod.name().substring(0, 1).toUpperCase(Locale.ROOT), icon.x(), iy, icon.w(), icon.h(), t.accent(), false);
+            modTitle.drawCentred(b, mod.name().isEmpty() ? "?" : mod.name().substring(0, 1).toUpperCase(Locale.ROOT), icon.x(), iy, icon.w(), icon.h(), t.accent(), false);
         }
-        int tx = icon.right() + 8;
-        f.label().draw(b, upper(typeName(mod.type())), tx, oy + labelY, t.accent());
+        int tx = icon.right() + 22;
+        modLabel.draw(b, upper(typeName(mod.type())), tx, oy + labelY, t.accent());
         int y = oy + titleY;
         for (String line : titleLines) {
-            f.title().draw(b, line, tx, y, t.heading());
-            y += f.title().lineHeight;
+            modTitle.draw(b, line, tx, y, t.heading());
+            y += modTitle.lineHeight;
         }
         if (!mod.authors().isEmpty()) {
             f.body().draw(b, GuideView.fit(f.body(), "by " + String.join(", ", mod.authors()), colX + colW - tx), tx, oy + authorsY, t.muted());
         }
-        float cx = tx;
-        int ch = chipH(f), cy = oy + chipsY;
-        List<String[]> chips = new ArrayList<>();
-        if (!mod.category().isBlank()) chips.add(new String[] {mod.category(), "cat"});
-        chips.add(new String[] {typeName(mod.type()), ""});
-        if (!runsOn(mod.environment()).isEmpty()) chips.add(new String[] {runsOn(mod.environment()), mod.environment()});
-        for (String[] c : chips) {
-            int cw = (int) Math.ceil(f.label().width(c[0])) + 20;
-            if (cx + cw > colX + colW) break;
-            boolean cat = c[1].equals("cat");
-            int bg = cat ? SiteDraw.ACCENT_SOFT : t.surface2();
-            SiteDraw.framed(b, cx, cy, cw, ch, ch / 2f, bg, cat ? bg : SiteDraw.over(t.line(), t.background()));
-            int ink = cat ? t.heading() : c[1].equals("client") ? 0xFFA9C8F5 : c[1].equals("server") ? 0xFFFFB68A : t.text2();
-            f.label().drawCentred(b, c[0], cx, cy, cw, ch, ink, false);
-            cx += cw + 8;
+        Font chipFont = SiteChip.font(scale);
+        for (ChipAt c : modChips) {
+            boolean hot = c.chip().target() != null && new GuideView.Rect(c.x(), c.y(), c.w(), c.h()).contains(mx, my - oy);
+            SiteChip.Chip chip = hot ? new SiteChip.Chip(c.chip().text(), c.chip().fill(), t.accent(), c.chip().ink(), c.chip().target(), true) : c.chip();
+            SiteChip.draw(b, chipFont, chip, c.x(), oy + c.y(), c.w(), c.h(), t.background());
         }
         y = oy + summaryY;
         for (String line : summaryLines) {
-            f.body().draw(b, line, colX, y, t.text2());
-            y += f.body().lineHeight;
+            lead(f).draw(b, line, colX, y, t.text2());
+            y += lead(f).lineHeight;
         }
+        if (!rail && details != null) details.draw(b, t, colX, oy + detailsY, mx, my);
     }
 
     private void drawRail(RenderBackend b, WikiTheme t, Fonts f, int top, int scroll, int mx, int my) {
         int y0 = railScreenY(top, scroll);
-        if (detailsH > 0) {
-            int y = y0;
-            SiteDraw.framed(b, railX, y, RAIL_W, detailsH, 12, t.surface(), SiteDraw.over(t.line(), t.background()));
-            y += 20;
-            f.label().draw(b, "DETAILS", railX + 20, y, t.accent());
-            y += f.label().lineHeight + 10;
-            for (int i = 0; i < facts.size(); i++) {
-                Fact fact = facts.get(i);
-                y += 8;
-                f.label().draw(b, fact.label(), railX + 20, y, t.muted());
-                y += f.label().lineHeight;
-                for (String line : fact.lines()) {
-                    f.small().draw(b, line, railX + 20, y, t.text());
-                    y += f.small().lineHeight;
-                }
-                y += 6;
-                if (i < facts.size() - 1) SiteDraw.hline(b, railX + 20, y - 1, RAIL_W - 40, SiteDraw.over(t.line(), t.surface()));
-            }
-        }
+        if (details != null) details.draw(b, t, railX, y0, mx, my);
         if (toc.isEmpty()) return;
         f.label().draw(b, "ON THIS PAGE", railX, y0 + tocTop, t.accent());
         int listTop = y0 + tocTop + f.label().lineHeight + 10;
@@ -621,7 +680,7 @@ final class SitePage {
         for (TocEntry e : toc) {
             int ey = y0 + e.y();
             if (ey + e.h() <= top || ey >= top + viewH) continue;
-            boolean on = e.heading() == active, hover = mx >= railX && mx < railX + RAIL_W && my >= ey && my < ey + e.h();
+            boolean on = e.heading() == active, hover = mx >= railX && mx < railX + railW && my >= ey && my < ey + e.h();
             if (on) b.fill(railX - 1, ey, 2, e.h(), t.accent());
             int x = railX + (e.heading().level() >= 3 ? 28 : 14);
             int ly = ey + 5;

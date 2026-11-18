@@ -131,6 +131,7 @@ class Mod:
         self.version = str(raw.get("version") or "")
         self.file_version = str(raw.get("file_version") or "")
         self.mod_id = raw.get("mod_id") or ""
+        self.file = raw.get("file") or ""
         self.description = (raw.get("description") or "").strip()
         self.curseforge_url = raw.get("curseforge_url") or ""
         self.wiki_url = raw.get("wiki_url") or ""
@@ -1682,7 +1683,11 @@ class Emitter:
             mods.append({"slug": m.slug, "name": one_line(m.name), "authors": [one_line(a) for a in m.authors],
                          "category": m.category, "type": m.type, "environment": m.environment, "version": one_line(m.version),
                          "summary": one_line(m.blurb), "custom": m.made_for_nytheria, "key": m.key,
-                         "icon": self.image_obj(m.icon) if has_icon else None})
+                         "icon": self.image_obj(m.icon) if has_icon else None, "mod_id": one_line(m.mod_id),
+                         "file": one_line(m.file), "tags": [one_line(t) for t in m.tags],
+                         "links": [{"label": label, "url": url} for label, url in
+                                   (("CurseForge", m.curseforge_url), ("Wiki / Docs", m.wiki_url), ("Source code", m.source_url)) if url],
+                         "description": one_line(m.description) if m.summary and one_line(m.description) != one_line(m.summary) else ""})
         lines = ["{", '  "format": 1,', f'  "built": {dump(self.built_date())},', f'  "source": {dump(site.site_url)},',
                  '  "sections": [', ",\n".join("    " + dump(s) for s in sections), "  ],",
                  '  "pages": [', ",\n".join("    " + dump(e) for e in entries), "  ],",

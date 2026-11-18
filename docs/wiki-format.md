@@ -50,7 +50,10 @@ wayfarerswelcome/wiki/
   "mods": [
     {"slug": "sodium", "name": "Sodium", "authors": ["jellysquid3"], "category": "Performance",
      "type": "mod", "environment": "client", "version": "1.0", "summary": "One or two sentences.", "custom": false, "key": false,
-     "icon": {"path": "img/mods/sodium.png", "w": 32, "h": 32}}
+     "icon": {"path": "img/mods/sodium.png", "w": 32, "h": 32},
+     "mod_id": "sodium", "file": "sodium-fabric-1.0.jar", "tags": ["performance", "rendering"],
+     "links": [{"label": "CurseForge", "url": "https://www.curseforge.com/minecraft/mc-mods/sodium"}],
+     "description": "The mod's own description (only when it differs from the summary)."}
   ]
 }
 ```
@@ -64,6 +67,9 @@ wayfarerswelcome/wiki/
 | `pages[].hero` | the page's `hero:` or its hub's hero, or `null`. An image object: `path`, `w`, `h` in pixels of the PNG |
 | `mods` | every enabled entry of `data/mods.json` merged with its catalog record (name override, category, summary, key, tags `nytheria` = `custom`), sorted by name (case-insensitive). Each one has a page `mods/<slug>` |
 | `mods[].icon` | image object or `null` (no icon: the UI draws a letter) |
+| `mods[].mod_id`, `file`, `tags` | the DETAILS card rows Mod ID, File and Tags (the site's `mod_id`, `file`, catalog tags) |
+| `mods[].links` | `{label, url}` for CurseForge, "Wiki / Docs" and "Source code" (those that have an address); the DETAILS card shows them as buttons that open outside the game |
+| `mods[].description` | the mod's own description for "Description from the mod"; `""` when it equals the summary |
 
 Unknown keys are ignored, missing optional keys mean `""`, `0`, `false` or `null`.
 
