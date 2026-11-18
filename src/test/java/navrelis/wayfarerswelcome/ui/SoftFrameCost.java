@@ -42,7 +42,8 @@ class SoftFrameCost {
         state.voiceLines = false;
         state.firstLaunchSeen = true;
         state.save(dir.resolve("player_state.json"));
-        for (int[] s : new int[][] {{1280, 720}, {1920, 1080}}) {
+        for (int[] s : new int[][] {{1280, 720}, {1920, 1080}, {2560, 1440}}) {
+            GuiScale.setContentScale(s[0] == 2560 ? 1.25f : 1);
             SoftBackend b = new SoftBackend();
             b.begin(s[0], s[1]);
             for (String page : new String[] {null, "waystones", "mods/waystones"}) {

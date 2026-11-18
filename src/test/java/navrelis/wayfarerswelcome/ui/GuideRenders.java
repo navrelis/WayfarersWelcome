@@ -1,6 +1,7 @@
 package navrelis.wayfarerswelcome.ui;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -23,7 +24,7 @@ import org.junit.jupiter.api.io.TempDir;
  */
 @EnabledIfEnvironmentVariable(named = "WAYFARERSWELCOME_GUIDE_RENDERS", matches = ".+")
 class GuideRenders {
-    private static final int[][] SIZES = {{1280, 720, 2}, {1920, 1080, 3}, {2560, 1440, 4}, {240, 320, 1}};
+    private static final int[][] SIZES = {{1920, 1080, 100}, {2560, 1440, 125}, {1280, 720, 100}, {240, 320, 100}};
 
     @TempDir
     Path dir;
@@ -37,7 +38,7 @@ class GuideRenders {
         state.voiceLines = false; // the bubble shows the page's own text
         state.firstLaunchSeen = returning;
         state.autoContinue = auto;
-        state.guideScale = scale; // the view applies the player's scale when it is made
+        GuiScale.setContentScale(scale / 100f); // the Windows display scale in percent (the host reports it)
         state.save(config.resolve("player_state.json"));
         GuideView.lastSlug = null;
         return new GuideView(mode, Content.load(config));
@@ -72,7 +73,7 @@ class GuideRenders {
 
                 GuideView v = view(GuideView.Mode.BOOT, s[2], false, false);
                 ImageBackend b = new ImageBackend(s[0], s[1], 0);
-                assertEquals(s[2], b.guiScale());
+                assertTrue(b.guiScale() <= s[2] / 100f + 1e-6f, "a window narrower than 360 CSS px shrinks the scale");
                 v.setProgress(new LoadProgress(LoadProgress.Stage.EARLY, Math.min(1, 0.4f / BootTiming.earlyWeight()), "Starting mods..."));
                 shot(out, v, b, "boot_40_welcome_" + tag, problems);
                 v.setProgress(new LoadProgress(LoadProgress.Stage.DONE, 1, ""));
@@ -110,7 +111,7 @@ class GuideRenders {
             }
         } finally {
             GuiScale.setZoom(GuiScale.AUTO);
-        GuiScale.setContentScale(0);
+            GuiScale.setContentScale(0);
         }
         assertEquals(List.of(), problems);
     }

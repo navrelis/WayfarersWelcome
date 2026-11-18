@@ -1,6 +1,7 @@
 package navrelis.wayfarerswelcome.ui;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 
 import java.nio.file.Files;
@@ -24,7 +25,7 @@ import org.junit.jupiter.api.io.TempDir;
  */
 @EnabledIfEnvironmentVariable(named = "WAYFARERSWELCOME_SITE_RENDERS", matches = ".+")
 class SiteRenders {
-    private static final int[][] SIZES = {{1280, 720, 2}, {854, 480, 2}, {1920, 1080, 3}, {2560, 1440, 4}, {240, 320, 1}};
+    private static final int[][] SIZES = {{1920, 1080, 100}, {2560, 1440, 125}, {1280, 720, 100}, {854, 480, 100}, {240, 320, 100}};
 
     @TempDir
     Path dir;
@@ -34,7 +35,7 @@ class SiteRenders {
         PlayerState state = new PlayerState();
         state.voiceLines = false;
         state.firstLaunchSeen = true;
-        state.guideScale = scale; // the view applies the player's scale when it is made
+        GuiScale.setContentScale(scale / 100f); // the Windows display scale in percent (the host reports it)
         state.save(dir.resolve("player_state.json"));
         return new GuideView(mode, Content.load(dir));
     }
@@ -69,7 +70,7 @@ class SiteRenders {
                 String tag = s[0] + "x" + s[1] + "_s" + s[2];
                 GuideView v = view(GuideView.Mode.INGAME, s[2]);
                 ImageBackend b = new ImageBackend(s[0], s[1], 0);
-                assertEquals(s[2], b.guiScale());
+                assertTrue(b.guiScale() <= s[2] / 100f + 1e-6f, "a window narrower than 360 CSS px shrinks the scale");
                 frames(v, b, 40);
                 v.wiki.open(WikiPanel.HOME, null);
                 frames(v, b, 40);
@@ -113,7 +114,7 @@ class SiteRenders {
             }
         } finally {
             GuiScale.setZoom(GuiScale.AUTO);
-        GuiScale.setContentScale(0);
+            GuiScale.setContentScale(0);
         }
         assertEquals(List.of(), problems);
     }
