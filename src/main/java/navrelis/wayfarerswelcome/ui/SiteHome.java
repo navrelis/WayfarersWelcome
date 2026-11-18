@@ -184,30 +184,28 @@ final class SiteHome extends SiteBlock {
         SiteDraw.vgradient(b, 0, oy, w, oy + h * 0.38f, INK, 0.35f, 0);
         SiteDraw.vgradient(b, 0, oy + h * 0.38f, w, oy + h * 0.70f, INK, 0, 0.2f);
         SiteDraw.vgradient(b, 0, oy + h * 0.70f, w, oy + h, INK, 0.2f, 1);
-        // radial-gradient(ellipse 60% 50% at 50% 45%, rgba(ink, .5), transparent 72%): one texture, one draw
-        RenderBackend.Texture glow = b.texture("wayfarerswelcome:site-home-glow@" + w + "x" + h, w, h, glow(w, h));
+        // radial-gradient(ellipse 60% 50% at 50% 45%, rgba(ink, .5), transparent 72%): the ellipse is proportional to the box, so one baked texture serves every size
+        RenderBackend.Texture glow = b.texture("wayfarerswelcome:site-home-glow", GLOW_W, GLOW_H, glow());
         if (glow != null) b.blit(glow, 0, oy, w, h, 0, 0, 1, 1, 0xFFFFFFFF);
     }
 
-    private int[] glowPixels;
-    private int glowW, glowH;
+    private static final int GLOW_W = 768, GLOW_H = 432;
+    private static int[] glowPixels;
 
-    /** The glow per pixel (ink, alpha .5 in the middle falling linearly to 0 at 72% of the ellipse) with a little noise against the 8-bit steps; computed once per size. */
-    private int[] glow(int w, int h) {
-        if (glowPixels != null && glowW == w && glowH == h) return glowPixels;
-        int[] px = new int[w * h];
-        float cx = w / 2f, cy = h * 0.45f, rx = 0.6f * w * 0.72f, ry = 0.5f * h * 0.72f;
-        for (int y = 0; y < h; y++) {
+    /** The glow per pixel (ink, alpha .5 in the middle falling linearly to 0 at 72% of the ellipse) with a little noise against the 8-bit steps; baked once. */
+    private static int[] glow() {
+        if (glowPixels != null) return glowPixels;
+        int[] px = new int[GLOW_W * GLOW_H];
+        float cx = GLOW_W / 2f, cy = GLOW_H * 0.45f, rx = 0.6f * GLOW_W * 0.72f, ry = 0.5f * GLOW_H * 0.72f;
+        for (int y = 0; y < GLOW_H; y++) {
             float ey = (y + 0.5f - cy) / ry;
-            for (int x = 0; x < w; x++) {
+            for (int x = 0; x < GLOW_W; x++) {
                 float ex = (x + 0.5f - cx) / rx, d = (float) Math.sqrt(ex * ex + ey * ey);
                 if (d >= 1) continue;
                 float noise = ((x * 1973 + y * 9277) * 0x9E3779B1 >>> 24) / 256f;
-                px[y * w + x] = (int) (127.5f * (1 - d) + noise) << 24 | INK & 0xFFFFFF;
+                px[y * GLOW_W + x] = (int) (127.5f * (1 - d) + noise) << 24 | INK & 0xFFFFFF;
             }
         }
-        glowW = w;
-        glowH = h;
         return glowPixels = px;
     }
 
