@@ -202,6 +202,8 @@ class GuideViewWikiTest {
     @Test
     void theHeaderArrowsAreBackAndForward() {
         open();
+        b = new ImageBackend(1920, 1080, 0); // the bar drops its arrows at 1280 (Alt+Left and the mouse buttons stay)
+        frames(1);
         assertFalse(v.wiki.canBack());
         assertFalse(v.wiki.canForward());
         click(v.wiki.header.back); // nothing to go back to: nothing happens
