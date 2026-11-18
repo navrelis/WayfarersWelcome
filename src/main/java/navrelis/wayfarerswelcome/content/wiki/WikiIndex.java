@@ -23,8 +23,19 @@ public final class WikiIndex {
     /** path: the full classpath path; w, h in pixels. */
     public record Image(String path, int w, int h) {}
 
-    /** pages: slugs in the hub's order, the first one is the landing page. */
-    public record Section(String name, String icon, List<String> pages) {}
+    /** A titled run of a hub's pages in its menu; an empty title shows no heading. */
+    public record Group(String title, List<String> pages) {}
+
+    /** pages: slugs in the hub's order, the first one is the landing page; groups: the menu's groups (one untitled group of all pages when the bundle has none). */
+    public record Section(String name, String icon, List<String> pages, List<Group> groups) {
+        public Section {
+            if (groups == null || groups.isEmpty()) groups = List.of(new Group("", pages));
+        }
+
+        public Section(String name, String icon, List<String> pages) {
+            this(name, icon, pages, null);
+        }
+    }
 
     public record PageInfo(String slug, String title, String section, int order, String summary, String icon, Image hero) {}
 
@@ -112,7 +123,9 @@ public final class WikiIndex {
             }
             for (JsonElement e : array(o, "sections")) {
                 JsonObject s = e.getAsJsonObject();
-                index.sections.add(new Section(string(s, "name"), string(s, "icon"), strings(s, "pages")));
+                List<Group> groups = new ArrayList<>();
+                for (JsonElement g : array(s, "groups")) groups.add(new Group(string(g.getAsJsonObject(), "title"), strings(g.getAsJsonObject(), "pages")));
+                index.sections.add(new Section(string(s, "name"), string(s, "icon"), strings(s, "pages"), groups));
             }
             for (JsonElement e : array(o, "pages")) {
                 JsonObject p = e.getAsJsonObject();

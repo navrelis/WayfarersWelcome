@@ -290,7 +290,7 @@ final class WikiPanel {
                 return dropdown();
             }
         } else if (sectionMenu && page != null && page.section != null) {
-            rows = sectionRows(page.section);
+            rows = groupedRows(page.section);
             key = "section:" + page.section.name();
             under = null;
         } else {
@@ -356,19 +356,31 @@ final class WikiPanel {
 
     /** A section's pages; the folded "Menu" (-1): Home, then every section as a group with its pages. */
     private List<SiteList.Row> menuRows(int menu) {
-        if (menu >= 0) return sectionRows(index.sections().get(menu));
+        if (menu >= 0) return groupedRows(index.sections().get(menu));
         List<SiteList.Row> rows = new ArrayList<>();
         if (index.page(HOME) != null) rows.add(SiteList.Row.page(HOME, "Home"));
         for (WikiIndex.Section s : index.sections()) {
             rows.add(new SiteList.Row(SiteList.Kind.GROUP, "", SitePage.upper(s.name()), null, null, ""));
-            rows.addAll(sectionRows(s));
+            rows.addAll(sectionRows(s.pages()));
         }
         return rows;
     }
 
-    private List<SiteList.Row> sectionRows(WikiIndex.Section s) {
+    /** A section's pages under the titles of its groups (the site's hub menu); an untitled group has no heading. */
+    private List<SiteList.Row> groupedRows(WikiIndex.Section s) {
         List<SiteList.Row> rows = new ArrayList<>();
-        for (String slug : s.pages()) {
+        for (WikiIndex.Group g : s.groups()) {
+            List<SiteList.Row> pages = sectionRows(g.pages());
+            if (pages.isEmpty()) continue;
+            if (!g.title().isEmpty()) rows.add(new SiteList.Row(SiteList.Kind.GROUP, "", SitePage.upper(g.title()), null, null, ""));
+            rows.addAll(pages);
+        }
+        return rows;
+    }
+
+    private List<SiteList.Row> sectionRows(List<String> slugs) {
+        List<SiteList.Row> rows = new ArrayList<>();
+        for (String slug : slugs) {
             WikiIndex.PageInfo p = index.page(slug);
             if (p != null) rows.add(SiteList.Row.page(slug, p.title()));
         }
@@ -462,6 +474,10 @@ final class WikiPanel {
         switch (hit.part()) {
             case LOGO -> {
                 if (!open(HOME, null) && !index.pages().isEmpty()) open(index.pages().get(0).slug(), null);
+            }
+            case MENU_LABEL -> {
+                List<String> pages = index.sections().get(hit.index()).pages();
+                if (!pages.isEmpty()) open(pages.get(0), null);
             }
             case MENU -> openMenu = wasMenu == hit.index() ? NO_MENU : hit.index();
             case BACK -> back();

@@ -70,6 +70,11 @@ class WikiPanelTest {
         panel.prepare(w, h, scale, GuideView.MEASURE);
     }
 
+    /** The middle of a menu item's chevron part (a click there opens the dropdown; the label opens the landing page). */
+    private static double chevron(Rect r) {
+        return r.right() - SiteHeader.TRIGGER_W / 2.0;
+    }
+
     private static double cx(Rect r) {
         return r.x() + r.w() / 2.0;
     }
@@ -189,18 +194,18 @@ class WikiPanelTest {
         show();
         Rect guides = panel.header.menuRect(0);
         assertNotNull(guides);
-        assertTrue(panel.mouseClicked(cx(guides), cy(guides), 0));
+        assertTrue(panel.mouseClicked(chevron(guides), cy(guides), 0));
         assertEquals(0, panel.openMenu);
         SiteDropdown list = panel.dropdown();
         assertNotNull(list);
         assertTrue(list.box().y() >= SiteHeader.H, "under the header");
         assertEquals(List.of("guide-basics", "lists-and-tables"), list.rows().stream().map(SiteList.Row::slug).toList());
-        assertTrue(panel.mouseClicked(cx(guides), cy(guides), 0), "a second click closes it");
+        assertTrue(panel.mouseClicked(chevron(guides), cy(guides), 0), "a second click closes it");
         assertNull(panel.dropdown());
-        panel.mouseClicked(cx(guides), cy(guides), 0);
+        panel.mouseClicked(chevron(guides), cy(guides), 0);
         assertTrue(panel.keyPressed(ESCAPE, 0), "Escape closes it");
         assertNull(panel.dropdown());
-        panel.mouseClicked(cx(guides), cy(guides), 0);
+        panel.mouseClicked(chevron(guides), cy(guides), 0);
         list = panel.dropdown();
         events.clear();
         SiteMenuPanel menu = assertInstanceOf(SiteMenuPanel.class, list, "a section menu is the full-width panel");
@@ -212,7 +217,7 @@ class WikiPanelTest {
         assertEquals(List.of("open:Lists & Tables"), events);
         assertNull(panel.dropdown(), "opening a page closes the menu");
         show();
-        panel.mouseClicked(cx(guides), cy(guides), 0);
+        panel.mouseClicked(chevron(guides), cy(guides), 0);
         assertTrue(panel.mouseClicked(cx(guides), SiteHeader.H + 150, 0), "a click on the page only closes the menu");
         assertNull(panel.dropdown());
     }

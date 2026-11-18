@@ -95,6 +95,9 @@ class SiteRenders {
                 v.wiki.openMenu = v.wiki.header.level == 0 ? v.wiki.header.sections.indexOf("Guides") : -1;
                 frames(v, b, 40);
                 shot(out, b, v, "menu_open_" + tag + ".png", problems);
+                v.wiki.openMenu = v.wiki.header.level == 0 ? v.wiki.header.sections.indexOf("Mods") : -1;
+                frames(v, b, 40);
+                shot(out, b, v, "menu_open_mods_" + tag + ".png", problems);
                 v.wiki.openMenu = Integer.MIN_VALUE;
 
                 v.wiki.field.setFocused(true);
