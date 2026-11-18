@@ -29,6 +29,13 @@ public final class SoftBackend implements RenderBackend {
             return size() > 48;
         }
     };
+    /** Textures made from pixels (text atlases, one per size), least recently used first; the GC frees evicted ones. */
+    private final Map<String, SoftTexture> keyed = new LinkedHashMap<>(16, 0.75f, true) {
+        @Override
+        protected boolean removeEldestEntry(Map.Entry<String, SoftTexture> eldest) {
+            return size() > 64;
+        }
+    };
     private final Deque<int[]> scissors = new ArrayDeque<>();
     private int[] pixels = new int[0];
     private int[] columns = new int[0], rows = new int[0];
@@ -77,7 +84,7 @@ public final class SoftBackend implements RenderBackend {
 
     @Override
     public Texture texture(String key, int w, int h, int[] argb) {
-        return textures.computeIfAbsent(key, k -> new SoftTexture(w, h, argb));
+        return keyed.computeIfAbsent(key, k -> new SoftTexture(w, h, argb));
     }
 
     private static SoftTexture decode(byte[] png) {

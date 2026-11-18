@@ -46,6 +46,16 @@ public final class McBackend implements RenderBackend {
         }
     };
 
+    /** Textures made from pixels (text atlases, one per size), least recently used first; the eldest is closed past 64, like SCALED. */
+    private static final Map<String, Tex> KEYED = new LinkedHashMap<>(16, 0.75f, true) {
+        @Override
+        protected boolean removeEldestEntry(Map.Entry<String, Tex> eldest) {
+            if (size() <= 64) return false;
+            eldest.getValue().texture.close();
+            return true;
+        }
+    };
+
     private record Tex(int id, int width, int height, DynamicTexture texture) implements Texture {}
 
     private GuiGraphics graphics;
@@ -146,9 +156,11 @@ public final class McBackend implements RenderBackend {
 
     @Override
     public Texture texture(String key, int w, int h, int[] argb) {
-        if (TEXTURES.get(key) instanceof Tex t) return t;
-        Tex t = upload(argb, w, h);
-        TEXTURES.put(key, t);
+        Tex t = KEYED.get(key);
+        if (t != null) return t;
+        t = upload(argb, w, h);
+        if (KEYED.size() >= 64) flush(); // quads already batched may still use the one about to be closed
+        KEYED.put(key, t);
         return t;
     }
 

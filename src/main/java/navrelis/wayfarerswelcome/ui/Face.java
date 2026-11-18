@@ -8,7 +8,6 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.concurrent.ConcurrentHashMap;
 import java.util.zip.Inflater;
 
 /**
@@ -38,9 +37,10 @@ final class Face {
     private final byte[] alpha;
     private final Map<Character, Glyph> glyphs;
     private final Map<Integer, Float> kerning;
-    private final Map<String, Strike> strikes = new ConcurrentHashMap<>();
+    /** The most recently used sizes (fluid CSS sizes make a new one with every window width); an evicted one is made again, identical. */
+    private final Lru<String, Strike> strikes = new Lru<>(32);
     /** Atlases by device size in quarter px. */
-    private final Map<Integer, Strike> atlases = new ConcurrentHashMap<>();
+    private final Lru<Integer, Strike> atlases = new Lru<>(32);
 
     private Face(String name, float size, float ascent, float descent, float space, float spaceDisplay, float opszText, float opszDisplay, int width,
             int height, byte[] alpha, Map<Character, Glyph> glyphs, Map<Integer, Float> kerning) {
@@ -121,10 +121,10 @@ final class Face {
      * a browser), the glyphs drawn at that size within a quarter device px.
      */
     Strike strike(float cssSize, float scale) {
-        return strikes.computeIfAbsent(cssSize + "x" + scale, k -> {
+        return strikes.get(cssSize + "x" + scale, k -> {
             float px = cssSize * scale, r = px / size;
             float t = opszDisplay > opszText ? Math.clamp((cssSize - opszText) / (opszDisplay - opszText), 0f, 1f) : 0;
-            Strike a = atlases.computeIfAbsent(Math.max(4, Math.round(px * 4)), q -> atlas(q / 4f));
+            Strike a = atlases.get(Math.max(4, Math.round(px * 4)), q -> atlas(q / 4f));
             Map<Character, Glyph> out = new HashMap<>();
             for (Map.Entry<Character, Glyph> e : a.glyphs.entrySet()) {
                 Glyph g = glyphs.get(e.getKey()), ag = e.getValue();

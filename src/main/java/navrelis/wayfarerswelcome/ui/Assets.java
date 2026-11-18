@@ -31,7 +31,8 @@ final class Assets {
 
     final Font font;
     private final Map<String, Optional<Face>> faces = new ConcurrentHashMap<>();
-    private final Map<String, Font> fonts = new ConcurrentHashMap<>();
+    /** The fonts in use (each holds its face's atlas pixels); like the face's strikes, the least recently used go. */
+    private final Lru<String, Font> fonts = new Lru<>(48);
     final Map<String, Sprite> sprites = new HashMap<>();
     final Mascot mascot;
 
@@ -127,7 +128,7 @@ final class Assets {
     }
 
     private Font face(String master, float size, float line, float scale) {
-        return fonts.computeIfAbsent(master + "@" + size + "/" + line + "x" + scale, k -> {
+        return fonts.get(master + "@" + size + "/" + line + "x" + scale, k -> {
             Face f = faces.computeIfAbsent(master, m -> Optional.ofNullable(Face.load(FONT_ROOT + m))).orElse(null);
             return f == null ? font : f.font(size, line, scale);
         });
