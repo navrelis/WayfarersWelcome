@@ -10,8 +10,15 @@ import org.junit.jupiter.api.Test;
 class SiteHeaderTest {
     private static final List<String> SECTIONS = List.of("Guide", "Play together", "Story & quests", "World", "Guides", "Server", "Mods");
 
+    /** The bundle's real sections (the website's six hubs). */
+    private static final List<String> HUBS = List.of("Play together", "Story & quests", "World", "Guides", "Server", "Mods");
+
     private static SiteHeader laid(int w, float scale, String widest, boolean searchOpen) {
-        SiteHeader h = new SiteHeader(SECTIONS);
+        return laid(SECTIONS, w, scale, widest, searchOpen);
+    }
+
+    private static SiteHeader laid(List<String> sections, int w, float scale, String widest, boolean searchOpen) {
+        SiteHeader h = new SiteHeader(sections);
         SitePage.Fonts f = SitePage.Fonts.of(scale, w);
         h.layout(w, scale, f.nav(), f.body(), widest, searchOpen);
         return h;
@@ -58,6 +65,38 @@ class SiteHeaderTest {
         SiteHeader h = laid(854, 1, "Loading 100%", false);
         assertClean(h, 854, "854");
         assertTrue(h.level >= 1);
+    }
+
+    private static void assertFullMenuRow(SiteHeader h, int w, String at) {
+        assertEquals(0, h.level, at + ": no folded Menu");
+        assertEquals(h.sections.size(), h.hits.stream().filter(x -> x.part() == SiteHeader.Part.MENU && x.index() >= 0).count(), at);
+        assertNull(h.menuRect(-1), at);
+        assertClean(h, w, at);
+    }
+
+    @Test
+    void theFullMenuRowFitsAt1920ByBootAndInGameAndAt1280InGame() {
+        // the in-game guide has the site's six hubs plus its own "Guide" section: seven menus
+        for (String widest : new String[] {"Loading 100%", "Close"}) assertFullMenuRow(laid(1920, 1, widest, false), 1920, "1920 " + widest);
+        assertFullMenuRow(laid(1280, 1, "Close", false), 1280, "1280 in game");
+        assertFullMenuRow(laid(HUBS, 1280, 1, "Loading 100%", false), 1280, "1280 boot, the site's six hubs");
+    }
+
+    @Test
+    void theArrowsGoBeforeTheMenusFoldAndTheirHitsGoWithThem() {
+        boolean seenNoArrows = false;
+        for (int w = 2100; w >= 360; w -= 2) {
+            SiteHeader h = laid(HUBS, w, 1, "Loading 100%", false);
+            boolean arrows = h.hits.stream().anyMatch(x -> x.part() == SiteHeader.Part.BACK || x.part() == SiteHeader.Part.FORWARD);
+            if (h.level == 0 && !arrows) {
+                seenNoArrows = true;
+                assertNull(h.menuRect(-1), w + ": menus stay full while the arrows are gone");
+                assertNotEquals(SiteHeader.Part.BACK, h.hitAt(h.back.x() + 1, h.back.y() + 1).part(), w + ": no BACK hit");
+                assertNotEquals(SiteHeader.Part.FORWARD, h.hitAt(h.forward.x() + 1, h.forward.y() + 1).part(), w + ": no FORWARD hit");
+            }
+            if (w >= 1280 && h.level == 0 && arrows) assertFalse(seenNoArrows, w + ": arrows never return once dropped at level 0 (above the 1280 compact breakpoint)");
+        }
+        assertTrue(seenNoArrows, "some width drops the arrows before folding");
     }
 
     @Test

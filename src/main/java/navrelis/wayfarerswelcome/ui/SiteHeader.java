@@ -8,7 +8,8 @@ import navrelis.wayfarerswelcome.render.RenderBackend;
 /**
  * The wiki's header bar, laid out like the website's: the Nytheria logo on the left, the section menus in the middle, then
  * back/forward, the search pill, the settings gear and the ember button (Close in game, Continue at boot). Narrow windows first
- * fold the menus into one "Menu", then shrink the search to an icon and drop the wordmark. Pure layout plus drawing.
+ * tighten the gaps and drop the arrows (mouse buttons 4/5 and Alt+arrows still navigate), then fold the menus into one "Menu",
+ * then shrink the search to an icon and drop the wordmark. Pure layout plus drawing.
  */
 final class SiteHeader {
     /** CSS px from the site's style.css: --header-h, --gutter, .icon-btn, .brand-mark; the wordmark 136 px wide (.brand-word). */
@@ -44,6 +45,14 @@ final class SiteHeader {
     private boolean searchOpen;
     /** Level 0 to 2 with the gaps between logo, menus and tools shrunk from 24 to 8 px (tried before folding more). */
     private boolean tight;
+    /** Level 0 with the back/forward arrows dropped (tried before folding the menus). */
+    private boolean noArrows;
+    /** Whether the back/forward arrows are shown and clickable in the current layout. */
+    private boolean arrows;
+    /** The site's compact hub nav (item padding 9, text 14.4 px): always below 1280 CSS px, a last try before folding above. */
+    private Font menuNav;
+    /** A menu item's side padding: 12 px, or 9 px in the compact hub nav. */
+    private int pad = 12;
 
     SiteHeader(List<String> sections) {
         this.sections = sections;
@@ -60,12 +69,20 @@ final class SiteHeader {
         this.closeWidest = closeWidest;
         this.searchOpen = searchOpen;
         for (level = 0; level < 3; level++) {
-            for (tight = false; ; tight = true) {
+            // level 0: gaps 24, gaps 8, no arrows, no arrows + gaps 8, then (from 1280 up) the compact hub metrics with gaps 8 as a last try
+            for (int step = 0; step < (level > 0 ? 2 : w < 1280 ? 4 : 5); step++) {
+                tight = step % 2 == 1 || step == 4;
+                noArrows = level == 0 && step >= 2;
+                boolean compact = w < 1280 || step == 4;
+                pad = compact ? 9 : 12;
+                menuNav = step == 4 ? Assets.get().display(Assets.Display.NAV, 14.4f, guiScale) : nav;
                 if (place(nav, body)) return;
-                if (tight) break;
             }
         }
         tight = false;
+        noArrows = false;
+        pad = w < 1280 ? 9 : 12;
+        menuNav = nav;
         place(nav, body);
     }
 
@@ -82,7 +99,7 @@ final class SiteHeader {
     /** One try at the current level: true if everything fits. */
     private boolean place(Font nav, Font body) {
         hits.clear();
-        boolean phone = level >= 3, arrows;
+        boolean phone = level >= 3;
         int btn = phone ? ICON - 4 : BUTTON_H, mark = phone ? LOGO - 4 : LOGO, gap = phone ? 10 : tight ? 8 : 24, tools = phone ? 2 : 6;
         int y = (H - btn) / 2;
         int x = Math.max(GUTTER, (width - WRAP) / 2 + GUTTER);
@@ -97,7 +114,7 @@ final class SiteHeader {
         int searchW = level < 2 ? SEARCH_W : btn;
         search = new GuideView.Rect(gear.x() - tools - searchW, y, searchW, btn);
         searchWide = level >= 2 && searchOpen;
-        arrows = !phone && !searchWide;
+        arrows = !phone && !searchWide && !noArrows;
         forward = new GuideView.Rect(search.x() - tools - ARROW_W, y, ARROW_W, btn);
         back = new GuideView.Rect(forward.x() - ARROW_W, y, ARROW_W, btn);
         if (searchWide) {
@@ -117,7 +134,7 @@ final class SiteHeader {
         List<String> labels = searchWide ? List.of() : level == 0 ? sections.stream().map(SiteHeader::label).toList() : List.of("Menu");
         int total = 0;
         for (String s : labels) {
-            int iw = itemWidth(nav, s);
+            int iw = itemWidth(menuNav, s);
             widths.add(iw);
             total += iw;
         }
@@ -131,8 +148,8 @@ final class SiteHeader {
         return phone || searchWide || logo.right() <= toolsLeft;
     }
 
-    static int itemWidth(Font nav, String label) {
-        return (int) Math.ceil(nav.width(label)) + 12 + 2 + 28; // .hub-nav a padding 12 | label | 4 - 2 | .hub-trigger 28
+    private int itemWidth(Font nav, String label) {
+        return (int) Math.ceil(nav.width(label)) + pad + 2 + 28; // .hub-nav a padding | label | 4 - 2 | .hub-trigger 28
     }
 
     /** The part under a point (the logo, a menu, a button), or a NONE hit. */
@@ -170,15 +187,15 @@ final class SiteHeader {
             if (open || hover) SiteDraw.rounded(b, r.x(), r.y(), r.w(), r.h(), r.h() / 2f, t.surface2());
             String s = h.index() < 0 ? "Menu" : label(sections.get(h.index()));
             int ink = open || hover || h.index() == active ? t.heading() : t.text2();
-            nav.drawLeft(b, s, r.x() + 12, r.y(), r.h(), ink);
-            float cw = nav.width(s);
-            SiteDraw.chevron(b, r.x() + 12 + cw + 2 + 13, r.y() + r.h() / 2f + (open ? -1.5f : 1.5f), 8, open ? 'u' : 'd', ink);
+            menuNav.drawLeft(b, s, r.x() + pad, r.y(), r.h(), ink);
+            float cw = menuNav.width(s);
+            SiteDraw.chevron(b, r.x() + pad + cw + 2 + 13, r.y() + r.h() / 2f + (open ? -1.5f : 1.5f), 8, open ? 'u' : 'd', ink);
             if (h.index() >= 0 && h.index() == active) {
-                SiteDraw.rounded(b, r.x() + 12, r.bottom() - 5, (float) Math.ceil(cw), 2, 1, t.accent());
+                SiteDraw.rounded(b, r.x() + pad, r.bottom() - 5, (float) Math.ceil(cw), 2, 1, t.accent());
             }
         }
 
-        if (!searchWide && level < 3) {
+        if (arrows) {
             arrow(b, t, back, 'l', canBack, mx, my);
             arrow(b, t, forward, 'r', canForward, mx, my);
         }
