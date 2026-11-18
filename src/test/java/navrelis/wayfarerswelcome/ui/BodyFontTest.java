@@ -27,18 +27,18 @@ class BodyFontTest {
     }
 
     @Test
-    void strikesAreTheRoundedDeviceSize() {
+    void strikesAreTheExactDeviceSize() {
         Face face = Face.load(Assets.FONT_ROOT + "body/body");
         assertNotNull(face);
-        assertEquals(17, face.strike(Math.round(17 * 1f)).size());
-        assertEquals(21, face.strike(Math.round(17 * 1.25f)).size(), "21.25 device px rounds to 21");
-        assertSame(face.strike(21), face.strike(21), "cached per device size");
+        assertEquals(17, face.strike(17, 1).size());
+        assertEquals(21.25f, face.strike(17, 1.25f).size(), "not rounded, like a browser");
+        assertSame(face.strike(17, 1.25f), face.strike(17, 1.25f), "cached per size");
     }
 
     @Test
     void resamplingKeepsTheInkArea() {
         Face face = Face.load(Assets.FONT_ROOT + "body/body");
-        float small = ink(face.strike(17)), large = ink(face.strike(34));
+        float small = ink(face.strike(17, 1)), large = ink(face.strike(17, 2));
         assertEquals(4, large / small, 0.12, "an area filter: twice the size, four times the ink (" + small + " / " + large + ")");
     }
 
@@ -54,7 +54,7 @@ class BodyFontTest {
         for (float s : SCALES) {
             Font f = Assets.get().body(s);
             for (String c : pixel.keySet()) assertTrue(c.equals(" ") || f.has(c.charAt(0)), "scale " + s + " has " + c);
-            Face.Strike strike = Face.load(Assets.FONT_ROOT + "body/body").strike(Math.round(17 * s));
+            Face.Strike strike = Face.load(Assets.FONT_ROOT + "body/body").strike(17, s);
             float line = 29 * s, baseline = f.ascent * s;
             for (var e : strike.glyphs().entrySet()) {
                 Face.Glyph g = e.getValue();
@@ -70,7 +70,7 @@ class BodyFontTest {
         Font one = Assets.get().body(1), big = Assets.get().body(1.25f);
         float w = one.width("Wayfarer");
         assertTrue(w > 55 && w < 85, "Inter 17 px: about 70 CSS px: " + w);
-        assertEquals(w, big.width("Wayfarer"), w * 0.05f, "about the same CSS width at 1.25 (21 px of 21.25)");
+        assertEquals(w, big.width("Wayfarer"), 1e-3f, "the same CSS width at 1.25");
         assertEquals(one.width("a") + one.spaceAdvance + one.width("b"), one.width("a b"), 1e-4);
     }
 }

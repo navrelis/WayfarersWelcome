@@ -24,17 +24,20 @@ final class Font {
     final float ascent, underlineOffset, underlineThickness;
     final float spaceAdvance;
     private final Map<Character, Glyph> glyphs;
+    /** Kerning by {@link Face#pair} (the face's master px, shared), kernScale texels per unit; empty for the pixel font. */
+    private final Map<Integer, Float> kerning;
+    private final float kernScale;
     /** A face's atlas (white, alpha = coverage), handed to the backend under the key {@link #atlas}; null for the pixel font. */
     private final int[] pixels;
     private final int atlasW, atlasH;
 
     private Font(String atlas, float texels, float lineHeight, float ascent, float spaceAdvance, float underlineOffset, float underlineThickness,
             Map<Character, Glyph> glyphs) {
-        this(atlas, texels, Math.round(lineHeight / texels), ascent, spaceAdvance, underlineOffset, underlineThickness, glyphs, null, 0, 0);
+        this(atlas, texels, Math.round(lineHeight / texels), ascent, spaceAdvance, underlineOffset, underlineThickness, glyphs, Map.of(), 0, null, 0, 0);
     }
 
     private Font(String atlas, float texels, int lineHeight, float ascent, float spaceAdvance, float underlineOffset, float underlineThickness,
-            Map<Character, Glyph> glyphs, int[] pixels, int atlasW, int atlasH) {
+            Map<Character, Glyph> glyphs, Map<Integer, Float> kerning, float kernScale, int[] pixels, int atlasW, int atlasH) {
         this.atlas = atlas;
         this.texels = texels;
         this.lineHeight = lineHeight;
@@ -43,6 +46,8 @@ final class Font {
         this.underlineOffset = underlineOffset / texels;
         this.underlineThickness = underlineThickness / texels;
         this.glyphs = glyphs;
+        this.kerning = kerning;
+        this.kernScale = kernScale;
         this.pixels = pixels;
         this.atlasW = atlasW;
         this.atlasH = atlasH;
@@ -59,7 +64,7 @@ final class Font {
             glyphs.put(e.getKey(), new Glyph(g.x(), g.y(), g.w(), g.h(), g.xoff(), baseline + g.yoff(), g.adv()));
         }
         return new Font(key, scale, lineHeight, baseline, s.space(), baseline + Math.round(3 * scale), Math.max(1, Math.round(scale)), glyphs,
-                s.argb(), s.width(), s.height());
+                s.kerning(), s.kernScale(), s.argb(), s.width(), s.height());
     }
 
     private RenderBackend.Texture texture(RenderBackend b) {
@@ -107,9 +112,15 @@ final class Font {
         return g != null ? g.adv : 6 * texels;
     }
 
+    /** From the pen at s[i] to the pen at s[i + 1]: the advance and the kerning of the pair, in texels. */
+    private float step(String s, int i) {
+        float adv = advanceTexels(s.charAt(i));
+        return i + 1 < s.length() ? adv + kerning.getOrDefault(Face.pair(s.charAt(i), s.charAt(i + 1)), 0f) * kernScale : adv;
+    }
+
     float width(String s) {
         float w = 0;
-        for (int i = 0; i < s.length(); i++) w += advanceTexels(s.charAt(i));
+        for (int i = 0; i < s.length(); i++) w += step(s, i);
         return w / texels;
     }
 
@@ -133,7 +144,7 @@ final class Font {
             } else if (g != null && g.w > 0) {
                 b.blit(tex, (gx + g.xoff) / k, (oy + g.yoff) / k, g.w / k, g.h / k, g.x / tw, g.y / th, (g.x + g.w) / tw, (g.y + g.h) / th, argb);
             }
-            pen += advanceTexels(c);
+            pen += step(s, i);
         }
     }
 
@@ -162,7 +173,7 @@ final class Font {
                 t = Math.min(t, g.yoff / texels);
                 bt = Math.max(bt, (g.yoff + g.h) / texels);
             }
-            pen += advanceTexels(c);
+            pen += step(s, i);
         }
         return r < l ? new float[4] : new float[] {l, t, r, bt};
     }
