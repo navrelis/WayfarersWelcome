@@ -70,6 +70,19 @@ final class GlBackend implements RenderBackend {
             return true;
         }
     };
+    /** Textures made from pixels (text atlases, one per size), least recently used first; the eldest is deleted from the GPU past 64. */
+    private final Map<String, GlTexture> keyed = new LinkedHashMap<>(16, 0.75f, true) {
+        @Override
+        protected boolean removeEldestEntry(Map.Entry<String, GlTexture> eldest) {
+            if (size() <= 64) return false;
+            flush();
+            GlTexture t = eldest.getValue();
+            if (current == t) current = null;
+            owned.remove(t);
+            glDeleteTextures(t.id);
+            return true;
+        }
+    };
     private final Deque<int[]> scissors = new ArrayDeque<>();
     private GlTexture current;
     private int fbWidth, fbHeight, guiWidth, guiHeight;
@@ -162,6 +175,7 @@ final class GlBackend implements RenderBackend {
         owned.clear();
         textures.clear();
         scaled.clear();
+        keyed.clear();
         glDeleteBuffers(vbo);
         glDeleteVertexArrays(vao);
         glDeleteProgram(program);
@@ -184,12 +198,13 @@ final class GlBackend implements RenderBackend {
 
     @Override
     public Texture texture(String key, int w, int h, int[] argb) {
-        if (textures.get(key) instanceof GlTexture t) return t;
+        GlTexture hit = keyed.get(key);
+        if (hit != null) return hit;
         ByteBuffer out = MemoryUtil.memAlloc(argb.length * 4);
         try {
             for (int p : argb) out.put((byte) (p >> 16)).put((byte) (p >> 8)).put((byte) p).put((byte) (p >>> 24));
             GlTexture t = upload(w, h, out.flip());
-            textures.put(key, t);
+            keyed.put(key, t);
             return t;
         } finally {
             MemoryUtil.memFree(out);
