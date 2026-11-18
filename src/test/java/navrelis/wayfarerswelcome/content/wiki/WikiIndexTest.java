@@ -45,6 +45,14 @@ class WikiIndexTest {
     }
 
     @Test
+    void groupsAreReadAndABundleWithoutThemHasOneUntitledGroup() {
+        List<WikiIndex.Section> sections = WikiIndex.load("/wiki-mod-fields/").sections();
+        assertEquals(List.of(new WikiIndex.Group("First", List.of("a")), new WikiIndex.Group("", List.of("b", "c"))), sections.get(0).groups());
+        assertEquals(List.of(new WikiIndex.Group("", List.of("d", "e"))), sections.get(1).groups(), "no groups key: one untitled group");
+        assertEquals(List.of(new WikiIndex.Group("", List.of("guide-basics", "lists-and-tables"))), index.sections().get(0).groups());
+    }
+
+    @Test
     void documentsAreCachedAndMissingOnesNull() {
         WikiDoc d = index.document("callouts");
         assertEquals("Callouts", d.title());

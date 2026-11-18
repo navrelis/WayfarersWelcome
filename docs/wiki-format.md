@@ -40,7 +40,8 @@ wayfarerswelcome/wiki/
   "source": "https://nytheria.pages.dev",
   "sections": [
     {"name": "Play together", "icon": "people", "pages": ["multiplayer", "quest-teams-and-servers"]},
-    {"name": "Mods", "icon": "chest", "pages": ["mods", "made-for-nytheria"]}
+    {"name": "Mods", "icon": "chest", "pages": ["mods", "made-for-nytheria"],
+     "groups": [{"title": "", "pages": ["mods", "made-for-nytheria"]}]}
   ],
   "pages": [
     {"slug": "getting-started", "title": "Getting Started", "section": "Guides", "order": 0,
@@ -61,7 +62,7 @@ wayfarerswelcome/wiki/
 | Key | Meaning |
 |---|---|
 | `format` | always 1; the Java side ignores a bundle with another number (logs once, wiki shows as empty) |
-| `sections` | the site's hubs in the site's order (`SECTION_ORDER`, unknown ones after). `pages`: slugs in the hub's order (by `order`, then title); the first one is the hub's landing page. `mods` (the mod list) is the landing page of "Mods" |
+| `sections` | the site's hubs in the site's order (`SECTION_ORDER`, unknown ones after). `pages`: slugs in the hub's order (by `order`, then title); the first one is the hub's landing page. `mods` (the mod list) is the landing page of "Mods". `groups` (optional, only for hubs with rules in the site's `data/hub_groups.json`): the same slugs in titled groups `{title, pages}`, in the order the site's hub menu shows them (first matching rule wins; `mods` matches as the site's `mods/index`; a title `""` is a group without heading; pages no rule fits end in a group "More"; the Mods hub groups its `mod-*` pages by mod category). Without `groups` the hub is one untitled group |
 | `pages` | every page of `pages/` except the mod pages, in section order then page order. `index` (the home page) is included with section `""` and is not listed in any section |
 | `pages[].icon` | a site icon name (home, book, tree, sword, ...) or `""`; the UI may ignore it |
 | `pages[].hero` | the page's `hero:` or its hub's hero, or `null`. An image object: `path`, `w`, `h` in pixels of the PNG |
@@ -189,7 +190,7 @@ Package `navrelis.wayfarerswelcome.content.wiki` (pure Java, no Minecraft classe
 // the bundle
 WikiIndex index = WikiIndex.load();                    // /wayfarerswelcome/wiki/; never throws, empty when missing
 WikiIndex test = WikiIndex.load("/wiki-fixture/");     // any classpath root
-List<WikiIndex.Section> s = index.sections();          // record Section(String name, String icon, List<String> pages)
+List<WikiIndex.Section> s = index.sections();          // record Section(String name, String icon, List<String> pages, List<Group> groups) // record Group(String title, List<String> pages)
 List<WikiIndex.PageInfo> p = index.pages();            // record PageInfo(slug, title, section, order, summary, icon, Image hero)
 List<WikiIndex.Mod> m = index.mods();                  // record Mod(slug, name, authors, category, type, environment, summary, custom, key, Image icon)
 WikiIndex.PageInfo info = index.page("getting-started"); // null when unknown

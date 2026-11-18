@@ -15,15 +15,19 @@ final class SiteHeader {
     /** CSS px from the site's style.css: --header-h, --gutter, .icon-btn, .brand-mark; the wordmark 136 px wide (.brand-word). */
     static final int H = 64, GUTTER = 24, BUTTON_H = 40, ARROW_W = 28, SEARCH_W = 168, ICON = 40, LOGO = 38, WORDMARK_H = 25;
     /** .header-inner max-width 1400 (the bar's contents sit in it, centred); a menu item (.hub-nav a + .hub-trigger) is 36 high. */
-    static final int WRAP = 1400, MENU_H = 36;
+    static final int WRAP = 1400, MENU_H = 36, TRIGGER_W = 28;
     /** The site's hub labels (generator HUB_LABELS) where they differ from the section names of the bundle. */
     private static final Map<String, String> HUB_LABELS = Map.of("Server", "Install & server");
     private static final String ICON_PATH = "/assets/wayfarerswelcome/icon.png", WORDMARK = Assets.ROOT + "textures/wordmark.png";
     private static final int WORDMARK_W = Math.round(WORDMARK_H * 319 / 59f);
 
-    enum Part { NONE, LOGO, MENU, BACK, FORWARD, SEARCH, SETTINGS, CLOSE }
+    enum Part { NONE, LOGO, MENU_LABEL, MENU, BACK, FORWARD, SEARCH, SETTINGS, CLOSE }
 
-    /** A clickable part; index: the section of a MENU part, -1 for the folded "Menu". */
+    /**
+     * A clickable part; index: the section of a MENU or MENU_LABEL part, -1 for the folded "Menu". A menu item is a MENU_LABEL
+     * (a click opens the section's landing page, like the site's hub link) and a MENU part (the chevron: opens the dropdown) side
+     * by side; the folded "Menu" is one MENU part. {@link #menuRect} is the whole item.
+     */
     record Hit(Part part, int index, GuideView.Rect rect) {}
 
     /** What the right-hand ember button says and whether it can be pressed; fraction 0..1 fills it while loading, -1 none. */
@@ -133,14 +137,19 @@ final class SiteHeader {
         if (total > to - from && !phone) return false;
         int my = (H - MENU_H) / 2, mx = from + Math.max(0, (to - from - total) / 2);
         for (int i = 0; i < labels.size(); i++) {
-            hits.add(new Hit(Part.MENU, level == 0 ? i : -1, new GuideView.Rect(mx, my, widths.get(i), MENU_H)));
+            if (level == 0) {
+                hits.add(new Hit(Part.MENU_LABEL, i, new GuideView.Rect(mx, my, widths.get(i) - TRIGGER_W, MENU_H)));
+                hits.add(new Hit(Part.MENU, i, new GuideView.Rect(mx + widths.get(i) - TRIGGER_W, my, TRIGGER_W, MENU_H)));
+            } else {
+                hits.add(new Hit(Part.MENU, -1, new GuideView.Rect(mx, my, widths.get(i), MENU_H)));
+            }
             mx += widths.get(i) + 2;
         }
         return phone || logo.right() <= toolsLeft;
     }
 
     private int itemWidth(Font nav, String label) {
-        return (int) Math.ceil(nav.width(label)) + pad + 2 + 28; // .hub-nav a padding | label | 4 - 2 | .hub-trigger 28
+        return (int) Math.ceil(nav.width(label)) + pad + 2 + TRIGGER_W; // .hub-nav a padding | label | 4 - 2 | .hub-trigger 28
     }
 
     /** The part under a point (the logo, a menu, a button), or a NONE hit. */
@@ -150,9 +159,15 @@ final class SiteHeader {
         return new Hit(Part.NONE, 0, null);
     }
 
+    /** The whole menu item of a section (-1: the folded "Menu"): its label and chevron together, or null. */
     GuideView.Rect menuRect(int index) {
-        for (Hit h : hits) if (h.part() == Part.MENU && h.index() == index) return h.rect();
-        return null;
+        GuideView.Rect item = null;
+        for (Hit h : hits) {
+            if ((h.part() != Part.MENU && h.part() != Part.MENU_LABEL) || h.index() != index) continue;
+            GuideView.Rect r = h.rect();
+            item = item == null ? r : new GuideView.Rect(Math.min(item.x(), r.x()), item.y(), item.w() + r.w(), item.h());
+        }
+        return item;
     }
 
     /**
@@ -173,7 +188,7 @@ final class SiteHeader {
 
         for (Hit h : hits) {
             if (h.part() != Part.MENU) continue;
-            GuideView.Rect r = h.rect();
+            GuideView.Rect r = menuRect(h.index());
             boolean open = openMenu == h.index(), hover = r.contains(mx, my);
             if (open || hover) SiteDraw.rounded(b, r.x(), r.y(), r.w(), r.h(), r.h() / 2f, t.surface2());
             String s = h.index() < 0 ? "Menu" : label(sections.get(h.index()));

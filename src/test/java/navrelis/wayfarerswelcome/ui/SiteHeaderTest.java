@@ -98,6 +98,23 @@ class SiteHeaderTest {
     }
 
     @Test
+    void aMenuItemIsALabelHitAndAChevronHitSideBySide() {
+        SiteHeader h = laid(1920, 1, "Close");
+        for (int i = 0; i < h.sections.size(); i++) {
+            Rect item = h.menuRect(i);
+            SiteHeader.Hit label = h.hitAt(item.x() + 3, item.y() + item.h() / 2.0), chevron = h.hitAt(item.right() - 3, item.y() + item.h() / 2.0);
+            assertEquals(SiteHeader.Part.MENU_LABEL, label.part(), "the label: " + i);
+            assertEquals(SiteHeader.Part.MENU, chevron.part(), "the chevron: " + i);
+            assertEquals(i, label.index());
+            assertEquals(i, chevron.index());
+            assertEquals(SiteHeader.TRIGGER_W, chevron.rect().w());
+            assertEquals(item.w(), label.rect().w() + chevron.rect().w(), "together the whole item");
+        }
+        SiteHeader folded = laid(360, 1, "Loading 100%");
+        assertTrue(folded.hits.stream().noneMatch(x -> x.part() == SiteHeader.Part.MENU_LABEL), "the folded Menu has no landing page");
+    }
+
+    @Test
     void aWideBarKeepsAllSevenMenusInsideTheSitesWrap() {
         SiteHeader h = laid(1920, 1, "Close");
         assertEquals(0, h.level);

@@ -12,6 +12,7 @@ inline nodes) while resolving shortcodes, links and images -> check -> emit the 
 """
 import argparse
 import ast
+import fnmatch
 import hashlib
 import html
 import json
@@ -214,6 +215,7 @@ class Source:
         self.hub_heroes = py_literal(gen / "site_model.py", "HUB_HEROES")
         self.reward_labels = py_literal(gen / "components.py", "REWARD_LABELS")
         self.task_labels = py_literal(gen / "components.py", "TASK_LABELS")
+        self.hub_group_rules = read_json(self.root / "data/hub_groups.json", {})
         self.links = {k: (v if isinstance(v, str) else "") for k, v in read_json(self.root / "data/links.json", {}).items()}
         self.site_url = self.links.get("site_url", "").rstrip("/")
         self.redirects = self._redirects()
@@ -224,6 +226,38 @@ class Source:
         self.page_by_slug = {p.slug: p for p in self.pages}
         self.home = self.page_by_slug.get("index")
         self.stats = self._stats()
+
+    def hub_groups(self, section, slugs):
+        """The hub's pages as [(group title, [slug, ...]), ...] after data/hub_groups.json (the site's hub_groups()), or None when
+        the hub has no rules (one flat list). First matching rule wins; the mod list is 'mods/index' there; pages in no rule end
+        up in 'More'; 'by': 'mod_category' makes one group per mod category."""
+        rules = self.hub_group_rules.get(section)
+        if not isinstance(rules, list) or not rules:
+            return None
+        cat_index = {n: i for i, (n, _, _) in enumerate(self.categories)}
+        buckets = {}
+        for slug in slugs:
+            site_slug = "mods/index" if slug == "mods" else slug
+            for r, rule in enumerate(rules):
+                if not any(fnmatch.fnmatchcase(site_slug, pat) for pat in rule.get("match", [])):
+                    continue
+                if rule.get("by") == "mod_category":
+                    title = (rule.get("overrides") or {}).get(site_slug) or self._page_mod_category(site_slug) or rule.get("fallback", "More")
+                    key = (r, cat_index.get(title, len(cat_index)), title)
+                else:
+                    title = rule.get("title", "")
+                    key = (r, 0, title)
+                break
+            else:
+                title, key = "More", (len(rules), 0, "More")
+            buckets.setdefault(key, (title, []))[1].append(slug)
+        return [buckets[k] for k in sorted(buckets)]
+
+    def _page_mod_category(self, slug):
+        """Category of the mod behind a mod-<name> page (exact slug, else a slug that starts with <name>)."""
+        name = slug[4:] if slug.startswith("mod-") else slug
+        mod = self.mod_by_slug.get(name) or next((m for m in self.mods if m.slug.startswith(name + "-")), None)
+        return mod.category if mod else ""
 
     def _redirects(self):
         out = {}
@@ -1660,6 +1694,10 @@ class Emitter:
         names = site.section_order + sorted(s for s in by_section if s not in site.section_order)
         names = [s for s in names if s in by_section]
         sections = [{"name": s, "icon": site.section_icons.get(s, ""), "pages": by_section[s]} for s in names]
+        for sec in sections:
+            groups = site.hub_groups(sec["name"], sec["pages"])
+            if groups:
+                sec["groups"] = [{"title": title, "pages": members} for title, members in groups]
         entries = []
 
         def page_entry(slug, title, section, order, summary, icon, hero):

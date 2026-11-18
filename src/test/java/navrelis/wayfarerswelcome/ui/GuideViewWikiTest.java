@@ -102,6 +102,37 @@ class GuideViewWikiTest {
     }
 
     @Test
+    void aHubsLabelOpensItsLandingPageAndOnlyTheChevronOpensThePanel() {
+        open();
+        b = new ImageBackend(1920, 1080, 0);
+        frames(1);
+        int guides = v.wiki.header.sections.indexOf("Guides");
+        assertTrue(guides >= 0 && v.wiki.header.level == 0);
+        GuideView.Rect item = v.wiki.header.menuRect(guides);
+        assertTrue(v.mouseClicked(item.x() + 4, cy(item), 0));
+        assertEquals("getting-started", v.wiki.slug(), "the label: the hub's first page");
+        assertEquals(Integer.MIN_VALUE, v.wiki.openMenu, "no panel");
+        assertTrue(v.mouseClicked(item.right() - 4, cy(item), 0));
+        assertEquals(guides, v.wiki.openMenu, "the chevron: the panel");
+        assertEquals("getting-started", v.wiki.slug());
+    }
+
+    @Test
+    void aHubPanelShowsItsGroupTitlesAndTheFoldedMenuKeepsSectionHeadings() {
+        open();
+        b = new ImageBackend(1920, 1080, 0);
+        frames(1);
+        v.wiki.openMenu = v.wiki.header.sections.indexOf("Guides");
+        var rows = v.wiki.dropdown().rows();
+        var titles = rows.stream().filter(r -> r.kind() == SiteList.Kind.GROUP).map(SiteList.Row::title).toList();
+        assertEquals(java.util.List.of("START HERE", "GEAR", "DAILY LIFE", "REFERENCE", "MORE"), titles);
+        assertEquals(SiteList.Kind.GROUP, rows.get(0).kind(), "a title comes before its first link");
+        assertEquals("getting-started", rows.get(1).slug());
+        v.wiki.openMenu = v.wiki.header.sections.indexOf("Server");
+        assertTrue(v.wiki.dropdown().rows().stream().noneMatch(r -> r.kind() == SiteList.Kind.GROUP), "a hub without groups: a flat list");
+    }
+
+    @Test
     void theInGameGuideOpensWhereThisRunLeftIt() {
         open();
         assertTrue(v.wiki.open("waystones", null));
