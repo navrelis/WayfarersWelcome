@@ -54,8 +54,12 @@ import org.slf4j.LoggerFactory;
 public final class EarlyWindow {
     private static final Logger LOG = LoggerFactory.getLogger("wayfarerswelcome");
     private static final String TITLE = "Nytheria";
-    /** Small sizes first: the brand icon has a hand-drawn 16 px N, and the OS picks the size that fits (taskbar, title bar). */
-    private static final String[] ICONS = {"icon_16.png", "icon_32.png", "icon_48.png", "icon.png"};
+    /**
+     * The title bar and taskbar icon: the Nytheria N in the gold frame (not the mod icon), small sizes first with the
+     * brand kit's hand-reduced N; the OS picks the size that fits. A missing file is skipped.
+     */
+    static final String[] ICONS = {"textures/window_icon_16.png", "textures/window_icon_32.png", "textures/window_icon_48.png",
+            "textures/window_icon_128.png"};
     private static final long FRAME_NANOS = 1_000_000_000L / 60, SOFTWARE_FRAME_NANOS = 1_000_000_000L / 30;
     /**
      * A healthy hand-over takes one frame (at most 33 ms) plus destroying the window and glfwTerminate, well under a
