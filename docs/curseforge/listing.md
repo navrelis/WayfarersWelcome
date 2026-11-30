@@ -1,4 +1,4 @@
-# CurseForge listing: Wayfarers Welcome 1.1.1
+# CurseForge listing: Wayfarers Welcome 1.1.2
 
 Everything the form asks for, ready to copy. The description itself is in `description.md` (Markdown) and `description.html` (for the editor's source view).
 
@@ -45,11 +45,11 @@ Left out on purpose: Adventure and RPG (it adds no gameplay), Performance (it do
 
 | Field | Value |
 |---|---|
-| File to upload | `build/libs/wayfarerswelcome-1.1.1.jar` (the file `.\gradlew.bat build` writes; there is no sources jar in that folder) |
-| Display name | Wayfarers Welcome 1.1.1 |
+| File to upload | `build/libs/wayfarerswelcome-1.1.2.jar` (the file `.\gradlew.bat build` writes; there is no sources jar in that folder) |
+| Display name | Wayfarers Welcome 1.1.2 |
 | Release type | Release |
 
-### Changelog (unreleased)
+### Changelog (1.1.2)
 
 ```
 - The guide header shows the Nytheria N logo (as on the modpack's CurseForge page) beside the NYTHERIA wordmark, instead of the mod's own book icon.
@@ -122,5 +122,5 @@ Ideas: the "Wayfarer's Guide" button on the title screen, the same button in the
 3. Description: open the editor, paste `description.md` (Markdown mode) or `description.html` (source view). The images are paths like `desc/section_features.png`. Upload each one in the editor (they are in `docs/curseforge/desc/`, plus `header_800.png`), then replace every path with the URL the editor gives you. Check the preview at 800 px width.
 4. Related projects: add Fabric API as a required dependency.
 5. Gallery: add `01_boot.png`, `02_guide.png`, `03_settings.png` and any screenshots with the titles and descriptions above. Make one of them the featured image if you like.
-6. File: upload `build/libs/wayfarerswelcome-1.1.1.jar`, display name "Wayfarers Welcome 1.1.1", release type Release, Minecraft 1.21.1, Fabric, Java 21, the changelog above.
+6. File: upload `build/libs/wayfarerswelcome-1.1.2.jar`, display name "Wayfarers Welcome 1.1.2", release type Release, Minecraft 1.21.1, Fabric, Java 21, the changelog above.
 7. Environment: Client. Submit for review.
