@@ -6,6 +6,7 @@ import java.io.InputStream;
 import java.nio.ByteBuffer;
 import java.nio.IntBuffer;
 import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import navrelis.wayfarerswelcome.boot.BootSession;
@@ -54,8 +55,12 @@ import org.slf4j.LoggerFactory;
 public final class EarlyWindow {
     private static final Logger LOG = LoggerFactory.getLogger("wayfarerswelcome");
     private static final String TITLE = "Nytheria";
-    /** Small sizes first: the brand icon has a hand-drawn 16 px N, and the OS picks the size that fits (taskbar, title bar). */
-    private static final String[] ICONS = {"icon_16.png", "icon_32.png", "icon_48.png", "icon.png"};
+    /**
+     * The title bar and taskbar icon: the round Nytheria N, as the pack's FancyMenu sets it on the game window later (not the
+     * mod icon), small sizes first (hand-drawn 16 px N); the OS picks the size that fits. A missing file is skipped.
+     */
+    public static final String[] ICONS = {"textures/window_icon_16.png", "textures/window_icon_32.png", "textures/window_icon_48.png",
+            "textures/window_icon_128.png"};
     private static final long FRAME_NANOS = 1_000_000_000L / 60, SOFTWARE_FRAME_NANOS = 1_000_000_000L / 30;
     /**
      * A healthy hand-over takes one frame (at most 33 ms) plus destroying the window and glfwTerminate, well under a
@@ -66,6 +71,8 @@ public final class EarlyWindow {
     private static boolean enabled, mainReached;
     private static Thread thread;
     private static volatile boolean stop;
+    /** True once the early window was on screen in this start (set right after it was shown, never cleared). */
+    private static volatile boolean everShown;
 
     private final int[] size;
     private final boolean software;
@@ -126,6 +133,11 @@ public final class EarlyWindow {
         t.setDaemon(true);
         thread = t;
         t.start();
+    }
+
+    /** True if the early window was shown in this start (also after the hand-over); false when it was off or failed before. */
+    public static boolean wasShown() {
+        return everShown;
     }
 
     /** Right before Minecraft initialises GLFW: close the early window and give the view to stage 2. */
@@ -278,6 +290,7 @@ public final class EarlyWindow {
             if (!shown) {
                 Glfw.showWindow(window);
                 shown = true;
+                everShown = true;
                 LOG.info("Early window open ({}x{}, {}), {}", size[0], size[1], soft != null ? "drawn in software" : "OpenGL",
                         EarlyStart.sinceStart());
             }
@@ -404,25 +417,32 @@ public final class EarlyWindow {
         return code == 0 ? "" : "0x" + Integer.toHexString(code) + " " + text;
     }
 
+    /** The PNG bytes of the named files under assets/wayfarerswelcome/, in order; a missing file is skipped. */
+    public static List<byte[]> iconFiles(String... names) throws IOException {
+        List<byte[]> files = new ArrayList<>();
+        for (String name : names) {
+            try (InputStream in = EarlyWindow.class.getResourceAsStream("/assets/wayfarerswelcome/" + name)) {
+                if (in != null) files.add(in.readAllBytes());
+            }
+        }
+        return files;
+    }
+
     private static void setIcon(long window) {
         ByteBuffer[] pixels = new ByteBuffer[ICONS.length];
         int count = 0;
         try (MemoryStack stack = MemoryStack.stackPush()) {
             IntBuffer w = stack.mallocInt(1), h = stack.mallocInt(1), c = stack.mallocInt(1);
             GLFWImage.Buffer images = GLFWImage.malloc(ICONS.length, stack);
-            for (String name : ICONS) {
-                try (InputStream in = EarlyWindow.class.getResourceAsStream("/assets/wayfarerswelcome/" + name)) {
-                    if (in == null) continue;
-                    byte[] png = in.readAllBytes();
-                    ByteBuffer encoded = MemoryUtil.memAlloc(png.length).put(png).flip();
-                    try {
-                        ByteBuffer decoded = STBImage.stbi_load_from_memory(encoded, w, h, c, 4);
-                        if (decoded == null) continue;
-                        pixels[count] = decoded;
-                        images.get(count++).set(w.get(0), h.get(0), decoded);
-                    } finally {
-                        MemoryUtil.memFree(encoded);
-                    }
+            for (byte[] png : iconFiles(ICONS)) {
+                ByteBuffer encoded = MemoryUtil.memAlloc(png.length).put(png).flip();
+                try {
+                    ByteBuffer decoded = STBImage.stbi_load_from_memory(encoded, w, h, c, 4);
+                    if (decoded == null) continue;
+                    pixels[count] = decoded;
+                    images.get(count++).set(w.get(0), h.get(0), decoded);
+                } finally {
+                    MemoryUtil.memFree(encoded);
                 }
             }
             if (count > 0) Glfw.setWindowIcon(window, count, images.address());

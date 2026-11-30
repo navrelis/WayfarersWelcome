@@ -76,6 +76,7 @@ public final class BootOverlay {
                 view.setProgress(new LoadProgress(LoadProgress.Stage.RESOURCES, reload.getActualProgress(), "Loading resources"));
             } else if (view.wantsToClose()) {
                 finished = true;
+                owner = null; // ours() is false from now on anyway; vanilla removes the overlay, which may now be collected
                 return CLOSE;
             }
             draw(g, view);
@@ -178,5 +179,6 @@ public final class BootOverlay {
     private static void fail(Throwable t) {
         if (!failed) LOG.error("Wayfarers Welcome boot guide failed, falling back to the vanilla loading screen", t);
         failed = true;
+        owner = null; // ours() is false from now on anyway
     }
 }

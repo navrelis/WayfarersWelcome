@@ -319,9 +319,11 @@ def build():
     # The pack's own square icon-button frame (60x60, drawn at 20x20 GUI px), so ours matches its icon row.
     out["textures/gui/icon_button.png"] = (SRC / "btn_square.png").read_bytes()
     out["textures/gui/icon_button_hover.png"] = (SRC / "btn_square_hover.png").read_bytes()
-    out["icon.png"] = (SRC / "icon_circle_128.png").read_bytes()
-    for size in (16, 32, 48):
-        out[f"icon_{size}.png"] = (SRC / f"icon_circle_{size}.png").read_bytes()
+    # The early window's title bar and taskbar icon (EarlyWindow.ICONS): the round Nytheria N, the same files the pack's
+    # FancyMenu sets on the game window later (its window_icon_16/32 = kit icon_circle_16/32), so the taskbar keeps one N.
+    # The mod icon (icon.png, icon_16/32/48.png) is the owner's own art, placed by hand, and is not written here.
+    for size in (16, 32, 48, 128):
+        out[f"textures/window_icon_{size}.png"] = (SRC / f"icon_circle_{size}.png").read_bytes()
 
     atlas, meta = build_font()
     font = {"atlas.png": png_bytes(atlas),

@@ -1,10 +1,13 @@
 package navrelis.wayfarerswelcome.mixin;
 
 import com.mojang.blaze3d.platform.DisplayData;
+import com.mojang.blaze3d.platform.IconSet;
 import com.mojang.blaze3d.platform.ScreenManager;
 import com.mojang.blaze3d.platform.Window;
 import com.mojang.blaze3d.platform.WindowEventHandler;
 import navrelis.wayfarerswelcome.boot.mc.BootOverlay;
+import navrelis.wayfarerswelcome.boot.mc.WindowIcon;
+import net.minecraft.server.packs.PackResources;
 import navrelis.wayfarerswelcome.ui.Palette;
 import org.lwjgl.glfw.GLFW;
 import org.lwjgl.opengl.GL11C;
@@ -19,6 +22,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 /**
  * Between the window's creation and the boot overlay's first frame the render thread runs mod client initializers
  * (about 8 s in the pack) and the new window would stay white. Paint it navy once, right after it is created.
+ * After Minecraft set its own icon, the early window's Nytheria N goes back on (see {@link WindowIcon}).
  */
 @Mixin(Window.class)
 public abstract class WindowMixin {
@@ -40,5 +44,11 @@ public abstract class WindowMixin {
         } catch (Throwable t) {
             LoggerFactory.getLogger("wayfarerswelcome").warn("Could not paint the game window navy", t);
         }
+    }
+
+    /** At RETURN, without cancelling: Minecraft's call and other mods' hooks on it run as before. */
+    @Inject(method = "setIcon(Lnet/minecraft/server/packs/PackResources;Lcom/mojang/blaze3d/platform/IconSet;)V", at = @At("RETURN"))
+    private void wayfarerswelcome$nytheriaIcon(PackResources resources, IconSet iconSet, CallbackInfo ci) {
+        WindowIcon.afterVanilla(window);
     }
 }
