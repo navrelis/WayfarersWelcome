@@ -18,7 +18,9 @@ final class SiteHeader {
     static final int WRAP = 1400, MENU_H = 36, TRIGGER_W = 28;
     /** The site's hub labels (generator HUB_LABELS) where they differ from the section names of the bundle. */
     private static final Map<String, String> HUB_LABELS = Map.of("Server", "Install & server");
-    private static final String ICON_PATH = "/assets/wayfarerswelcome/icon.png", WORDMARK = Assets.ROOT + "textures/wordmark.png";
+    /** The brand mark left of the wordmark: the Nytheria N in the gold frame (the modpack's CurseForge logo), not the mod icon. */
+    static final String BRAND_MARK = Assets.ROOT + "textures/brand_mark.png";
+    private static final String WORDMARK = Assets.ROOT + "textures/wordmark.png";
     private static final int WORDMARK_W = Math.round(WORDMARK_H * 319 / 59f);
 
     enum Part { NONE, LOGO, MENU_LABEL, MENU, BACK, FORWARD, SEARCH, SETTINGS, CLOSE }
@@ -179,7 +181,7 @@ final class SiteHeader {
         b.fill(0, 0, width, H, SiteDraw.over(0xD60B0E1F, t.background()));
         SiteDraw.hline(b, 0, H - 1f / b.guiScale(), width, SiteDraw.over(t.line(), t.background()));
 
-        RenderBackend.Texture icon = Assets.texture(b, ICON_PATH, Math.round(LOGO * b.guiScale()), Math.round(LOGO * b.guiScale()));
+        RenderBackend.Texture icon = Assets.texture(b, BRAND_MARK, Math.round(LOGO * b.guiScale()), Math.round(LOGO * b.guiScale()));
         if (icon != null) b.blit(icon, logo.x(), logo.y(), LOGO, LOGO, 0, 0, 1, 1, Palette.WHITE);
         if (level < 2) {
             RenderBackend.Texture wm = Assets.texture(b, WORDMARK, Math.round(WORDMARK_W * b.guiScale()), Math.round(WORDMARK_H * b.guiScale()));
