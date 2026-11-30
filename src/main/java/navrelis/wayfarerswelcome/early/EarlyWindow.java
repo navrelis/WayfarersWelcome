@@ -59,7 +59,7 @@ public final class EarlyWindow {
      * The title bar and taskbar icon: the round Nytheria N, as the pack's FancyMenu sets it on the game window later (not the
      * mod icon), small sizes first (hand-drawn 16 px N); the OS picks the size that fits. A missing file is skipped.
      */
-    static final String[] ICONS = {"textures/window_icon_16.png", "textures/window_icon_32.png", "textures/window_icon_48.png",
+    public static final String[] ICONS = {"textures/window_icon_16.png", "textures/window_icon_32.png", "textures/window_icon_48.png",
             "textures/window_icon_128.png"};
     private static final long FRAME_NANOS = 1_000_000_000L / 60, SOFTWARE_FRAME_NANOS = 1_000_000_000L / 30;
     /**
@@ -71,6 +71,8 @@ public final class EarlyWindow {
     private static boolean enabled, mainReached;
     private static Thread thread;
     private static volatile boolean stop;
+    /** True once the early window was on screen in this start (set right after it was shown, never cleared). */
+    private static volatile boolean everShown;
 
     private final int[] size;
     private final boolean software;
@@ -131,6 +133,11 @@ public final class EarlyWindow {
         t.setDaemon(true);
         thread = t;
         t.start();
+    }
+
+    /** True if the early window was shown in this start (also after the hand-over); false when it was off or failed before. */
+    public static boolean wasShown() {
+        return everShown;
     }
 
     /** Right before Minecraft initialises GLFW: close the early window and give the view to stage 2. */
@@ -283,6 +290,7 @@ public final class EarlyWindow {
             if (!shown) {
                 Glfw.showWindow(window);
                 shown = true;
+                everShown = true;
                 LOG.info("Early window open ({}x{}, {}), {}", size[0], size[1], soft != null ? "drawn in software" : "OpenGL",
                         EarlyStart.sinceStart());
             }
@@ -410,7 +418,7 @@ public final class EarlyWindow {
     }
 
     /** The PNG bytes of the named files under assets/wayfarerswelcome/, in order; a missing file is skipped. */
-    static List<byte[]> iconFiles(String... names) throws IOException {
+    public static List<byte[]> iconFiles(String... names) throws IOException {
         List<byte[]> files = new ArrayList<>();
         for (String name : names) {
             try (InputStream in = EarlyWindow.class.getResourceAsStream("/assets/wayfarerswelcome/" + name)) {
