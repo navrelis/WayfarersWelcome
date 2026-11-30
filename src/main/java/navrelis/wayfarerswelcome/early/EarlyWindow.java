@@ -9,7 +9,6 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
-import java.util.function.BooleanSupplier;
 import navrelis.wayfarerswelcome.boot.BootSession;
 import navrelis.wayfarerswelcome.boot.BootTiming;
 import navrelis.wayfarerswelcome.content.ConfigDir;
@@ -24,7 +23,6 @@ import org.lwjgl.glfw.GLFWImage;
 import org.lwjgl.glfw.GLFWKeyCallback;
 import org.lwjgl.glfw.GLFWMouseButtonCallback;
 import org.lwjgl.glfw.GLFWScrollCallback;
-import org.lwjgl.glfw.GLFWWindowRefreshCallback;
 import org.lwjgl.stb.STBImage;
 import org.lwjgl.system.Callback;
 import org.lwjgl.system.MemoryStack;
@@ -85,10 +83,8 @@ public final class EarlyWindow {
     private double cursorX, cursorY;
     private int heldButton = -1;
     private Throwable callbackFailure;
-    private long frames, unchanged, drawNanos, presentNanos;
+    private long frames, drawNanos, presentNanos;
     private boolean presentFailed;
-    /** Windows asked for a repaint (shown, uncovered, restored): the next software frame is shown even if it did not change. */
-    private boolean damaged;
 
     private EarlyWindow(int[] size, boolean software) {
         this.size = size;
@@ -231,8 +227,8 @@ public final class EarlyWindow {
             }
         } finally {
             if (frames > 0) {
-                LOG.info("Early window: {} frames drawn in software ({} unchanged, not shown again), {} ms to draw and {} ms to "
-                        + "show one on average", frames, unchanged, drawNanos / frames / 1_000_000, presentNanos / frames / 1_000_000);
+                LOG.info("Early window: {} frames drawn in software, {} ms to draw and {} ms to show one on average",
+                        frames, drawNanos / frames / 1_000_000, presentNanos / frames / 1_000_000);
             }
             if (!Handover.EARLY.taken()) close(gl, gdi, callbacks, glfw);
         }
@@ -260,7 +256,7 @@ public final class EarlyWindow {
     private boolean loop(GlBackend gl, SoftBackend soft, Gdi gdi) throws Throwable {
         long frameNanos = soft != null ? SOFTWARE_FRAME_NANOS : FRAME_NANOS;
         long last = System.nanoTime();
-        boolean shown = false, retry = true; // retry: show the next software frame (the first one, or the last BitBlt failed)
+        boolean shown = false;
         while (!stop) {
             Glfw.pollEvents();
             if (callbackFailure != null) throw callbackFailure;
@@ -300,16 +296,9 @@ public final class EarlyWindow {
             }
             if (soft != null) {
                 long drawn = System.nanoTime();
-                int[] pixels = soft.pixels();
-                if (!mustShow(retry || damaged, () -> gdi.showing(pixels, fbWidth, fbHeight))) {
-                    unchanged++;
-                } else {
-                    damaged = false;
-                    retry = !gdi.present(pixels, fbWidth, fbHeight);
-                    if (retry && !presentFailed) {
-                        presentFailed = true;
-                        LOG.warn("Early window: BitBlt failed at frame {}, trying again every frame", frames);
-                    }
+                if (!gdi.present(soft.pixels(), fbWidth, fbHeight) && !presentFailed) {
+                    presentFailed = true;
+                    LOG.warn("Early window: BitBlt failed at frame {}, trying again every frame", frames);
                 }
                 frames++;
                 drawNanos += drawn - now;
@@ -321,16 +310,6 @@ public final class EarlyWindow {
             if (spare > 1_000_000L) Thread.sleep(spare / 1_000_000L);
         }
         return false;
-    }
-
-    /**
-     * Whether a software frame goes to the screen. The guide is never fully still (the Wayfarer's idle loop, the bar), so
-     * every frame is drawn; but many come out pixel for pixel like the one on screen, and showing those again changes
-     * nothing. repaint: Windows asked for one, or the first frame, or the last BitBlt failed; then the frame is shown
-     * without comparing. unchanged: the window already shows exactly these pixels at this size.
-     */
-    static boolean mustShow(boolean repaint, BooleanSupplier unchanged) {
-        return repaint || !unchanged.getAsBoolean();
     }
 
     private double guiX(double x) {
@@ -364,14 +343,12 @@ public final class EarlyWindow {
             else view.keyPressed(k, mods);
         }));
         GLFWCharCallback character = GLFWCharCallback.create((w, codepoint) -> guarded(() -> view.charTyped(codepoint)));
-        GLFWWindowRefreshCallback refresh = GLFWWindowRefreshCallback.create(w -> damaged = true); // WM_PAINT
         Glfw.setCallback(window, pos.address(), Glfw.SET_CURSOR_POS_CALLBACK);
         Glfw.setCallback(window, button.address(), Glfw.SET_MOUSE_BUTTON_CALLBACK);
         Glfw.setCallback(window, scroll.address(), Glfw.SET_SCROLL_CALLBACK);
         Glfw.setCallback(window, key.address(), Glfw.SET_KEY_CALLBACK);
         Glfw.setCallback(window, character.address(), Glfw.SET_CHAR_CALLBACK);
-        Glfw.setCallback(window, refresh.address(), Glfw.SET_WINDOW_REFRESH_CALLBACK);
-        return new Callback[] {pos, button, scroll, key, character, refresh};
+        return new Callback[] {pos, button, scroll, key, character};
     }
 
     /**
