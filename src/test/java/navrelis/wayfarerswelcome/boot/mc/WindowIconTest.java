@@ -6,6 +6,7 @@ import java.util.Collections;
 import java.util.List;
 import navrelis.wayfarerswelcome.early.EarlyWindow;
 import org.junit.jupiter.api.Test;
+import org.lwjgl.glfw.GLFW;
 
 /** The game window gets the early window's N back only after a shown early window, never on macOS, and never at any cost. */
 class WindowIconTest {
@@ -17,6 +18,17 @@ class WindowIconTest {
         assertFalse(WindowIcon.wanted(false, "Windows 11"), "early window off or failed before it was shown: Minecraft's icon stays");
         assertFalse(WindowIcon.wanted(true, "Mac OS X"));
         assertFalse(WindowIcon.wanted(true, "Darwin"));
+    }
+
+    /** Like vanilla: an icon only on Win32 and X11 (Wayland raises an error that Minecraft shows as a modal box at start). */
+    @Test
+    void onlyOnPlatformsThatTakeAnIcon() {
+        assertTrue(WindowIcon.platformAllows(GLFW.GLFW_PLATFORM_WIN32));
+        assertTrue(WindowIcon.platformAllows(GLFW.GLFW_PLATFORM_X11));
+        assertFalse(WindowIcon.platformAllows(GLFW.GLFW_PLATFORM_WAYLAND));
+        assertFalse(WindowIcon.platformAllows(GLFW.GLFW_PLATFORM_COCOA));
+        assertFalse(WindowIcon.platformAllows(GLFW.GLFW_PLATFORM_NULL));
+        assertFalse(WindowIcon.platformAllows(0), "unknown or GLFW not initialised");
     }
 
     @Test

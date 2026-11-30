@@ -15,7 +15,8 @@ import org.slf4j.LoggerFactory;
 /**
  * The game window's icon right after Minecraft set its own (once, from Minecraft's constructor): the early window's round
  * Nytheria N, so the taskbar does not switch to Minecraft's icon after the hand-over. Only when the early window was shown
- * in this start and not on macOS. FancyMenu sets its own icon later and wins; without it the N stays for the session.
+ * in this start, not on macOS, and only where GLFW can set icons (Win32, X11; see {@link #platformAllows}). FancyMenu sets
+ * its own icon later and wins; without it the N stays for the session.
  * Any problem leaves Minecraft's icon and is logged once; it never stops the boot.
  */
 public final class WindowIcon {
@@ -29,6 +30,15 @@ public final class WindowIcon {
         return earlyWindowShown && !os.contains("mac") && !os.contains("darwin");
     }
 
+    /**
+     * Whether GLFW's platform (glfwGetPlatform) takes a window icon, as vanilla's Window.setIcon decides: Win32 and X11
+     * only. Wayland always raises an error for icons, and during the Window constructor Minecraft turns any GLFW error
+     * into a modal error box before our catch could run.
+     */
+    static boolean platformAllows(int platform) {
+        return platform == GLFW.GLFW_PLATFORM_WIN32 || platform == GLFW.GLFW_PLATFORM_X11;
+    }
+
     /** Called once Minecraft's own Window.setIcon returned; does its work at most once per start. */
     public static void afterVanilla(long window) {
         synchronized (WindowIcon.class) {
@@ -37,6 +47,7 @@ public final class WindowIcon {
         }
         try {
             if (!wanted(EarlyWindow.wasShown(), System.getProperty("os.name"))) return;
+            if (!platformAllows(GLFW.glfwGetPlatform())) return; // before any image is decoded
             set(window, EarlyWindow.iconFiles(EarlyWindow.ICONS));
         } catch (Throwable t) {
             LoggerFactory.getLogger("wayfarerswelcome").warn("Could not set the Nytheria window icon, Minecraft's stays", t);
