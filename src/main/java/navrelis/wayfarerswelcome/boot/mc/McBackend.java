@@ -12,10 +12,10 @@ import com.mojang.blaze3d.vertex.VertexFormat;
 import java.io.InputStream;
 import java.util.ArrayDeque;
 import java.util.Deque;
-import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import navrelis.wayfarerswelcome.render.Downscale;
+import navrelis.wayfarerswelcome.render.ImageCache;
 import navrelis.wayfarerswelcome.render.RenderBackend;
 import navrelis.wayfarerswelcome.ui.GuiScale;
 import net.minecraft.client.Minecraft;
@@ -34,7 +34,8 @@ import org.slf4j.LoggerFactory;
  */
 public final class McBackend implements RenderBackend {
     private static final Logger LOG = LoggerFactory.getLogger("wayfarerswelcome");
-    private static final Map<String, Tex> TEXTURES = new HashMap<>();
+    /** Full images (page pictures, mod icons, the background): past 32 the least recently drawn are closed at a frame's start (ImageCache). */
+    private static final ImageCache<Tex> TEXTURES = new ImageCache<>(32, t -> t.texture.close());
 
     /** Resampled copies, least recently used first; the eldest is closed (GL texture freed) past 48. Closing is only safe once no batched quad uses it. */
     private static final Map<String, Tex> SCALED = new LinkedHashMap<>(16, 0.75f, true) {
@@ -68,6 +69,7 @@ public final class McBackend implements RenderBackend {
     /** Starts a frame; every call until end() draws in our GUI pixels. */
     public void begin(GuiGraphics g) {
         Window win = Minecraft.getInstance().getWindow();
+        TEXTURES.startFrame();
         graphics = g;
         framebufferHeight = win.getHeight();
         GuiScale.setContentScale(contentScale(win));
@@ -115,7 +117,10 @@ public final class McBackend implements RenderBackend {
 
     @Override
     public Texture texture(String path) {
-        if (TEXTURES.containsKey(path)) return TEXTURES.get(path);
+        return TEXTURES.get(path, McBackend::read);
+    }
+
+    private static Tex read(String path) {
         Tex t = null;
         try (InputStream in = McBackend.class.getResourceAsStream(path)) {
             if (in != null) {
@@ -126,7 +131,6 @@ public final class McBackend implements RenderBackend {
         } catch (Exception e) {
             LOG.warn("Could not load {}: {}", path, e.toString());
         }
-        TEXTURES.put(path, t);
         return t;
     }
 
