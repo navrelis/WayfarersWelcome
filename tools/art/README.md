@@ -1,4 +1,4 @@
-# tools/art: GUI art, background, wordmark, brand icon and bitmap font
+# tools/art: GUI art, background, wordmark, brand icon, brand mark and bitmap font
 
 ```
 py -3.12 tools/art/build_gui.py           # write all outputs
@@ -15,6 +15,7 @@ zlib writer, so two runs are byte-identical). No Pillow, no extra packages, no r
 | `textures/background.png` | 300x162 night landscape, no moon | `sources/night_scene_300x162.png` = NytheriaBrand `concepts/c2_moonlit/make.py night_scene()` (one-time export by `extract_sources.py`) |
 | `textures/wordmark.png` | 319x59 NYTHERIA C2 Moonlit wordmark | byte copy of `concepts/c2_moonlit/out/wordmark_1x.png` |
 | `textures/guide_icon.png` | 48x48 (16x16 art pixels at 3 texels, drawn at 16x16 GUI px at +2,+2 inside the 20x20 button): the Wayfarer's face in her hood, the icon of the square "Wayfarer's Guide" button | hand-pixelled map `GUIDE_ICON` in `build_gui.py`, in the style of the pack's `icon_bug`/`icon_wiki` (outline `#090B1A`), colours from `textures/mascot/wayfarer.png` |
+| `textures/brand_mark.png` | 400x400 brand mark of the guide header (`SiteHeader`, drawn at 38x38 CSS px, area-resampled to the device size, so it stays sharp up to 400 device px): the Nytheria N on a night sky in the gold frame, the modpack's CurseForge logo. Not the mod icon | byte copy of NytheriaBrand `kit/out/logo/icon_square_400.png` (same bytes as `kit/out/curseforge/logo_400.png`) in `sources/` |
 | `textures/gui/icon_button.png`, `icon_button_hover.png` | 60x60 frame of the square button (drawn at 20x20 GUI px), so it matches the pack's Discord, Wiki, Bug icon buttons | byte copies of the pack's FancyMenu `assets/nytheria/btn_square.png`, `btn_square_hover.png` (owner's art) in `sources/` |
 | `icon.png` (128), `icon_16.png`, `icon_32.png`, `icon_48.png` | the mod icon (`fabric.mod.json` size map) and the early window icon (all four go to `glfwSetWindowIcon`, so Windows takes the small one for the title bar and taskbar): the Nytheria N on a night disc in a brass ring | byte copies of NytheriaBrand `kit/out/logo/icon_circle_{16,32,48,128}.png` in `sources/`. The 16 px one is a hand-drawn simplified N. The earlier bare N (pack `loading_n.png`) had no backing plate and was weak at 16 to 32 px |
 | `atlas.png`, `glyphs.json`, `LICENSE.txt` in `src/main/resources/wayfarerswelcome/font/` (not under `assets/`: Minecraft would parse `font/*.json` as a font definition) | bitmap font, white on transparent | monogram by datagoblin (CC0), `font_src/monogram/` |
