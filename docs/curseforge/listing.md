@@ -54,7 +54,6 @@ Left out on purpose: Adventure and RPG (it adds no gameplay), Performance (it do
 ```
 - The small loading window that opens first now shows the Nytheria N logo in the title bar and taskbar, instead of the mod's own book icon.
 - The Nytheria N stays in the taskbar during the whole start: after the loading window closes, the game window shows the N too, instead of Minecraft's icon.
-- The small loading window uses less CPU while the mods load: a frame that looks exactly like the one on screen is not sent to the screen again. It looks and moves the same.
 - The guide frees the pictures it has not shown for a while (it keeps the 32 most recent and loads one again when you open its page), and lets go of the boot loading screen once it is closed.
 ```
 
