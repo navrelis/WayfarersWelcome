@@ -6,6 +6,7 @@ import java.io.InputStream;
 import java.nio.ByteBuffer;
 import java.nio.IntBuffer;
 import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import navrelis.wayfarerswelcome.boot.BootSession;
@@ -408,25 +409,32 @@ public final class EarlyWindow {
         return code == 0 ? "" : "0x" + Integer.toHexString(code) + " " + text;
     }
 
+    /** The PNG bytes of the named files under assets/wayfarerswelcome/, in order; a missing file is skipped. */
+    static List<byte[]> iconFiles(String... names) throws IOException {
+        List<byte[]> files = new ArrayList<>();
+        for (String name : names) {
+            try (InputStream in = EarlyWindow.class.getResourceAsStream("/assets/wayfarerswelcome/" + name)) {
+                if (in != null) files.add(in.readAllBytes());
+            }
+        }
+        return files;
+    }
+
     private static void setIcon(long window) {
         ByteBuffer[] pixels = new ByteBuffer[ICONS.length];
         int count = 0;
         try (MemoryStack stack = MemoryStack.stackPush()) {
             IntBuffer w = stack.mallocInt(1), h = stack.mallocInt(1), c = stack.mallocInt(1);
             GLFWImage.Buffer images = GLFWImage.malloc(ICONS.length, stack);
-            for (String name : ICONS) {
-                try (InputStream in = EarlyWindow.class.getResourceAsStream("/assets/wayfarerswelcome/" + name)) {
-                    if (in == null) continue;
-                    byte[] png = in.readAllBytes();
-                    ByteBuffer encoded = MemoryUtil.memAlloc(png.length).put(png).flip();
-                    try {
-                        ByteBuffer decoded = STBImage.stbi_load_from_memory(encoded, w, h, c, 4);
-                        if (decoded == null) continue;
-                        pixels[count] = decoded;
-                        images.get(count++).set(w.get(0), h.get(0), decoded);
-                    } finally {
-                        MemoryUtil.memFree(encoded);
-                    }
+            for (byte[] png : iconFiles(ICONS)) {
+                ByteBuffer encoded = MemoryUtil.memAlloc(png.length).put(png).flip();
+                try {
+                    ByteBuffer decoded = STBImage.stbi_load_from_memory(encoded, w, h, c, 4);
+                    if (decoded == null) continue;
+                    pixels[count] = decoded;
+                    images.get(count++).set(w.get(0), h.get(0), decoded);
+                } finally {
+                    MemoryUtil.memFree(encoded);
                 }
             }
             if (count > 0) Glfw.setWindowIcon(window, count, images.address());
