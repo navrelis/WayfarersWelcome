@@ -49,6 +49,12 @@ Left out on purpose: Adventure and RPG (it adds no gameplay), Performance (it do
 | Display name | Wayfarers Welcome 1.1.1 |
 | Release type | Release |
 
+### Changelog (unreleased)
+
+```
+- The guide header shows the Nytheria N logo (as on the modpack's CurseForge page) beside the NYTHERIA wordmark, instead of the mod's own book icon.
+```
+
 ### Changelog (1.1.1)
 
 ```
