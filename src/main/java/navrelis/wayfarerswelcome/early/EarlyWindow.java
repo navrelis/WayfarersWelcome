@@ -56,8 +56,8 @@ public final class EarlyWindow {
     private static final Logger LOG = LoggerFactory.getLogger("wayfarerswelcome");
     private static final String TITLE = "Nytheria";
     /**
-     * The title bar and taskbar icon: the Nytheria N in the gold frame (not the mod icon), small sizes first with the
-     * brand kit's hand-reduced N; the OS picks the size that fits. A missing file is skipped.
+     * The title bar and taskbar icon: the round Nytheria N, as the pack's FancyMenu sets it on the game window later (not the
+     * mod icon), small sizes first (hand-drawn 16 px N); the OS picks the size that fits. A missing file is skipped.
      */
     static final String[] ICONS = {"textures/window_icon_16.png", "textures/window_icon_32.png", "textures/window_icon_48.png",
             "textures/window_icon_128.png"};

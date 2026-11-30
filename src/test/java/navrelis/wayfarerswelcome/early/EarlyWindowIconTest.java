@@ -9,7 +9,7 @@ import java.util.List;
 import javax.imageio.ImageIO;
 import org.junit.jupiter.api.Test;
 
-/** The early window's title bar and taskbar icon is the Nytheria N in the gold frame, not the mod icon. */
+/** The early window's title bar and taskbar icon is the round Nytheria N, not the mod icon. */
 class EarlyWindowIconTest {
     private static final List<String> MOD_ICON = List.of("icon_16.png", "icon_32.png", "icon_48.png", "icon.png");
 
