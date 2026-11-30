@@ -47,7 +47,8 @@ final class Glfw {
 
     static final long SET_CURSOR_POS_CALLBACK = fn("glfwSetCursorPosCallback"),
             SET_MOUSE_BUTTON_CALLBACK = fn("glfwSetMouseButtonCallback"), SET_SCROLL_CALLBACK = fn("glfwSetScrollCallback"),
-            SET_KEY_CALLBACK = fn("glfwSetKeyCallback"), SET_CHAR_CALLBACK = fn("glfwSetCharCallback");
+            SET_KEY_CALLBACK = fn("glfwSetKeyCallback"), SET_CHAR_CALLBACK = fn("glfwSetCharCallback"),
+            SET_WINDOW_REFRESH_CALLBACK = fn("glfwSetWindowRefreshCallback");
 
     private Glfw() {}
 

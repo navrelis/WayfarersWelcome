@@ -1,5 +1,6 @@
 package navrelis.wayfarerswelcome.early;
 
+import java.nio.IntBuffer;
 import org.lwjgl.system.APIUtil;
 import org.lwjgl.system.JNI;
 import org.lwjgl.system.MemoryStack;
@@ -57,6 +58,23 @@ final class Gdi implements AutoCloseable {
         JNI.invokeI(GDI_FLUSH); // the DIB memory may only be written once GDI is done with it
         MemoryUtil.memIntBuffer(bits, width * height).put(0, argb, 0, width * height);
         return dc == 0L || bitBlt(dc, memoryDc, width, height);
+    }
+
+    /**
+     * True if the bitmap already holds exactly these width*height pixels at this size, the frame present() put there last,
+     * so showing them again would change nothing on screen. The caller still shows a frame after a failed BitBlt or when
+     * Windows asks for a repaint, which this cannot know.
+     */
+    boolean showing(int[] argb, int width, int height) {
+        if (bits == 0L || width != this.width || height != this.height) return false;
+        JNI.invokeI(GDI_FLUSH); // GDI is done with the DIB memory before it is read
+        return same(MemoryUtil.memIntBuffer(bits, width * height), argb);
+    }
+
+    /** True if argb starts with exactly the pixels of shown (one vectorised compare, no copy). */
+    static boolean same(IntBuffer shown, int[] argb) {
+        int n = shown.remaining();
+        return argb.length >= n && shown.mismatch(IntBuffer.wrap(argb, 0, n)) < 0;
     }
 
     /**
