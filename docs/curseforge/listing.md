@@ -53,6 +53,7 @@ Left out on purpose: Adventure and RPG (it adds no gameplay), Performance (it do
 
 ```
 - The small loading window that opens first now shows the Nytheria N logo in the title bar and taskbar, instead of the mod's own book icon.
+- The Nytheria N stays in the taskbar during the whole start: after the loading window closes, the game window shows the N too, instead of Minecraft's icon.
 ```
 
 ### Changelog (1.1.2)
