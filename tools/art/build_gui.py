@@ -313,6 +313,9 @@ def build():
     out["textures/background.png"] = (SRC / "night_scene_300x162.png").read_bytes()
     out["textures/wordmark.png"] = (SRC / "wordmark_1x.png").read_bytes()
     out["textures/guide_icon.png"] = png_bytes(guide_icon())
+    # The guide header's brand mark: the Nytheria N in the gold frame, as on CurseForge (byte copy of NytheriaBrand
+    # kit/out/logo/icon_square_400.png = kit/out/curseforge/logo_400.png; the backends area-resample it to the device size).
+    out["textures/brand_mark.png"] = (SRC / "icon_square_400.png").read_bytes()
     # The pack's own square icon-button frame (60x60, drawn at 20x20 GUI px), so ours matches its icon row.
     out["textures/gui/icon_button.png"] = (SRC / "btn_square.png").read_bytes()
     out["textures/gui/icon_button_hover.png"] = (SRC / "btn_square_hover.png").read_bytes()
