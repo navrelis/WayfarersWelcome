@@ -24,4 +24,4 @@ You can open this guide again in the game:
 
 - Click **Wayfarer's Guide** in the pause menu or on the title screen.
 - Press `T` and type `/wayfarer`.
-- Bind a key for it in **Controls**. It has no key by default.
+- Hold `U` and pick **Open Wayfarer's Guide** from the wheel.

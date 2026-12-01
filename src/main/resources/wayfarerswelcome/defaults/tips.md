@@ -3,10 +3,11 @@
 - Quests never take your items. One stack of food can finish many quests.
 - Rewards are not paid out by themselves. Open a finished quest and click each reward.
 - Hold a shared key to open a wheel. A quick tap repeats your last pick.
-- `H` is the ability key. Artifacts, Cataclysm gear and Twilight Forest items share it.
-- Press `T` for chat and type the slash yourself. The slash key belongs to voice chat.
-- Press `K` to switch shaders on or off. They start off.
-- Press `O` to open the shader pack screen.
+- Hold `H` for the toggle wheel: artifacts, the Aether cloak, red thread vision and more.
+- Hold `X` for Cataclysm armor abilities and the Twilight Forest hotbar and map keys.
+- Press `/` to type a command. Voice chat options are on the `J` wheel.
+- Shaders start off. Hold `K` for the shader wheel: on or off, and the pack screen.
+- Hold `O` for the overlay wheel: minimap, waypoints, claims, light levels and Jade.
 - Shaders cost the most FPS. Switch them off first on a weaker PC.
 - Lower the render distance step by step if your frame rate drops.
 - Press `F11` to switch between full screen and a window.
@@ -16,10 +17,10 @@
 - Back up your `saves` folder before every pack update.
 - Your own settings survive updates. The pack only changes options you never touched.
 - Point at an item and press `R` for its recipe or `U` for its uses.
-- Press `M` for the world map and `N` to add a waypoint.
+- Press `M` for the world map. Hold `N` for the waypoint wheel.
 - Hold `C` to zoom.
-- Press `P` for the team and party screens.
-- Press `B` for your backpack or the storage terminal.
+- Hold `P` for the team, party and claims screens.
+- Hold `B` for your backpack, the storage terminal or an equipped ender chest.
 - A grave keeps your items and XP when you die. Right-click it to collect them.
 - `/back` takes you to the place where you died.
 - Save a home with `/sethome`. You can have three.
@@ -52,9 +53,9 @@
 - Claim your base with Open Parties and Claims. Up to 500 chunks per player.
 - PvP is allowed by default, even inside claims.
 - Voice chat reaches 48 blocks. A whisper reaches 24.
-- Give push to talk a key of its own in Controls.
-- No Ultimine key? Search "Ultimine" in Key Binds and pick a free one.
-- Hold the Ultimine key and break one block to mine up to 32 linked blocks.
+- Hold `V` to talk in voice chat. It is push to talk.
+- Ultimine is the backtick key, left of `1`. German keyboards show `^` there.
+- Hold the backtick key and break one block to mine up to 32 linked blocks.
 - Type `/polybind` to change how a shared key behaves.
 - Carry On lifts chests with an empty hand, but not Sophisticated Storage. Use Packing Tape.
 - Press the middle mouse button in a backpack or chest to sort it.

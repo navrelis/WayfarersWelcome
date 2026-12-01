@@ -13,7 +13,7 @@ Hi, I'm {author}. I built {pack_name}, and these are the things I would tell you
 - **Set your memory first.** Give the game {ram_recommended_gb} GB. Too little causes many crashes and freezes.
 - **Press `L` on your first night.** Tick *Find Me* and the story begins.
 - **Hold a key that has several actions.** A wheel opens. Pick one and let go.
-- **Rebind Ultimine.** US keyboards have no World 2 key. Search "Ultimine" in Key Binds.
+- **Mine with Ultimine.** Hold the backtick key, left of `1` (`^` on German keyboards), and break a block.
 - **Click your rewards.** Nothing is paid out by itself. Open the quest and take each one.
 - **Fight less, build more.** Kills and gear raise your difficulty. `/scaling` shows it.
 - **Right-click your grave.** It holds your items and XP, and it never times out.

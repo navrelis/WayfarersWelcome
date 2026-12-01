@@ -19,7 +19,7 @@ The server address is **{server_ip}**.
 ## Good to know
 
 - Voice chat is part of the pack. Players hear each other within 48 blocks, and a whisper reaches 24.
-- Push to talk needs a key of its own in **Controls**.
+- Push to talk is on. Hold `V` to talk.
 - Open Parties and Claims protects your base. Each player can claim up to 500 chunks.
 - Make a party with `/ftbteams party create` and a name. Quest progress is shared, and every player claims their own rewards.
 - Structure chests give every player their own loot.

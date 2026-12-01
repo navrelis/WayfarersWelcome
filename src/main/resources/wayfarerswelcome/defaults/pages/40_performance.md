@@ -10,7 +10,7 @@ mascot: talk
 
 Change one thing at a time and check the frame rate after each step.
 
-- Shaders cost the most. They start off. Press `K` to switch them on or off, and `O` to open the shader screen.
+- Shaders cost the most. They start off. Hold `K` for the shader wheel: shaders on or off, and the shader pack screen.
 - Lower the render distance. The pack starts at 12 chunks.
 - Lower the simulation distance. It starts at 10 chunks.
 - Set **Particles** to Decreased or Minimal.
