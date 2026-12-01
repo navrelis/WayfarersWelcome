@@ -44,7 +44,7 @@ The pack needs 8 GB of memory for the game at the very least and recommends 10 G
 
 ### Are shaders on by default? {#are-shaders-on-by-default}
 
-No. The pack starts with shaders off and preselects the Complementary Unbound plus Euphoria Patches preset, so one press of [[K]] starts them. [[O]] opens the shader screen. Three shader packs ship: BSL, Complementary Unbound and Derivative. See [Performance & Shaders](wiki:performance-and-shaders#shaders).
+No. The pack starts with shaders off and preselects the Complementary Unbound plus Euphoria Patches preset, so Toggle Shaders on the [[K]] wheel starts them. The same wheel opens the shader screen. Three shader packs ship: BSL, Complementary Unbound and Derivative. See [Performance & Shaders](wiki:performance-and-shaders#shaders).
 
 ### How do I get more frames per second? {#how-do-i-get-more-frames-per-second}
 
@@ -54,11 +54,11 @@ Turn shaders off first, then lower the render distance. The pack also includes [
 
 ### What does the H key do? {#what-does-the-h-key-do}
 
-[[H]] is the shared ability key. The six active artifacts, four Twilight Forest actions, the AdventureZ dragon fire breath and the Enchanter's Toolkit enchantment view sit on it, 12 actions in total, and it opens a wheel when you hold it. The storage highlight is on [[B]], and the Cataclysm abilities have no key until you bind one. See [Controls](wiki:controls#the-h-ability-key).
+[[H]] is the shared toggle key. Five artifact toggles, Aether invisibility, the Twilight Forest red thread and Toggle Enchantments sit on it, 8 actions in total, and it opens a wheel when you hold it. The Helium Flamingo has no key and uses the sprint key. The Cataclysm armor abilities are on the [[X]] wheel, the storage highlight is on [[B]], and the AdventureZ dragon fire breath is on [[G]]. See [Controls](wiki:controls#the-h-ability-key).
 
 ### Why does a wheel open when I press K for shaders? {#why-does-a-wheel-open-when-i-press-k-for-shaders}
 
-[[K]] carries three actions: Toggle Shaders, Toggle Enchantments and Open Dungeon Configs. A key you have never picked on opens its wheel straight away. Pick "Toggle Shaders" once, and from then on a quick tap toggles the shaders. See [Controls](wiki:controls#polybind-wheels).
+[[K]] carries two actions: Toggle Shaders and the shader pack screen. A key you have never picked on opens its wheel straight away. Pick "Toggle Shaders" once, and from then on a quick tap toggles the shaders. See [Controls](wiki:controls#polybind-wheels).
 
 ### Why does a wheel open when I hold a key? {#why-does-a-wheel-open-when-i-hold-a-key}
 
@@ -68,17 +68,17 @@ That is [Polybind](wiki:mods/polybind). When several mods want the same key, hol
 
 [[L]] opens the journal. The journal shows the quest book as a road and opens it at the right chapter. See [The Story](wiki:the-story).
 
-### Why does the slash key not open the chat? {#why-does-the-slash-key-not-open-the-chat}
+### Does the slash key open the chat? {#why-does-the-slash-key-not-open-the-chat}
 
-The pack unbinds the chat-with-command key so that [[/]] can serve voice chat. Press [[T]] to open the chat and type the slash yourself. See [Controls](wiki:controls).
+Yes. [[/]] opens the chat with the slash already typed, as in vanilla, and [[T]] opens it empty. Voice chat is on the [[J]] wheel. See [Controls](wiki:controls).
 
 ### Which key is Ultimine? {#which-key-is-ultimine}
 
-The pack puts it on the key the game calls World 2, an extra key of ISO keyboards that American keyboards do not have. If you have none, search for "Ultimine" in the key binds and pick another key. See [Controls](wiki:controls#ultimine-key).
+The backtick key [[`]], left of [[1]] (labelled `^` on German keyboards). Hold it while you mine. See [Controls](wiki:controls#ultimine-key).
 
 ### How do I use the Cataclysm armor and weapon abilities? {#how-do-i-use-the-cataclysm-armor-and-weapon-abilities}
 
-Bind them first. The pack leaves the four Cataclysm ability actions (ability, helmet, chestplate, boots) without a key. Open **Options > Controls > Key Binds**, search for "Cataclysm" and pick free keys. See [Controls](wiki:controls#combat-and-abilities).
+The helmet, chestplate and boots abilities are on the [[X]] wheel: hold [[X]] and pick one. The main "Cataclysm Ability" has no key, so bind it first: open **Options > Controls > Key Binds**, search for "Cataclysm" and pick a free key. See [Controls](wiki:controls#combat-and-abilities).
 
 ### How do I change the Ultimine shape? {#how-do-i-change-the-ultimine-shape}
 
@@ -86,11 +86,11 @@ Hold the Ultimine key and sneak to open the shape menu, then scroll the mouse wh
 
 ### Which key opens my backpack or storage terminal? {#which-key-opens-my-backpack-or-storage-terminal}
 
-[[B]] is a wheel with four actions: open your backpack, open your bound wireless terminal, toggle restock and highlight connected inventories. See [Controls](wiki:controls#inventory-storage-and-recipes).
+[[B]] is a wheel with seven actions: open your backpack, backpack tool swap, backpack inventory interaction, open your bound wireless terminal, toggle restock, highlight connected inventories and open your equipped ender chest. See [Controls](wiki:controls#inventory-storage-and-recipes).
 
 ### How do I use push to talk in voice chat? {#how-do-i-use-push-to-talk-in-voice-chat}
 
-The pack puts the voice chat actions on the [[/]] wheel. A wheel pick is one press and cannot be held, so bind a key of your own for push to talk in the key binds screen. See [Controls](wiki:controls#voice-chat).
+Hold [[V]] while you talk. Push to talk has its own key, and the other voice chat actions are on the [[J]] wheel. See [Controls](wiki:controls#voice-chat).
 
 ### How do I look up a recipe? {#how-do-i-look-up-a-recipe}
 

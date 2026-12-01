@@ -46,7 +46,7 @@ A simple order that avoids the usual trouble:
 1. **Agree how you play.** A world opened with e4mc or a server. Everyone installs the same pack and mod versions.
 2. **Make a party.** One of you runs `/ftbteams party create <name>` and invites the others. Open Parties and Claims mirrors the party, so it shows up in the claim menu too.
 3. **Pick a base and claim it.** A party of two or more members can use team claims, which do not use up anyone's private 500 chunks.
-4. **Give voice chat a key.** Set push to talk in the controls screen and test it with someone near you.
+4. **Test voice chat.** Hold [[V]] (push to talk) and test it with someone near you.
 5. **Light the first fire together.** Open the journal with [[L]] and start the quest book as a team. See [Getting Started](wiki:getting-started#first-night).
 6. **Agree about containers.** Tell newcomers that sneaking while breaking a Lootr container takes the loot away from the others.
 
@@ -103,7 +103,7 @@ The party screen is on [[P]], which is shared with Social Interactions and the O
 
 ## Claims and parties {#claims-and-parties}
 
-Land is protected by [Open Parties and Claims: Team Claims](wiki:mods/open-parties-and-claims-team-claims), the pack's fork of Open Parties and Claims (OPAC) by Xaero96. The pack has version 1.5.0, built on OPAC 0.32.7, with a Team Claims layer that Navrelis wrote for Nytheria. Press [[P]] to open its hub, the one screen for your party, your claims and the claim map. This section covers what you can claim, how a party shares claims, and what a claim does and does not protect. There is no FTB Chunks in the pack. The mod page has the complete details: [Open Parties and Claims, Team Claims](wiki:mod-open-parties-and-claims-team-claims).
+Land is protected by [Open Parties and Claims: Team Claims](wiki:mods/open-parties-and-claims-team-claims), the pack's fork of Open Parties and Claims (OPAC) by Xaero96. The pack has version 1.5.0, built on OPAC 0.32.7, with a Team Claims layer that Navrelis wrote for Nytheria. Hold [[P]] and pick its hub, the one screen for your party, your claims and the claim map. This section covers what you can claim, how a party shares claims, and what a claim does and does not protect. There is no FTB Chunks in the pack. The mod page has the complete details: [Open Parties and Claims, Team Claims](wiki:mod-open-parties-and-claims-team-claims).
 
 ### How claims work {#how-claims-work}
 
@@ -174,7 +174,7 @@ The server config adds exceptions. Anyone can use a crafting table in a claim. M
 
 ### Claim your base {#claim-your-base}
 
-1. Press [[P]] to open the hub (the key is shared in a Polybind wheel with Social Interactions and FTB Teams, so tap it or hold it and pick Open Parties and Claims), or open the world map and use its claim tool.
+1. Hold [[P]] and pick the Open Parties and Claims hub (Social Interactions and FTB Teams are on the same wheel), or open the world map and use its claim tool.
 2. Select the chunks and claim them. You can also run `/oclaims claim`, with optional area arguments.
 3. Use `/oclaims forceload` for chunks that must stay loaded while you are online. You have 10.
 4. Use `/oclaims about` to check how many claims and forceloads you have left.
@@ -221,7 +221,7 @@ By default every member can make, unclaim and forceload team claims. The owner a
 
 Every player can use the group commands `/voicechat invite <player>`, `join <group>` and `leave`. The pack's client file sets the microphone to push-to-talk, starts you muted and runs a local voice server, so voice is set up for singleplayer and LAN worlds too.
 
-The pack puts all eight voice actions (push to talk, mute, the group and settings screens and more) on one key, [[/]], in a Polybind wheel. A pick from a wheel fires once, so you cannot hold it for push to talk. Give push to talk a key of its own in Key Binds, one that no other action uses, and test it with a friend. See [Controls](wiki:controls) and [Troubleshooting](wiki:troubleshooting#voice-chat-and-servers).
+Push to talk has a key of its own, [[V]]: hold it while you talk. The other seven voice actions (the voice chat menu, groups, settings, volumes, mute, disable and hide icons) share [[J]] in a Polybind wheel. Test push to talk with a friend. See [Controls](wiki:controls) and [Troubleshooting](wiki:troubleshooting#voice-chat-and-servers).
 
 ## Loot, PvP and death {#loot-pvp-and-death}
 

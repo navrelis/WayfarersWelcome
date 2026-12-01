@@ -2,11 +2,11 @@
 title: Performance & Shaders
 slug: performance-and-shaders
 section: Server
-summary: How Nytheria keeps about 400 mods running well: memory, the performance mods, TickMender, the starting video settings, the included shader packs (press K) and tips for weaker PCs.
+summary: How Nytheria keeps about 400 mods running well: memory, the performance mods, TickMender, the starting video settings, the included shader packs (the K wheel) and tips for weaker PCs.
 ---
-Nytheria runs about 400 mods on Minecraft 1.21.1 with Fabric, so it ships a full set of speed mods, its own repair mod [TickMender](wiki:mods/tickmender) and a memory recommendation. Shaders are included, and one key, [[K]], switches them on and off. This page covers memory, the performance mods, the starting video settings, the shader packs and the steps for a PC that struggles.
+Nytheria runs about 400 mods on Minecraft 1.21.1 with Fabric, so it ships a full set of speed mods, its own repair mod [TickMender](wiki:mods/tickmender) and a memory recommendation. Shaders are included, and the [[K]] wheel switches them on and off. This page covers memory, the performance mods, the starting video settings, the shader packs and the steps for a PC that struggles.
 
-**The short version:** give the game 10 GB, leave the starting video settings alone, and press [[K]] to turn shaders off first if the frame rate is low.
+**The short version:** give the game 10 GB, leave the starting video settings alone, and turn shaders off first with the [[K]] wheel if the frame rate is low.
 
 ## Memory first {#memory-first}
 
@@ -85,9 +85,9 @@ Shadows render up to 24 chunks at most (`maxShadowRenderDistance`), and Iris use
 
 ### Switch shaders on and off {#switch-shaders-on-and-off}
 
-- [[K]] turns shaders on or off. The Complementary Unbound plus Euphoria Patches preset is already selected, so one press switches it on.
-- [[O]] opens the shader pack screen, where you pick another pack.
-- [[R]] reloads the shaders. It shares the key with the reach-around toggle and the Toggle Enchantments menu, so hold it to open the Polybind wheel. See [Controls](wiki:controls#polybind-wheels).
+- [[K]] is a wheel with two actions. **Toggle Shaders** turns shaders on or off. The Complementary Unbound plus Euphoria Patches preset is already selected, so one pick switches it on. Once you have picked it, a tap of [[K]] repeats it.
+- The **shader pack screen**, where you pick another pack, is the other action on the [[K]] wheel.
+- Reload Shaders has no key in the pack. Bind one in Key Binds if you want it. See [Controls](wiki:controls#polybind-wheels).
 
 ### Shaders and the other visual mods {#shaders-and-the-other-visual-mods}
 
@@ -101,7 +101,7 @@ More about the look of the world, the weather and the sky is on [Atmosphere & Vi
 
 Change one thing at a time and check the frame rate after each step.
 
-1. **Press [[K]] to switch shaders off.** Shaders are the largest single cost.
+1. **Switch shaders off with the [[K]] wheel.** Shaders are the largest single cost.
 2. **Lower the render distance** from 12, then the simulation distance from 10.
 3. **Reduce particles** from All. The pack adds many particle effects.
 4. **Switch Graphics from Fancy to Fast.**

@@ -17,8 +17,9 @@ Xaero's Minimap shows a small map in a corner of the screen. It shows the terrai
 
 Keys in Nytheria:
 
-- [[N]]: create a waypoint at your position and open the waypoint list (both share the key through [Polybind](wiki:mods/polybind), so a wheel lets you pick),
-- **Y**: open the minimap settings.
+- [[N]]: a [Polybind](wiki:mods/polybind) wheel with new waypoint, quick waypoint, the waypoint list, switch waypoint set, minimap zoom in and out, and manual cave mode,
+- [[O]]: a wheel that shows or hides the minimap, waypoints, chunk claims and the light overlay,
+- [[F8]]: a wheel with the minimap settings among other settings screens.
 
 In the waypoint list you can edit, hide and sort waypoints, organize them into sets and share them in chat.
 

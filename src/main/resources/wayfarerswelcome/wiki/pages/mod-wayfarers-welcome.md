@@ -67,7 +67,7 @@ The Memory page has a small live box that compares the memory the game really ha
 There are three ways:
 
 1. **The button.** A **Wayfarer's Guide** button on the title screen and in the pause menu. By default it sits just under the lowest button, as wide as that button, and never covers another button. Where a menu has a row of small square icon buttons (Discord, wiki, bug report), it becomes a square icon button with the Wayfarer's head, placed after the last icon, with the tooltip "Wayfarer's Guide". If that does not fit, it moves to the nearest free spot. With FancyMenu, the button has the identifier `wayfarerswelcome_guide_button`, so layouts can move or hide it.
-2. **The key.** **Open Wayfarer's Guide** in Controls, in the category **Wayfarers Welcome**. It is **unbound** until you choose a key. It works while no menu is open.
+2. **The key.** **Open Wayfarer's Guide** in Controls, in the category **Wayfarers Welcome**. The mod leaves it unbound, and Nytheria puts it on the [[U]] wheel: hold [[U]] and pick it. It works while no menu is open.
 3. **The command.** Type `/wayfarer` in chat. It is a client command, so it works on any server.
 
 In the in-game guide, **Close** or [[Esc]] closes it. The left and right arrow keys, or the `<` and `>` buttons, turn the page. The mouse wheel, the up and down arrows, Page Up, Page Down, Home and End scroll. The guide reopens on the page you read last.

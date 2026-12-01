@@ -8,7 +8,7 @@ Nytheria is built to look and sound alive: animated mobs, a real night sky, drif
 
 ## Overview {#overview}
 
-Most of the atmosphere comes from three layers. Resource packs change how things look and are animated. Visual mods add sky, weather, particles and light. Sound mods add ambience, music and footsteps. Shaders are the one part that is off by default; press [[K]] to turn them on.
+Most of the atmosphere comes from three layers. Resource packs change how things look and are animated. Visual mods add sky, weather, particles and light. Sound mods add ambience, music and footsteps. Shaders are the one part that is off by default; turn them on with Toggle Shaders on the [[K]] wheel.
 
 ## Resource packs {#default-resource-packs}
 
@@ -88,7 +88,7 @@ The animation pack family is Fresh Animations with its add-ons and Fresh Moves. 
 
 ## Sound and music {#sound-and-music}
 
-[AmbientSounds 6](wiki:mods/ambientsounds-6) plays ambient loops for biomes, weather, caves and the time of day. [Biome Music](wiki:mods/biome-music) picks music by biome, cave, night, water, the End and the Nether, and the pause between songs is half of vanilla's (`delayModifier 0.5`). Music stops while a record plays. [Presence Footsteps](wiki:mods/presence-footsteps) gives footsteps that match the block; its settings key is [[F10]]. Cool Rain adds rain sounds and thunder, Subtle Effects adds a few sounds with its particles, Entity Sound Features lets packs vary mob sounds, and [Melody](wiki:mods/melody) is the library that plays background music.
+[AmbientSounds 6](wiki:mods/ambientsounds-6) plays ambient loops for biomes, weather, caves and the time of day. [Biome Music](wiki:mods/biome-music) picks music by biome, cave, night, water, the End and the Nether, and the pause between songs is half of vanilla's (`delayModifier 0.5`). Music stops while a record plays. [Presence Footsteps](wiki:mods/presence-footsteps) gives footsteps that match the block; its settings are on the [[F8]] wheel. Cool Rain adds rain sounds and thunder, Subtle Effects adds a few sounds with its particles, Entity Sound Features lets packs vary mob sounds, and [Melody](wiki:mods/melody) is the library that plays background music.
 
 The pack's own sound settings are:
 
@@ -108,7 +108,7 @@ The layers are tuned to avoid doing the same job twice. Particular has its firef
 
 - Pack order matters: when two packs change the same file, the one with higher priority wins. The default list is ordered lowest priority first.
 - [Resource Pack Overrides](wiki:mods/resource-pack-overrides) keeps the important packs active and tidies the selection screen, so do not be surprised if some packs do not appear there.
-- Press [[F10]] to open the Presence Footsteps settings if your steps sound too loud.
+- Open the Presence Footsteps settings from the [[F8]] wheel if your steps sound too loud.
 - If you find the screen shake or sway too strong, Camera Overhaul and TickMender both have limits that can be changed in their configs.
 
 ## Shaders {#shaders}

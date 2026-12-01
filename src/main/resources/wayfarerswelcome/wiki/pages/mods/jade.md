@@ -11,12 +11,11 @@ Jade shows a small panel at the top of the screen for the block or creature unde
 
 ### Getting started {#getting-started}
 
-Jade works right away. Look at something and the panel appears. The default keys are on the number pad:
+Jade works right away. Look at something and the panel appears. In Nytheria Jade's keys sit on [Polybind](wiki:mods/polybind) wheels:
 
-- **Numpad 0:** open Jade's settings,
-- **Numpad 1:** show or hide the panel,
-- **Numpad 2:** show or hide fluids,
-- **Numpad 5:** read the panel aloud.
+- [[F8]]: open Jade's settings,
+- [[O]]: show or hide the panel, and show or hide fluids,
+- reading the panel aloud has no key.
 
 You can change the keys under *Controls*.
 

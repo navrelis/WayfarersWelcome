@@ -133,16 +133,15 @@ These are the keys the pack ships, listed from the pack's Polybind defaults and 
 | Key | Action | Where it comes from |
 |---|---|---|
 | [[M]] | Open World Map | mod default |
-| [[N]] | New Waypoint, and Open Waypoint Screen | pack (both actions share N; the mod defaults are B and U) |
-| [[Up]] / [[Down]] | Zoom the minimap in and out | pack |
-| [[Left]] | Enlarge the minimap | pack (mod default Z) |
-| [[Right]] | Toggle the minimap | pack |
-| [[P]] | Open the Parties and Claims menu | pack |
-| \] | Open the world map settings | mod default |
-| Keypad + | Quick Waypoint | mod default |
+| [[N]] | Wheel: New Waypoint, Quick Waypoint, Open Waypoint Screen, Switch Waypoint Set, Zoom In Minimap, Zoom Out Minimap, Toggle Manual Cave Mode | pack (the mod defaults are B, U and others) |
+| [[,]] (hold) | Enlarge the minimap | pack (mod default Z) |
+| [[O]] | Wheel: Toggle Minimap, Toggle In-World Waypoints, Toggle Chunk Claims, Toggle Light Overlay (with Jade, Glintsmith and own light) | pack |
+| [[P]] | Wheel: Open Parties and Claims Menu and Hub (with FTB Teams and Social Interactions) | pack |
+| [[F8]] | Wheel: Minimap Settings (with other settings screens) | pack |
 | Right Shift | Quick Manual Confirmation | mod default |
+| None | Open the world map settings | pack (mod default \]) |
 
-Many other Xaero keys, such as toggling the radar, slime chunks, the chunk grid, waypoint sets or claims, are unbound. See [Controls](wiki:controls) for the full key list.
+Many other Xaero keys, such as toggling the radar, slime chunks, the chunk grid or the display of all waypoint sets, are unbound. See [Controls](wiki:controls) for the full key list.
 
 ### Waystones and claims on the map {#waystones-and-claims-on-the-map}
 
@@ -181,9 +180,9 @@ In the mod's own test with default settings a new tile reached a second player i
 ### How to set up Xaero's map and waypoints {#how-to-set-up-xaeros-map-and-waypoints}
 
 1. **Open the world map.** Press [[M]]. The first time, the map is dark and fills in as you walk.
-2. **Place a waypoint at home.** Right-click the spot on the map and pick "Create Waypoint", or press [[N]] (the pack binds N to the waypoint screens). Give it a name, a colour and a short set of initials.
+2. **Place a waypoint at home.** Right-click the spot on the map and pick "Create Waypoint", or use New Waypoint on the [[N]] wheel (the pack puts the waypoint keys there). Give it a name, a colour and a short set of initials.
 3. **Mark waystones.** Nothing to do: activated waystones and sharestones appear on their own.
-4. **Use the minimap keys.** [[Up]] and [[Down]] zoom, [[Left]] enlarges, [[Right]] hides it.
+4. **Use the minimap keys.** The [[N]] wheel zooms, holding [[,]] enlarges, and the [[O]] wheel hides it.
 5. **Mark a place for a short time.** Right-click the map and pick "Set Temporary Waypoint".
 6. **Tell friends.** Right-click a spot and pick "Share Location In Chat".
 7. **Check the radar.** Open the Xaero menu if you want hostile mobs on the radar: the pack hides them by default.

@@ -18,7 +18,7 @@ Effortless Building: Sophisticated (called **Sophisticated Building** in the gam
 1. Open the **build mode radial menu** with its key (see *Controls*, category *Sophisticated Building*) and pick a mode.
 2. Click to set the start point, move the mouse to size the shape, and click again to place it. A preview and a block counter show what will be placed.
 3. Open the **Modifier Menu** to add mirror or array modifiers.
-4. Use **Undo** ([[Ctrl]]+[[Z]]) and **Redo** ([[Ctrl]]+[[Y]]) if something goes wrong.
+4. Use **Undo** ([[Ctrl]] + [[[]]) and **Redo** ([[Ctrl]] + [[]]]) if something goes wrong.
 
 Your **Building Power Level** limits reach and how many blocks you can place at once. Raise it by crafting **Reach Upgrades 1 to 3** and using them in order (operators can use `/powerlevel`).
 

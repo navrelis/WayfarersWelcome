@@ -221,10 +221,10 @@ These are client commands. They need no operator rights and are not sent to a se
 | `/glintsmith` | Opens the settings screen |
 | `/glintsmith reload` | Reads `glintsmith.json` again and lists repaired values |
 | `/glintsmith toggle` | Switches all outlines on or off, with a short action bar message |
-| Key "Open Glintsmith settings" | Opens the screen. Category Glintsmith, **unbound** by default |
-| Key "Toggle item outlines" | Same as `/glintsmith toggle`. **Unbound** by default |
+| Key "Open Glintsmith settings" | Opens the screen. Category Glintsmith. The mod leaves it unbound, Nytheria puts it on the [[F8]] wheel |
+| Key "Toggle item outlines" | Same as `/glintsmith toggle`. The mod leaves it unbound, Nytheria puts it on the [[O]] wheel |
 
-Both keys are unbound in Nytheria, so there is no clash with the shared pack keys. Set them under Options, Controls, Key Binds if you want them. See [Controls](wiki:controls) and [Commands](wiki:commands).
+Both keys share their key with other mods in Nytheria, so hold the key and pick the Glintsmith action on the wheel. Move them under Options, Controls, Key Binds if you want keys of their own. See [Controls](wiki:controls) and [Commands](wiki:commands).
 
 ## Shader packs and other mods {#shader-packs-and-other-mods}
 

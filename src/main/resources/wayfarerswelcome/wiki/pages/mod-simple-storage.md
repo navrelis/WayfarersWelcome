@@ -146,7 +146,7 @@ Look at the block and run `/obscuras_storage doctor block at <position>` (operat
 
 ## Using a terminal {#using-a-terminal}
 
-Place a Storage Terminal or Crafting Terminal on the network and right-click it. Press [[B]] to open a bound terminal from further away (see the wireless section).
+Place a Storage Terminal or Crafting Terminal on the network and right-click it. Pick Open Terminal on the [[B]] wheel to open a bound terminal from further away (see the wireless section).
 
 ### The buttons {#the-buttons}
 
@@ -203,7 +203,7 @@ If a recipe has alternatives, [Polymorph](wiki:mods/polymorph) lets you choose w
 
 1. Craft a **Wireless Terminal**.
 2. Sneak and right-click a Storage or Crafting Terminal to bind it. The tooltip then shows the coordinates and dimension.
-3. Right-click the item in the air, or press [[B]], to open that terminal from up to **32 blocks** away in the same dimension. A basic Wireless Terminal is not helped by beacons.
+3. Right-click the item in the air, or pick Open Terminal on the [[B]] wheel, to open that terminal from up to **32 blocks** away in the same dimension. A basic Wireless Terminal is not helped by beacons.
 4. For more reach, smith an **Advanced Wireless Terminal**. It reaches **128 blocks**, and with a beacon near the *terminal* it reaches further.
 
 | Beacon within 8 blocks of the terminal | Advanced Wireless Terminal range |
@@ -349,7 +349,7 @@ Both ends' chunks must be loaded. The tooltip of the connector shows these rules
 | Toggle Restock | [[B]] | Turns Restock on or off |
 | Highlight Connected Inventories | [[B]] | Outlines the network (see below) |
 
-The mod's own defaults are Open Terminal on B, Toggle Restock unbound, Highlight on H. Nytheria's [Polybind](wiki:mod-polybind) defaults put all three on B, so one key carries several actions with the backpack key. B opens a wheel: hold it, move the mouse to the action and release. A quick tap repeats your last pick. See [Controls](wiki:controls#polybind-wheels). Rebind any of them in Controls under Gameplay.
+The mod's own defaults are Open Terminal on B, Toggle Restock unbound, Highlight on H. Nytheria's [Polybind](wiki:mod-polybind) defaults put all three on B, so one key carries several actions with the backpack keys and the equipped ender chest. B opens a wheel: hold it, move the mouse to the action and release. A quick tap repeats your last pick. See [Controls](wiki:controls#polybind-wheels). Rebind any of them in Controls under Gameplay.
 
 The highlight key works in the world too: look at a terminal, cable, connector, cable connector, Ejector, Disposal or Exporter within 8 blocks, or hold a bound wireless terminal. In an open terminal it works while no text box has focus. Each player can make one request per second.
 

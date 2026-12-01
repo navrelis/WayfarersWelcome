@@ -2,11 +2,11 @@
 title: Installation
 slug: installation
 section: Server
-summary: Install Nytheria with the CurseForge app, check Java 21, set 10 GB of memory (8 GB is the minimum), press K for shaders, add the optional Java arguments and update safely.
+summary: Install Nytheria with the CurseForge app, check Java 21, set 10 GB of memory (8 GB is the minimum), use the K wheel for shaders, add the optional Java arguments and update safely.
 ---
 Nytheria is a Minecraft 1.21.1 modpack for Fabric with about 400 mods, and the CurseForge app installs all of it for you, including Java 21. This page is for anyone who has not played the pack yet: it covers the requirements, the install, the memory setting, the first start and updates. A server for your friends is on [Get a Server](wiki:running-a-server).
 
-**The short version:** install the pack with the CurseForge app, set the memory slider to **10,240 MB** (8,192 MB is the lowest the pack supports), start the game and press [[K]] to switch shaders on or off.
+**The short version:** install the pack with the CurseForge app, set the memory slider to **10,240 MB** (8,192 MB is the lowest the pack supports), start the game and use the [[K]] wheel to switch shaders on or off.
 
 ## Before you start {#before-you-start}
 
@@ -81,7 +81,7 @@ On the first start you will see:
 
 - A custom main menu from [FancyMenu](wiki:mods/fancymenu) and a loading screen from [Drippy Loading Screen](wiki:mods/drippy-loading-screen). The main menu has a button for reporting bugs that opens the Nytheria Discord, and one for BisectHosting if you need a server.
 - Starting settings from [Polybind](wiki:mods/polybind), which merges the pack's default options into your options once and then leaves your own changes alone.
-- A shader setup from [Iris Shaders](wiki:mods/iris-shaders). The pack preselects the Complementary Unbound plus Euphoria Patches preset. Press [[K]] to turn shaders on or off, and [[O]] to pick another shader pack. The combined preset is built by Euphoria Patcher every time the game starts. See [Performance & Shaders](wiki:performance-and-shaders#shaders).
+- A shader setup from [Iris Shaders](wiki:mods/iris-shaders). The pack preselects the Complementary Unbound plus Euphoria Patches preset. The [[K]] wheel turns shaders on or off and opens the screen to pick another shader pack. The combined preset is built by Euphoria Patcher every time the game starts. See [Performance & Shaders](wiki:performance-and-shaders#shaders).
 - New worlds use the Normal difficulty and the BetterX world type, which the pack forces on the world-creation screen.
 
 When the main menu is up, continue with [Getting Started](wiki:getting-started).
@@ -109,7 +109,7 @@ You can play with friends without a server: open your singleplayer world to the 
 
 **The game crashes or freezes after some time.** Memory is the usual cause. Check the slider against the table above and read [Troubleshooting](wiki:troubleshooting).
 
-**The frame rate is low.** Press [[K]] to switch shaders off, lower the render distance and read [Performance & Shaders](wiki:performance-and-shaders).
+**The frame rate is low.** Switch shaders off with the [[K]] wheel, lower the render distance and read [Performance & Shaders](wiki:performance-and-shaders).
 
 **The pack does not install or start.** Restart the CurseForge app and install again. Back up `saves` before you delete a profile.
 

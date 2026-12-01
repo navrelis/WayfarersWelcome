@@ -173,7 +173,7 @@ The mod has six shapes: Shapeless, Small Tunnel, Large Tunnel (3x3), Small Squar
 
 ### The Ultimine key {#the-ultimine-key}
 
-The pack sets the Ultimine key to the "world 2" key. On a German keyboard that is the extra key left of Y (the `<` `>` `|` key). A US keyboard does not have this key, so US players must bind Ultimine themselves in Options, Controls. The mod's own default is the grave accent (the backtick key). See [Controls](wiki:controls) for all keys.
+The Ultimine key is the backtick key [[`]], left of [[1]], which is also the mod's own default. On a German keyboard the same key is labelled `^`. Hold it while you mine. See [Controls](wiki:controls) for all keys.
 
 ## FallingTree {#fallingtree}
 

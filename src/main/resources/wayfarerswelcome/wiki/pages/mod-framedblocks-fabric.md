@@ -134,10 +134,10 @@ The **Powered Framing Saw** works the same way, but you click the target slot wi
 
 | Action | Default key |
 |---|---|
-| Update culling cache | [[F9]] |
+| Update culling cache | unbound |
 | Clear model cache | unbound |
 
-Press [[F9]] if a framed block shows holes or flickering faces after a change. The overlays you see when you point at a block with a tool (waterlogging, state lock, reinforcement, camo rotation and so on) are all set to **Detailed**.
+Bind and press the "Update culling cache" key if a framed block shows holes or flickering faces after a change. The overlays you see when you point at a block with a tool (waterlogging, state lock, reinforcement, camo rotation and so on) are all set to **Detailed**.
 
 ## Settings {#settings}
 
@@ -190,7 +190,7 @@ EMI and Jade are in Nytheria, and the saw recipes appear in [EMI Remastered](wik
 
 **Can I walk through a framed block?** Not in Nytheria. Intangibility is switched off.
 
-**A frame shows holes or flicker.** Press [[F9]] to update the culling cache. If it is still wrong, report it with your mod list.
+**A frame shows holes or flicker.** Bind the "Update culling cache" key in Controls and press it. If it is still wrong, report it with your mod list.
 
 ## Credits {#credits}
 

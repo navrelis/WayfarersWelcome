@@ -10,7 +10,7 @@ This is one path through your first hours and your first week, in order. You ins
 
 If you only read one box, read this one.
 
-1. Install the pack, give it 10 GB of memory and start it. Shaders are off until you press [[K]].
+1. Install the pack, give it 10 GB of memory and start it. Shaders are off until you switch them on with the [[K]] wheel.
 2. Create a new world and leave the settings alone.
 3. Press [[L]] and read the torn leaf in your pocket.
 4. Cut twelve logs before dark, make a campfire and set it down on open ground.
@@ -19,7 +19,7 @@ If you only read one box, read this one.
 
 ## 1. Install the pack {#1-install-the-pack}
 
-Install Nytheria with the CurseForge app, set the memory slider to 10 GB (8 GB is the minimum) and start the profile. The full steps, the Java arguments and updating are on [Installation](wiki:installation). Shaders are off by default, so the first view looks like plain Minecraft until you press [[K]].
+Install Nytheria with the CurseForge app, set the memory slider to 10 GB (8 GB is the minimum) and start the profile. The full steps, the Java arguments and updating are on [Installation](wiki:installation). Shaders are off by default, so the first view looks like plain Minecraft until you pick Toggle Shaders on the [[K]] wheel.
 
 The story mod ([Nytheria Quests](wiki:mods/nytheria-quests), with [Ember's Questing](wiki:mods/ember-s-questing) and GeckoLib) is already in the pack. If you play on a server, the server and every player need the same pack version. The difficulty mod [Player Difficulty](wiki:mods/player-difficulty) even refuses a client that does not have it.
 
@@ -37,17 +37,18 @@ Nytheria ships its own key layout through [Polybind](wiki:mods/polybind). If you
 |---|---|
 | [[L]] | The journal, which holds the quest book |
 | [[M]] | World map |
-| [[K]] | Shaders on or off |
-| [[B]] | Backpack, storage terminal and restock (wheel) |
+| [[K]] | Shaders on or off, and the shader pack screen (wheel) |
+| [[B]] | Backpack, storage terminal, ender chest and restock (wheel) |
 | [[P]] | Social screen, teams, parties and claims (wheel) |
-| [[H]] | Ability key: artifacts and Twilight Forest actions share it (wheel) |
-| [[T]] | Chat. You type the `/` of a command yourself |
+| [[H]] | Toggle key: artifacts, Aether invisibility and more share it (wheel) |
+| [[U]] | Wayfarer's Guide, advancements and the quest tracker (wheel) |
+| [[T]] and [[/]] | Chat, and chat that starts with the `/` of a command |
 | [[R]] on an item | Its recipe ([EMI Remastered](wiki:mods/emi-remastered)). [[U]] shows what it is used in |
 
 Some keys carry several actions, so holding the key opens a wheel: hold, move the mouse to an action and let go. A quick tap repeats your last pick. The first time you press [[K]] for shaders, a wheel opens because you have never picked on that key yet. Pick "Toggle Shaders" once, and from then on a tap does it. The full table is on [Controls](wiki:controls).
 
-:::tip Mining in bulk needs a key you may not have
-FTB Ultimine is bound to the key left of Y on German and other ISO keyboards. On a US keyboard you must rebind it first. See [Controls](wiki:controls#ultimine-key).
+:::tip Mining in bulk
+FTB Ultimine is on the backtick key [[`]], left of [[1]] (labelled `^` on German keyboards). Hold it while you mine. See [Controls](wiki:controls#ultimine-key).
 :::
 
 ## 4. Spend the first night {#first-night}
@@ -155,7 +156,7 @@ You can play together in three ways: open your singleplayer world with [e4mc](wi
 Before the first night, do this together:
 
 1. **Everyone installs the same pack version.** Mismatched versions are the most common reason a friend cannot join.
-2. **Make the party.** One of you presses [[P]] and creates a party, or runs `/ftbteams party create <name>`. The others join. Quest and story progress belongs to the team, so friends in a party finish the book together.
+2. **Make the party.** One of you holds [[P]], picks the team screen on the wheel and creates a party, or runs `/ftbteams party create <name>`. The others join. Quest and story progress belongs to the team, so friends in a party finish the book together.
 3. **Set up voice chat.** [Simple Voice Chat](wiki:mods/simple-voice-chat) is part of the pack and hears you at 48 blocks (a whisper reaches 24). Its default is push to talk, and that key needs a key of its own, see [Controls](wiki:controls#voice-chat).
 4. **Set fires down side by side.** The leaf answers a fire your team set down, or one a member has rested beside for 30 seconds, so each of you can place a campfire at the same spot and stand beside them after dark. One of you finishing a quest finishes it for the party.
 5. **Claim a base.** Claim your camp early, so that nobody builds into it or breaks it. See [Claims and parties](wiki:multiplayer#claims-and-parties).

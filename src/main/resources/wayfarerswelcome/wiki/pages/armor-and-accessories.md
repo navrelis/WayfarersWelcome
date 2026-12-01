@@ -170,7 +170,7 @@ Values come from the pack's `config/artifacts/items.toml` and the item texts. "N
 | Antidote Vessel | Belt |  | Negative effects last 50 % as long |
 | Universal Attractor | Belt |  | Magnetism V. Toggle on [[H]] |
 | Crystal Heart | Belt |  | +10 health (5 hearts) |
-| Helium Flamingo | Belt |  | 8 seconds of flight, 15 seconds to recharge. Activate on [[H]] |
+| Helium Flamingo | Belt |  | 8 seconds of flight, 15 seconds to recharge. Activate with the sprint key (its own key is unbound) |
 | Chorus Totem | Belt |  | On a fatal hit it teleports you and restores 10 health, then it is used up |
 | Warp Drive | Belt |  | Ender pearls are not used up, 2 hunger per throw, no pearl damage |
 | Tidecaller Charm | Belt | yes | +1 Lure; in rain also +1 Luck of the Sea |
@@ -220,7 +220,7 @@ The collector advancement tab has 73 advancements, and *Treasure Hoarder* asks f
 
 ### The H ability key {#the-h-ability-key}
 
-Active artifacts share one key, [[H]], with the Twilight Forest actions, the AdventureZ dragon breath and the enchantment view. Six artifact actions sit on it: toggle Charm of Shrinking, toggle Charm of Sinking, activate Helium Flamingo, toggle Night Vision Goggles, toggle Scarf of Invisibility and toggle Universal Attractor. Hold [[H]] for more than a moment to open the Polybind wheel and release on the action you want. A quick tap repeats your last pick. The Cataclysm armor abilities are not on H, see [Controls](wiki:controls#the-h-ability-key).
+Active artifacts share one key, [[H]], with Aether invisibility, the Twilight Forest red thread and Toggle Enchantments. Five artifact actions sit on it: toggle Charm of Shrinking, toggle Charm of Sinking, toggle Night Vision Goggles, toggle Scarf of Invisibility and toggle Universal Attractor. Hold [[H]] for more than a moment to open the Polybind wheel and release on the action you want. A quick tap repeats your last pick. The Helium Flamingo has no key, so it uses the sprint key. The Cataclysm armor abilities are on [[X]], see [Controls](wiki:controls#the-h-ability-key).
 
 ## How it fits together {#how-it-fits-together}
 

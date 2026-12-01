@@ -183,7 +183,7 @@ The anvil still stops raising a level at the enchantment's own maximum, and the 
 
 #### Toggle an enchantment {#toggle-an-enchantment}
 
-1. Press [[K]] and hold it. [[K]] also carries Toggle Shaders and Open Dungeon Configs, so release on "Toggle Enchantments".
+1. Hold [[H]]. It is the toggle wheel of the pack, so release on "Toggle Enchantments".
 2. Pick one of your six equipment slots: head, chest, legs, feet, main hand or off hand.
 3. Click an enchantment to switch it off or on. A disabled enchantment stays on the item and shows "(Disabled)" in the tooltip, but it does nothing.
 
@@ -192,7 +192,7 @@ Toggling is free and has no cooldown. Enchanted books cannot be toggled, and the
 #### Read a tooltip {#read-a-tooltip}
 
 - The descriptions are always shown in this pack. They do not wait for [[Shift]].
-- Press [[H]] to change the enchantment view between full, compact and names only. [[H]] is a shared key, so hold it for the wheel.
+- In a menu, press [[H]] to change the enchantment view between full, compact and names only. The H wheel only opens in the world, so in a menu the key acts at once.
 - Use [[Home]], [[End]], [[Page Up]] and [[Page Down]] to scroll a tall tooltip.
 - An enchanted book also shows a "Fits on" line with the items its enchantments fit on.
 
@@ -205,7 +205,7 @@ A few small mods make fights easier to read and to plan:
 - [Immersive Armor HUD](wiki:mods/immersive-armor-hud) shows armor durability next to the hotbar.
 - [Max Health Fix](wiki:mods/max-health-fix) stops max health above 20 from resetting when you log in again.
 
-The shared ability key is [[H]]. Every active artifact, the Twilight Forest actions, the AdventureZ dragon fire breath and the enchantment tooltip view use it, and holding it opens the Polybind wheel. The Cataclysm armor abilities have no key until you bind one. See [Armor & Accessories](wiki:armor-and-accessories) and [Controls](wiki:controls#combat-and-abilities).
+The shared toggle key is [[H]]. The artifact toggles, Aether invisibility, the Twilight Forest red thread and Toggle Enchantments use it, and holding it opens the Polybind wheel. The Cataclysm armor abilities and the other Twilight Forest actions share the [[X]] wheel, and the AdventureZ dragon fire breath is on [[G]]. See [Armor & Accessories](wiki:armor-and-accessories) and [Controls](wiki:controls#combat-and-abilities).
 
 ## Tips {#tips}
 
@@ -225,4 +225,4 @@ The shared ability key is [[H]]. Every active artifact, the Twilight Forest acti
 
 - [Bosses](wiki:bosses) - what you are gearing up for
 - [Caves, Ores & Mining](wiki:caves-and-ores) - tools outside the weapon system
-- [Controls](wiki:controls) - the full key list including the H, K and R wheels
+- [Controls](wiki:controls) - the full key list including the H, X and K wheels

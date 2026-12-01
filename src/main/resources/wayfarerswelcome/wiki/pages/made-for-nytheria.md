@@ -12,7 +12,7 @@ Most of Nytheria is other people's work, chosen and tuned for the pack. Navrelis
 |---|---|---|---|
 | [Nytheria Quests](wiki:mods/nytheria-quests) | both; required on every client | The quest book of 1,725 quests, the Wayfarer story with voice lines, the journal, the keeper and the Atlas export | Journal on [[L]]; needs [Ember's Questing](wiki:mods/ember-s-questing) and GeckoLib 4.9.3 or newer |
 | [Wayfarer's Journal](wiki:mods/wayfarer-s-journal) | resource pack | The leather-and-brass look of the quest book and the journal | A global resource pack, so it applies without setup |
-| Wayfarer's Welcome | client | A welcome guide with the Wayfarer as mascot that replaces the boot loading screen and can be reopened in game | A button on the title screen and in the pause menu, the `/wayfarer` command and a key that is unbound by default |
+| Wayfarer's Welcome | client | A welcome guide with the Wayfarer as mascot that replaces the boot loading screen and can be reopened in game | A button on the title screen and in the pause menu, the `/wayfarer` command and the [[U]] wheel |
 
 Nytheria Quests connects the quest book to what you do in the world and carries the Wayfarer story, including the journal you open with [[L]]. See [The Quest Book](wiki:quest-book) and [The Story](wiki:the-story).
 

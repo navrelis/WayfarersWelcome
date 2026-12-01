@@ -21,7 +21,7 @@ Team Claims adds: when you create a party, every member gets a shared **team cla
 
 ### Getting started {#getting-started}
 
-- Press [[P]] to open the mod's menu. In Nytheria [[P]] is shared with the FTB Teams screen through [Polybind](wiki:mods/polybind).
+- Hold [[P]] and pick the mod's menu or hub. In Nytheria [[P]] is a [Polybind](wiki:mods/polybind) wheel shared with the FTB Teams screen and social interactions.
 - Create a party with `/oparties create <name>` (or `/teamclaims create <name>`).
 - Personal claims still work next to team claims. Claims are drawn on [Xaero's World Map](wiki:mods/xaero-s-world-map) and [Xaero's Minimap](wiki:mods/xaero-s-minimap).
 

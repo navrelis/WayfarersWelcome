@@ -11,6 +11,7 @@ Ember's Questing runs the quest book of Nytheria. The book itself, with its stor
 
 ## Mentioned in {#mentioned-in}
 
+- [Controls](wiki:controls)
 - [FAQ](wiki:faq)
 - [Getting Started](wiki:getting-started)
 - [Made for Nytheria](wiki:made-for-nytheria)

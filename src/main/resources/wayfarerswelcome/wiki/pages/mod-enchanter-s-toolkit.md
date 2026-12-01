@@ -23,7 +23,7 @@ Before the Toolkit, the pack used five separate mods for this (Stackable Enchant
 | Stackable books | Identical enchanted books stack to **16**. The anvil and the grindstone use one book at a time |
 | Item groups | Sharpness, Smite, Looting and the like fit every sword. Any two different enchantments can share an item |
 | No level cap | Levels from 1 to 32767. Levels 11 to 20 show as Roman numerals, higher ones as numbers |
-| Toggle | [[K]] opens a screen to switch single enchantments off and on, for free |
+| Toggle | Toggle Enchantments on the [[H]] wheel opens a screen to switch single enchantments off and on, for free |
 | Descriptions | Headers per item group, a short description under each enchantment, three views on [[H]], scrolling tooltips |
 
 ## Stackable enchanted books {#stackable-enchanted-books}
@@ -104,7 +104,7 @@ Sometimes an enchantment gets in the way. Silk Touch when you want ore, Frost Wa
 
 ### Toggle an enchantment {#toggle-an-enchantment}
 
-1. Press [[K]]. The key is rebindable under Controls in the category "Enchanter's Toolkit". See [the key note](wiki:mod-enchanter-s-toolkit#keys).
+1. Hold [[H]] and pick Toggle Enchantments. The key is rebindable under Controls in the category "Enchanter's Toolkit". See [the key note](wiki:mod-enchanter-s-toolkit#keys).
 2. The screen shows your six equipment slots: head, chest, legs, feet, main hand, off hand.
 3. Select the slot, then click an enchantment of that item to disable or enable it.
 4. Close the screen with the same key or the inventory key.
@@ -179,7 +179,7 @@ A dark strip with an arrow and the word "Scroll" marks the edge where more text 
 
 | Mark | Meaning |
 |---|---|
-| (Disabled) | You switched it off with [[K]] |
+| (Disabled) | You switched it off with Toggle Enchantments |
 | (not meant for this item) | The item cannot normally take it, for example Luck of the Sea on a sword that was enchanted in creative mode or by a command. It says nothing about whether it does anything |
 | (no effect on this item) | The mod can **prove** that the enchantment does nothing on this item. In a pack of this size it appears rarely or never, because other mods read enchantments themselves |
 
@@ -193,14 +193,14 @@ With [EMI Remastered](wiki:mods/emi-remastered), every enchantment gets an info 
 
 | Key | Default | Action |
 |---|---|---|
-| Toggle Enchantments | [[K]] | Opens the toggle screen |
+| Toggle Enchantments | [[H]] (wheel) | Opens the toggle screen |
 | Change Enchantment View | [[H]] | In container screens: full, names, compact |
 | Scroll Tooltip Down | [[Page Down]] | Scrolls a tall tooltip down by a page |
 | Scroll Tooltip Up | [[Page Up]] | Scrolls it up |
 | Scroll Tooltip to Top | [[Home]] | Jumps to the top |
 | Scroll Tooltip to Bottom | [[End]] | Jumps to the bottom |
 
-In Nytheria [[K]] and [[H]] are also used by other mods (K by the shader switch of [Iris Shaders](wiki:mods/iris-shaders), H by the pack's ability key). Polybind then turns a held key into a wheel. If a wheel opens instead of the Toolkit screen, pick the Toolkit entry from it. See [Controls](wiki:controls). If the server does not run the Toolkit, the toggle key shows "This server does not support toggling enchantments".
+In Nytheria [[H]] is also used by other mods (the artifact toggles and more). Polybind turns a held key into a wheel, so pick Toggle Enchantments from it. In a container screen [[H]] changes the enchantment view at once, without a wheel. See [Controls](wiki:controls). If the server does not run the Toolkit, the toggle key shows "This server does not support toggling enchantments".
 
 ## Settings {#settings}
 
@@ -259,7 +259,7 @@ The Toolkit declares these five mods as incompatible and the game refuses to sta
 | Toggle Enchantments | Dplayend |
 | Enchantment Descriptions | Darkhax |
 
-Old data is migrated. Items with the old `toggle:enchantments` data convert when they load. High levels stay, up to 32767. The stack size is imported from `config/stackable_enchanted_books.json` if the new config does not exist yet. The old toggle key was [[R]]. The Toolkit uses [[K]]. The old config files `merge_enchantments_common.json`, `toggle_enchantments_common.json` and `stackable_enchanted_books.json` are still in the pack's config folder, but the Toolkit does not read them (except the one import), so changing them does nothing.
+Old data is migrated. Items with the old `toggle:enchantments` data convert when they load. High levels stay, up to 32767. The stack size is imported from `config/stackable_enchanted_books.json` if the new config does not exist yet. The old toggle key was [[R]]. The Toolkit's own default is [[K]], and Nytheria puts it on the [[H]] wheel. The old config files `merge_enchantments_common.json`, `toggle_enchantments_common.json` and `stackable_enchanted_books.json` are still in the pack's config folder, but the Toolkit does not read them (except the one import), so changing them does nothing.
 
 ## How it works with other pack mods {#how-it-works-with-other-pack-mods}
 
@@ -281,7 +281,7 @@ Levels above 255 are not valid in vanilla. Without the Toolkit, an item with suc
 
 ## FAQ {#faq}
 
-**Which key opens the toggle screen?** [[K]] in Nytheria. The old Toggle Enchantments mod used [[R]], and the Toolkit replaced it. If the K key opens a wheel, pick the Toolkit entry.
+**Which key opens the toggle screen?** Toggle Enchantments on the [[H]] wheel in Nytheria. The old Toggle Enchantments mod used [[R]], and the Toolkit replaced it. Hold H and pick the Toolkit entry.
 
 **Can I put two conflicting enchantments on one item, like Fortune and Silk Touch?** Yes. Any two different enchantments can share an item. Use the toggle screen to switch one off when it is in the way.
 
