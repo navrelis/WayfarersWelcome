@@ -112,7 +112,7 @@ Beds work in the Aether, so you can set a bed spawn there. Respawn anchors do no
 
 ### Gear and keys {#gear-and-keys}
 
-The Aether brings its own gear: gravitite, neptune, obsidian, phoenix, valkyrie and zanite armor, several tool sets, and swords such as the flaming, holy and lightning swords and the valkyrie lance. Gloves, pendants and rings are accessories with their own menu. Three Aether keys matter in play: [[V]] toggles invisibility (it sits on the shared V wheel), [[I]] opens the Aether accessories inventory, and [[Space]] activates the Gravitite Jump, sharing the key with Jump. See [Controls](wiki:controls) for all keys.
+The Aether brings its own gear: gravitite, neptune, obsidian, phoenix, valkyrie and zanite armor, several tool sets, and swords such as the flaming, holy and lightning swords and the valkyrie lance. Gloves, pendants and rings are accessories with their own menu. Three Aether keys matter in play: [[H]] toggles invisibility (it sits on the shared H wheel), [[I]] opens the Aether accessories inventory, and [[Space]] activates the Gravitite Jump, sharing the key with Jump. See [Controls](wiki:controls) for all keys.
 
 ## Creatures and bosses {#creatures-and-bosses}
 

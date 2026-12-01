@@ -9,11 +9,11 @@ summary: Why a shared key opens a wheel, how to pick, repeat and rebind, the thr
 1. **Two actions on one key.** In plain Minecraft only one action can own a key. The one that was registered or rebound last wins, and every other action on that key goes dead. Polybind lets all of them live on the key. By default it opens a **radial wheel** and you pick one.
 2. **Settings that survive updates.** Polybind ships the pack's default options, keys and a few config files. Players get them on a fresh install, keep every change they make, and still get later pack updates for the settings they never touched.
 
-In this pack it is version **1.1.2** for Fabric on Minecraft 1.21.1. It is client only: it never needs to be on a server, and nothing it does reaches a server. It is the reason the [[H]] key can hold artifacts, dragon fire and Twilight Forest actions together. For the list of keys see [Controls](wiki:controls). The mod list has its [catalog entry](wiki:mods/polybind).
+In this pack it is version **1.1.2** for Fabric on Minecraft 1.21.1. It is client only: it never needs to be on a server, and nothing it does reaches a server. It is the reason the [[H]] key can hold the artifact toggles, Aether invisibility, the Twilight Forest red thread and Toggle Enchantments together. For the list of keys see [Controls](wiki:controls). The mod list has its [catalog entry](wiki:mods/polybind).
 
 ## Why Nytheria has it {#why-nytheria-has-it}
 
-Nytheria has about 400 mods, and many of them want the same keys: [[H]] for abilities, [[B]], [[/]] for voice chat, [[N]] for waypoints. Without Polybind you would see red conflict markers in the key screen and half of the actions would never fire. Polybind also replaced the old Default Options mod, so the pack author can ship a good start (keys, difficulty, video options, a Sodium file) in one folder and update it later without ruining your own settings.
+Nytheria has about 400 mods, and many of them want the same keys: [[H]] for toggles, [[B]] for storage, [[J]] for voice chat, [[N]] for waypoints. Without Polybind you would see red conflict markers in the key screen and half of the actions would never fire. Polybind also replaced the old Default Options mod, so the pack author can ship a good start (keys, difficulty, video options, a Sodium file) in one folder and update it later without ruining your own settings.
 
 ## Using the wheel {#using-the-wheel}
 
@@ -49,12 +49,12 @@ Every key that carries two or more actions is in one of three modes.
 
 A key set to Wheel behaves like All fire if no wheel can be shown: a screen is open, you are not in a world, only one action is left on the key, or another key still belongs to a wheel.
 
-Keys with a **hold action** do not follow the Wheel default at all. A hold action only works while you keep the key down: walking, jumping, sneaking, sprinting, attacking, using, zoom, push to talk. A wheel would release the key as soon as you choose, so the action would not work. In the pack these keys stay on All fire unless you pick a mode yourself:
+Keys with a **hold action** do not follow the Wheel default at all. A hold action only works while you keep the key down: walking, jumping, sneaking, sprinting, attacking, using, zoom, push to talk. A wheel would release the key as soon as you choose, so the action would not work. These keys stay on All fire unless you pick a mode yourself:
 
-- the list the mod ships has 16 entries: forward, back, left, right, jump, sneak, sprint, attack, use, push to talk, whisper, the Just Zoom zoom key, two Accessorify actions and two Deeper and Darker actions.
-- the list in the pack's own `config/polybind.json` has 9 entries: attack, back, forward, jump, left, right, sneak, sprint and use.
+- the list the mod ships has 9 entries: attack, back, forward, jump, left, right, sneak, sprint and use.
+- the list in the pack's own `config/polybind.json` has 33 entries: those nine plus crawl, the player list, Ultimine, push to talk, whisper, the Just Zoom and Twilight Forest zoom keys, the quiver, the Sculk Transmitter, the Soul Elytra boost, Carry, the Gravitite jump, both dragon fly down keys, the build-mode radial menu, the Simply Swords abilities, the Better Combat feint, two Accessorify actions, Jade's alternative details key and three of Xaero's minimap keys.
 
-So [[Space]], [[Left Shift]] and [[Left Ctrl]] fire both of their actions together, as the [Controls](wiki:controls) page says. A mode you set yourself on a key always wins.
+So [[Space]], [[Left Shift]], [[Left Ctrl]] and [[Z]] fire all of their actions together, as the [Controls](wiki:controls) page says. A mode you set yourself on a key always wins.
 
 ## The Polybind screen {#the-polybind-screen}
 
@@ -62,7 +62,7 @@ There are four ways in. All of them open the same screen.
 
 1. The **Polybind...** button in the top right corner of the vanilla **Key Binds** screen. It shows how many keys need a decision.
 2. The command **`/polybind`** (also `/polybind open`).
-3. The key **Open Polybind**. It has no key by default. It is in its own key category, "Polybind".
+3. The key **Open Polybind**. The mod leaves it unbound, and the pack puts it on the [[F8]] wheel. It is in its own key category, "Polybind".
 4. **Mod Menu**, behind the config button of the mod.
 
 The screen has three tabs.
@@ -114,14 +114,21 @@ These are the keys that the pack's own default key file puts more than one actio
 
 | Key | Actions on it in the pack's defaults |
 |---|---|
-| [[H]] | Six Artifacts abilities (Charm of Shrinking, Charm of Sinking, Helium Flamingo, Night Vision Goggles, Scarf of Invisibility, Universal Attractor), the AdventureZ dragon fire breath and four Twilight Forest actions |
-| [[/]] | Eight Simple Voice Chat actions: the voice chat menu, group, settings, adjust volumes, mute, disable, push to talk and hide icons |
-| [[N]] | New waypoint and the waypoint screen of Xaero's Minimap |
-| [[P]] | The parties and claims menu and the FTB Teams screen |
-| [[B]] | The Obscura's Simple Storage highlight network and toggle restock keys |
-| [[]]] | Sophisticated Building Undo and Redo, both with [[Ctrl]] held |
+| [[H]] | Five Artifacts toggles (Charm of Shrinking, Charm of Sinking, Night Vision Goggles, Scarf of Invisibility, Universal Attractor), Aether invisibility, Twilight Forest red thread vision and Enchanter's Toolkit's Toggle Enchantments |
+| [[F8]] | The settings screens of Mod Menu, Polybind, Punchy, Jade, Glintsmith, Just Zoom, Presence Footsteps and Xaero's Minimap |
+| [[O]] | Minimap, in-world waypoints, chunk claims and light overlay toggles, the Jade overlay and fluids, Glintsmith item outlines and your own light |
+| [[B]] | Backpack, backpack tool swap and inventory interaction, the Simple Storage terminal, restock and highlight keys, and the equipped ender chest |
+| [[J]] | Seven Simple Voice Chat actions: the voice chat menu, groups, settings, adjust volumes, mute, disable and hide icons |
+| [[N]] | Xaero's waypoint keys, minimap zoom in and out, and manual cave mode |
+| [[U]] | Wayfarer's Guide, advancements, the quest tracker and three unpin keys for quests |
+| [[\]] | The Sophisticated Building modifier menu, build mode keys and player settings, and reach-around placement |
+| [[X]] | Cataclysm helmet, chestplate and boots abilities, Twilight Forest hotbar swap and map cycle |
+| [[P]] | Social interactions, FTB Teams and the parties and claims menu and hub |
+| [[K]] | Toggle shaders and the shader pack screen |
+| [[G]] | AdventureZ dragon fire breath and the Punchy sword inspect (All fire) |
+| [[Z]] | Fly down on a Dragon Mounts dragon and on an AdventureZ dragon (All fire, both are hold actions) |
 
-The per-key modes set by the pack are Wheel for [[X]], [[V]] and [[C]].
+The only per-key mode set by the pack is All fire for [[G]]. The pack also excludes 25 actions that only work inside a screen, such as the sort keys on the middle mouse button, the Simply Tooltips and Enchanter's Toolkit tooltip keys, the quest book screen keys and the Ultimine shape keys. They never show on a wheel. Every shared key with its count is on [Controls](wiki:controls#shared-keys-at-a-glance).
 
 ## Pack defaults {#pack-defaults}
 
@@ -150,7 +157,7 @@ The folder `config/polybind/defaults/` holds the pack's starting point.
 |---|---|
 | `defaults.json` | Default difficulty `normal` for new worlds (players can still change it), the ignore list, and one extra file: `config/sodium-options.json`. Servers are merged: a player's own list gets the pack's servers once. |
 | `options.txt` | The pack's video, sound and game options |
-| `keybinds.txt` | 98 key lines at the time of writing: 37 set a key and 61 set an action to unbound |
+| `keybinds.txt` | 206 key lines at the time of writing: 136 set a key and 70 set an action to unbound |
 | `servers.dat` | A server list in the vanilla format |
 | `extra/config/polybind.json` | The pack's own Polybind settings, so players start with the same modes and wheel settings |
 
@@ -165,12 +172,12 @@ The file is `config/polybind.json`.
 | Option | Mod default | Nytheria | Meaning |
 |---|---|---|---|
 | `enabled` | true | true | Master switch. |
-| `excludedBindings` | empty | empty | Actions Polybind never touches. |
+| `excludedBindings` | empty | 25 entries | Actions Polybind never touches. |
 | `logConflictsOnStartup` | true | true | Write every shared key to the log once at start. |
 | `debug` | false | false | A log line for every action Polybind fires. Noisy. |
 | `defaultMode` | WHEEL | WHEEL | Mode of keys without their own mode. |
-| `keyModes` | empty | X, V and C set to WHEEL | Per key overrides. These always win, also over the hold safeguard. |
-| `holdBindings` | 16 entries, see above | 9 entries | Actions that only work while the key is held. |
+| `keyModes` | empty | G set to ALL | Per key overrides. These always win, also over the hold safeguard. |
+| `holdBindings` | 9 entries, see above | 33 entries | Actions that only work while the key is held. |
 | `wheel.activation` | HOLD_RELEASE | HOLD_RELEASE | HOLD_RELEASE or CLICK. |
 | `wheel.holdThresholdMs` | 180 | 180 | Tap against hold, in milliseconds. 0 to 2000. 0 means no tap window. |
 | `wheel.showCategory` | true | true | Show each action's category in the wheel. |
@@ -215,6 +222,6 @@ Polybind is made by **Navrelis** and licensed MIT. In Nytheria it replaced the D
 ## See also {#see-also}
 
 - [Controls](wiki:controls) - every default key of the pack
-- [Effortless Building: Sophisticated](wiki:mod-effortless-building) - Undo and Redo share one key
+- [Effortless Building: Sophisticated](wiki:mod-effortless-building) - its building keys on [[\]], Undo and Redo
 - [Obscura's Simple Storage](wiki:mod-simple-storage) - terminal and highlight keys
 - [Made for Nytheria](wiki:made-for-nytheria) - the other mods made for the pack

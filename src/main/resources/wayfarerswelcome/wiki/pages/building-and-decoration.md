@@ -215,8 +215,8 @@ The mod has 15 build modes: Disable, Single, Line, Wall, Floor, Cube, Diagonal L
 | Action | Pack key |
 |---|---|
 | Radial menu (hold) | [[Left Alt]] |
-| Modifier menu | [[Keypad]]+[[+]] |
-| Undo and redo | the pack's default key file puts both on the right bracket key [[]]]; the mod's own default is Ctrl+Z and Ctrl+Y |
+| Modifier menu | [[\]] (wheel) |
+| Undo and redo | [[Ctrl]] + [[[]] and [[Ctrl]] + [[]]]; the mod only reacts while Ctrl is held. The mod's own default is Ctrl+Z and Ctrl+Y |
 
 Check **Key Binds > Sophisticated Building** if a key does not work. Undo gives you the normal drops, and the server keeps 50 undo steps per player.
 
@@ -281,7 +281,7 @@ These small mods change how building feels. Most work without any setup.
 - [Redstone Pen](wiki:mods/redstone-pen): a pen draws redstone tracks on walls. The Pen is 8 redstone blocks and a feather and has 72 uses.
 - [KleeSlabs](wiki:mods/kleeslabs): break only the half of a double slab you look at.
 - [Sawmill](wiki:mods/sawmill): a "Saw" block cuts wood without a crafting grid and gives villagers a Carpenter job.
-- [Bridging Mod](wiki:mods/bridging-mod): a bridging aid. The pack config turns the assist off (`enableBridgingAssist = false`), but binds [[R]] to toggle it.
+- [Bridging Mod](wiki:mods/bridging-mod): a bridging aid. The pack config turns the assist off (`enableBridgingAssist = false`), but puts the reach-around toggle on the [[\]] wheel.
 
 For felling trees, multi-block mining, Carry On and fast leaf decay, see [Caves, Ores & Mining](wiki:caves-and-ores). [Abridged](wiki:mods/abridged) adds no blocks: it only generates bridges over rivers in the world.
 

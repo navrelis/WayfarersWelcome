@@ -54,7 +54,7 @@ The menu look comes from the resource pack Mandala's GUI x Nytheria. It sits in 
 
 ### The game crashes or freezes after some time. What should I check? {#the-game-crashes-or-freezes-after-some-time-what-should-i-check}
 
-Memory comes first. Compare your slider with the 10 GB recommendation. If the problem stays, lower the render distance and turn shaders off with [[K]]. The steps are on [Performance & Shaders](wiki:performance-and-shaders#tips-for-a-weaker-pc).
+Memory comes first. Compare your slider with the 10 GB recommendation. If the problem stays, lower the render distance and turn shaders off with the [[K]] wheel. The steps are on [Performance & Shaders](wiki:performance-and-shaders#tips-for-a-weaker-pc).
 
 ### "Failed to create fence object" or other graphics crashes {#failed-to-create-fence-object-or-other-graphics-crashes}
 
@@ -84,15 +84,15 @@ Several mods use the same key, and [Polybind](wiki:mods/polybind) lets you choos
 
 ### Which key do I press for my boss gear or artifact? {#which-key-do-i-press-for-my-boss-gear-or-artifact}
 
-[[H]] for artifacts, the Twilight Forest actions and the dragon fire breath, which share it. The L_Ender's Cataclysm abilities are not on H: the pack leaves all four unbound. Search for "Cataclysm" in **Options > Controls > Key Binds** and give them a key yourself. See [Controls](wiki:controls#unbound-by-default).
+[[H]] for the artifact toggles, Aether invisibility, the Twilight Forest red thread and Toggle Enchantments, which share it. The L_Ender's Cataclysm armor abilities and the other Twilight Forest actions are on the [[X]] wheel, and the AdventureZ dragon fire breath is on [[G]]. The main Cataclysm Ability has no key: search for "Cataclysm" in **Options > Controls > Key Binds** and give it one. See [Controls](wiki:controls#combat-and-abilities).
 
-### Why does the slash key not open the chat? {#why-does-the-slash-key-not-open-the-chat}
+### Does the slash key open the chat? {#why-does-the-slash-key-not-open-the-chat}
 
-The pack unbinds the chat-with-command action and Advancements so that [[/]] and [[L]] are free. Press [[T]] and type the slash yourself. See [Commands](wiki:commands).
+Yes. [[/]] opens the chat with the slash already typed, as in vanilla. Advancements moved to the [[U]] wheel, because [[L]] is the journal. See [Commands](wiki:commands).
 
-### Ultimine does nothing, or I have no World 2 key {#ultimine-does-nothing-or-i-have-no-world-2-key}
+### Ultimine does nothing {#ultimine-does-nothing-or-i-have-no-world-2-key}
 
-The pack binds FTB Ultimine to the key the game calls "World 2", an extra key on ISO keyboards that American keyboards do not have. Search for "Ultimine" in Key Binds and bind another key. See [Controls](wiki:controls#ultimine-key).
+Hold the Ultimine key while you mine a block with a tool in hand. It is the backtick key [[`]], left of [[1]] (labelled `^` on German keyboards). Ultimine stops when the tool has 2 durability left. If you moved the key, search for "Ultimine" in Key Binds. See [Controls](wiki:controls#ultimine-key).
 
 ### Two things happen when I press Space, Shift or Ctrl {#two-things-happen-when-i-press-space-shift-or-ctrl}
 
@@ -100,11 +100,11 @@ Jump, sneak and sprint are hold actions, so the pack keeps their keys in "all fi
 
 ### I cannot hold push to talk {#i-cannot-hold-push-to-talk}
 
-All eight voice chat actions, push to talk among them, share the [[/]] wheel. A wheel pick is a single press, so it cannot be held. Bind push to talk to a key of its own in Key Binds, one that no other action uses.
+Push to talk is on [[V]], a key of its own, so you can hold it. If you moved it onto a key that other actions use, Polybind fires all of them together. Give push to talk a free key again in Key Binds.
 
-### The middle mouse button opens a small wheel or sorts and picks at once {#the-middle-mouse-button-opens-a-small-wheel-or-sorts-and-picks-at-once}
+### The middle mouse button picks a block or sorts {#the-middle-mouse-button-opens-a-small-wheel-or-sorts-and-picks-at-once}
 
-Pick Block and four sort actions share the middle mouse button. In the world it is a wheel, and inside an inventory screen every action fires. If it bothers you, set the key to another mode on the Polybind screen.
+Pick Block and four sort actions share the middle mouse button. The pack keeps Polybind away from the sort actions, so there is no wheel: the button picks a block in the world and sorts inside an inventory screen.
 
 ## Quests and the journal {#quests-and-the-journal}
 
@@ -138,11 +138,11 @@ That is intended. Item tasks check what you carry and do not use up your items.
 
 ### Shaders are on, but the world looks normal. Or I cannot find them {#shaders-are-on-but-the-world-looks-normal-or-i-cannot-find-them}
 
-Press [[K]] to toggle shaders, or open the shader screen with [[O]] and select a pack. The pack ships three shader packs: [BSL Shaders](wiki:mods/bsl-shaders), [Complementary Shaders - Unbound](wiki:mods/complementary-shaders-unbound) and [Derivative Shaders](wiki:mods/derivative-shaders), plus the Complementary Unbound with Euphoria Patches preset, which is selected for you. See [Performance & Shaders](wiki:performance-and-shaders#shaders).
+Use the [[K]] wheel to toggle shaders, or to open the shader screen and select a pack. The pack ships three shader packs: [BSL Shaders](wiki:mods/bsl-shaders), [Complementary Shaders - Unbound](wiki:mods/complementary-shaders-unbound) and [Derivative Shaders](wiki:mods/derivative-shaders), plus the Complementary Unbound with Euphoria Patches preset, which is selected for you. See [Performance & Shaders](wiki:performance-and-shaders#shaders).
 
 ### A shader pack fails to load, or the screen turns black {#a-shader-pack-fails-to-load-or-the-screen-turns-black}
 
-Update your graphics driver first. Then press [[K]] to turn shaders off and pick the lighter BSL pack in the shader screen ([[O]]). The Euphoria Patches preset is made from Complementary Unbound when the game starts, so a restart rebuilds it. If the problem only appears with shaders on, a long render distance and the shadow distance are the usual cost, so lower the render distance too.
+Update your graphics driver first. Then turn shaders off with the [[K]] wheel and pick the lighter BSL pack in the shader screen (on the same wheel). The Euphoria Patches preset is made from Complementary Unbound when the game starts, so a restart rebuilds it. If the problem only appears with shaders on, a long render distance and the shadow distance are the usual cost, so lower the render distance too.
 
 ### The sky looks different with shaders, or torches light too strongly {#the-sky-looks-different-with-shaders-or-torches-light-too-strongly}
 
@@ -173,7 +173,7 @@ The server runs the optional Nytheria Shield and has refused your game. The text
 
 Voice chat uses its own port, **24454 on UDP**, besides the game port 25565 on TCP, and both must be open. A voice icon that shows a connection problem means your game could not reach the voice port, so the server owner has to open it. Players without the voice chat mod are not kicked. The range is 48 blocks and whispering reaches 24 blocks.
 
-The pack starts you **muted**, with the microphone on push to talk. Press your push to talk key, or unmute in the voice chat screen, which you reach through the [[/]] wheel. If nobody hears you, check the microphone in the voice chat settings. See [Play with Friends](wiki:multiplayer#voice-chat).
+The pack starts you **muted**, with the microphone on push to talk. Press your push to talk key, or unmute in the voice chat screen, which you reach through the [[J]] wheel. Push to talk is [[V]]. If nobody hears you, check the microphone in the voice chat settings. See [Play with Friends](wiki:multiplayer#voice-chat).
 
 ### How can I show my world to friends without port forwarding? {#how-can-i-show-my-world-to-friends-without-port-forwarding}
 

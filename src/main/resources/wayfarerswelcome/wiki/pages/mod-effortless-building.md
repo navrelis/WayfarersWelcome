@@ -37,17 +37,17 @@ All keys are in the Key Binds screen under the category **Sophisticated Building
 | Action | Default key | Notes |
 |---|---|---|
 | Radial Menu (Build Modes) | [[Left Alt]] | Hold it, point at a mode, let go or click. |
-| Modifier Menu | [[Num Plus]] | The key on the number pad. Opens the Mirror and Array screen. |
-| Undo | [[Ctrl]] with a key | The mod's own default is [[Ctrl]]+[[Z]]. Nytheria puts Undo and Redo on one key, see below. |
-| Redo | [[Ctrl]] with a key | The mod's own default is [[Ctrl]]+[[Y]]. |
-| Activate Previous Build Mode | unbound | Jumps back to the mode you used before. |
-| Toggle Disabled and Previous Build Mode | unbound | One key to switch the tool off and on again. |
-| Open Player Settings | unbound | Opens the preview and performance screen. |
+| Modifier Menu | [[\]] (wheel) | Opens the Mirror and Array screen. The mod's own default is the plus key on the number pad. |
+| Undo | [[Ctrl]] + [[[]] | The mod's own default is [[Ctrl]]+[[Z]]. |
+| Redo | [[Ctrl]] + [[]]] | The mod's own default is [[Ctrl]]+[[Y]]. |
+| Activate Previous Build Mode | [[\]] (wheel) | Jumps back to the mode you used before. |
+| Toggle Disabled and Previous Build Mode | [[\]] (wheel) | One key to switch the tool off and on again. |
+| Open Player Settings | [[\]] (wheel) | Opens the preview and performance screen. |
 
 The mod only reacts to Undo and Redo while [[Ctrl]] is held.
 
-:::warning Undo and Redo share a key in Nytheria
-The pack's own key defaults (the Polybind defaults file) put both **Undo** and **Redo** on the same key, the right bracket key [[]]], instead of [[Z]] and [[Y]]. Keep [[Ctrl]] held, as the mod requires. Because two actions share the key, [Polybind](wiki:mods/polybind) treats it as a shared key and shows a wheel to pick one (see [Polybind](wiki:mod-polybind)). If you would rather have two plain keys, open Key Binds and move one of them. Keys you change yourself are never overwritten by a pack update.
+:::note Nytheria's building keys
+The pack's own key defaults (the Polybind defaults file) put **Undo** on [[[]] and **Redo** on [[]]], instead of [[Z]] and [[Y]]. Keep [[Ctrl]] held, as the mod requires. The modifier menu, the two build mode keys and the player settings share [[\]] with the reach-around toggle of Bridging Mod, so [Polybind](wiki:mods/polybind) shows a wheel on that key (see [Polybind](wiki:mod-polybind)). If you would rather have plain keys, open Key Binds and move them. Keys you change yourself are never overwritten by a pack update.
 :::
 
 ## The radial menu {#the-radial-menu}
@@ -116,7 +116,7 @@ You cannot place and break in one operation. The mod answers "Cannot mix breakin
 
 ## Mirror, Array and Radial Mirror {#modifiers}
 
-Modifiers copy everything you build. Open the **Modifier Settings** screen with [[Num Plus]] or from the ring. You can stack several modifiers and move them up or down in the list.
+Modifiers copy everything you build. Open the **Modifier Settings** screen from the [[\]] wheel or from the ring. You can stack several modifiers and move them up or down in the list.
 
 | Modifier | What it does | Settings |
 |---|---|---|

@@ -156,7 +156,7 @@ Settings let you change that. `slots.addFaceSlot` adds a separate face slot for 
 
 ### The ability key {#the-ability-key}
 
-Six artifacts have an action. In Nytheria they all sit on [[H]], together with the abilities of other mods. Hold [[H]] to open the Polybind wheel and pick one, or tap it to repeat your last pick. See [Controls](wiki:controls#the-h-ability-key).
+Six artifacts have an action. In Nytheria the five toggles sit on [[H]], together with actions of other mods. Hold [[H]] to open the Polybind wheel and pick one, or tap it to repeat your last pick. Activate Helium Flamingo has no key, so the Flamingo uses the sprint key. See [Controls](wiki:controls#the-h-ability-key).
 
 | Action | What it does |
 |---|---|
@@ -224,7 +224,7 @@ By default, face artifacts share the head slot.
 | Antidote Vessel | Negative effects last 50 % as long. Piglins like it | Bastion treasure, Stronghold corridor, Village (temple); brushing cold ocean ruin; worn by bogged, wither skeleton |
 | Universal Attractor | Pulls nearby items to you (Magnetism V). Toggle with the ability key. Piglins like it | Desert pyramid, Ruined portal, Shipwreck treasure; brushing desert well; worn by piglin, zombified piglin |
 | Crystal Heart | +10 maximum health (5 hearts) | Bastion treasure, End city, Pillager outpost |
-| Helium Flamingo | Press the ability key in the air to swim through the air for 8 seconds. It recharges for 15 seconds, and stopping early starts a 3 second cooldown | Ancient city, End city, Stronghold corridor |
+| Helium Flamingo | Press the sprint key in the air (it has no key of its own in Nytheria) to swim through the air for 8 seconds. It recharges for 15 seconds, and stopping early starts a 3 second cooldown | Ancient city, End city, Stronghold corridor |
 | Chorus Totem | A fatal hit teleports you away and restores 10 health in Nytheria (the mod default is 9). It is used up | End city, Woodland mansion |
 | Warp Drive | Ender pearls are not used up. Each throw costs 2 hunger points, and you take no pearl damage | Ancient city, End city, Dungeon, Village (temple); brushing desert well |
 | Tidecaller Charm (new) | +1 Lure when fishing. In the rain, another +1 Lure and +1 Luck of the Sea | Buried treasure, Shipwreck treasure, Big underwater ruin |
@@ -369,7 +369,7 @@ Artifacts was created by **ochotonida**, with **Florens** and every contributor 
 
 **I have an artifact but cannot wear it.** You need Trinkets or Accessories. Nytheria has both. The tooltip says so when none is installed.
 
-**Which key do the abilities use?** [[H]]. In Nytheria a held [[H]] opens a wheel, because several mods share it. See [Controls](wiki:controls).
+**Which key do the abilities use?** [[H]] for the five toggles. In Nytheria a held [[H]] opens a wheel, because several mods share it. The Helium Flamingo uses the sprint key. See [Controls](wiki:controls).
 
 **Does the Beastmaster's Brace work across dimensions?** No. You and your pet must be in the same dimension.
 

@@ -40,7 +40,7 @@ More in [Farming & Cooking](wiki:farming-and-cooking).
 
 More in [Caves, Ores & Mining](wiki:caves-and-ores) and [Controls](wiki:controls#ultimine-key).
 
-- **Find your Ultimine key first.** [FTB Ultimine (Fabric)](wiki:mods/ftb-ultimine-fabric) sits on the key the game calls World 2, which American keyboards do not have. Search "Ultimine" in the key binds and pick another key.
+- **Find your Ultimine key first.** [FTB Ultimine (Fabric)](wiki:mods/ftb-ultimine-fabric) sits on the backtick key [[`]], left of [[1]] (labelled `^` on German keyboards). Hold it while you mine.
 - **Mine whole veins.** Hold the Ultimine key and break one block: up to 32 connected blocks break at once. You need a tool in hand, and Ultimine stops when the tool has 2 durability left. Sneak with the key held to open the shape menu.
 - **Fell trees with one log.** [FallingTree](wiki:mods/fallingtree) cuts a whole tree of up to 150 logs. Sneaking while you chop breaks one log only.
 - **Find any biome.** A [Nature's Compass](wiki:mods/nature-s-compass) searches for the biome you pick. Each search costs 10 levels and the compass wears out (10 uses at most, it can crumble earlier). The [Explorer's Compass](wiki:mods/explorer-s-compass) does the same for structures within 10,000 blocks, for 20 levels a search. See [Exploration & Travel](wiki:exploration-and-travel#finding-biomes-and-structures-with-the-compasses).
@@ -57,7 +57,7 @@ More in [Enchanting & Anvils](wiki:combat-and-gear#enchanting-and-anvils).
 
 More in [Storage & Logistics](wiki:storage-and-logistics) and [Storage Networks](wiki:storage-and-logistics#storage-networks).
 
-- **Use the B wheel.** [[B]] carries four actions: open your backpack, open your bound terminal, toggle restock and highlight connected inventories. Hold it to choose, or tap to repeat your last pick.
+- **Use the B wheel.** [[B]] carries seven actions: open your backpack, backpack tool swap and inventory interaction, open your bound terminal, toggle restock, highlight connected inventories and open your equipped ender chest. Hold it to choose, or tap to repeat your last pick.
 - **Know your backpack.** [Sophisticated Backpacks (Unofficial Fabric port)](wiki:mods/sophisticated-backpacks-unofficial-fabric-port) holds 27 slots in leather and 108 in diamond, and the netherite backpack holds 120 slots with 7 upgrade slots.
 - **Connect the chests you have.** [Obscura's Simple Storage](wiki:mods/obscura-s-simple-storage): put an Inventory Connector next to your chests and a Storage Terminal on the network, and you can search them all at once. The connector scans 16 blocks.
 - **Find your chests.** The Highlight button in a terminal, or the Highlight action on the [[B]] wheel, outlines every connected inventory through walls for 10 seconds.
@@ -88,7 +88,7 @@ More in [Bosses](wiki:bosses) and [The Ender Dragon](wiki:ender-dragon).
 - **The dragon is different.** From its second player kill, the Ender Dragon heals a flat 120 HP for every further kill. It has 600 HP, set by the pack.
 - **Bosses pay twice.** Bosses have a 60 % chance of dropping a loot cache on top of their own drops.
 - **Follow the Twilight Forest order.** Its bosses open in a fixed order: the Naga, then the Twilight Lich, then the Minoshroom and the Alpha Yeti, and so on. See [Twilight Forest Bosses](wiki:bosses-twilight-forest).
-- **Bind the Cataclysm keys.** The pack leaves the four Cataclysm ability actions without a key, so bind them before the fight. Artifacts and Twilight Forest actions are on [[H]]. See [Controls](wiki:controls#combat-and-abilities).
+- **Know the Cataclysm keys.** The helmet, chestplate and boots abilities are on the [[X]] wheel. The main Cataclysm Ability has no key, so bind it before the fight. Artifact toggles are on [[H]]. See [Controls](wiki:controls#combat-and-abilities).
 
 ## Each dimension {#each-dimension}
 
@@ -113,10 +113,10 @@ More in [Storage & Logistics](wiki:storage-and-logistics) and [Building & Decora
 
 More in [Play with Friends](wiki:multiplayer) and [Claims & Parties](wiki:multiplayer#claims-and-parties).
 
-- **Make a party first.** Press [[P]] or run `/ftbteams party create <name>`, and the claims mod mirrors it. Quest and story progress follows the team, so friends in a party finish the book together. A team needs 2 members before it has team claims.
+- **Make a party first.** Pick the team screen on the [[P]] wheel or run `/ftbteams party create <name>`, and the claims mod mirrors it. Quest and story progress follows the team, so friends in a party finish the book together. A team needs 2 members before it has team claims.
 - **Claim a base together.** Team claims do not use up anyone's private 500 chunks.
 - **Loot without racing.** [Lootr Remastered](wiki:mods/lootr-remastered) gives every player their own loot in structure chests. You can break one only while you sneak, and breaking it takes the chest away from others, so leave it standing.
-- **Talk at the right range.** [Simple Voice Chat](wiki:mods/simple-voice-chat) reaches 48 blocks, and whispering reaches 24. Push to talk needs a key of its own.
+- **Talk at the right range.** [Simple Voice Chat](wiki:mods/simple-voice-chat) reaches 48 blocks, and whispering reaches 24. Push to talk is [[V]]: hold it while you talk.
 - **Split the book.** One of you cooks, one scouts, one mines. Shared progress means every quest any of you finishes is done for all. Each player still claims their own rewards.
 - **Share the map.** On a server, [Unified Xaero Worldmap](wiki:mods/unified-xaero-worldmap) merges everyone's explored map, so a new player sees what the group found.
 - **Bring friends for scales.** The dragon drops at least 3 Dragon Scales, and 2 more for each additional player at 80 % chance each.
@@ -136,7 +136,7 @@ More in [Performance & Shaders](wiki:performance-and-shaders).
 More in [Controls](wiki:controls#polybind-wheels).
 
 - **Tap or hold.** When several actions share a key, [Polybind](wiki:mods/polybind) lets you tap to repeat your last choice and hold to open a wheel. The Polybind button in the key binds screen, or `/polybind`, changes how each shared key works.
-- **Type commands with T.** The pack unbinds chat-with-command, so open the chat with [[T]] and start with `/`.
+- **Type commands with /.** [[/]] opens the chat with the slash already typed, and [[T]] opens it empty.
 - **Look up any item.** Point at an item and press [[R]] for its recipe or [[U]] for its uses ([EMI Remastered](wiki:mods/emi-remastered)).
 
 ## Death and graves {#death-and-graves}

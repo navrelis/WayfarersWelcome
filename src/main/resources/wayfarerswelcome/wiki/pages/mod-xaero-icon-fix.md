@@ -61,7 +61,7 @@ Only failures are replaced. An icon that loads is drawn by Xaero as always. If e
 
 The radar and its icons are Xaero's own settings, not this mod's.
 
-1. Open the Xaero's Minimap settings. The pack leaves the key for the minimap settings unbound, so bind one first under Options, Controls if you want it. See [Controls](wiki:controls).
+1. Open the Xaero's Minimap settings. The pack puts Minimap Settings on the [[F8]] wheel: hold [[F8]] and pick it. See [Controls](wiki:controls).
 2. Open **Entity Radar Settings**.
 3. Make sure the radar is displayed and **Icons/Heads** is not set to *No Icons*. Xaero then draws icons instead of coloured dots.
 4. If a mob still shows a name instead of an icon, the setting **Entity Name When Icon Fails** is on. It shows the name when no icon can be made.

@@ -12,7 +12,6 @@ Shaders are off by default (`enableShaders=false`); the selected pack is Nytheri
 ## Mentioned in {#mentioned-in}
 
 - [Controls](wiki:controls)
-- [Enchanter's Toolkit](wiki:mod-enchanter-s-toolkit)
 - [Glintsmith](wiki:mod-glintsmith)
 - [Installation](wiki:installation)
 - [Obscura's Dynamic Lighting](wiki:mod-obscura-s-dynamic-lighting)

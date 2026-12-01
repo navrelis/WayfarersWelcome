@@ -133,7 +133,7 @@ The limit drops when your frame rate is below 90 fps, down to a quarter of it at
 1. **Mod Menu:** select Dynamic Lighting and press Configure.
 2. **Command:** type `/dynamiclighting` in a world. If you type it in chat, the screen opens when the chat closes. See [Commands](wiki:commands).
 3. **Sodium:** the mod adds a "Dynamic Lighting" page to Sodium's video settings. Changes there apply when you press Sodium's Apply button. Nytheria also has Reese's Sodium Options, and this page was not checked there.
-4. **Key:** "Toggle Own Light" in the Dynamic Lighting category of the controls screen switches the Own Light option on or off. It is not bound in Nytheria. See [Controls](wiki:controls).
+4. **Key:** "Toggle Own Light" in the Dynamic Lighting category of the controls screen switches the Own Light option on or off. In Nytheria it is on the [[O]] wheel: hold [[O]] and pick it. See [Controls](wiki:controls).
 
 Changes in the mod's own screen and with the key apply at once. The screen has a Reset to Defaults button, which leaves `disabled_entity_types` alone.
 

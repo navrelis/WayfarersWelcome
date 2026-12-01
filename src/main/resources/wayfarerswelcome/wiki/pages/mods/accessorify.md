@@ -11,6 +11,7 @@ Makes select vanilla items wearable as accessories through the Accessories syste
 - [BetterEnd Remastered](wiki:mod-betterend-remastered)
 - [Controls](wiki:controls)
 - [Exploration & Travel](wiki:exploration-and-travel)
+- [Storage & Logistics](wiki:storage-and-logistics)
 
 ## Links {#links}
 

@@ -27,7 +27,7 @@ The three mini-bosses (Ender Golem, Amethyst Crab, Ignited Revenant) are in [the
 
 - **Boss Ultimatum does not cover these bosses.** Its rule about healing a boss after repeated deaths does not apply here. See [Boss Ultimatum](wiki:bosses#boss-ultimatum).
 - **Player Difficulty counts the kills.** In [Player Difficulty](wiki:mods/player-difficulty) the Cataclysm is one step of the progression ladder ("U2 Cataclysm"). The step counts as done when you have killed four of the eight bosses. See [Difficulty and player scaling](wiki:difficulty-scaling).
-- **Bind the ability keys yourself.** The pack leaves all four Cataclysm ability actions (weapon or armor main ability, helmet, chestplate and boots) without a key. They are not on [[H]]. Open **Key Binds**, search "Cataclysm" and give them keys. See [Controls](wiki:controls#unbound-by-default).
+- **The ability keys.** The helmet, chestplate and boots abilities are on the [[X]] wheel. The main ability of a weapon or armor piece ("Cataclysm Ability") has no key, so bind it yourself: open **Key Binds**, search "Cataclysm" and give it a key. See [Controls](wiki:controls#combat-and-abilities).
 - **Block damage.** The pack's config sets "ignore mob griefing" to true for all eight boss-bar bosses. They break blocks even when the `mobGriefing` game rule is off. The Ender Golem, the Kobolediator and the Clawdian do not ignore the rule. Fight away from your base.
 - **Damage caps.** The config limits how much one hit and one second of a boss's damage can deal (the cap per hit is in each boss section). Heavy single hits do not get bigger than that.
 - **Healing.** All eight heal 25 HP per second while they have no target, so walking away to rest does not work. Hitting one in melee stops the healing for about 10 seconds, according to the guide.
@@ -600,7 +600,7 @@ Cross-boss fusions need both parts, so the fights lead into each other. The ques
 - [Bosses](wiki:bosses) - all bosses and mini-bosses in a table.
 - [The Nether](wiki:dimension-nether) - Ignis and the Netherite Monstrosity live here.
 - [The End](wiki:dimension-the-end) - the Ruined Citadel and the Ender Guardian.
-- [Controls](wiki:controls) - the Cataclysm ability keys you bind yourself.
+- [Controls](wiki:controls) - the Cataclysm ability keys on X, and the one you bind yourself.
 - [Structures and dungeons](wiki:structures) - spacing and where Cataclysm's structures fit among the rest.
 - [Bosses of Mass Destruction](wiki:bosses-mass-destruction) - the four boss fights covered by Boss Ultimatum.
 - [Twilight Forest bosses](wiki:bosses-twilight-forest) - the other large boss group.

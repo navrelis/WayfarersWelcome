@@ -6,7 +6,7 @@ summary: Land claims and parties for Nytheria. Xaero96's Open Parties and Claims
 ---
 **Open Parties and Claims: Team Claims** protects your base and lets a group of friends own land together. It is **Open Parties and Claims** (OPAC) by Xaero96, with a layer on top that Navrelis wrote for Nytheria: **team claims**, a shared budget for a party, one screen for everything, and a link to FTB Teams.
 
-If you only want the short version: press [[P]], make a party with a friend, switch the **Claim as** button to **Team**, and claim your base on the map.
+If you only want the short version: hold [[P]] and pick the hub, make a party with a friend, switch the **Claim as** button to **Team**, and claim your base on the map.
 
 ## At a glance {#at-a-glance}
 

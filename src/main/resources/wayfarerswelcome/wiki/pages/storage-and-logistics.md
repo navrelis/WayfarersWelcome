@@ -116,7 +116,7 @@ The pack lets the Void upgrade void any item (`voidAnythingEnabled = true`), not
 
 ## Sophisticated Backpacks {#sophisticated-backpacks}
 
-A backpack is worn on your back and opens with [[B]] (shared with the storage terminal, see [Controls](wiki:controls)). Its tiers and upgrade slots are set by the pack:
+A backpack is worn on your back and opens with [[B]] (a wheel shared with the storage terminal, see [Controls](wiki:controls)). Its tiers and upgrade slots are set by the pack:
 
 | Backpack | Inventory slots | Upgrade slots | Recipe |
 |---|---:|---:|---|
@@ -227,7 +227,7 @@ The **Tidy** button (a broom, below the terminal's side buttons) merges partial 
 
 ### Wireless terminals {#wireless-terminals}
 
-A **Wireless Terminal** opens a terminal within 32 blocks in the same dimension. Bind it with sneak + right-click on a terminal. The **Advanced Wireless Terminal** reaches 128 blocks, is fire resistant, can sit in the belt slot of Trinkets and opens with [[B]] or a right-click. The terminal's chunk must be loaded.
+A **Wireless Terminal** opens a terminal within 32 blocks in the same dimension. Bind it with sneak + right-click on a terminal. The **Advanced Wireless Terminal** reaches 128 blocks, is fire resistant, can sit in the belt slot of Trinkets and opens from the [[B]] wheel (Open Terminal) or with a right-click. The terminal's chunk must be loaded.
 
 A beacon within 8 blocks of the bound terminal (not of you) extends the Advanced terminal: level 1 or higher gives anywhere in the same dimension, level 3 or higher gives any dimension. The basic Wireless Terminal is never extended by beacons.
 
@@ -237,7 +237,7 @@ Right-click an Inventory Cable Connector with an empty hand and create or pick a
 
 ### Network keys {#network-keys}
 
-In the pack, [[B]] is a shared key. Backpack, terminal, highlight and restock all sit on it, and the Polybind wheel opens when you hold it. See [Controls](wiki:controls).
+In the pack, [[B]] is a shared key. Backpack, tool swap, inventory interaction, terminal, highlight, restock and the equipped ender chest all sit on it, and the Polybind wheel opens when you hold it. See [Controls](wiki:controls).
 
 | Action on [[B]] | What it does |
 |---|---|
@@ -245,6 +245,9 @@ In the pack, [[B]] is a shared key. Backpack, terminal, highlight and restock al
 | Highlight Connected Inventories | outlines every inventory of the network in green through walls for 10 seconds (the nearest 256) |
 | Toggle Restock | keeps the held block stack topped up from storage when it falls below 16 (Advanced Wireless Terminal) |
 | Open Backpack | Sophisticated Backpacks |
+| Swap Tool | Sophisticated Backpacks: takes the right tool for the block or mob you look at from your backpack |
+| Run Inventory Interaction Upgrades | Sophisticated Backpacks |
+| Open Equipped Ender Chest | [Accessorify](wiki:mods/accessorify) |
 
 The Highlight button is also below Tidy in every terminal.
 
@@ -301,7 +304,7 @@ The Framed Inventory Cable, Framed Cable Connector, Proxy and Trim also have a p
 3. **Place the Inventory Connector** so it touches one chest. Every chest that touches it, or touches a chest already connected, joins the network. The connector only looks 16 blocks around itself.
 4. **Bridge gaps.** If two chests do not touch, place an Inventory Trim between them. Trims carry the network through a wall of air without being an inventory.
 5. **Place a Storage Terminal** touching the connector, or on a connected chest, and right-click it. You see every item in one list. Use the search bar, and click in the list to deposit what you carry.
-6. **Press [[B]] (or hold it for the wheel)** and pick Highlight Connected Inventories. Green outlines through walls show every chest that is part of the network. A chest without an outline is not connected.
+6. **Hold [[B]] for the wheel** and pick Highlight Connected Inventories. Green outlines through walls show every chest that is part of the network. A chest without an outline is not connected.
 7. **Reach another room.** Run Inventory Cables from the connector, end them at an Inventory Cable Connector placed against a chest, and continue. Remember the limit of 2,048 cables for one network.
 8. **Add hoppers and pipes.** Place an Inventory Interface against the network so that hoppers, pipes and mob farms can feed the whole network, or use an Exporter to move items out.
 9. **Tidy it.** Press the Tidy button once the network has grown. Put a glow item frame with an item on a chest to give that item a fixed home.

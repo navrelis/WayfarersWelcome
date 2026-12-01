@@ -27,5 +27,3 @@ Opening the chest finishes *Under the Spruce*. That opens *First Fire*, *The Mar
 - Quests never take your items.
 - Make a bed and sleep early. You can sleep from tick 11,500, earlier than in vanilla.
 - Save your home with `/sethome`.
-
-> If `L` opens a small wheel, pick the journal.

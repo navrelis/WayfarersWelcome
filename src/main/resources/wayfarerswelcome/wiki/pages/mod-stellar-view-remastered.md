@@ -156,8 +156,8 @@ The keys are `client.clouds.enabled`, `distance`, `coverage`, `cloud_size`, `thi
 
 ## Shaders and other mods {#shaders-and-other-mods}
 
-1. Switch a shader pack on with [[K]]. Stellar View stops drawing the sky, and the shader pack draws sun, moon and stars as its author meant it.
-2. Switch shaders off with [[K]] again. The Stellar View sky comes back on the next frame. You do not need to restart or reload resources.
+1. Switch a shader pack on with Toggle Shaders on the [[K]] wheel. Stellar View stops drawing the sky, and the shader pack draws sun, moon and stars as its author meant it.
+2. Switch shaders off again (a tap of [[K]] repeats Toggle Shaders). The Stellar View sky comes back on the next frame. You do not need to restart or reload resources.
 3. If you want the old behaviour, turn off **Disable With Shaders**. Stellar View then draws its sky under the shader, which is what the original did. Turn on **Static Sky** too, which is meant for that case.
 
 The hand-over was checked by the mod's author on Iris 1.8.14 with Complementary Unbound r5.9.3 (with and without Euphoria Patches 1.10.5) and BSL 10.1.1. Those are the versions in the pack. Derivative was not on that list. Iris itself is optional: without it, nothing changes. More about shader packs is on [Performance & Shaders](wiki:performance-and-shaders#shaders).
@@ -195,7 +195,7 @@ See also [Credits](wiki:credits).
 
 ### I see two skies at once with a shader pack. {#i-see-two-skies-at-once-with-a-shader-pack}
 
-Check that **Disable With Shaders** is on (General page). It is the default. If it is on and you still see two skies, switch shaders off and on again with [[K]].
+Check that **Disable With Shaders** is on (General page). It is the default. If it is on and you still see two skies, switch shaders off and on again with the [[K]] wheel.
 
 ### Where is the Moon during the day? {#where-is-the-moon-during-the-day}
 

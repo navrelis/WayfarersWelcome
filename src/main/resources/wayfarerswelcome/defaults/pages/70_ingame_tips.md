@@ -9,13 +9,13 @@ mascot: talk
 # In-game tips
 
 - Hold a shared key to open a wheel. A quick tap repeats your last pick.
-- `H` is the ability key for artifacts and boss gear.
-- Press `T` for chat and type the slash yourself.
+- Hold `H` for artifact toggles and `X` for boss armor abilities.
+- Press `/` to type a command (`-` on German keyboards).
 - Point at an item and press `R` for its recipe or `U` for its uses.
-- Press `M` for the world map and `N` for a waypoint.
+- Press `M` for the world map. Hold `N` for waypoints.
 - Waystones cost XP points, not levels. Scrolls are free.
 - `/back` takes you to where you died.
-- Press `K` to switch shaders on or off.
+- Hold `K` for the shader wheel: shaders on or off, or the pack screen.
 
 ## A tip for you
 

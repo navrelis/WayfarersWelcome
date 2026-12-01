@@ -142,7 +142,7 @@ Most boss fights are decided before they start. A few pack-wide systems matter f
 - **Armor survives a bad hit.** [Armor Damage Limit](wiki:mods/armor-damage-limit) stops one hit from removing more than 20 % of an armor piece's maximum durability.
 - **A totem can sit in an accessory slot.** [Charm of Undying (Fabric/Forge/Quilt)](wiki:mods/charm-of-undying-fabric-forge-quilt) lets a Totem of Undying work from the charm slot instead of your hand.
 - **Boss bars look different.** The Enhanced Boss Bars resource pack ([Enhanced Boss Bars](wiki:mods/enhanced-boss-bars)) is enabled by default.
-- **Ability keys.** The Twilight Forest actions share [[H]], the pack's ability key. The Cataclysm armor and weapon abilities have no key at all in the default pack, so bind them yourself. See [Controls](wiki:controls#unbound-by-default).
+- **Ability keys.** The Cataclysm armor abilities and two Twilight Forest actions share the [[X]] wheel, and the Twilight red thread is on [[H]]. The main Cataclysm Ability of a weapon has no key, so bind it yourself. See [Controls](wiki:controls#combat-and-abilities).
 
 Dying is not the end. Your items wait in a grave at the place you died. See [Difficulty, Death & Graves](wiki:difficulty-scaling).
 

@@ -275,7 +275,7 @@ Rebind [[Z]] and [[F6]] in the controls screen under "Dragon Mounts".
 
 - **No recipes.** The jar has none. Dragons come from eggs only.
 - **No wild dragons.** Nothing spawns on its own.
-- **No dragon armor, no whistle, no fire breath.** The ambient sounds of dragons are only sounds. Fire breath on [[H]] belongs to AdventureZ, not to this mod.
+- **No dragon armor, no whistle, no fire breath.** The ambient sounds of dragons are only sounds. Fire breath on [[G]] belongs to AdventureZ, not to this mod.
 - **Spawn eggs are for creative mode.** Using one on a dragon of the same breed spawns a baby.
 
 ## Credits {#credits}

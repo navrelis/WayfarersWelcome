@@ -75,7 +75,7 @@ The pack's world-generation scan counts 3 structures for the dimension, because 
 | Warden armor and tools | Smith netherite with a Warden template and a Reinforced Echo Shard. Ancient City chests hold the template, and you can copy it with 7 diamonds and sculk |
 | Reinforced Echo Shard | 4 Warden carapaces, 4 phantom membranes and 1 echo shard |
 
-The Soul Elytra boost is bound to [[Ctrl]] (Left Control, which also sprints), and the Sculk Transmitter is used with [[V]]. See [Controls](wiki:controls).
+The Soul Elytra boost is bound to [[Ctrl]] (Left Control, which also sprints), and the Sculk Transmitter is used by holding [[Y]]. See [Controls](wiki:controls).
 
 ## Creatures and bosses {#creatures-and-bosses}
 
