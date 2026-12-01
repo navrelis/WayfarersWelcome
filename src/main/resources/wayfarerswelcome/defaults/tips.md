@@ -5,7 +5,8 @@
 - Hold a shared key to open a wheel. A quick tap repeats your last pick.
 - Hold `H` for the toggle wheel: artifacts, the Aether cloak, red thread vision and more.
 - Hold `X` for Cataclysm armor abilities and the Twilight Forest hotbar and map keys.
-- Press `/` to type a command. Voice chat options are on the `J` wheel.
+- Press `/` to type a command (`-` on German keyboards).
+- Voice chat options are on the `J` wheel.
 - Shaders start off. Hold `K` for the shader wheel: on or off, and the pack screen.
 - Hold `O` for the overlay wheel: minimap, waypoints, claims, light levels and Jade.
 - Shaders cost the most FPS. Switch them off first on a weaker PC.
@@ -59,13 +60,13 @@
 - Type `/polybind` to change how a shared key behaves.
 - Carry On lifts chests with an empty hand, but not Sophisticated Storage. Use Packing Tape.
 - Press the middle mouse button in a backpack or chest to sort it.
-- Press `Left Alt` for the build modes, with mirror and array options.
+- Hold `Left Alt` for the build modes, with mirror and array options.
 - Type `/trashcan` to open a trash inventory.
 - `/rtp` sends you far from spawn, once every 10 minutes.
 - In the `F3` screen, watch the memory value. If it keeps hitting the top, give the game more.
 - Attach a spark report when you ask for help with lag.
 - Ask for help on Discord. Say which key or screen, and attach the crash log.
-- Press `Right Ctrl` to crawl.
+- Hold `Right Ctrl` to crawl.
 - The frame rate drops when you alt-tab. That is Dynamic FPS saving power.
 - Fly slower through new land. Fresh terrain is the heaviest work.
 - On a server, the shared map adds everyone's explored tiles to yours.
