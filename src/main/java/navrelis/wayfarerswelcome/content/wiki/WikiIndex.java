@@ -6,15 +6,21 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import navrelis.wayfarerswelcome.content.Branding;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-/** The bundled wiki (docs/wiki-format.md): index.json plus the page files, read from the jar. */
+/**
+ * A wiki bundle (docs/wiki-format.md): index.json plus the page files, read from the jar or, for a root starting with
+ * {@code config:}, from the config folder (a pack's own wiki; its images are then {@code config:} texture paths too).
+ */
 public final class WikiIndex {
     private static final Logger LOG = LoggerFactory.getLogger("wayfarerswelcome");
     public static final String ROOT = "/wayfarerswelcome/wiki/";
@@ -102,12 +108,17 @@ public final class WikiIndex {
         return WikiIndex.class.getResource(ROOT + "index.json") != null;
     }
 
+    /** A wiki without pages, sections or home page; it reads no files. */
+    public static WikiIndex empty() {
+        return new WikiIndex(null);
+    }
+
     /** The bundle in the jar; empty when it is missing or broken (logged). */
     public static WikiIndex load() {
         return load(ROOT);
     }
 
-    /** A bundle at any classpath root ending in "/". Never throws. */
+    /** A bundle at any classpath root (or "config:" root) ending in "/"; empty when index.json is missing or broken (one warning). Never throws. */
     public static WikiIndex load(String root) {
         WikiIndex index = new WikiIndex(root);
         String json = read(root + "index.json");
@@ -143,7 +154,8 @@ public final class WikiIndex {
                 index.modBySlug.put(mod.slug(), mod);
             }
         } catch (RuntimeException e) {
-            LOG.warn("Broken wiki index {}: {}", root + "index.json", e.toString());
+            LOG.warn("Broken wiki index {}, showing no wiki: {}", root + "index.json", e.toString());
+            return new WikiIndex(root);
         }
         String home = read(root + "site.json");
         if (home != null) {
@@ -205,7 +217,7 @@ public final class WikiIndex {
 
     /** The raw page file of a slug, or null. */
     public String text(String slug) {
-        if (slug == null || !slug.matches("(mods/)?[a-z0-9-]+")) return null;
+        if (root == null || slug == null || !slug.matches("(mods/)?[a-z0-9-]+")) return null;
         return read(root + "pages/" + slug + ".md");
     }
 
@@ -215,6 +227,15 @@ public final class WikiIndex {
     }
 
     private static String read(String path) {
+        if (path.startsWith(Branding.CONFIG_PREFIX)) {
+            Path file = Branding.configFile(path);
+            try {
+                return file != null && Files.isRegularFile(file) ? Files.readString(file, StandardCharsets.UTF_8) : null;
+            } catch (Exception e) {
+                LOG.warn("Unreadable {}: {}", file, e.toString());
+                return null;
+            }
+        }
         try (InputStream in = WikiIndex.class.getResourceAsStream(path)) {
             return in == null ? null : new String(in.readAllBytes(), StandardCharsets.UTF_8);
         } catch (Exception e) {

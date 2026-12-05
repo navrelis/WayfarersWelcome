@@ -1,19 +1,25 @@
 package navrelis.wayfarerswelcome.ui;
 
+import java.net.URI;
 import java.util.Locale;
 import java.util.Optional;
 import java.util.regex.Pattern;
+import navrelis.wayfarerswelcome.content.Branding;
+import navrelis.wayfarerswelcome.content.WelcomeConfig;
 
 /**
- * Routes a link string: a page of the Nytheria wiki opens in the guide's wiki reader, everything else (any other http/https
- * link) keeps opening in the browser. Pure string work, no Minecraft classes.
+ * Routes a link string: a page of the pack's wiki opens in the guide's wiki reader, everything else (any other http/https
+ * link) goes to the browser handler. Pure string work, no Minecraft classes.
  * <p>
- * Wiki forms: {@code https://nytheria.pages.dev/<slug>.html#anchor} (also http, with or without {@code .html}, with the
+ * Wiki forms: {@code https://<host>/<slug>.html#anchor} (host: {@link #host()}) (also http, with or without {@code .html}, with the
  * site root, {@code index.html}, or {@code mods/<mod>.html}), a site-absolute {@code /<slug>}, a relative {@code <slug>},
  * {@code <slug>.html}, {@code mods/<mod>.html}, {@code index.html}, {@code #anchor} (same page) and {@code wiki:<slug>#anchor}.
  */
 final class WikiLinks {
-    static final String HOST = "nytheria.pages.dev";
+    /** The wiki host when welcome.json's {@code variables.wiki} has none. */
+    static final String DEFAULT_HOST = "nytheria.pages.dev";
+    private static Branding hostFor;
+    private static String host = DEFAULT_HOST;
     /** The slug of the wiki's start page. */
     static final String INDEX = "index";
     /** Mod pages: slug {@code mods/<mod>}. */
@@ -47,7 +53,7 @@ final class WikiLinks {
                 int i = s.indexOf(c);
                 if (i >= 0) end = Math.min(end, i);
             }
-            if (!s.substring(0, end).equalsIgnoreCase(HOST)) return Optional.empty(); // also not user@host or host:port
+            if (!s.substring(0, end).equalsIgnoreCase(host())) return Optional.empty(); // also not user@host or host:port
             s = s.substring(end);
             absolute = true;
         } else {
@@ -55,6 +61,26 @@ final class WikiLinks {
             if (path.contains(":") || path.startsWith("//")) return Optional.empty(); // other schemes (mailto:, file:, ...)
         }
         return parse(s, absolute);
+    }
+
+    /** The host of welcome.json's {@code variables.wiki} address (read again when the branding is reloaded), else {@link #DEFAULT_HOST}. */
+    static synchronized String host() {
+        Branding b = Branding.get();
+        if (b != hostFor) {
+            hostFor = b;
+            host = hostOf(b.dir() == null ? null : WelcomeConfig.load(b.dir().resolve("welcome.json")).variables().get("wiki"));
+        }
+        return host;
+    }
+
+    /** The host of an address ("https://wiki.example.com/x" gives "wiki.example.com"), else {@link #DEFAULT_HOST}. */
+    static String hostOf(String url) {
+        try {
+            String h = url == null ? null : URI.create(url.strip()).getHost();
+            return h == null || h.isBlank() ? DEFAULT_HOST : h.toLowerCase(Locale.ROOT);
+        } catch (IllegalArgumentException e) {
+            return DEFAULT_HOST;
+        }
     }
 
     /** [path][?query][#anchor]; an empty path is the start page for a full address and the open page otherwise. */

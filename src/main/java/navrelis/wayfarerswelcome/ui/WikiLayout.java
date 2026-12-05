@@ -7,6 +7,7 @@ import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import navrelis.wayfarerswelcome.content.Branding;
 import navrelis.wayfarerswelcome.content.wiki.WikiBlock;
 import navrelis.wayfarerswelcome.content.wiki.WikiDoc;
 import navrelis.wayfarerswelcome.content.wiki.WikiIndex;
@@ -367,7 +368,7 @@ final class WikiLayout {
         int index = ops.size();
         float top = y;
         boolean spoiler = c.kind().equals("spoiler"), closed = spoiler && !open.contains(c), lore = c.kind().equals("lore");
-        boolean ny = c.kind().equals("note") && c.title().equals("In Nytheria");
+        boolean ny = c.kind().equals("note") && c.title().equals("In " + Branding.get().packName());
         int ink = switch (c.kind()) {
             case "tip" -> theme.tip();
             case "warning" -> theme.warn();

@@ -1,0 +1,8 @@
+{
+  "format": 1,
+  "footer": {
+    "tagline": "A small handbook for the Aurora Peaks modpack.",
+    "columns": [{"title": "Handbook", "links": [{"label": "Welcome", "target": "wiki:welcome"}, {"label": "Crafting", "target": "wiki:crafting"}]}],
+    "built": "Built 2026-12-05"
+  }
+}
