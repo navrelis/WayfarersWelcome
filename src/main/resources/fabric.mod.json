@@ -15,9 +15,6 @@
 		"128": "assets/wayfarerswelcome/icon.png"
 	},
 	"environment": "client",
-	"languageAdapters": {
-		"wayfarerswelcome_early": "navrelis.wayfarerswelcome.early.EarlyStart"
-	},
 	"entrypoints": {
 		"preLaunch": [
 			"navrelis.wayfarerswelcome.early.EarlyLaunch"

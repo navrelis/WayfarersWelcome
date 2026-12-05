@@ -12,6 +12,7 @@ import navrelis.wayfarerswelcome.content.Page;
 import navrelis.wayfarerswelcome.content.PlayerState;
 import navrelis.wayfarerswelcome.content.Span;
 import navrelis.wayfarerswelcome.render.RenderBackend;
+import org.slf4j.LoggerFactory;
 
 /**
  * The Wayfarer's guide as the website: the owner's pages as the "Guide" section in front of the wiki ({@link GuidePages},
@@ -66,7 +67,10 @@ public final class GuideView implements WelcomeView {
     private final Path stateFile;
     private final Assets assets = Assets.get();
     private final Random random = new Random();
-    private Consumer<String> linkOpener = url -> {};
+    private Consumer<String> clipboard = url -> {};
+    final LinkNotice linkNotice = new LinkNotice(); // package-private for tests
+    /** A clipboard failure is logged once per run. */
+    private static boolean copyFailed;
     /** Plays a page sound by name ("tip", "page", "tab"); package-private so tests can listen. */
     static Consumer<String> sound = name -> {
         switch (name) {
@@ -156,7 +160,7 @@ public final class GuideView implements WelcomeView {
 
             @Override
             public void external(String url) {
-                linkOpener.accept(url);
+                copyLink(url);
             }
 
             @Override
@@ -422,8 +426,26 @@ public final class GuideView implements WelcomeView {
     }
 
     @Override
-    public void setLinkOpener(Consumer<String> opener) {
-        linkOpener = opener;
+    public void setClipboard(Consumer<String> copy) {
+        clipboard = copy;
+    }
+
+    /**
+     * A click on a web link: an http/https url is copied to the clipboard (never opened) and the notice shows; package-private
+     * for tests.
+     */
+    void copyLink(String url) {
+        if (!LinkNotice.isCopyableLink(url)) return;
+        try {
+            clipboard.accept(url);
+        } catch (Throwable t) {
+            if (!copyFailed) {
+                copyFailed = true;
+                LoggerFactory.getLogger("wayfarerswelcome").warn("Could not copy a link to the clipboard", t);
+            }
+            return;
+        }
+        linkNotice.show(clock.getAsDouble());
     }
 
     @Override
@@ -557,6 +579,7 @@ public final class GuideView implements WelcomeView {
             if (guideIn < 1) drawBackground(b, w, h, Intro.alpha(1 - guideIn) << 24 | 0xFFFFFF);
             Intro.draw(b, intro, mascot, fonts.nav());
         }
+        linkNotice.draw(b, w, h, now);
     }
 
     /**

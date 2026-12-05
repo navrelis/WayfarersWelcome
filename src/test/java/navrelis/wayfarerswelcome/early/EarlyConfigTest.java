@@ -33,29 +33,17 @@ class EarlyConfigTest {
     }
 
     @Test
-    void softwareSwitchAndPlatform() throws Exception {
+    void oldSoftwareKeyIsIgnored() throws Exception {
         Path json = dir.resolve("welcome.json");
-        assertTrue(EarlyConfig.softwareEnabled(null, json));
-        assertFalse(EarlyConfig.softwareEnabled("false", json));
         Files.writeString(json, "{\"early_window_software\": false}");
-        assertFalse(EarlyConfig.softwareEnabled(null, json));
-        assertTrue(EarlyConfig.enabled("Windows 11", null, json), "only the software mode is off");
-        Files.writeString(json, "{\"early_window\": false, \"early_window_software\": true}");
-        assertTrue(EarlyConfig.softwareEnabled(null, json));
-        assertFalse(EarlyConfig.enabled("Windows 11", null, json));
-
-        assertTrue(EarlyStart.supported("Windows 11", "amd64"));
-        assertTrue(EarlyStart.supported("Windows 10", "aarch64"));
-        assertFalse(EarlyStart.supported("Windows 10", "x86"));
-        assertFalse(EarlyStart.supported("Linux", "amd64"));
-        assertFalse(EarlyStart.supported(null, null));
+        assertTrue(EarlyConfig.enabled("Windows 11", null, json), "the removed key does not switch the window off");
     }
 
     @Test
     void switchesHoldInAFileNotInUtf8(@TempDir Path dir) throws Exception {
         // a variable saved as Windows-1252 (0xE9 alone is not valid UTF-8) must not undo "false"
         Path f = dir.resolve("welcome.json");
-        byte[] head = "{\"early_window\": false, \"early_window_software\": false, \"variables\": {\"x\": \"Caf".getBytes(StandardCharsets.UTF_8);
+        byte[] head = "{\"early_window\": false, \"variables\": {\"x\": \"Caf".getBytes(StandardCharsets.UTF_8);
         byte[] tail = "\"}}".getBytes(StandardCharsets.UTF_8);
         byte[] all = new byte[head.length + 1 + tail.length];
         System.arraycopy(head, 0, all, 0, head.length);
@@ -63,7 +51,6 @@ class EarlyConfigTest {
         System.arraycopy(tail, 0, all, head.length + 1, tail.length);
         Files.write(f, all);
         assertFalse(EarlyConfig.enabled("Windows 11", null, f));
-        assertFalse(EarlyConfig.softwareEnabled(null, f));
     }
 
     @Test
@@ -100,18 +87,6 @@ class EarlyConfigTest {
             GuiScale.setContentScale(0);
         }
         assertEquals(1f, EarlyConfig.guiScale(1920, 1080));
-    }
-
-    @Test
-    void links() {
-        assertTrue(EarlyConfig.isOpenableLink("https://nytheria.pages.dev"));
-        assertTrue(EarlyConfig.isOpenableLink("http://example.com/a?b=c"));
-        assertFalse(EarlyConfig.isOpenableLink("file:///C:/Windows/System32/calc.exe"));
-        assertFalse(EarlyConfig.isOpenableLink("https://x.com/a b"));
-        assertFalse(EarlyConfig.isOpenableLink("https://x.com/\"&calc"));
-        assertFalse(EarlyConfig.isOpenableLink("javascript:alert(1)"));
-        assertFalse(EarlyConfig.isOpenableLink("https:///nohost"));
-        assertFalse(EarlyConfig.isOpenableLink(null));
     }
 
     /** Early code runs before Minecraft's classes may load; only the mixins may name them. */

@@ -4,7 +4,6 @@ import navrelis.wayfarerswelcome.boot.BootSession;
 import navrelis.wayfarerswelcome.boot.BootTiming;
 import navrelis.wayfarerswelcome.ui.LoadProgress;
 import navrelis.wayfarerswelcome.ui.WelcomeView;
-import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
@@ -41,7 +40,7 @@ public final class BootOverlay {
         if (fadeIn) return;
         try {
             BootTiming.markWindowCreated();
-            BootSession.view().setLinkOpener(url -> Util.getPlatform().openUri(url));
+            BootSession.view().setClipboard(url -> Minecraft.getInstance().keyboardHandler.setClipboard(url));
             owner = overlay;
         } catch (Throwable t) {
             fail(t);

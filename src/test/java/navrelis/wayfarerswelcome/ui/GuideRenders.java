@@ -18,7 +18,7 @@ import org.junit.jupiter.api.io.TempDir;
 
 /**
  * Offline renders of the whole guide (site look, default pages): the boot strip at 40 % and loaded (Continue, the
- * auto-continue switch off and on), Welcome, Tips with the bubble, a page with a wiki link, the settings card, and the
+ * auto-continue switch off and on), Welcome, Tips with the bubble, a page with a wiki link (also with the "Link copied" notice), the settings card, and the
  * in-game view, at five window sizes (the last one is narrow). Opt-in; the variable names the output folder (PowerShell):
  * <pre>$env:WAYFARERSWELCOME_GUIDE_RENDERS = "C:\some\folder"; .\gradlew.bat cleanTest test --tests "*GuideRenders" --console=plain</pre>
  */
@@ -89,6 +89,10 @@ class GuideRenders {
 
                 v.wiki.open(GuidePages.PREFIX + "links", null);
                 shot(out, v, b, "boot_links_" + tag, problems);
+                v.clock = () -> 1000; // the intro is over; the notice is 0.5 s old in the shot
+                v.copyLink("https://nytheria.pages.dev");
+                v.clock = () -> 1000.5;
+                shot(out, v, b, "boot_link_copied_" + tag, problems);
 
                 v = view(GuideView.Mode.INGAME, s[2], true, false);
                 v.wiki.open(GuidePages.PREFIX + "welcome", null);

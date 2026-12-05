@@ -35,7 +35,7 @@ final class Glfw {
             GET_FRAMEBUFFER_SIZE = fn("glfwGetFramebufferSize"), GET_WINDOW_SIZE = fn("glfwGetWindowSize"),
             GET_WINDOW_CONTENT_SCALE = fn("glfwGetWindowContentScale"),
             GET_PRIMARY_MONITOR = fn("glfwGetPrimaryMonitor"), GET_MONITOR_WORKAREA = fn("glfwGetMonitorWorkarea"),
-            SET_WINDOW_ICON = fn("glfwSetWindowIcon");
+            SET_WINDOW_ICON = fn("glfwSetWindowIcon"), SET_CLIPBOARD_STRING = fn("glfwSetClipboardString");
 
     /**
      * The glfw3.h values the early window uses. Its own copies: javac records the class of every inlined constant in the
@@ -43,7 +43,7 @@ final class Glfw {
      */
     static final int FALSE = 0, TRUE = 1, RELEASE = 0, PRESS = 1, ICONIFIED = 0x20002, RESIZABLE = 0x20003, VISIBLE = 0x20004,
             CLIENT_API = 0x22001, CONTEXT_VERSION_MAJOR = 0x22002, CONTEXT_VERSION_MINOR = 0x22003, OPENGL_FORWARD_COMPAT = 0x22006,
-            OPENGL_PROFILE = 0x22008, NO_API = 0, OPENGL_API = 0x30001, OPENGL_CORE_PROFILE = 0x32001, KEY_V = 86, MOD_CONTROL = 2;
+            OPENGL_PROFILE = 0x22008, OPENGL_API = 0x30001, OPENGL_CORE_PROFILE = 0x32001, KEY_V = 86, MOD_CONTROL = 2;
 
     static final long SET_CURSOR_POS_CALLBACK = fn("glfwSetCursorPosCallback"),
             SET_MOUSE_BUTTON_CALLBACK = fn("glfwSetMouseButtonCallback"), SET_SCROLL_CALLBACK = fn("glfwSetScrollCallback"),
@@ -146,11 +146,6 @@ final class Glfw {
         run(() -> JNI.invokePV(window, x, y, SET_WINDOW_POS));
     }
 
-    /** The window's HWND (Windows only). */
-    static long win32Window(long window) {
-        return get(() -> JNI.invokePP(window, fn("glfwGetWin32Window")));
-    }
-
     /** {width, height} of the framebuffer. */
     static int[] framebufferSize(long window) {
         return size(window, GET_FRAMEBUFFER_SIZE);
@@ -202,6 +197,15 @@ final class Glfw {
     static String clipboard(long window) {
         long text = get(() -> JNI.invokePP(window, fn("glfwGetClipboardString")));
         return text == 0L ? "" : MemoryUtil.memUTF8(text);
+    }
+
+    /** Puts text on the system clipboard. Window thread only, like {@link #clipboard}. */
+    static void setClipboard(long window, String text) {
+        try (MemoryStack stack = MemoryStack.stackPush()) {
+            stack.nUTF8(text, true);
+            long p = stack.getPointerAddress();
+            run(() -> JNI.invokePPV(window, p, SET_CLIPBOARD_STRING));
+        }
     }
 
     /** Returns the previous callback's address. */

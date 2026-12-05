@@ -18,10 +18,10 @@ import java.util.regex.Pattern;
 import org.junit.jupiter.api.Test;
 
 /**
- * The software early window runs before Mixin is set up, and a class loaded then is never transformed. In the pack only
- * LWJGL's GLFW class (Ixeris, FancyMenu) and GL11 (ImmediatelyFast) are mixin targets among the libraries, and every
- * Minecraft class may be one. So no class reachable from {@link EarlyStart} may name one of them. This reads the
- * constant pools of the compiled classes: every class name and descriptor a class can use is a UTF-8 entry there.
+ * The early window runs on its own thread before Minecraft initialises GLFW. LWJGL's GLFW class is a mixin target of
+ * Ixeris (it sends GLFW calls to Minecraft's main thread), so the window's classes must not name it (see {@link Glfw}),
+ * and they name no Minecraft class either. Only the OpenGL classes, which need GL11, are left out of the scan. This reads
+ * the constant pools of the compiled classes: every class name and descriptor a class can use is a UTF-8 entry there.
  */
 class EarlyClassReferencesTest {
     private static final String OWN = "navrelis/wayfarerswelcome/";
@@ -31,10 +31,10 @@ class EarlyClassReferencesTest {
     private static final Pattern FORBIDDEN = Pattern.compile("org/lwjgl/opengl/|org/lwjgl/glfw/GLFW(?![A-Za-z0-9_])|net/minecraft/|com/mojang/");
 
     @Test
-    void softwarePathNamesNoTransformedClass() throws IOException {
+    void earlyWindowNamesNoTransformedClass() throws IOException {
         Set<String> seen = new TreeSet<>();
         List<String> problems = new ArrayList<>();
-        Deque<String> todo = new ArrayDeque<>(List.of(OWN + "early/EarlyStart"));
+        Deque<String> todo = new ArrayDeque<>(List.of(OWN + "early/EarlyWindow"));
         while (!todo.isEmpty()) {
             String name = todo.pop();
             if (OPENGL_ONLY.contains(name) || !seen.add(name)) continue;
@@ -45,7 +45,7 @@ class EarlyClassReferencesTest {
                 while (own.find()) todo.push(own.group());
             }
         }
-        for (String expected : List.of("early/EarlyWindow", "early/Glfw", "early/Gdi", "early/SoftBackend", "ui/GuideView", "audio/Sfx")) {
+        for (String expected : List.of("early/EarlyWindow", "early/Glfw", "ui/GuideView", "audio/Sfx")) {
             assertTrue(seen.contains(OWN + expected), expected + " is reachable (the scan follows references)");
         }
         assertEquals(List.of(), problems);
@@ -62,7 +62,7 @@ class EarlyClassReferencesTest {
     /** The UTF-8 constants of a compiled class; empty for names without a class file (packages, string fragments). */
     private static List<String> utf8(String internalName) throws IOException {
         List<String> out = new ArrayList<>();
-        try (InputStream raw = EarlyStart.class.getResourceAsStream("/" + internalName + ".class")) {
+        try (InputStream raw = EarlyClassReferencesTest.class.getResourceAsStream("/" + internalName + ".class")) {
             if (raw == null) return out;
             DataInputStream in = new DataInputStream(raw);
             assertEquals(0xCAFEBABE, in.readInt());

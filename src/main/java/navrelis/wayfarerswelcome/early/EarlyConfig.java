@@ -3,14 +3,13 @@ package navrelis.wayfarerswelcome.early;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
-import java.net.URI;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Locale;
 import navrelis.wayfarerswelcome.ui.GuiScale;
 
-/** The early window's rules that need no display: enable switch, window size, GUI scale, link check. */
+/** The early window's rules that need no display: enable switch, window size, GUI scale. */
 final class EarlyConfig {
     static final int DEFAULT_WIDTH = 854;
     static final int DEFAULT_HEIGHT = 480;
@@ -22,15 +21,6 @@ final class EarlyConfig {
         String os = osName == null ? "" : osName.toLowerCase(Locale.ROOT);
         if (os.contains("mac") || os.contains("darwin")) return false;
         return !"false".equalsIgnoreCase(property) && flag(welcomeJson, "early_window");
-    }
-
-    /**
-     * Whether the early window may open at language adapter time, drawn in software (Windows). Off with
-     * -Dwayfarerswelcome.early.software=false or "early_window_software": false in welcome.json; the window then opens
-     * at Minecraft's main with OpenGL, as before.
-     */
-    static boolean softwareEnabled(String property, Path welcomeJson) {
-        return !"false".equalsIgnoreCase(property) && flag(welcomeJson, "early_window_software");
     }
 
     /** True unless the key is the boolean false in the file (missing or unreadable file: true). */
@@ -79,23 +69,5 @@ final class EarlyConfig {
     /** Layout size for a framebuffer size and scale, rounded up so fills reach the window's edge. */
     static int guiSize(int framebufferSize, float scale) {
         return GuiScale.size(framebufferSize, scale);
-    }
-
-    /** True for a plain http/https url with a host and no spaces, quotes or control characters. */
-    static boolean isOpenableLink(String url) {
-        if (url == null || url.isEmpty() || url.length() > 2048) return false;
-        for (int i = 0; i < url.length(); i++) {
-            char c = url.charAt(i);
-            if (c <= 0x20 || c == 0x7f || c == '"' || c > 0x7e) return false;
-        }
-        try {
-            URI uri = new URI(url);
-            String scheme = uri.getScheme();
-            return scheme != null
-                    && (scheme.equalsIgnoreCase("http") || scheme.equalsIgnoreCase("https"))
-                    && uri.getHost() != null;
-        } catch (Exception e) {
-            return false;
-        }
     }
 }
