@@ -285,7 +285,7 @@ final class SitePage {
             crumbRight = wrapX + wrapW;
             int x = wrapX;
             List<String[]> crumbs = new ArrayList<>();
-            crumbs.add(new String[] {"Home", WikiPanel.HOME});
+            if (index.page(WikiPanel.HOME) != null) crumbs.add(new String[] {"Home", WikiPanel.HOME}); // no home page (pack without a wiki): crumbs start at the section
             if (section != null) crumbs.add(new String[] {section.name(), section.pages().get(0)});
             for (String[] c : crumbs) {
                 int cw = (int) Math.ceil(f.small().width(c[0]));
@@ -340,7 +340,7 @@ final class SitePage {
         crumbTexts.clear();
         crumbRects.clear();
         List<String[]> crumbs = new ArrayList<>();
-        crumbs.add(new String[] {"Home", WikiPanel.HOME, ""});
+        if (index.page(WikiPanel.HOME) != null) crumbs.add(new String[] {"Home", WikiPanel.HOME, ""});
         crumbs.add(new String[] {"Mod List", "mods", ""});
         if (!mod.category().isBlank()) crumbs.add(new String[] {mod.category(), SiteChip.categoryLink(mod.category()), "link"});
         int x = colX, sep = 16 + (int) Math.ceil(crumbFont.width("/"));

@@ -28,7 +28,8 @@ final class SiteFooter extends SiteBlock {
         int boxW = Math.min(w, 1240), boxX = (w - boxW) / 2, innerW = boxW - 2 * gutter, left = boxX + gutter;
         Font bodyF = a.body(14.72f, 14.72f * Assets.BODY_LINE, s), headF = a.display(Assets.Display.LABEL, 11.84f, s), tagF = a.display(Assets.Display.LABEL, 10.24f, s),
                 smallF = a.body(12.8f, 12.8f * Assets.BODY_LINE, s);
-        int skyH = Math.round(clamp(140, 0.18f * w, 240));
+        // without a sky picture only a 48 px top padding (the content starts 40 px above the sky's end)
+        int skyH = footer.sky() == null ? 88 : Math.round(clamp(140, 0.18f * w, 240));
         int innerTop = y0 + skyH - 40;
 
         // the brand: logo 260 wide, the line under it
@@ -36,7 +37,8 @@ final class SiteFooter extends SiteBlock {
         WikiIndex.Image logo = footer.logo();
         float logoH = logo == null || logo.w() <= 0 ? 0 : 260f * logo.h() / logo.w();
         List<String> tagline = SiteDraw.wrap(bodyF, footer.tagline(), brandW, 8);
-        float brandH = logoH + (tagline.isEmpty() ? 0 : 14 + tagline.size() * bodyF.lineHeight);
+        float logoGap = logo == null ? 0 : 14;
+        float brandH = logoH + (tagline.isEmpty() ? 0 : logoGap + tagline.size() * bodyF.lineHeight);
 
         // the columns: side by side with the brand when they fit, else under it (and wrapping)
         int n = footer.columns().size();
@@ -106,7 +108,7 @@ final class SiteFooter extends SiteBlock {
             b.fill(0, oy + y0, w, end - y0, INK);
             sky(b, oy + y0, w, skyH);
             if (logo != null) image(b, logo, left, oy + innerTop, 260, logoH, 0, INK, 0xFFFFFFFF, 0.5f, 0.5f);
-            float ty = oy + innerTop + logoH + 14;
+            float ty = oy + innerTop + logoH + logoGap;
             for (String line : tagline) {
                 SiteDraw.text(b, bodyF, line, left, ty, SOFT);
                 ty += bodyF.lineHeight;
