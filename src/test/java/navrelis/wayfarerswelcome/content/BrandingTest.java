@@ -50,7 +50,7 @@ class BrandingTest {
     void theShippedDefaultsAreNytheria() throws Exception {
         Path config = dir.resolve("config"); // a new folder, so the shipped defaults are copied in
         Defaults.copyIfMissing(config, Defaults.ROOT);
-        assertTrue(Files.readString(config.resolve("welcome.json")).contains("window_title"));
+        assertTrue(Files.readString(config.resolve("welcome.json")).contains("\"pack_name\": \"Nytheria\""), "no window_title: the title follows pack_name");
         assertNytheria(Branding.load(config));
         assertNytheria(Branding.defaults());
         assertNytheria(Branding.get());

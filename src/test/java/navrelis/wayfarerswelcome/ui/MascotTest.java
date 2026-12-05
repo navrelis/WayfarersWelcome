@@ -203,6 +203,19 @@ class MascotTest {
     }
 
     @Test
+    void customWithoutMsListsLoadsWith100MsFrames() throws Exception {
+        Path m = TestMascot.write(config, "");
+        String json = Files.readString(m.resolve("mascot.json"));
+        String noMs = json.replaceAll("\"ms\":\\s*\\[[^\\]]*\\],", "");
+        assertFalse(noMs.contains("\"ms\""), "every ms list removed");
+        Files.writeString(m.resolve("mascot.json"), noMs.replaceFirst("\"loop\"", "\"ms\": 5, \"loop\""));
+        Assets.Mascot a = mascot(config);
+        assertNotNull(a, "no ms lists: still a mascot");
+        for (Assets.Anim anim : a.anims().values()) for (int ms : anim.ms()) assertEquals(100, ms);
+        assertEquals(Assets.get().mascot.anims().keySet(), a.anims().keySet());
+    }
+
+    @Test
     void brokenPackMascotsShowNone() throws Exception {
         Path m = TestMascot.write(config, "");
         String json = Files.readString(m.resolve("mascot.json"));

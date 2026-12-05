@@ -163,7 +163,7 @@ These sit at the top level of `welcome.json`, next to `early_window`. A value th
 
 | Key | Default | Meaning |
 |---|---|---|
-| `window_title` | `pack_name` | Title of the early window. Missing or empty: the `pack_name` variable. Note that the jar's `welcome.json` sets it to `"Nytheria"`, so change or remove that line. |
+| `window_title` | `pack_name` | Title of the early window. Missing or empty: the `pack_name` variable. |
 | `mascot` | `"wayfarer"` | `"wayfarer"`: the Wayfarer. `"none"`: no mascot (see below). `"custom"`: your own mascot from `mascot/`. Without `mascot/mascot.json` this is `"none"`, with a warning. |
 | `wiki` | `"bundled"` | `"bundled"`: the Nytheria wiki from the jar. `"none"`: only your guide pages. `"custom"`: your own wiki bundle in `wiki/`. Without the `wiki/` folder this is `"none"`, with a warning. |
 | `colors` | none | Colour overrides, name to `"#RRGGBB"` or `"#AARRGGBB"`. The names are listed under Colours below. Unknown names are ignored with a warning. |
@@ -200,7 +200,7 @@ The `wiki` key here is not the same as the `wiki` variable inside `variables` (t
 |---|---|---|
 | `frame_w`, `frame_h` | yes | Size of one frame in px, above 0. |
 | `frames` | yes | Frame name to `[x, y]`, the top-left corner in the sheet. Every frame must lie inside the sheet. |
-| `animations` | yes | Animation name to `frames` (list of frame names), `ms` (list, time per frame in ms) and `loop` (true or false, default false). Write an `ms` list for every animation: a missing `ms` list breaks the file. Frames past the end of the list get 100 ms. |
+| `animations` | yes | Animation name to `frames` (list of frame names), `ms` (optional list, time per frame in ms; a frame without a value gets 100 ms) and `loop` (true or false, default false). |
 | `sheet` | no | File name of the sprite sheet in `mascot/`. Default `mascot.png`. The image rules above apply. |
 | `voice_lines` | no | `greeting` and `ready`: the bubble text for the two voice lines. A text or a list of parts shown one after another. Each part must fit the bubble (about 2 to 3 lines). |
 
@@ -230,7 +230,6 @@ A pack "Aurora Peaks" with its own logo and icons, no mascot and no wiki. `welco
   "early_window": true,
   "first_launch_page": "welcome",
   "returning_page": "random_tip",
-  "window_title": "Aurora Peaks",
   "mascot": "none",
   "wiki": "none",
   "variables": {
