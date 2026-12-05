@@ -208,7 +208,7 @@ final class Assets {
                 JsonObject a = e.getValue().getAsJsonObject();
                 List<String> names = new ArrayList<>();
                 for (JsonElement f : a.getAsJsonArray("frames")) names.add(f.getAsString());
-                JsonArray msArr = a.getAsJsonArray("ms");
+                JsonArray msArr = a.get("ms") instanceof JsonArray arr ? arr : new JsonArray(); // missing or not a list: 100 ms each
                 int[] ms = new int[names.size()];
                 for (int i = 0; i < ms.length; i++) ms[i] = Math.max(1, i < msArr.size() ? msArr.get(i).getAsInt() : 100);
                 anims.put(e.getKey(), new Anim(names, ms, a.has("loop") && a.get("loop").getAsBoolean()));
