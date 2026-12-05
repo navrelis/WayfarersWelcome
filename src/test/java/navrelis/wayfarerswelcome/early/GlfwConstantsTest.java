@@ -21,7 +21,6 @@ class GlfwConstantsTest {
         assertEquals(GLFW.GLFW_CONTEXT_VERSION_MINOR, Glfw.CONTEXT_VERSION_MINOR);
         assertEquals(GLFW.GLFW_OPENGL_FORWARD_COMPAT, Glfw.OPENGL_FORWARD_COMPAT);
         assertEquals(GLFW.GLFW_OPENGL_PROFILE, Glfw.OPENGL_PROFILE);
-        assertEquals(GLFW.GLFW_NO_API, Glfw.NO_API);
         assertEquals(GLFW.GLFW_OPENGL_API, Glfw.OPENGL_API);
         assertEquals(GLFW.GLFW_OPENGL_CORE_PROFILE, Glfw.OPENGL_CORE_PROFILE);
         assertEquals(GLFW.GLFW_KEY_V, Glfw.KEY_V);

@@ -45,7 +45,7 @@ class EarlyClassReferencesTest {
                 while (own.find()) todo.push(own.group());
             }
         }
-        for (String expected : List.of("early/EarlyWindow", "early/Glfw", "early/Gdi", "early/SoftBackend", "ui/GuideView", "audio/Sfx")) {
+        for (String expected : List.of("early/EarlyWindow", "early/Glfw", "ui/GuideView", "audio/Sfx")) {
             assertTrue(seen.contains(OWN + expected), expected + " is reachable (the scan follows references)");
         }
         assertEquals(List.of(), problems);

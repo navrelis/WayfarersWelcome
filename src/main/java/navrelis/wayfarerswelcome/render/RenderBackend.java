@@ -2,7 +2,7 @@ package navrelis.wayfarerswelcome.render;
 
 /**
  * What the guide needs to draw itself. Coordinates are layout pixels (the website's CSS px); {@link #guiScale} device pixels
- * each, every edge at {@code Math.round(v * scale)}. Implementations: Minecraft GuiGraphics, software and raw GL (early window).
+ * each, every edge at {@code Math.round(v * scale)}. Implementations: Minecraft GuiGraphics and raw GL (early window).
  */
 public interface RenderBackend {
     /** PNG from the jar, e.g. "/wayfarerswelcome/font/atlas.png"; nearest filtering; cached; null if missing. */

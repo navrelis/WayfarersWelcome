@@ -13,7 +13,6 @@ import navrelis.wayfarerswelcome.boot.BootTiming;
 import navrelis.wayfarerswelcome.content.Content;
 import navrelis.wayfarerswelcome.content.Defaults;
 import navrelis.wayfarerswelcome.content.PlayerState;
-import navrelis.wayfarerswelcome.early.SoftBackend;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
@@ -285,34 +284,6 @@ class IntroTest {
             at(v, now, Intro.LENGTH + 1, b);
             ImageIO.write(b.image, "png", out.resolve("intro_" + size[0] + "x" + size[1] + "_end.png").toFile());
             assertFalse(v.introRunning());
-        }
-    }
-
-    /** The early window's software backend draws intro frames (scaled sprites, see-through tints) like the image backend. */
-    @Test
-    void softBackendDrawsTheSameIntro() {
-        for (int[] size : new int[][] {{1200, 720}, {1920, 1080}}) {
-            for (double t : new double[] {0.1, 0.5, 1.0, 1.6, 1.9}) {
-                Intro.resetRun();
-                VoiceLines.resetRun();
-                now[0] = START;
-                GuideView v = view(GuideView.Mode.BOOT);
-                ImageBackend image = new ImageBackend(size[0], size[1], 0);
-                at(v, now, 0, image);
-                image = new ImageBackend(size[0], size[1], 0);
-                at(v, now, t, image);
-                SoftBackend soft = new SoftBackend();
-                soft.begin(size[0], size[1]);
-                v.render(soft, -1, -1, 0);
-                int[] pixels = soft.pixels();
-                int differ = 0;
-                for (int y = 0; y < size[1]; y++) {
-                    for (int x = 0; x < size[0]; x++) {
-                        if ((image.image.getRGB(x, y) | 0xFF000000) != pixels[y * size[0] + x]) differ++;
-                    }
-                }
-                assertEquals(0, differ, "pixels differ at t=" + t + " " + size[0] + "x" + size[1]);
-            }
         }
     }
 }

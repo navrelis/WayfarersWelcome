@@ -43,7 +43,7 @@ final class Glfw {
      */
     static final int FALSE = 0, TRUE = 1, RELEASE = 0, PRESS = 1, ICONIFIED = 0x20002, RESIZABLE = 0x20003, VISIBLE = 0x20004,
             CLIENT_API = 0x22001, CONTEXT_VERSION_MAJOR = 0x22002, CONTEXT_VERSION_MINOR = 0x22003, OPENGL_FORWARD_COMPAT = 0x22006,
-            OPENGL_PROFILE = 0x22008, NO_API = 0, OPENGL_API = 0x30001, OPENGL_CORE_PROFILE = 0x32001, KEY_V = 86, MOD_CONTROL = 2;
+            OPENGL_PROFILE = 0x22008, OPENGL_API = 0x30001, OPENGL_CORE_PROFILE = 0x32001, KEY_V = 86, MOD_CONTROL = 2;
 
     static final long SET_CURSOR_POS_CALLBACK = fn("glfwSetCursorPosCallback"),
             SET_MOUSE_BUTTON_CALLBACK = fn("glfwSetMouseButtonCallback"), SET_SCROLL_CALLBACK = fn("glfwSetScrollCallback"),
@@ -144,11 +144,6 @@ final class Glfw {
 
     static void setWindowPos(long window, int x, int y) {
         run(() -> JNI.invokePV(window, x, y, SET_WINDOW_POS));
-    }
-
-    /** The window's HWND (Windows only). */
-    static long win32Window(long window) {
-        return get(() -> JNI.invokePP(window, fn("glfwGetWin32Window")));
     }
 
     /** {width, height} of the framebuffer. */
