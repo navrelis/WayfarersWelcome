@@ -257,6 +257,6 @@ is the ordinary page) and no footer. Every key may be missing (empty string, lis
   `target` is `wiki:slug[#id]` or an https address. `RUN`: `{"t": text, "b": bold, "link": target}`.
 - `BEAT.kind` is `beat` (`id`, `flip`, `eyebrow`, `title`, `paragraphs[]`, `note`, `steps[]` of run lists, `links[]`, `affiliate`,
   `images[]`: one picture, or the nine of the dimensions mosaic, `caption`), `plate` (`image`: a picture between two beats) or
-  `trailer` (`title`, `image`: the poster, `label`, `note`, `target`: opened in the browser, no video plays in the game).
+  `trailer` (`title`, `image`: the poster, `label`, `note`, `target`: a click copies it to the clipboard, no video plays in the game).
 - The UI: `ui/SiteHome` (home), `ui/SiteFooter` (footer on every page), `ui/SiteNextCard` (previous/next cards under an article);
   their links are `SitePage.Kind.LINK` hits that `WikiPanel` hands to `follow`.
