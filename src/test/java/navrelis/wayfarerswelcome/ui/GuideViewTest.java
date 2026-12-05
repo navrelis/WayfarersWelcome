@@ -180,6 +180,21 @@ class GuideViewTest {
         assertTrue(v.wiki.open(GuidePages.PREFIX + page, null), page);
     }
 
+    /** Before the hand-over the strip's line says the game window may stay dark; the track becomes a line; in the game window it is gone. */
+    @Test
+    void theHandOverLineTakesTheTrackRoomUntilTheGameWindow() {
+        GuideView v = view(GuideView.Mode.BOOT);
+        v.handoverSoon = () -> true;
+        v.setProgress(new LoadProgress(LoadProgress.Stage.EARLY, 0.38f, "Starting mods..."));
+        ImageBackend b = new ImageBackend(854, 480, 0);
+        v.render(b, -1, -1, 0.1f);
+        assertTrue(v.warning() && v.thinBar);
+        v.setProgress(new LoadProgress(LoadProgress.Stage.RESOURCES, 0.1f, "Loading resources"));
+        v.render(b, -1, -1, 0.1f);
+        assertTrue(!v.warning() && !v.thinBar);
+        assertEquals(List.of(), b.problems);
+    }
+
     @Test
     void barAtNinetyNinePercentSaysAlmostThereAndKeepsMoving() throws Exception {
         Path out = Path.of("build", "guide-preview");

@@ -74,7 +74,7 @@ class GuideRenders {
                 GuideView v = view(GuideView.Mode.BOOT, s[2], false, false);
                 ImageBackend b = new ImageBackend(s[0], s[1], 0);
                 assertTrue(b.guiScale() <= s[2] / 100f + 1e-6f, "a window narrower than 360 CSS px shrinks the scale");
-                v.setProgress(new LoadProgress(LoadProgress.Stage.EARLY, Math.min(1, 0.4f / BootTiming.earlyWeight()), "Starting mods..."));
+                v.setProgress(new LoadProgress(LoadProgress.Stage.EARLY, 0.4f, "Starting mods..."));
                 shot(out, v, b, "boot_40_welcome_" + tag, problems);
                 v.setProgress(new LoadProgress(LoadProgress.Stage.DONE, 1, ""));
                 shot(out, v, b, "boot_loaded_" + tag, problems);
