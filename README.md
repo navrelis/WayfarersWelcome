@@ -219,7 +219,29 @@ With `"wiki": "custom"` the guide reads a wiki bundle from `config/wayfarerswelc
 
 ### Colours
 
-<!-- colour tokens: added after P3 -->
+Set these in `"colors"` in `welcome.json`, each as `"#RRGGBB"` or `"#AARRGGBB"`, for example `"colors": {"accent": "#4FC3B5", "link": "#8FE3D8"}`. A colour you leave out keeps Nytheria's default. Other names are ignored with a warning.
+
+| Name | Default | What it colours |
+|---|---|---|
+| `background` | `#0B0E1F` | Page background and the header bar (84 % opaque). When set, also the game window's first paint (otherwise navy `#1B2340`). |
+| `background_alt` | `#11152E` | Boot loading strip, page heroes without a photo, section bar, image placeholders. |
+| `background_deep` | `#090B1A` | Footer, home page bands, shading over hero photos, code blocks, search backdrop. |
+| `surface` | `#151A36` | Cards, tables, dropdowns, search panel, settings card. |
+| `surface_raised` | `#1B2145` | Hovered and active items, table header rows, switches. |
+| `surface_high` | `#232A55` | Switch hover, inline code background. |
+| `line` | `#1FBBCEF3` | Hairlines and borders (stronger borders use the same colour with more alpha). |
+| `text` | `#E8EBF7` | Body text, footer links, code text. |
+| `text_soft` | `#C3C9E5` | Secondary text, italics, blockquotes, footer text, key hints. |
+| `text_muted` | `#949DC6` | Captions, hints, table heads, footer fine print, search placeholder. |
+| `heading` | `#FFF6DE` | Headings, bold text, keycap letters, text over hero photos. |
+| `link` | `#FFC861` | Links (hover: a lighter shade). |
+| `accent` | `#E0A324` | Heading bars, list markers, labels, loading bar, switches that are on, footer titles, selected rows, search matches. |
+| `ember` | `#FF9A3C` | Call-to-action buttons: Continue and Close, home page buttons, trailer play button. |
+| `quote` | `#BC71C2` | Blockquote bars and the `In <pack_name>` note box. |
+
+- `line` should carry an alpha (`#AARRGGBB`), like the default, or borders get too strong.
+- Hover, deep and bright shades follow their base colour once you set it (for example the link hover or the Continue button's hover).
+- Not recoloured: the tip, note and warning callouts (their colours have a meaning) and all images: your logo, the mascot, the footer's pixel sky and `background.png`.
 
 ### Example: Aurora Peaks
 
