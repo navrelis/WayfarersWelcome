@@ -12,8 +12,8 @@ import navrelis.wayfarerswelcome.render.RenderBackend;
  * header); the hits are links (target: "wiki:slug" or an https address) the page hands to the panel.
  */
 abstract class SiteBlock {
-    /** CSS: --ink, --brass, --brass-hi, --ember, --ember-deep and the dotted trail's colour. */
-    static final int INK = SiteDraw.INK, BRASS = 0xFFE0A324, BRASS_HI = SiteDraw.BRASS_HI, EMBER = 0xFFFF9A3C, EMBER_DEEP = 0xFFE2622B, EMBER_HOT = 0xFFFFF2B8;
+    /** The site colours, read when the block is made (a branding reload gives new blocks). */
+    final WikiTheme theme = WikiTheme.site();
 
     interface Paint {
         void run(RenderBackend b, int oy);
@@ -75,7 +75,7 @@ abstract class SiteBlock {
         int tw = Math.max(1, Math.round(img.w() * k)), th = Math.max(1, Math.round(img.h() * k));
         RenderBackend.Texture tex = Assets.texture(b, img.path(), tw, th);
         if (tex == null) {
-            b.fill(x, y, w, h, 0xFF11152E);
+            b.fill(x, y, w, h, WikiTheme.site().backgroundAlt());
         } else {
             float fu = Math.min(1, pw / (float) tw), fv = Math.min(1, ph / (float) th), u0 = (1 - fu) * px, v0 = (1 - fv) * py;
             b.blit(tex, x, y, w, h, u0, v0, u0 + fu, v0 + fv, tint);

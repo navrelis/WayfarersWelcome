@@ -286,7 +286,7 @@ class SiteSettingsTest {
                 b.raster = false;
                 SiteSettings c = new SiteSettings(new PlayerState(), dir.resolve("x.json"));
                 GuideView.Rect r = c.layout(b.width - SiteHeader.GUTTER, SiteHeader.H + 6, SitePage.Fonts.of(b.scale, b.width), boot);
-                c.draw(b, WikiTheme.SITE, r.x() + 20, r.y() + 30);
+                c.draw(b, WikiTheme.site(), r.x() + 20, r.y() + 30);
                 assertEquals(List.of(), b.problems, s[0] + "x" + s[1] + " boot " + boot);
             }
         }

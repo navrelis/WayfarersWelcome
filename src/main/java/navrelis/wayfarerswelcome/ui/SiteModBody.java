@@ -23,7 +23,7 @@ final class SiteModBody extends SiteBlock {
     private final WikiIndex index;
     private final WikiIndex.Mod mod;
     private final List<Mention> mentions;
-    private final WikiTheme t = WikiTheme.SITE;
+    private final WikiTheme t = WikiTheme.site();
 
     SiteModBody(WikiIndex index, WikiIndex.Mod mod, List<Mention> mentions) {
         this.index = index;

@@ -160,7 +160,7 @@ class SiteHeaderTest {
             b.raster = false;
             SiteHeader h = laid(b.width, b.scale, "Close");
             SitePage.Fonts f = SitePage.Fonts.of(b.scale, b.width);
-            h.draw(b, WikiTheme.SITE, f.nav(), f.body(), f.label(), -1, -1, false, false, new SiteHeader.Action("Close", true, 1), -1, -1);
+            h.draw(b, WikiTheme.site(), f.nav(), f.body(), f.label(), -1, -1, false, false, new SiteHeader.Action("Close", true, 1), -1, -1);
             levels.add(h.level);
             float[] at = b.lastBlit.get(Branding.DEFAULT_LOGO);
             assertNotNull(at, fw + ": the brand mark is drawn (level " + h.level + ")");

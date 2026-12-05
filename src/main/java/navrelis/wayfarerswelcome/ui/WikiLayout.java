@@ -733,7 +733,7 @@ final class WikiLayout {
             // kbd: a cap about 24 px high centred on the line, letters raised to clear its thick bottom edge
             float k = GuiScale.art(scale, SPRITE_ART), capH = Math.round(24 / k) * k;
             ops.add(new SpriteOp("keycap", snap(x), snap(y + (lh - capH) / 2), p.w, capH));
-            ops.add(new TextOp(x + KEY_PAD, y - k, p.text, Palette.CREAM, link, font));
+            ops.add(new TextOp(x + KEY_PAD, y - k, p.text, theme.heading(), link, font));
             return;
         }
         if (s.is(WikiSpan.CODE)) { // padding 1px 6px around .86em text: a box about 21 px high centred on the line

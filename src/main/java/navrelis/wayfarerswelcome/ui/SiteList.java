@@ -126,7 +126,7 @@ final class SiteList implements SiteDropdown {
                 default -> {
                     boolean selected = r.kind() == Kind.PAGE && r.slug().equals(current);
                     if (selected) {
-                        SiteDraw.rounded(b, in, y, iw, h, 8, SiteDraw.ACCENT_SOFT);
+                        SiteDraw.rounded(b, in, y, iw, h, 8, t.accentSoft());
                         b.fill(in, y, 3, h, t.accent());
                     } else if (r == hover) {
                         SiteDraw.rounded(b, in, y, iw, h, 8, t.surface2());

@@ -637,7 +637,7 @@ final class WikiPanel {
     /** The whole window: the page under the header, the scroll bar, the header, the guide's overlay (the Wayfarer), then a dropdown. */
     void render(RenderBackend b, int mx, int my, float dt, int measure, Runnable overlay) {
         prepare(b.guiWidth(), b.guiHeight(), b.guiScale(), measure);
-        WikiTheme t = WikiTheme.SITE;
+        WikiTheme t = WikiTheme.site();
         SiteDropdown list = dropdown();
         boolean searchOpen = field.focused();
         boolean overList = searchOpen || list != null && list.box().contains(mx, my);

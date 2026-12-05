@@ -44,8 +44,9 @@ public record Branding(Path dir, String windowTitle, String packName, List<Path>
     /** A {@code RenderBackend.texture} path with this prefix is a file under the config folder. */
     public static final String CONFIG_PREFIX = "config:";
     public static final List<Integer> ICON_SIZES = List.of(16, 32, 48, 128);
-    /** The colour names welcome.json's "colors" may set (P3 fills this in); any other name is ignored with a warning. */
-    public static final Set<String> COLOR_NAMES = Set.of();
+    /** The colour names welcome.json's "colors" may set (what each colours: ui/WikiTheme); any other name is ignored with a warning. */
+    public static final Set<String> COLOR_NAMES = Set.of("background", "background_alt", "background_deep", "surface", "surface_raised", "surface_high", "line",
+            "text", "text_soft", "text_muted", "heading", "link", "accent", "ember", "quote");
     static final int MAX_IMAGE_PX = 1024;
     static final long MAX_IMAGE_BYTES = 4L * 1024 * 1024;
     private static final byte[] PNG_SIGNATURE = {(byte) 0x89, 'P', 'N', 'G', '\r', '\n', 0x1A, '\n'};

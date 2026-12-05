@@ -13,9 +13,7 @@ import navrelis.wayfarerswelcome.render.RenderBackend;
  * browser (a link hit). Document coordinates start at y 0 under the header.
  */
 final class SiteHome extends SiteBlock {
-    private static final int BG = WikiTheme.SITE.background(), TEXT_2 = WikiTheme.SITE.text2(), HEADING = WikiTheme.SITE.heading(),
-            MUTED = WikiTheme.SITE.muted(), LINK = WikiTheme.SITE.link(), LINK_HOVER = WikiTheme.SITE.linkHover(), WHITE = 0xFFFFFFFF;
-    private static final int RING = 0x40FF9A3C;
+    private static final int WHITE = 0xFFFFFFFF;
 
     private final WikiSite.Home home;
     private float scale;
@@ -106,22 +104,22 @@ final class SiteHome extends SiteBlock {
         link(hr.install().target(), cx - installW / 2, installY, installW, installH);
         part(0, heroH, (b, oy) -> {
             heroBackdrop(b, oy, w, heroH, hr.image());
-            if (logo != null) image(b, logo, cx - logoW / 2, oy + logoY, logoW, logoH, 0, BG, WHITE, 0.5f, 0.5f);
+            if (logo != null) image(b, logo, cx - logoW / 2, oy + logoY, logoW, logoH, 0, theme.background(), WHITE, 0.5f, 0.5f);
             float ly = oy + pitchY;
             for (String line : pitch) {
-                SiteDraw.text(b, pitchF, line, centred(0, w, pitchF.width(line)), ly, 0xFFFFF6DE);
+                SiteDraw.text(b, pitchF, line, centred(0, w, pitchF.width(line)), ly, theme.heading());
                 ly += pitchF.lineHeight;
             }
             // the ember button: an inset 3px shade at the bottom
             boolean hot1 = hot(x1, y1, fb1w, fb1h);
-            int ember = hot1 ? SiteDraw.EMBER_HOVER : EMBER;
-            SiteDraw.rounded(b, x1, oy + y1, fb1w, fb1h, 10, SiteDraw.over(0x73923214, ember));
+            int ember = hot1 ? theme.emberHover() : theme.ember();
+            SiteDraw.rounded(b, x1, oy + y1, fb1w, fb1h, 10, SiteDraw.over(WikiTheme.alpha(theme.emberShade(), 0x73), ember));
             SiteDraw.rounded(b, x1, oy + y1, fb1w, fb1h - 3, 10, ember);
-            btnF.drawCentred(b, l1, x1, oy + y1, fb1w, fb1h - 3, SiteDraw.EMBER_TEXT, false);
+            btnF.drawCentred(b, l1, x1, oy + y1, fb1w, fb1h - 3, theme.emberText(), false);
             // the ghost button over the photo
             boolean hot2 = hot(x2, y2, fb2w, fb2h);
-            SiteDraw.rounded(b, x2, oy + y2, fb2w, fb2h, 10, hot2 ? 0x99090B1A : 0x61090B1A);
-            outline(b, x2, oy + y2, fb2w, fb2h, 10, 1.5f, hot2 ? BRASS_HI : 0x8CFFF6DE);
+            SiteDraw.rounded(b, x2, oy + y2, fb2w, fb2h, 10, hot2 ? WikiTheme.alpha(theme.ink(), 0x99) : WikiTheme.alpha(theme.ink(), 0x61));
+            outline(b, x2, oy + y2, fb2w, fb2h, 10, 1.5f, hot2 ? theme.accentHi() : WikiTheme.alpha(theme.heading(), 0x8C));
             int block = btnF.lineHeight + (note.isEmpty() ? 0 : 2 + noteF.lineHeight);
             float ty = oy + y2 + (fb2h - block) / 2f;
             SiteDraw.text(b, btnF, l2, centred(x2, fb2w, btnF.width(l2)), ty, WHITE);
@@ -130,23 +128,23 @@ final class SiteHome extends SiteBlock {
             boolean hot3 = hot(cx - installW / 2, installY, installW, installH);
             String install = hr.install().label();
             float ix = cx - installF.width(install) / 2, iy = oy + installY + 10;
-            SiteDraw.text(b, installF, install, ix, iy, hot3 ? WHITE : 0xFFFFF6DE);
-            underline(b, installF, ix, iy, installF.width(install), hot3 ? WHITE : 0xFFFFF6DE);
+            SiteDraw.text(b, installF, install, ix, iy, hot3 ? WHITE : theme.heading());
+            underline(b, installF, ix, iy, installF.width(install), hot3 ? WHITE : theme.heading());
             float my = oy + metaY;
             for (List<String> line : meta) {
                 float mx = centred(0, w, metaWidth(metaF, line));
                 for (int i = 0; i < line.size(); i++) {
                     if (i > 0) {
-                        b.fill(mx + META_GAP / 2 - 1.25f, my + metaF.lineHeight / 2f - 1.25f, 2.5f, 2.5f, 0xE6FFF6DE);
+                        b.fill(mx + META_GAP / 2 - 1.25f, my + metaF.lineHeight / 2f - 1.25f, 2.5f, 2.5f, WikiTheme.alpha(theme.heading(), 0xE6));
                         mx += META_GAP;
                     }
-                    SiteDraw.text(b, metaF, line.get(i), mx, my, 0xE6FFF6DE);
+                    SiteDraw.text(b, metaF, line.get(i), mx, my, WikiTheme.alpha(theme.heading(), 0xE6));
                     mx += metaF.width(line.get(i));
                 }
                 my += metaF.lineHeight;
             }
             if (!phone && !hr.credit().isEmpty()) {
-                SiteDraw.text(b, creditF, hr.credit(), w - 16 - creditF.width(hr.credit()), oy + heroH - 12 - creditF.lineHeight, 0x8CFFF6DE);
+                SiteDraw.text(b, creditF, hr.credit(), w - 16 - creditF.width(hr.credit()), oy + heroH - 12 - creditF.lineHeight, WikiTheme.alpha(theme.heading(), 0x8C));
             }
         });
         return heroH;
@@ -179,22 +177,23 @@ final class SiteHome extends SiteBlock {
 
     /** The photo (cover, 50% 62%), the site's two overlays and the glow of the dark centre. */
     private void heroBackdrop(RenderBackend b, int oy, int w, int h, WikiIndex.Image photo) {
-        b.fill(0, oy, w, h, INK);
-        image(b, photo, 0, oy, w, h, 0, INK, WHITE, 0.5f, 0.62f);
-        SiteDraw.vgradient(b, 0, oy, w, oy + h * 0.38f, INK, 0.35f, 0);
-        SiteDraw.vgradient(b, 0, oy + h * 0.38f, w, oy + h * 0.70f, INK, 0, 0.2f);
-        SiteDraw.vgradient(b, 0, oy + h * 0.70f, w, oy + h, INK, 0.2f, 1);
+        b.fill(0, oy, w, h, theme.ink());
+        image(b, photo, 0, oy, w, h, 0, theme.ink(), WHITE, 0.5f, 0.62f);
+        SiteDraw.vgradient(b, 0, oy, w, oy + h * 0.38f, theme.ink(), 0.35f, 0);
+        SiteDraw.vgradient(b, 0, oy + h * 0.38f, w, oy + h * 0.70f, theme.ink(), 0, 0.2f);
+        SiteDraw.vgradient(b, 0, oy + h * 0.70f, w, oy + h, theme.ink(), 0.2f, 1);
         // radial-gradient(ellipse 60% 50% at 50% 45%, rgba(ink, .5), transparent 72%): the ellipse is proportional to the box, so one baked texture serves every size
-        RenderBackend.Texture glow = b.texture("wayfarerswelcome:site-home-glow", GLOW_W, GLOW_H, glow());
+        RenderBackend.Texture glow = b.texture("wayfarerswelcome:site-home-glow-" + Integer.toHexString(theme.ink()), GLOW_W, GLOW_H, glow(theme.ink()));
         if (glow != null) b.blit(glow, 0, oy, w, h, 0, 0, 1, 1, 0xFFFFFFFF);
     }
 
     private static final int GLOW_W = 768, GLOW_H = 432;
     private static int[] glowPixels;
+    private static int glowInk;
 
-    /** The glow per pixel (ink, alpha .5 in the middle falling linearly to 0 at 72% of the ellipse) with a little noise against the 8-bit steps; baked once. */
-    private static int[] glow() {
-        if (glowPixels != null) return glowPixels;
+    /** The glow per pixel (ink, alpha .5 in the middle falling linearly to 0 at 72% of the ellipse) with a little noise against the 8-bit steps; baked once per ink. */
+    private static int[] glow(int ink) {
+        if (glowPixels != null && glowInk == ink) return glowPixels;
         int[] px = new int[GLOW_W * GLOW_H];
         float cx = GLOW_W / 2f, cy = GLOW_H * 0.45f, rx = 0.6f * GLOW_W * 0.72f, ry = 0.5f * GLOW_H * 0.72f;
         for (int y = 0; y < GLOW_H; y++) {
@@ -203,9 +202,10 @@ final class SiteHome extends SiteBlock {
                 float ex = (x + 0.5f - cx) / rx, d = (float) Math.sqrt(ex * ex + ey * ey);
                 if (d >= 1) continue;
                 float noise = ((x * 1973 + y * 9277) * 0x9E3779B1 >>> 24) / 256f;
-                px[y * GLOW_W + x] = (int) (127.5f * (1 - d) + noise) << 24 | INK & 0xFFFFFF;
+                px[y * GLOW_W + x] = (int) (127.5f * (1 - d) + noise) << 24 | ink & 0xFFFFFF;
             }
         }
+        glowInk = ink;
         return glowPixels = px;
     }
 
@@ -250,24 +250,24 @@ final class SiteHome extends SiteBlock {
         }
         int h = 8 + rows * liH + (phone ? (rows - 1) * 4 : 0) + padBottom + 1;
         part(y0, h, (b, oy) -> {
-            b.fill(0, oy + y0, w, h, INK);
-            SiteDraw.hline(b, 0, oy + y0 + h - 1f / b.guiScale(), w, 0x40E0A324);
+            b.fill(0, oy + y0, w, h, theme.ink());
+            SiteDraw.hline(b, 0, oy + y0 + h - 1f / b.guiScale(), w, WikiTheme.alpha(theme.accent(), 0x40));
             for (int i = 0; i < count; i++) {
                 WikiSite.Number n = ns.get(i);
                 float x = px[i], y = oy + y0 + py[i];
                 String value = n.value();
                 float vw = nF.width(value), vx = centred(x, cell[i], vw), vy = y + 10;
                 if (value.startsWith("~")) {
-                    SiteDraw.text(b, nF, "~", vx, vy, 0xCCFFD852);
-                    SiteDraw.text(b, nF, value.substring(1), vx + nF.width("~") + 2, vy, BRASS_HI);
+                    SiteDraw.text(b, nF, "~", vx, vy, WikiTheme.alpha(theme.accentHi(), 0xCC));
+                    SiteDraw.text(b, nF, value.substring(1), vx + nF.width("~") + 2, vy, theme.accentHi());
                 } else {
-                    SiteDraw.text(b, nF, value, vx, vy, BRASS_HI);
+                    SiteDraw.text(b, nF, value, vx, vy, theme.accentHi());
                 }
                 String label = n.label();
-                SiteDraw.text(b, lF, label, centred(x, cell[i], lF.width(label)), y + 10 + nF.lineHeight + 8, 0xFFC9D0EE);
+                SiteDraw.text(b, lF, label, centred(x, cell[i], lF.width(label)), y + 10 + nF.lineHeight + 8, theme.statLabel());
                 if (!phone && i > 0 && px[i] > px[i - 1]) {
-                    diamond(b, x, y + liH / 2f, 9, 0x33FF9A3C);
-                    diamond(b, x, y + liH / 2f, 5.7f, BRASS);
+                    diamond(b, x, y + liH / 2f, 9, WikiTheme.alpha(theme.ember(), 0x33));
+                    diamond(b, x, y + liH / 2f, 5.7f, theme.accent());
                 }
             }
         });
@@ -305,7 +305,7 @@ final class SiteHome extends SiteBlock {
         // the dotted line: 2px, 5 on and 10 off, at half opacity, under everything else of the trail
         parts.add(lineAt, new Part(y0, end - y0, (b, oy) -> {
             int first = Math.max(0, (from - y0) / 15);
-            for (int k = first; y0 + k * 15 < Math.min(end, to); k++) b.fill(lineX - 1, oy + y0 + k * 15, 2, 5, 0x80E0A324);
+            for (int k = first; y0 + k * 15 < Math.min(end, to); k++) b.fill(lineX - 1, oy + y0 + k * 15, 2, 5, WikiTheme.alpha(theme.accent(), 0x80));
         }));
         return end;
     }
@@ -333,27 +333,27 @@ final class SiteHome extends SiteBlock {
                     btnF = display(Assets.Display.NAV, 16), linkF = display(Assets.Display.NAV, 16);
             if (!s.eyebrow().isEmpty()) {
                 String e = s.eyebrow();
-                block(0, eyebrowF.lineHeight, 10, (b, x, y, oy) -> SiteDraw.text(b, eyebrowF, e, x, oy + y, BRASS));
+                block(0, eyebrowF.lineHeight, 10, (b, x, y, oy) -> SiteDraw.text(b, eyebrowF, e, x, oy + y, theme.accent()));
             }
             List<String> title = SiteDraw.wrap(h2F, s.title(), width, 6);
             block(0, title.size() * h2F.lineHeight, 16, (b, x, y, oy) -> {
                 float ty = oy + y;
                 for (String line : title) {
-                    SiteDraw.text(b, h2F, line, x, ty, HEADING);
+                    SiteDraw.text(b, h2F, line, x, ty, theme.heading());
                     ty += h2F.lineHeight;
                 }
             });
             for (String p : s.paragraphs()) {
                 List<String> lines = SiteDraw.wrap(pF, p, width, 30);
-                block(0, lines.size() * pF.lineHeight, 14, (b, x, y, oy) -> lines(b, pF, lines, x, oy + y, TEXT_2));
+                block(0, lines.size() * pF.lineHeight, 14, (b, x, y, oy) -> lines(b, pF, lines, x, oy + y, theme.text2()));
             }
             if (!s.note().isEmpty()) {
                 List<String> lines = SiteDraw.wrap(noteF, s.note(), width - 14 * 2 - 3, 12);
                 float bh = lines.size() * noteF.lineHeight + 20, bw = width;
                 block(0, bh, 14, (b, x, y, oy) -> {
-                    SiteDraw.rounded(b, x, oy + y, bw, bh, 8, BRASS);
-                    SiteDraw.rounded(b, x + 3, oy + y, bw - 3, bh, 8, SiteDraw.ACCENT_SOFT);
-                    lines(b, noteF, lines, x + 3 + 14, oy + y + 10, TEXT_2);
+                    SiteDraw.rounded(b, x, oy + y, bw, bh, 8, theme.accent());
+                    SiteDraw.rounded(b, x + 3, oy + y, bw - 3, bh, 8, theme.accentSoft());
+                    lines(b, noteF, lines, x + 3 + 14, oy + y + 10, theme.text2());
                 });
             }
             if (!s.steps().isEmpty()) {
@@ -364,11 +364,11 @@ final class SiteHome extends SiteBlock {
                     float lh = Math.max(lines.size() * stepF.lineHeight, 30);
                     String n = String.valueOf(i + 1);
                     block(i == 0 ? 4 : 0, lh, 12, (b, x, y, oy) -> {
-                        SiteDraw.rounded(b, x, oy + y - 1, 30, 30, 8, BRASS);
-                        numF.drawCentred(b, n, x, oy + y - 1, 30, 30, SiteDraw.EMBER_TEXT, false);
+                        SiteDraw.rounded(b, x, oy + y - 1, 30, 30, 8, theme.accent());
+                        numF.drawCentred(b, n, x, oy + y - 1, 30, 30, theme.emberText(), false);
                         float ty = oy + y;
                         for (List<Placed> line : lines) {
-                            for (Placed p : line) SiteDraw.text(b, stepF, p.text(), x + 44 + p.x(), ty, p.bold() ? HEADING : TEXT_2);
+                            for (Placed p : line) SiteDraw.text(b, stepF, p.text(), x + 44 + p.x(), ty, p.bold() ? theme.heading() : theme.text2());
                             ty += stepF.lineHeight;
                         }
                     });
@@ -377,7 +377,7 @@ final class SiteHome extends SiteBlock {
             if (!s.links().isEmpty()) links(s.links(), btnF, linkF);
             if (!s.affiliate().isEmpty()) {
                 List<String> lines = SiteDraw.wrap(affF, s.affiliate(), width, 6);
-                block(14, lines.size() * affF.lineHeight, 0, (b, x, y, oy) -> lines(b, affF, lines, x, oy + y, MUTED));
+                block(14, lines.size() * affF.lineHeight, 0, (b, x, y, oy) -> lines(b, affF, lines, x, oy + y, theme.muted()));
             }
             h += pending; // the last margin stays inside a grid item
         }
@@ -420,12 +420,12 @@ final class SiteHome extends SiteBlock {
                     float lx = bx + ix[i], ly = by + iy[i] + (lineH - ih[i]) / 2;
                     boolean hot = hot(lx, ly, iw[i], ih[i]);
                     if (l.button()) {
-                        int ember = hot ? SiteDraw.EMBER_HOVER : EMBER;
-                        SiteDraw.rounded(b, lx, oy + ly, iw[i], ih[i], 10, SiteDraw.over(0x73923214, ember));
+                        int ember = hot ? theme.emberHover() : theme.ember();
+                        SiteDraw.rounded(b, lx, oy + ly, iw[i], ih[i], 10, SiteDraw.over(WikiTheme.alpha(theme.emberShade(), 0x73), ember));
                         SiteDraw.rounded(b, lx, oy + ly, iw[i], ih[i] - 3, 10, ember);
-                        btnF.drawCentred(b, l.label(), lx, oy + ly, iw[i], ih[i] - 3, SiteDraw.EMBER_TEXT, false);
+                        btnF.drawCentred(b, l.label(), lx, oy + ly, iw[i], ih[i] - 3, theme.emberText(), false);
                     } else {
-                        int c = hot ? LINK_HOVER : LINK;
+                        int c = hot ? theme.linkHover() : theme.link();
                         SiteDraw.text(b, linkF, l.label(), lx, oy + ly + 6, c);
                         arrow(b, lx + linkF.width(l.label()) + 8 + (hot ? 4 : 0), oy + ly + ih[i] / 2f, c);
                     }
@@ -464,12 +464,12 @@ final class SiteHome extends SiteBlock {
         float dx = narrow ? cx0 : cx0 + cw / 2f, dy = narrow ? y : y + rowH / 2;
         part((int) dy - 26, 52, (b, oy) -> {
             float cy = oy + dy;
-            diamond(b, dx, cy, 24, 0x14FF9A3C);
-            diamond(b, dx, cy, 21, 0x1EFF9A3C);
-            diamond(b, dx, cy, 17, BG);
-            diamond(b, dx, cy, 9.9f, EMBER_DEEP);
-            diamond(b, dx, cy + 1, 6.5f, EMBER);
-            diamond(b, dx, cy + 1.5f, 2.5f, EMBER_HOT);
+            diamond(b, dx, cy, 24, WikiTheme.alpha(theme.ember(), 0x14));
+            diamond(b, dx, cy, 21, WikiTheme.alpha(theme.ember(), 0x1E));
+            diamond(b, dx, cy, 17, theme.background());
+            diamond(b, dx, cy, 9.9f, theme.emberDeep());
+            diamond(b, dx, cy + 1, 6.5f, theme.ember());
+            diamond(b, dx, cy + 1.5f, 2.5f, theme.emberHot());
         });
         return (int) Math.ceil(y + rowH) + (narrow ? 88 : 128);
     }
@@ -496,11 +496,11 @@ final class SiteHome extends SiteBlock {
             List<String> cap = s.caption().isEmpty() ? List.of() : SiteDraw.wrap(capF, s.caption(), w - 28, 4);
             m.h = ih + (cap.isEmpty() ? 0 : 12 + Math.max(2, cap.size() * capF.lineHeight));
             m.draw = (b, x, y, oy) -> {
-                image(b, img, x, oy + y, w, ih, 12, BG, WHITE, 0.5f, 0.5f);
+                image(b, img, x, oy + y, w, ih, 12, theme.background(), WHITE, 0.5f, 0.5f);
                 if (cap.isEmpty()) return;
                 float cy = oy + y + ih + 12;
-                b.fill(x, cy + (capF.lineHeight - 2) / 2f, 18, 2, BRASS);
-                lines(b, capF, cap, x + 28, cy, MUTED);
+                b.fill(x, cy + (capF.lineHeight - 2) / 2f, 18, 2, theme.accent());
+                lines(b, capF, cap, x + 28, cy, theme.muted());
             };
             return m;
         }
@@ -518,11 +518,11 @@ final class SiteHome extends SiteBlock {
         }
         m.h = y - 10;
         m.draw = (b, x, yy, oy) -> {
-            image(b, imgs.get(0), x, oy + yy, w, first, 12, BG, WHITE, 0.5f, 0.5f);
+            image(b, imgs.get(0), x, oy + yy, w, first, 12, theme.background(), WHITE, 0.5f, 0.5f);
             for (int i = 1; i < n; i++) {
                 int r = (i - 1) / 3, c = (i - 1) % 3;
                 float cellH = r == rows - 1 ? lastH : h3, cellW = wide && i == n - 1 ? 2 * c3 + 10 : c3;
-                image(b, imgs.get(i), x + c * (c3 + 10), oy + yy + ry[r], cellW, cellH, 8, BG, WHITE, 0.5f, 0.5f);
+                image(b, imgs.get(i), x + c * (c3 + 10), oy + yy + ry[r], cellW, cellH, 8, theme.background(), WHITE, 0.5f, 0.5f);
             }
         };
         return m;
@@ -538,15 +538,15 @@ final class SiteHome extends SiteBlock {
         float fy = y + titleH + 22;
         part(y, (int) Math.ceil(fy - y + fh) + 1, (b, oy) -> {
             int pad = narrow ? 0 : 18;
-            b.fill(tx - pad, oy + y, tw + 2 * pad, titleH, BG);
-            SiteDraw.text(b, titleF, t.title(), tx, oy + y, HEADING);
+            b.fill(tx - pad, oy + y, tw + 2 * pad, titleH, theme.background());
+            SiteDraw.text(b, titleF, t.title(), tx, oy + y, theme.heading());
             boolean hot = hot(fx, fy, fw, fh);
-            b.fill(fx, oy + fy, fw, fh, INK);
-            image(b, t.poster(), fx, oy + fy, fw, fh, 12, BG, hot ? 0xFFCCCCCC : 0xFFB3B3B3, 0.5f, 0.5f);
+            b.fill(fx, oy + fy, fw, fh, theme.ink());
+            image(b, t.poster(), fx, oy + fy, fw, fh, 12, theme.background(), hot ? 0xFFCCCCCC : 0xFFB3B3B3, 0.5f, 0.5f);
             float cx = fx + fw / 2, cy = oy + fy + fh / 2;
-            disc(b, cx, cy, 56, RING);
-            disc(b, cx, cy, 46, hot ? SiteDraw.EMBER_HOVER : EMBER);
-            playTriangle(b, cx - 46 + 36, cy - 46 + 28, 28, 36, SiteDraw.EMBER_TEXT);
+            disc(b, cx, cy, 56, WikiTheme.alpha(theme.ember(), 0x40));
+            disc(b, cx, cy, 46, hot ? theme.emberHover() : theme.ember());
+            playTriangle(b, cx - 46 + 36, cy - 46 + 28, 28, 36, theme.emberText());
             float lx = fx + 20, ly = oy + fy + fh - 16 - labelF.lineHeight - (t.note().isEmpty() ? 0 : noteF.lineHeight);
             labelF.draw(b, t.label(), lx, ly, WHITE, true);
             if (!t.note().isEmpty()) noteF.draw(b, t.note(), lx, ly + labelF.lineHeight, 0xCCFFFFFF, true);

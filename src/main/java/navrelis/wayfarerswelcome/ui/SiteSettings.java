@@ -382,7 +382,7 @@ final class SiteSettings {
         boolean hover = hot(i.row, mx, my);
         body.drawLeft(b, label, labelX, i.row.y(), ROW_H, hover ? t.heading() : t.text2());
         GuideView.Rect p = i.box;
-        int fill = on ? SiteDraw.ACCENT_SOFT : hover ? t.surface3() : t.surface2();
+        int fill = on ? t.accentSoft() : hover ? t.surface3() : t.surface2();
         int border = on ? SiteDraw.over(SiteDraw.alpha(t.accent(), hover ? 1f : 0.7f), fill)
                 : SiteDraw.over(hover ? t.text2() : SiteList.lineStrong(t), fill);
         SiteDraw.framed(b, p.x(), p.y(), p.w(), p.h(), p.h() / 2f, fill, border);

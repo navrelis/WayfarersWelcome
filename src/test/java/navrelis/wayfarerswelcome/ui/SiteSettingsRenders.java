@@ -36,11 +36,11 @@ class SiteSettingsRenders {
                     SiteSettings card = new SiteSettings(st, out.resolve("state.json"));
                     for (boolean hover : new boolean[] {false, true}) {
                         ImageBackend b = new ImageBackend(s[0], s[1], 0);
-                        b.fill(0, 0, b.width, b.height, WikiTheme.SITE.background());
-                        SiteDraw.hline(b, 0, SiteHeader.H - 1f / b.scale, b.width, SiteDraw.over(WikiTheme.SITE.line(), WikiTheme.SITE.background()));
+                        b.fill(0, 0, b.width, b.height, WikiTheme.site().background());
+                        SiteDraw.hline(b, 0, SiteHeader.H - 1f / b.scale, b.width, SiteDraw.over(WikiTheme.site().line(), WikiTheme.site().background()));
                         GuideView.Rect r = card.layout(b.width - SiteHeader.GUTTER, SiteHeader.H + 6, SitePage.Fonts.of(b.scale, b.width), boot);
                         GuideView.Rect pill = card.box(Control.VOICE);
-                        card.draw(b, WikiTheme.SITE, hover ? pill.x() + 4 : -1, hover ? pill.y() + 4 : -1);
+                        card.draw(b, WikiTheme.site(), hover ? pill.x() + 4 : -1, hover ? pill.y() + 4 : -1);
                         problems.addAll(b.problems);
                         assertEquals(b.width - SiteHeader.GUTTER, r.right());
                         ImageIO.write(b.image, "png", out.resolve("settings_" + s[0] + "x" + s[1] + "_s" + s[2] + (boot ? "_boot" : "_game")

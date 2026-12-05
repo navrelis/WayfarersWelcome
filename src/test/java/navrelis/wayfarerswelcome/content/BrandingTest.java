@@ -190,6 +190,25 @@ class BrandingTest {
     }
 
     @Test
+    void theColourNamesAreParsed() throws Exception {
+        assertEquals(15, Branding.COLOR_NAMES.size());
+        StringBuilder all = new StringBuilder("{\"colors\": {\"no_such_colour\": \"#112233\", \"accent\": \"red\"");
+        int i = 0;
+        for (String name : Branding.COLOR_NAMES) if (!name.equals("accent")) all.append(", \"").append(name).append("\": \"#80").append(String.format("%06x", ++i)).append('"');
+        json(all.append("}}").toString());
+        Branding b = Branding.load(dir);
+        assertEquals(14, b.colors().size(), "every listed name but the broken accent; the unknown name ignored");
+        assertFalse(b.colors().containsKey("accent"));
+        assertFalse(b.colors().containsKey("no_such_colour"));
+        for (int v : b.colors().values()) assertEquals(0x80, v >>> 24);
+        json("{\"colors\": {\"background\": \"#0F2A2A\", \"line\": \"#33A0E0D0\"}}");
+        b = Branding.load(dir);
+        assertEquals(0xFF0F2A2A, b.color("background", 0));
+        assertEquals(0x33A0E0D0, b.color("line", 0));
+        assertEquals(5, b.color("text", 5));
+    }
+
+    @Test
     void configPathsResolveInTheCurrentFolder() {
         Branding.reload(dir);
         assertEquals(dir.resolve("branding/logo.png"), Branding.configFile("config:branding/logo.png"));

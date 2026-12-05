@@ -55,7 +55,7 @@ class WikiBundleTest {
             }
             for (int width : new int[] {160, 360}) {
                 try {
-                    WikiLayout l = new WikiLayout(doc, INDEX, WikiTheme.SITE);
+                    WikiLayout l = new WikiLayout(doc, INDEX, WikiTheme.site());
                     l.layout(width, 3);
                     float slack = 0.5f / 3 + 1e-3f;
                     for (WikiLayout.Op op : l.ops) {

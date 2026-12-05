@@ -53,7 +53,7 @@ final class LinkNotice {
     void draw(RenderBackend b, int w, int h, double now) {
         float a = alpha(now);
         if (a <= 0) return;
-        WikiTheme t = WikiTheme.SITE;
+        WikiTheme t = WikiTheme.site();
         Font font = Assets.get().body(14.4f, 14.4f * 1.3f, b.guiScale());
         double in = Math.min(1, (now - since) / RISE);
         float rise = (float) (1 - in) * (float) (1 - in) * 8; // ease-out

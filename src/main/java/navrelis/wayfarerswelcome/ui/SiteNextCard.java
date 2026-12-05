@@ -24,7 +24,7 @@ final class SiteNextCard extends SiteBlock {
         hits.clear();
         Assets a = Assets.get();
         Font labelF = a.display(Assets.Display.LABEL, 11.84f, s), titleF = a.display(Assets.Display.H3, 21.6f, s);
-        WikiTheme t = WikiTheme.SITE;
+        WikiTheme t = WikiTheme.site();
         int n = cards.size();
         boolean row = n > 1 && (w - 16) / 2f >= 260;
         float cw = row ? (w - 16) / 2f : w, cy = y0, rowH = 0;

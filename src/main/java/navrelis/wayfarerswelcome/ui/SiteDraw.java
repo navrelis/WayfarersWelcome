@@ -9,9 +9,6 @@ import navrelis.wayfarerswelcome.render.RenderBackend;
  * Edges are cut per screen pixel, so a curve is as smooth as the window allows and every fill stays on whole screen pixels.
  */
 final class SiteDraw {
-    /** The dark ink of the hero gradient and the ember button's text (the site's --ink and #2a1206). */
-    static final int INK = 0xFF090B1A, EMBER_TEXT = 0xFF2A1206, EMBER_HOVER = 0xFFFFAD5C, BRASS_HI = 0xFFFFD852, ACCENT_SOFT = 0xFF2A2546;
-
     private SiteDraw() {}
 
     /** A box with rounded corners of radius r (layout px); r >= h / 2 gives a pill. */

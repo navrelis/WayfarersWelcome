@@ -7,9 +7,13 @@ public final class Palette {
     static final int PARCHMENT = 0xFFE9DCC0;
     static final int PLUM = 0xFF5B2A4E;
     static final int WHITE = 0xFFFFFFFF;
-    static final int CREAM = 0xFFFFF6DE;
 
     private Palette() {}
+
+    /** The game window's first paint and the guide's fallback ground: NAVY, or the pack's "background" colour. */
+    public static int window() {
+        return WikiTheme.site().window();
+    }
 
     /** {r, g, b} in 0..1 of an ARGB colour, for GL clear colours. */
     public static float[] rgb(int argb) {
