@@ -30,7 +30,7 @@ class WikiSiteRenders {
             for (float scale : new float[] {1f, 1.25f}) {
                 for (String slug : List.of("waystones", "mods/waystones", "dimension-overworld", "fixture:callouts", "fixture:lists-and-tables")) {
                     WikiIndex ix = slug.startsWith("fixture:") ? WikiLayoutTest.INDEX : index;
-                    WikiLayout l = new WikiLayout(ix.document(slug.replace("fixture:", "")), ix, WikiTheme.SITE);
+                    WikiLayout l = new WikiLayout(ix.document(slug.replace("fixture:", "")), ix, WikiTheme.site());
                     l.layout(COLUMN, scale);
                     for (int guard = 0; guard < 10; guard++) {
                         WikiLayout.TextOp hint = l.ops.stream().filter(o -> o instanceof WikiLayout.TextOp t && t.text().equals("Show"))
@@ -43,7 +43,7 @@ class WikiSiteRenders {
                     int guiH = Math.min((int) Math.ceil(l.height()), MAX_HEIGHT);
                     int fbw = Math.max(Math.round((COLUMN + 2 * PAD) * scale), 1280), fbh = Math.max(Math.round((guiH + 2 * PAD) * scale), 720);
                     ImageBackend b = new ImageBackend(fbw, fbh, 0);
-                    b.fill(0, 0, b.width, b.height, WikiTheme.SITE.background());
+                    b.fill(0, 0, b.width, b.height, WikiTheme.site().background());
                     l.draw(b, (fbw / scale - COLUMN) / 2, PAD, 0, PAD + MAX_HEIGHT, "wiki:none");
                     String name = slug.replace('/', '_').replace(':', '_') + "_s" + Math.round(scale * 100) + ".png";
                     ImageIO.write(b.image, "png", out.resolve(name).toFile());

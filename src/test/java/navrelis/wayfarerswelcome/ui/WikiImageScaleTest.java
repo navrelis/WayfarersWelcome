@@ -32,7 +32,7 @@ class WikiImageScaleTest {
     /** Draws the image through WikiLayout at the given width in screen pixels (height 4/16 of it). */
     private static ImageBackend drawn(int screenW, int screenH) {
         ImageBackend b = backend();
-        WikiLayout l = new WikiLayout(WikiLayoutTest.INDEX.document("guide-basics"), WikiLayoutTest.INDEX, WikiTheme.SITE);
+        WikiLayout l = new WikiLayout(WikiLayoutTest.INDEX.document("guide-basics"), WikiLayoutTest.INDEX, WikiTheme.site());
         l.ops.add(new WikiLayout.ImageOp(STRIPE, 0, 0, screenW / (float) b.scale, screenH / (float) b.scale));
         l.draw(b, 0, 0, 0, b.height, null);
         return b;

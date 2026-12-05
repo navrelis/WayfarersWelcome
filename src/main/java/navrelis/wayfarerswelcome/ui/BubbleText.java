@@ -32,7 +32,7 @@ final class BubbleText {
     /** Spans wrapped to width with the body font. */
     static BubbleText text(Font body, List<Span> spans, float width) {
         BubbleText l = new BubbleText();
-        l.wrap(body, spans, 0, width, WikiTheme.SITE.text());
+        l.wrap(body, spans, 0, width, WikiTheme.site().text());
         l.height = l.y;
         return l;
     }
@@ -176,10 +176,10 @@ final class BubbleText {
             // px so they clear its thick bottom edge (font.texels is the device scale for a face)
             float k = GuiScale.art(font.texels, WikiLayout.SPRITE_ART), capH = Math.round(24 / k) * k;
             ops.add(new SpriteOp("keycap", x, y + (LINE - capH) / 2, p.width, capH));
-            ops.add(new TextOp(x + KEY_PAD, y - k, p.text, Palette.CREAM, link, font));
+            ops.add(new TextOp(x + KEY_PAD, y - k, p.text, WikiTheme.site().heading(), link, font));
             return;
         }
-        WikiTheme t = WikiTheme.SITE;
+        WikiTheme t = WikiTheme.site();
         int c = link != null ? t.link() : s.bold() ? t.strong() : s.italic() ? t.em() : color;
         ops.add(new TextOp(x, y, p.text, c, link, font));
         if (link != null) {

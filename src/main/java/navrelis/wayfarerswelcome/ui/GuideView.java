@@ -30,7 +30,7 @@ public final class GuideView implements WelcomeView {
     static final int BAND = 44;
     /** CSS px: the free margin right of the page from which the bubble goes into it, and the gap it keeps to the page. */
     private static final int MARGIN_MIN = 200, MARGIN_GAP = 12;
-    private static final int TRACK_H = 8, MIN_TRACK = 120, THIN_H = 3, STRIP_BG = 0xFF11152E;
+    private static final int TRACK_H = 8, MIN_TRACK = 120, THIN_H = 3;
     private static final String AUTO = "Continue automatically", AUTO_SHORT = "Auto", LABEL_SAMPLE = "Loading resources... 100%";
     /** The article column's width, the site's 740 px. */
     static final int MEASURE = 740;
@@ -607,12 +607,12 @@ public final class GuideView implements WelcomeView {
             if (!introOver) return;
             if (figure != null) drawMascot(b, mascot);
             if (settingsOpen) {
-                settings.draw(b, WikiTheme.SITE, mx, my);
+                settings.draw(b, WikiTheme.site(), mx, my);
                 return;
             }
             if (figure == null || bubbleHidden || bubbleSpans.isEmpty() || wiki.dropdown() != null || wiki.modal() != null) return; // never over a dropdown or the search
             // the site's look: a dark rounded card with a hairline border, the tail on its right towards her
-            WikiTheme t = WikiTheme.SITE;
+            WikiTheme t = WikiTheme.site();
             int border = SiteDraw.over(SiteList.lineStrong(t), t.surface2());
             SiteDraw.framed(b, bubble.x, bubble.y, bubble.w, bubble.h, 12, t.surface2(), border);
             if (bubbleAbove) tailDown(b, Math.max(bubble.x + 20, Math.min(mascot.x + mascot.w / 2, bubble.right() - 20)), bubble.bottom(), t.surface2(), border);
@@ -667,7 +667,7 @@ public final class GuideView implements WelcomeView {
     private void drawBackground(RenderBackend b, int w, int h, int argb) {
         RenderBackend.Texture bg = Assets.texture(b, BACKGROUND);
         if (bg == null) {
-            b.fill(0, 0, w, h, argb & 0xFF000000 | Palette.NAVY & 0xFFFFFF);
+            b.fill(0, 0, w, h, argb & 0xFF000000 | Palette.window() & 0xFFFFFF);
             return;
         }
         float sc = b.guiScale(); // whole device px per texel, covering the window
@@ -678,9 +678,9 @@ public final class GuideView implements WelcomeView {
 
     /** The boot strip under the header: the load label, the progress track and the "Continue automatically" switch. */
     private void drawStrip(RenderBackend b, Font body) {
-        WikiTheme t = WikiTheme.SITE;
+        WikiTheme t = WikiTheme.site();
         int y = SiteHeader.H;
-        b.fill(0, y, lastW, BAND, STRIP_BG);
+        b.fill(0, y, lastW, BAND, t.backgroundAlt());
         SiteDraw.hline(b, 0, y + BAND - 1f / b.guiScale(), lastW, t.line());
         float target = targetFraction();
         body.drawLeft(b, fit(body, labelText(target), stripLabel.w), stripLabel.x, stripLabel.y, stripLabel.h, t.text2());
@@ -701,7 +701,7 @@ public final class GuideView implements WelcomeView {
         body.drawLeft(b, autoText, autoSwitch.x, y, BAND, hover ? t.heading() : t.text2());
         int pw = SiteSettings.PILL_W, ph = SiteSettings.PILL_H, knob = SiteSettings.PILL_KNOB;
         int px = autoSwitch.right() - pw, py = y + (BAND - ph) / 2;
-        int fill = on ? SiteDraw.ACCENT_SOFT : hover ? t.surface3() : t.surface2();
+        int fill = on ? t.accentSoft() : hover ? t.surface3() : t.surface2();
         int border = on ? SiteDraw.over(SiteDraw.alpha(t.accent(), hover ? 1f : 0.7f), fill) : SiteDraw.over(hover ? t.text2() : SiteList.lineStrong(t), fill);
         SiteDraw.framed(b, px, py, pw, ph, ph / 2f, fill, border);
         int inset = (ph - knob) / 2;
@@ -713,7 +713,7 @@ public final class GuideView implements WelcomeView {
         int band = Math.max(1, Math.min(40, filled / 4));
         int from = (int) (time / 2 % 1 * (filled + band)) - band;
         int x0 = Math.max(0, from), x1 = Math.min(filled, from + band);
-        if (x1 > x0) b.fill(x + x0, y, x1 - x0, h, SiteDraw.alpha(WikiTheme.SITE.heading(), 0.45f));
+        if (x1 > x0) b.fill(x + x0, y, x1 - x0, h, SiteDraw.alpha(WikiTheme.site().heading(), 0.45f));
     }
 
     /** Combined bar: stage 1 estimated, stage 2 real; -1 = indeterminate. */

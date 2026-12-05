@@ -21,7 +21,7 @@ class GuideLayoutTest {
     }
 
     private static List<String> keyTexts(BubbleText l) {
-        return l.ops.stream().filter(o -> o instanceof BubbleText.TextOp t && t.color() == Palette.CREAM).map(o -> ((BubbleText.TextOp) o).text()).toList();
+        return l.ops.stream().filter(o -> o instanceof BubbleText.TextOp t && t.color() == WikiTheme.site().heading()).map(o -> ((BubbleText.TextOp) o).text()).toList();
     }
 
     @Test

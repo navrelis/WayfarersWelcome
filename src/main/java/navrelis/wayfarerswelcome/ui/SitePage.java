@@ -121,7 +121,7 @@ final class SitePage {
         next = at >= 0 && at < in.pages().size() - 1 ? in.pages().get(at + 1) : null;
         position = at + 1;
         details = mod == null ? null : new SiteModDetails(mod);
-        layout = new WikiLayout(mod == null ? doc : modDoc(doc), index, WikiTheme.SITE);
+        layout = new WikiLayout(mod == null ? doc : modDoc(doc), index, WikiTheme.site());
         WikiSite.Home site = slug.equals(WikiPanel.HOME) ? index.site().home() : null;
         if (site != null) home = new SiteHome(site);
     }
@@ -363,7 +363,7 @@ final class SitePage {
         List<List<SiteChip.Chip>> rows = new ArrayList<>();
         List<SiteChip.Chip> line = new ArrayList<>();
         int cx = 0;
-        for (SiteChip.Chip c : SiteChip.of(mod, WikiTheme.SITE, true)) {
+        for (SiteChip.Chip c : SiteChip.of(mod, WikiTheme.site(), true)) {
             int cw = SiteChip.width(chipFont, c.text());
             if (!line.isEmpty() && cx + cw > textW) {
                 rows.add(line);
@@ -553,25 +553,25 @@ final class SitePage {
             float k = Math.max(pw / (float) img.w(), ph / (float) img.h());
             int tw = Math.round(img.w() * k), th = Math.round(img.h() * k);
             RenderBackend.Texture tex = Assets.texture(b, img.path(), tw, th);
-            b.fill(0, oy, width, heroH, SiteDraw.INK);
+            b.fill(0, oy, width, heroH, t.ink());
             if (tex != null) {
                 float fu = pw / (float) tw, fv = ph / (float) th, u0 = (1 - fu) * 0.5f, v0 = (1 - fv) * 0.55f;
                 b.blit(tex, 0, oy, width, heroH, u0, v0, u0 + fu, v0 + fv, Palette.WHITE);
             }
             // the site's two gradients: darker to the bottom, and from the left where the text is
-            SiteDraw.vgradient(b, 0, oy, width, oy + heroH * 0.45f, SiteDraw.INK, 0.3f, 0.55f);
-            SiteDraw.vgradient(b, 0, oy + heroH * 0.45f, width, oy + heroH, SiteDraw.INK, 0.55f, 0.92f);
-            SiteDraw.hgradient(b, 0, oy, width * 0.55f, heroH, SiteDraw.INK, 0.78f, 0.5f);
-            SiteDraw.hgradient(b, width * 0.55f, oy, width * 0.85f, heroH, SiteDraw.INK, 0.5f, 0);
+            SiteDraw.vgradient(b, 0, oy, width, oy + heroH * 0.45f, t.ink(), 0.3f, 0.55f);
+            SiteDraw.vgradient(b, 0, oy + heroH * 0.45f, width, oy + heroH, t.ink(), 0.55f, 0.92f);
+            SiteDraw.hgradient(b, 0, oy, width * 0.55f, heroH, t.ink(), 0.78f, 0.5f);
+            SiteDraw.hgradient(b, width * 0.55f, oy, width * 0.85f, heroH, t.ink(), 0.5f, 0);
         } else {
-            b.fill(0, oy, width, heroH, 0xFF11152E); // the site's bg-2
-            SiteDraw.hline(b, 0, oy + heroH - 1f / b.guiScale(), width, SiteDraw.over(t.line(), 0xFF11152E));
+            b.fill(0, oy, width, heroH, t.backgroundAlt()); // the site's bg-2
+            SiteDraw.hline(b, 0, oy + heroH - 1f / b.guiScale(), width, SiteDraw.over(t.line(), t.backgroundAlt()));
         }
         int crumbInk = photo ? SiteDraw.alpha(t.text(), 0.8f) : t.muted();
         boolean home = section == null && (info == null || info.section().isEmpty());
         if (!home) {
             drawCrumbs(b, t, f, oy, crumbInk, mx, my);
-            f.label().draw(b, upper(section != null ? section.name() : info.section()), wrapX, oy + labelY, photo ? SiteDraw.BRASS_HI : t.accent());
+            f.label().draw(b, upper(section != null ? section.name() : info.section()), wrapX, oy + labelY, photo ? t.accentHi() : t.accent());
         }
         int y = oy + titleY;
         for (String line : titleLines) {
@@ -580,7 +580,7 @@ final class SitePage {
         }
         y = oy + summaryY;
         for (String line : summaryLines) {
-            lead(f).draw(b, line, wrapX, y, photo ? 0xEBFFF6DE : t.text2());
+            lead(f).draw(b, line, wrapX, y, photo ? WikiTheme.alpha(t.heading(), 0xEB) : t.text2());
             y += lead(f).lineHeight;
         }
     }
@@ -600,8 +600,8 @@ final class SitePage {
     }
 
     private void drawBar(RenderBackend b, WikiTheme t, Fonts f, int y, int mx, int my, boolean open) {
-        b.fill(0, y, width, BAR_H, 0xFF11152E);
-        SiteDraw.hline(b, 0, y + BAR_H - 1f / b.guiScale(), width, SiteDraw.over(t.line(), 0xFF11152E));
+        b.fill(0, y, width, BAR_H, t.backgroundAlt());
+        SiteDraw.hline(b, 0, y + BAR_H - 1f / b.guiScale(), width, SiteDraw.over(t.line(), t.backgroundAlt()));
         f.label().drawLeft(b, upper(section.name()), wrapX, y, BAR_H, t.accent());
         for (Hit h : hits) {
             GuideView.Rect r = h.rect();

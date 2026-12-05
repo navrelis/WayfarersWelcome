@@ -58,7 +58,7 @@ class WikiLayoutTest {
         for (String slug : PAGES) {
             for (int scale = 2; scale <= 4; scale++) {
                 for (int width = 120; width <= 400; width += 7) {
-                    WikiLayout l = new WikiLayout(INDEX.document(slug), INDEX, WikiTheme.SITE);
+                    WikiLayout l = new WikiLayout(INDEX.document(slug), INDEX, WikiTheme.site());
                     l.layout(width, scale);
                     problems.addAll(problems(l, width, scale, slug + " " + width + "@" + scale));
                     openAll(l);
@@ -74,7 +74,7 @@ class WikiLayoutTest {
         StringBuilder md = new StringBuilder("| a | b | c | d | e | f | g | h |\n|---|---|---|---|---|---|---|---|\n");
         for (int r = 0; r < 3; r++) md.append("| Supercalifragilistic | [[Ctrl]]+[[Shift]]+[[F3]] | `long_code_identifier` | x | y | z | w | v |\n");
         md.append("\n- level\n  - two\n    - three [[Page Down]] Supercalifragilisticexpialidocious\n");
-        WikiLayout l = new WikiLayout(WikiParser.parse(md.toString()), INDEX, WikiTheme.SITE);
+        WikiLayout l = new WikiLayout(WikiParser.parse(md.toString()), INDEX, WikiTheme.site());
         for (int width : new int[] {120, 150, 200, 260}) {
             l.layout(width, 3);
             assertEquals(List.of(), problems(l, width, 3, "huge " + width));
@@ -83,7 +83,7 @@ class WikiLayoutTest {
 
     @Test
     void anchorsFollowHeadings() {
-        WikiLayout l = new WikiLayout(INDEX.document("guide-basics"), INDEX, WikiTheme.SITE);
+        WikiLayout l = new WikiLayout(INDEX.document("guide-basics"), INDEX, WikiTheme.site());
         l.layout(300, 3);
         float first = l.anchorY("first-steps"), keys = l.anchorY("keys"), code = l.anchorY("code");
         assertTrue(first > 0 && first < keys && keys < code && code < l.height(), first + " " + keys + " " + code);
@@ -94,7 +94,7 @@ class WikiLayoutTest {
 
     @Test
     void linksAreHitWhereTheyAreDrawn() {
-        WikiLayout l = new WikiLayout(INDEX.document("guide-basics"), INDEX, WikiTheme.SITE);
+        WikiLayout l = new WikiLayout(INDEX.document("guide-basics"), INDEX, WikiTheme.site());
         l.layout(300, 2);
         List<String> found = new ArrayList<>();
         for (WikiLayout.Op op : l.ops) {
@@ -111,7 +111,7 @@ class WikiLayoutTest {
 
     @Test
     void spoilerOpensAndClosesOnClick() {
-        WikiLayout l = new WikiLayout(INDEX.document("callouts"), INDEX, WikiTheme.SITE);
+        WikiLayout l = new WikiLayout(INDEX.document("callouts"), INDEX, WikiTheme.site());
         l.layout(260, 3);
         float closed = l.height();
         WikiLayout.TextOp title = (WikiLayout.TextOp) l.ops.stream()
@@ -133,7 +133,7 @@ class WikiLayoutTest {
 
     @Test
     void imagesNeverDrawLargerThanOneToOne() {
-        WikiLayout l = new WikiLayout(WikiParser.parse("![a](img/big.png =800x400)\n\n![b](img/shots/tiny.png =32x16)"), INDEX, WikiTheme.SITE);
+        WikiLayout l = new WikiLayout(WikiParser.parse("![a](img/big.png =800x400)\n\n![b](img/shots/tiny.png =32x16)"), INDEX, WikiTheme.site());
         for (int scale = 2; scale <= 4; scale++) {
             l.layout(300, scale);
             List<WikiLayout.ImageOp> images = l.ops.stream().filter(o -> o instanceof WikiLayout.ImageOp).map(o -> (WikiLayout.ImageOp) o).toList();
@@ -146,7 +146,7 @@ class WikiLayoutTest {
 
     @Test
     void tableColumnsKeepTheirAlignment() {
-        WikiLayout l = new WikiLayout(WikiParser.parse("| Left | Mid | Right |\n|:--|:-:|--:|\n| a | b | c |\n| aaaaaa | bbbbbb | cccccc |"), INDEX, WikiTheme.SITE);
+        WikiLayout l = new WikiLayout(WikiParser.parse("| Left | Mid | Right |\n|:--|:-:|--:|\n| a | b | c |\n| aaaaaa | bbbbbb | cccccc |"), INDEX, WikiTheme.site());
         l.layout(300, 2);
         WikiLayout.TextOp a = text(l, "a"), aa = text(l, "aaaaaa"), c = text(l, "c"), cc = text(l, "cccccc");
         assertEquals(a.x(), aa.x(), 1e-3);
@@ -173,7 +173,7 @@ class WikiLayoutTest {
 
     private static WikiLayout untitledCallout(String kind, String title) {
         WikiBlock.Callout c = new WikiBlock.Callout(kind, title, List.of(new WikiBlock.Paragraph(List.of(new WikiSpan("body", 0, null)))));
-        return new WikiLayout(new WikiDoc("t", List.of(c)), INDEX, WikiTheme.SITE);
+        return new WikiLayout(new WikiDoc("t", List.of(c)), INDEX, WikiTheme.site());
     }
 
     private static String texts(WikiLayout l) {

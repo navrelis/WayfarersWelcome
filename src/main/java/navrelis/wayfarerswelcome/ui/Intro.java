@@ -154,7 +154,7 @@ final class Intro {
 
     /** The caption on a site card (surface-2, strong hairline border, rounded), centred on cx; font: the site's nav font. */
     private static void ribbon(RenderBackend b, Font font, int cx, int y, int alpha) {
-        WikiTheme t = WikiTheme.SITE;
+        WikiTheme t = WikiTheme.site();
         int tw = (int) Math.ceil(font.width(CAPTION)), rw = tw + 2 * RIBBON_PAD + 4, x = cx - rw / 2;
         float a = alpha / 255f;
         int border = SiteDraw.over(SiteList.lineStrong(t), t.surface2());

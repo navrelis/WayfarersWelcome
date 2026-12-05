@@ -10,7 +10,6 @@ import navrelis.wayfarerswelcome.render.RenderBackend;
  * line, the link columns, and the credits, disclaimer and build date under a hairline. CSS px from style.css.
  */
 final class SiteFooter extends SiteBlock {
-    private static final int TEXT = 0xFFE8EBF7, SOFT = 0xFFAEB5DA, DIM = 0xFF8890B8;
 
     private final WikiSite.Footer footer;
 
@@ -105,51 +104,51 @@ final class SiteFooter extends SiteBlock {
         }
 
         part(y0, end - y0, (b, oy) -> {
-            b.fill(0, oy + y0, w, end - y0, INK);
+            b.fill(0, oy + y0, w, end - y0, theme.ink());
             sky(b, oy + y0, w, skyH);
-            if (logo != null) image(b, logo, left, oy + innerTop, 260, logoH, 0, INK, 0xFFFFFFFF, 0.5f, 0.5f);
+            if (logo != null) image(b, logo, left, oy + innerTop, 260, logoH, 0, theme.ink(), 0xFFFFFFFF, 0.5f, 0.5f);
             float ty = oy + innerTop + logoH + logoGap;
             for (String line : tagline) {
-                SiteDraw.text(b, bodyF, line, left, ty, SOFT);
+                SiteDraw.text(b, bodyF, line, left, ty, theme.textSoft());
                 ty += bodyF.lineHeight;
             }
             for (int i = 0; i < n; i++) {
                 WikiSite.Column c = footer.columns().get(i);
                 float docY = innerTop + colsTop + cy[i];
-                SiteDraw.text(b, headF, c.title(), cx[i], oy + docY, BRASS);
+                SiteDraw.text(b, headF, c.title(), cx[i], oy + docY, theme.accent());
                 docY += headF.lineHeight + 10;
                 for (int j = 0; j < c.links().size(); j++) {
                     String label = c.links().get(j).label();
                     float lw = bodyF.width(label);
-                    int color = hot(cx[i], docY + 3, lw, bodyF.lineHeight) ? BRASS_HI : TEXT;
+                    int color = hot(cx[i], docY + 3, lw, bodyF.lineHeight) ? theme.accentHi() : theme.text();
                     SiteDraw.text(b, bodyF, label, cx[i], oy + docY + 3, color);
                     underline(b, bodyF, cx[i], oy + docY + 3, lw, color);
                     String tag = c.tags().get(j);
                     if (!tag.isEmpty()) { // .promo-tag
                         float tx = cx[i] + lw + 6, th = tagF.lineHeight + 2;
                         float tyy = oy + docY + 3 + (bodyF.lineHeight - th) / 2;
-                        outline(b, tx, tyy, tagF.width(tag) + 14, th, 4, 1, 0x4DBBCEF3);
-                        SiteDraw.text(b, tagF, tag, tx + 7, tyy + 1, 0xFFA9B1D6);
+                        outline(b, tx, tyy, tagF.width(tag) + 14, th, 4, 1, WikiTheme.alpha(theme.line(), 0x4D));
+                        SiteDraw.text(b, tagF, tag, tx + 7, tyy + 1, theme.keyText());
                     }
                     docY += bodyF.lineHeight + 6;
                 }
             }
-            SiteDraw.hline(b, boxX, oy + bottomTop, boxW, 0x1FBBCEF3);
+            SiteDraw.hline(b, boxX, oy + bottomTop, boxW, theme.line());
             for (int i = 0; i < credits.size(); i++) {
                 float docY = creditsY + i * smallF.lineHeight;
                 for (Placed p : credits.get(i)) {
                     boolean link = p.link() != null;
-                    int color = link ? (hot(left + p.x(), docY, p.w(), smallF.lineHeight) ? BRASS_HI : TEXT) : DIM;
+                    int color = link ? (hot(left + p.x(), docY, p.w(), smallF.lineHeight) ? theme.accentHi() : theme.text()) : theme.textDim();
                     SiteDraw.text(b, smallF, p.text(), left + p.x(), oy + docY, color);
                     if (link) underline(b, smallF, left + p.x(), oy + docY, p.w(), color);
                 }
             }
             float dy = oy + disclaimerY;
             for (String line : disclaimer) {
-                SiteDraw.text(b, smallF, line, left, dy, DIM);
+                SiteDraw.text(b, smallF, line, left, dy, theme.textDim());
                 dy += smallF.lineHeight;
             }
-            if (!footer.built().isEmpty()) SiteDraw.text(b, smallF, footer.built(), left, oy + builtY, DIM);
+            if (!footer.built().isEmpty()) SiteDraw.text(b, smallF, footer.built(), left, oy + builtY, theme.textDim());
         });
     }
 

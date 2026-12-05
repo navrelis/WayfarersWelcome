@@ -33,7 +33,7 @@ final class SiteChip {
     static List<Chip> of(WikiIndex.Mod m, WikiTheme t, boolean badgeLink) {
         List<Chip> out = new ArrayList<>();
         if (!m.category().isBlank()) {
-            out.add(new Chip(m.category(), SiteDraw.ACCENT_SOFT, 0, t.heading(), badgeLink ? categoryLink(m.category()) : null, true));
+            out.add(new Chip(m.category(), t.accentSoft(), 0, t.heading(), badgeLink ? categoryLink(m.category()) : null, true));
         }
         out.add(new Chip(SitePage.typeName(m.type()), t.surface2(), t.line(), t.text2(), null, false));
         String env = SitePage.runsOn(m.environment());

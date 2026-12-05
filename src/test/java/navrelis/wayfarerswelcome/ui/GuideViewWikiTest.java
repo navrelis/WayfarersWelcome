@@ -505,7 +505,7 @@ class GuideViewWikiTest {
     private boolean bubbleDrawn() {
         v.render(b, -1, -1, 0);
         int px = Math.round((v.bubble.x() + 4) * b.scale), py = Math.round((v.bubble.y() + v.bubble.h() / 2f) * b.scale);
-        return b.image.getRGB(px, py) == (WikiTheme.SITE.surface2() | 0xFF000000);
+        return b.image.getRGB(px, py) == (WikiTheme.site().surface2() | 0xFF000000);
     }
 
     @Test

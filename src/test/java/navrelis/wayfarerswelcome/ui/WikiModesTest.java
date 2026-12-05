@@ -196,10 +196,10 @@ class WikiModesTest {
     @Test
     void packNameKeysTheNoteAndChip() throws Exception {
         WikiIndex.Mod mod = new WikiIndex.Mod("m", "M", List.of(), "Tools", "mod", "client", "1", "", true, false, null, "", "", List.of(), List.of(), "");
-        assertTrue(SiteChip.of(mod, WikiTheme.SITE, false).stream().anyMatch(c -> c.text().equals("Made for Nytheria")));
+        assertTrue(SiteChip.of(mod, WikiTheme.site(), false).stream().anyMatch(c -> c.text().equals("Made for Nytheria")));
         assertEquals("nytheria.pages.dev", WikiLinks.host());
         none(dir);
-        assertTrue(SiteChip.of(mod, WikiTheme.SITE, false).stream().anyMatch(c -> c.text().equals("Made for Aurora Peaks")));
+        assertTrue(SiteChip.of(mod, WikiTheme.site(), false).stream().anyMatch(c -> c.text().equals("Made for Aurora Peaks")));
         assertEquals("nytheria.pages.dev", WikiLinks.host(), "the shipped variables.wiki");
     }
 

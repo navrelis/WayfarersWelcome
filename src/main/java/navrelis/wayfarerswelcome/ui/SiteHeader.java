@@ -190,7 +190,7 @@ final class SiteHeader {
      */
     void draw(RenderBackend b, WikiTheme t, Font nav, Font body, Font label, int openMenu, int active, boolean canBack, boolean canForward,
             Action action, int mx, int my) {
-        b.fill(0, 0, width, H, SiteDraw.over(0xD60B0E1F, t.background()));
+        b.fill(0, 0, width, H, SiteDraw.over(WikiTheme.alpha(t.background(), 0xD6), t.background()));
         SiteDraw.hline(b, 0, H - 1f / b.guiScale(), width, SiteDraw.over(t.line(), t.background()));
 
         Branding brand = Branding.get();
@@ -229,15 +229,15 @@ final class SiteHeader {
 
         // the settings gear: a ghost button
         boolean gh = gear.contains(mx, my);
-        SiteDraw.framed(b, gear.x(), gear.y(), gear.w(), gear.h(), gear.h() / 2f, gh ? t.surface2() : SiteDraw.over(0xD60B0E1F, t.background()),
+        SiteDraw.framed(b, gear.x(), gear.y(), gear.w(), gear.h(), gear.h() / 2f, gh ? t.surface2() : SiteDraw.over(WikiTheme.alpha(t.background(), 0xD6), t.background()),
                 SiteDraw.over(gh ? t.accent() : SiteList.lineStrong(t), t.background()));
         gearIcon(b, gear.x() + gear.w() / 2, gear.y() + gear.h() / 2, gh ? t.heading() : t.text2());
 
         // the ember pill: Close, Continue, or the loading progress
         boolean ch = action.enabled() && close.contains(mx, my);
         if (action.enabled()) {
-            SiteDraw.rounded(b, close.x(), close.y(), close.w(), close.h(), close.h() / 2f, ch ? SiteDraw.EMBER_HOVER : t.ember());
-            b.fill(close.x() + close.h() / 2f, close.bottom() - 1, close.w() - close.h(), 1, SiteDraw.alpha(0xFF923214, 0.45f));
+            SiteDraw.rounded(b, close.x(), close.y(), close.w(), close.h(), close.h() / 2f, ch ? t.emberHover() : t.ember());
+            b.fill(close.x() + close.h() / 2f, close.bottom() - 1, close.w() - close.h(), 1, SiteDraw.alpha(t.emberShade(), 0.45f));
         } else {
             SiteDraw.rounded(b, close.x(), close.y(), close.w(), close.h(), close.h() / 2f, t.surface3());
             if (action.fraction() > 0) {
@@ -247,7 +247,7 @@ final class SiteHeader {
                 b.popScissor();
             }
         }
-        nav.drawCentred(b, shortLabel(action.label()), close.x(), close.y(), close.w(), close.h(), action.enabled() ? SiteDraw.EMBER_TEXT : t.text2(), false);
+        nav.drawCentred(b, shortLabel(action.label()), close.x(), close.y(), close.w(), close.h(), action.enabled() ? t.emberText() : t.text2(), false);
     }
 
     private static void arrow(RenderBackend b, WikiTheme t, GuideView.Rect r, char dir, boolean enabled, int mx, int my) {
@@ -261,7 +261,7 @@ final class SiteHeader {
     private void drawSearch(RenderBackend b, WikiTheme t, Font label, int mx, int my) {
         Font body = Assets.get().body(14.4f, 14.4f * 1.3f, b.guiScale()); // .icon-btn .9rem
         GuideView.Rect r = search;
-        int bg = SiteDraw.over(0xD60B0E1F, t.background());
+        int bg = SiteDraw.over(WikiTheme.alpha(t.background(), 0xD6), t.background());
         SiteDraw.framed(b, r.x(), r.y(), r.w(), r.h(), r.h() / 2f, r.contains(mx, my) ? t.surface2() : bg, SiteDraw.over(SiteList.lineStrong(t), t.background()));
         boolean icon = level >= 2;
         magnifier(b, r.x() + (icon ? (r.w() - 14) / 2f : 14), r.y() + (r.h() - 14) / 2f, t.muted(), bg);
@@ -270,8 +270,8 @@ final class SiteHeader {
         String key = "Ctrl K";
         int kw = (int) Math.ceil(label.width(key)) + 14;
         int kx = r.right() - 8 - kw;
-        SiteDraw.framed(b, kx, r.y() + 8, kw, r.h() - 16, 5, bg, SiteDraw.over(0x4DBBCEF3, bg));
-        label.drawCentred(b, key, kx, r.y() + 8, kw, r.h() - 16, 0xFFA9B1D6, false);
+        SiteDraw.framed(b, kx, r.y() + 8, kw, r.h() - 16, 5, bg, SiteDraw.over(WikiTheme.alpha(t.line(), 0x4D), bg));
+        label.drawCentred(b, key, kx, r.y() + 8, kw, r.h() - 16, t.keyText(), false);
     }
 
     /** A gear centred on a GUI px point, drawn per screen pixel: 8 teeth round a ring with a hole, about 20 px across. */

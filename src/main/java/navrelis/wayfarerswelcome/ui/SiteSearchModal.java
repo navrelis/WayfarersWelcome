@@ -16,7 +16,6 @@ final class SiteSearchModal {
     static final int WIDTH = 680, GAP = 16, RADIUS = 16, BAR = 67, INPUT_H = 46, LIST_PAD = 6, ROW = 70, FOOTER = 37, ICON = 32;
     private static final int INFO_ONE = 63, INFO_TWO = 98, SMALL_W = 720, INPUT_PAD = 4, ESC_W = 38, ESC_H = 24;
     /** The site's dark --overlay rgba(4,6,16,.72) and --mark. */
-    static final int DIM = 0xB8040610, MARK = 0xFF6B5310;
 
     private List<SiteList.Row> rows = List.of();
     private String query = "";
@@ -223,11 +222,11 @@ final class SiteSearchModal {
         Assets a = Assets.get();
         Font inputFont = a.body(18.4f, 18.4f * 1.3f, s), title = a.body(17f, 17f * 1.5f, s), sub = a.body(13.12f, 13.12f * 1.4f, s);
         Font kind = a.display(Assets.Display.LABEL, 10.24f, s), small = a.body(12.48f, 12.48f * 1.6f, s), chip = a.body(12.16f, 12.16f * 1.4f, s);
-        b.fill(0, 0, width, height, DIM);
+        b.fill(0, 0, width, height, t.dim());
         int line = SiteDraw.over(t.line(), t.surface()), strong = SiteDraw.over(SiteList.lineStrong(t), t.surface());
         // the panel's soft shadow, then the box
         SiteDraw.rounded(b, panel.x() - 1, panel.y() + 8, panel.w() + 2, panel.h() + 8, RADIUS + 4, 0x30000000);
-        SiteDraw.framed(b, panel.x(), panel.y(), panel.w(), panel.h(), RADIUS, t.surface(), SiteDraw.over(SiteList.lineStrong(t), SiteDraw.over(DIM, t.background())));
+        SiteDraw.framed(b, panel.x(), panel.y(), panel.w(), panel.h(), RADIUS, t.surface(), SiteDraw.over(SiteList.lineStrong(t), SiteDraw.over(t.dim(), t.background())));
 
         // the bar: magnifier, input, Esc chip
         magnifier(b, panel.x() + 16, input.y() + (INPUT_H - 15) / 2f, t.accent(), t.surface());
@@ -271,7 +270,7 @@ final class SiteSearchModal {
 
     private void drawResult(RenderBackend b, WikiTheme t, Font title, Font sub, Font kind, SiteList.Row r, Function<String, String> icon, boolean selected, int x, int y, int w) {
         if (selected) {
-            SiteDraw.rounded(b, x, y, w, ROW, 10, SiteDraw.ACCENT_SOFT);
+            SiteDraw.rounded(b, x, y, w, ROW, 10, t.accentSoft());
             b.pushScissor(x, y, 3, ROW); // the brass bar is the left edge of the rounded box
             SiteDraw.rounded(b, x, y, w, ROW, 10, t.accent());
             b.popScissor();
@@ -320,7 +319,7 @@ final class SiteSearchModal {
             if (from >= to) continue;
             float x0 = x + font.width(shown.substring(0, from)), x1 = x + font.width(shown.substring(0, to));
             float boxH = capH * 1.55f / b.guiScale();
-            SiteDraw.rounded(b, x0 - 1, by + (bh - boxH) / 2f, x1 - x0 + 2, boxH, 2, MARK);
+            SiteDraw.rounded(b, x0 - 1, by + (bh - boxH) / 2f, x1 - x0 + 2, boxH, 2, WikiTheme.site().mark());
         }
         font.drawLeft(b, shown, x, by, bh, ink);
         if (ink == markInk) return;
@@ -369,7 +368,7 @@ final class SiteSearchModal {
     private static void book(RenderBackend b, float x, float y, int ink) {
         float px = 1f / b.guiScale(), th = 1.6f;
         SiteDraw.rounded(b, x + 2, y + 1, 14, 16, 2, ink);
-        SiteDraw.rounded(b, x + 2 + th, y + 1 + th, 14 - 2 * th, 16 - 2 * th, 1, SiteDraw.alpha(0xFF1B2145, 1));
+        SiteDraw.rounded(b, x + 2 + th, y + 1 + th, 14 - 2 * th, 16 - 2 * th, 1, WikiTheme.site().surface2());
         b.fill(x + 5, y + 1, th, 16, ink);
         b.fill(x + 8.5f, y + 6, 5, th - px, ink);
         b.fill(x + 8.5f, y + 9.5f, 5, th - px, ink);

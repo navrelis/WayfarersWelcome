@@ -34,7 +34,7 @@ public abstract class WindowMixin {
     private void wayfarerswelcome$paintNavy(WindowEventHandler eventHandler, ScreenManager screenManager, DisplayData displayData, String preferredFullscreenVideoMode, String title, CallbackInfo ci) {
         if (!BootOverlay.willShow()) return;
         try {
-            float[] navy = Palette.rgb(Palette.NAVY);
+            float[] navy = Palette.rgb(Palette.window());
             float[] previous = new float[4];
             GL11C.glGetFloatv(GL11C.GL_COLOR_CLEAR_VALUE, previous);
             GL11C.glClearColor(navy[0], navy[1], navy[2], 1f);

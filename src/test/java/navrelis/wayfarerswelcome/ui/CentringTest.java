@@ -114,14 +114,14 @@ class CentringTest {
 
     @Test
     void theHeaderGearAndEmberLabelAreCentred() {
-        WikiTheme t = WikiTheme.SITE;
+        WikiTheme t = WikiTheme.site();
         for (float scale : SCALES) {
             for (GuideView.Mode mode : GuideView.Mode.values()) {
                 GuideView v = view(mode);
                 ImageBackend b = render(v, scale, -1, -1);
                 String tag = mode == GuideView.Mode.BOOT ? "Continue (boot)" : "Close (ingame)";
                 check("header gear " + tag, scale, margins(b.image, scale, v.wiki.header.gear, colours(t.text2())));
-                check("header " + tag, scale, margins(b.image, scale, v.wiki.header.close, colours(SiteDraw.EMBER_TEXT)));
+                check("header " + tag, scale, margins(b.image, scale, v.wiki.header.close, colours(WikiTheme.site().emberText())));
             }
         }
     }

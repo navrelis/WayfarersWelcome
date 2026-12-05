@@ -13,7 +13,6 @@ final class TextField {
     static final int PAD = 12, MODS_CONTROL = 2;
     private static final int BACKSPACE = 259, DELETE = 261, HOME = 268, END = 269, LEFT = 263, RIGHT = 262, ESCAPE = 256;
     private static final float BLINK_SECONDS = 0.53f;
-    private static final int PLACEHOLDER = 0xFF8A7A60;
 
     private final StringBuilder text = new StringBuilder();
     private final int maxLength;
