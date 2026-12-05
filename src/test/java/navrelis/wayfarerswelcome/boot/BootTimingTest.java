@@ -15,6 +15,14 @@ import org.junit.jupiter.api.io.TempDir;
 
 class BootTimingTest {
     @Test
+    void openTimeIsTheAwtWindowsFirstFrame() {
+        long start = 1_000_000L;
+        assertEquals(5_000, BootTiming.openTime(start + 5_000, start, 15_200), "AWT window: its first frame, not Minecraft's main");
+        assertEquals(15_200, BootTiming.openTime(-1, start, 15_200), "OpenGL window: now");
+        assertEquals(0, BootTiming.openTime(start - 50, start, 15_200), "never before the JVM start");
+    }
+
+    @Test
     void saveOverwritesWithoutLeavingATempFile(@TempDir Path tmp) throws Exception {
         Path f = tmp.resolve("sub").resolve("boot_timing.json");
         BootTiming.save(f, List.of(new Boot(1, 2, 3)));

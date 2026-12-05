@@ -51,6 +51,30 @@ class EarlyClassReferencesTest {
         assertEquals(List.of(), problems);
     }
 
+    /** Run by the language adapter, before the game's libraries (LWJGL, Gson) can be loaded by mods. */
+    private static final Set<String> LATE = Set.of(OWN + "early/AwtGuide", OWN + "early/EarlyWindow");
+    private static final Pattern NOT_YET = Pattern.compile("org/lwjgl/|com/google/gson/|net/minecraft/|com/mojang/");
+
+    @Test
+    void languageAdapterStartNamesNoLibraryThatIsNotThereYet() throws IOException {
+        Set<String> seen = new TreeSet<>();
+        List<String> problems = new ArrayList<>();
+        Deque<String> todo = new ArrayDeque<>(List.of(OWN + "early/EarlyStart"));
+        while (!todo.isEmpty()) {
+            String name = todo.pop();
+            if (LATE.contains(name) || !seen.add(name)) continue;
+            for (String s : utf8(name)) {
+                if (NOT_YET.matcher(s).find()) problems.add(name + " names " + s);
+                Matcher own = OWN_CLASS.matcher(s);
+                while (own.find()) todo.push(own.group());
+            }
+        }
+        for (String expected : List.of("early/AwtWindow", "early/EarlyConfig", "early/MiniJson", "early/EarlyState")) {
+            assertTrue(seen.contains(OWN + expected), expected + " is reachable (the scan follows references)");
+        }
+        assertEquals(List.of(), problems);
+    }
+
     @Test
     void scanSeesGlfwAndOpenGlReferences() throws IOException {
         assertTrue(utf8(OWN + "early/GlBackend").stream().anyMatch(s -> FORBIDDEN.matcher(s).find()), "GlBackend names OpenGL");

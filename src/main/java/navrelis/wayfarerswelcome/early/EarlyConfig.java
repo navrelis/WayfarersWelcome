@@ -1,12 +1,10 @@
 package navrelis.wayfarerswelcome.early;
 
-import com.google.gson.JsonElement;
-import com.google.gson.JsonObject;
-import com.google.gson.JsonParser;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Locale;
+import java.util.Map;
 import navrelis.wayfarerswelcome.ui.GuiScale;
 
 /** The early window's rules that need no display: enable switch, window size, GUI scale. */
@@ -23,16 +21,28 @@ final class EarlyConfig {
         return !"false".equalsIgnoreCase(property) && flag(welcomeJson, "early_window");
     }
 
-    /** True unless the key is the boolean false in the file (missing or unreadable file: true). */
+    /**
+     * The window drawn in software in a plain Java (AWT) window, opened from the language adapter right after mod
+     * discovery: Windows only, on unless -Dwayfarerswelcome.early.awt=false or "early_window_awt": false, and never when
+     * java.awt.headless is forced. Otherwise the OpenGL window opens at Minecraft's main.
+     */
+    static boolean awtEnabled(String osName, String property, String headless, Path welcomeJson) {
+        String os = osName == null ? "" : osName.toLowerCase(Locale.ROOT);
+        return os.startsWith("windows") && !"true".equalsIgnoreCase(headless) && !"false".equalsIgnoreCase(property)
+                && flag(welcomeJson, "early_window_awt");
+    }
+
+    /**
+     * True unless the key is the boolean false in the file (missing or unreadable file: true). Read with {@link MiniJson},
+     * not Gson: the language adapter runs before Gson can be loaded.
+     */
     private static boolean flag(Path welcomeJson, String key) {
         if (welcomeJson == null || !Files.isRegularFile(welcomeJson)) return true;
         try {
             // lenient like Content.read: a byte that is not UTF-8 elsewhere in the file must not undo a "false"
-            JsonElement root = JsonParser.parseString(new String(Files.readAllBytes(welcomeJson), StandardCharsets.UTF_8));
-            if (!root.isJsonObject()) return true;
-            JsonObject o = root.getAsJsonObject();
-            JsonElement e = o.get(key);
-            return e == null || !e.isJsonPrimitive() || !e.getAsJsonPrimitive().isBoolean() || e.getAsBoolean();
+            String text = new String(Files.readAllBytes(welcomeJson), StandardCharsets.UTF_8);
+            if (text.startsWith("﻿")) text = text.substring(1);
+            return !(MiniJson.parse(text) instanceof Map<?, ?> o) || !Boolean.FALSE.equals(o.get(key));
         } catch (Exception e) {
             return true;
         }

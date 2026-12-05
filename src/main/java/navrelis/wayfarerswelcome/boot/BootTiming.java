@@ -13,6 +13,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.function.LongSupplier;
 import navrelis.wayfarerswelcome.content.ConfigDir;
+import navrelis.wayfarerswelcome.early.EarlyWindow;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -60,9 +61,17 @@ public final class BootTiming {
     /** Kept for EarlyLaunch: the boot is timed from the JVM start, which is earlier and does not depend on the hook. */
     public static void markPreLaunch() {}
 
-    /** The early window's first frame; the first {@link #estimateEarlyFraction} call marks it too. */
+    /**
+     * The early window's first frame; the first {@link #estimateEarlyFraction} call marks it too. With the AWT window
+     * (opened by the language adapter, long before this runs at Minecraft's main) its recorded first frame counts.
+     */
     public static synchronized void markOpen() {
-        if (open < 0) open = clock.getAsLong();
+        if (open < 0) open = openTime(EarlyWindow.awtShownAt(), START, clock.getAsLong());
+    }
+
+    /** ms since the JVM start: the AWT window's first frame (wall-clock ms, -1 if none) if it showed, else now. */
+    static long openTime(long awtShownEpochMillis, long jvmStartEpochMillis, long now) {
+        return awtShownEpochMillis >= 0 ? Math.max(0, awtShownEpochMillis - jvmStartEpochMillis) : now;
     }
 
     /** The game window takes over (the early window's hand-over, else the boot overlay's creation). */

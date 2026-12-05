@@ -81,14 +81,47 @@ public final class EarlyWindow {
         this.size = size;
     }
 
-    /** preLaunch: decides whether the early window opens at Minecraft's main. */
+    /**
+     * preLaunch: decides whether the early window opens at Minecraft's main. If it does, the guide (content, layout,
+     * their classes) is built now on a side thread, so the window thread finds it ready instead of building it after the
+     * window exists. No OpenGL and no GLFW there; the intro starts at the first real frame, not here.
+     */
     static synchronized void configure(boolean on) {
         enabled = on;
+        if (on) {
+            EarlyState.allowGuide();
+            inBackground(BootSession::view);
+        }
+    }
+
+    /** Runs work on a daemon thread; a failure is only logged at debug, the window thread builds the guide again. */
+    static Thread inBackground(Runnable work) {
+        Thread t = new Thread(() -> {
+            try {
+                work.run();
+            } catch (Throwable e) {
+                LOG.debug("Early window: preparing the guide ahead failed, the window thread builds it", e);
+            }
+        }, "Wayfarers Welcome early prepare");
+        t.setDaemon(true);
+        t.start();
+        return t;
     }
 
     /** Minecraft's main, after every preLaunch entrypoint (Sodium probes the graphics drivers in its preLaunch). */
     public static synchronized void start() {
+        if (EarlyState.reachMain()) {
+            LOG.info("Early window: already open since the language adapter, nothing to open at Minecraft's main");
+            return;
+        }
         if (thread != null || !enabled) return;
+        launch();
+    }
+
+    /** The AWT window failed after Minecraft's main: the OpenGL window takes over, unless the game window is next. */
+    static synchronized void openAfterAwt() {
+        if (thread != null || !enabled || stop) return;
+        LOG.info("Early window: opening the OpenGL early window instead");
         launch();
     }
 
@@ -100,9 +133,14 @@ public final class EarlyWindow {
         t.start();
     }
 
+    /** Wall-clock ms of the AWT early window's first frame, or -1 if it never showed. */
+    public static long awtShownAt() {
+        return EarlyState.awtShownAt();
+    }
+
     /** True if the early window was shown in this start (also after the hand-over); false when it was off or failed before. */
     public static boolean wasShown() {
-        return everShown;
+        return everShown || EarlyState.awtShownAt() >= 0;
     }
 
     /** Right before Minecraft initialises GLFW: close the early window and give the view to stage 2. */
@@ -113,6 +151,8 @@ public final class EarlyWindow {
             thread = null;
             enabled = false;
         }
+        Thread awt = EarlyState.takeAwt();
+        if (t == null) t = awt;
         if (t != null) {
             long begin = System.nanoTime();
             stop = true;
@@ -163,12 +203,13 @@ public final class EarlyWindow {
                 Glfw.setWindowPos(window, area[0] + Math.max(0, (area[2] - size[0]) / 2), area[1] + Math.max(0, (area[3] - size[1]) / 2));
             }
             setIcon(window);
-            callbacks = installCallbacks();
-            view = BootSession.view();
-            view.setClipboard(url -> Glfw.setClipboard(window, url)); // runs in a mouse callback, on this thread
             Glfw.makeContextCurrent(window);
             Glfw.swapInterval(1);
             gl = new GlBackend();
+            showBlank(gl);
+            callbacks = installCallbacks();
+            view = BootSession.view();
+            view.setClipboard(url -> Glfw.setClipboard(window, url)); // runs in a mouse callback, on this thread
             exit = loop(gl);
         } catch (Throwable t) {
             if (Handover.EARLY.taken()) {
@@ -185,10 +226,24 @@ public final class EarlyWindow {
         }
     }
 
+    /**
+     * Shows the window as soon as it has a context, with an empty dark frame (the frame's clear), before the guide's
+     * first frame, which may still wait for the guide, its fonts and textures.
+     */
+    private void showBlank(GlBackend gl) {
+        int[] fb = Glfw.framebufferSize(window);
+        gl.begin(Math.max(1, fb[0]), Math.max(1, fb[1]));
+        gl.end();
+        Glfw.swapBuffers(window);
+        Glfw.showWindow(window);
+        everShown = true;
+        LOG.info("Early window open ({}x{})", size[0], size[1]);
+    }
+
     /** Returns true if the player closed the window. */
     private boolean loop(GlBackend gl) throws Throwable {
-        long last = System.nanoTime();
-        boolean shown = false;
+        long last = System.nanoTime(), opened = last;
+        boolean drawn = false;
         while (!stop) {
             Glfw.pollEvents();
             if (callbackFailure != null) throw callbackFailure;
@@ -212,13 +267,11 @@ public final class EarlyWindow {
             scale = gl.guiScale();
             view.render(gl, (int) guiX(cursorX), (int) guiY(cursorY), delta);
             gl.end();
-            if (!shown) {
-                Glfw.showWindow(window);
-                shown = true;
-                everShown = true;
-                LOG.info("Early window open ({}x{})", size[0], size[1]);
-            }
             Glfw.swapBuffers(window);
+            if (!drawn) {
+                drawn = true;
+                LOG.info("Early window: first guide frame {} ms after it opened", (System.nanoTime() - opened) / 1_000_000);
+            }
             long spare = FRAME_NANOS - (System.nanoTime() - now);
             if (spare > 1_000_000L) Thread.sleep(spare / 1_000_000L);
         }

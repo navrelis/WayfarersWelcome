@@ -33,6 +33,15 @@ class EarlyConfigTest {
     }
 
     @Test
+    void switchOffHoldsWithCommentsAndTrailingCommas() throws Exception {
+        Path json = dir.resolve("welcome.json");
+        Files.writeString(json, "{\n  // the player's switch\n  \"early_window\": false, /* off */\n  'title': 'x',\n}\n");
+        assertFalse(EarlyConfig.enabled("Windows 11", null, json));
+        Files.writeString(json, "{ \"early_window_awt\": false, // AWT off\n}");
+        assertFalse(EarlyConfig.awtEnabled("Windows 11", null, null, json));
+    }
+
+    @Test
     void oldSoftwareKeyIsIgnored() throws Exception {
         Path json = dir.resolve("welcome.json");
         Files.writeString(json, "{\"early_window_software\": false}");
@@ -103,5 +112,20 @@ class EarlyConfigTest {
             }
         }
         assertEquals(List.of(), bad);
+    }
+
+    @Test
+    void awtSwitch(@org.junit.jupiter.api.io.TempDir Path dir) throws Exception {
+        Path json = dir.resolve("welcome.json");
+        assertTrue(EarlyConfig.awtEnabled("Windows 11", null, null, json), "on by default");
+        assertFalse(EarlyConfig.awtEnabled("Linux", null, null, json), "Windows only");
+        assertFalse(EarlyConfig.awtEnabled("Mac OS X", null, null, json));
+        assertFalse(EarlyConfig.awtEnabled("Windows 11", "false", null, json));
+        assertFalse(EarlyConfig.awtEnabled("Windows 11", null, "true", json), "headless forced");
+        java.nio.file.Files.writeString(json, "{\"early_window\": true, \"early_window_awt\": false}");
+        assertFalse(EarlyConfig.awtEnabled("Windows 11", null, null, json));
+        assertTrue(EarlyConfig.enabled("Windows 11", null, json), "the OpenGL window stays on");
+        java.nio.file.Files.writeString(json, "\uFEFF{\"early_window_awt\": true}");
+        assertTrue(EarlyConfig.awtEnabled("Windows 11", null, null, json));
     }
 }
