@@ -91,7 +91,7 @@ class MascotRenders {
                     Intro.resetRun();
                     VoiceLines.resetRun();
                     GuideView v = view(mascot, GuideView.Mode.BOOT, false);
-                    v.setProgress(new LoadProgress(LoadProgress.Stage.EARLY, Math.min(1, 0.4f / BootTiming.earlyWeight()), "Starting mods..."));
+                    v.setProgress(new LoadProgress(LoadProgress.Stage.EARLY, 0.4f, "Starting mods..."));
                     frames(v, b, 0.8);
                     shot(out, v, b, tag + "_intro_0.8");
                     frames(v, b, 1.0);

@@ -36,6 +36,10 @@ public final class GuideView implements WelcomeView {
     static final int MEASURE = 740;
     private static final float TYPE_SPEED = 40; // characters per second
     private static final float ALMOST = 0.99f; // combined bar fraction from which the label says "Almost there..."
+    /** The early window's last line before the hand-over: the longest that fits the strip. */
+    static final String[] HANDOVER = {"The game window opens next. The screen may stay dark for a moment. That is normal.",
+            "The game window opens next. It may stay dark for a moment. That is normal.", "The game window opens next. It may stay dark. That is normal.",
+            "The game window opens next. It may stay dark."};
     /** Seconds the speech bubble stays after its text is typed. */
     static final float BUBBLE_HIDE = 6;
     private static final String BACKGROUND = Assets.ROOT + "textures/background.png";
@@ -84,6 +88,9 @@ public final class GuideView implements WelcomeView {
     private LoadProgress progress = new LoadProgress(LoadProgress.Stage.EARLY, -1, "");
     private boolean close;
     private float shownFraction;
+    /** True from shortly before the early window hands over: the strip says the game window may stay dark. Tests replace it. */
+    java.util.function.BooleanSupplier handoverSoon = BootTiming::warnHandover;
+    private boolean laidWarning;
     private float time;
     private double mouseX = -1, mouseY = -1;
 
@@ -493,13 +500,17 @@ public final class GuideView implements WelcomeView {
             autoSwitch = new Rect(w - g - sw, y, sw, BAND);
             int labelW = Math.max((int) Math.ceil(body.width(LABEL_SAMPLE)), (autoSwitch.x - g) / 3);
             int tx = g + labelW + 24, tr = autoSwitch.x - 32;
-            thinBar = tr - tx < MIN_TRACK;
+            boolean narrow = tr - tx < MIN_TRACK;
+            laidWarning = warning();
+            thinBar = narrow || laidWarning; // the hand-over line takes the track's room, the bar runs along the strip's bottom
             autoText = AUTO;
             if (thinBar) {
-                // a narrow window: the switch says "Auto", so the label keeps room for its whole text ("Ready. Press Continue.")
-                autoText = AUTO_SHORT;
-                sw = (int) Math.ceil(body.width(AUTO_SHORT)) + 16 + SiteSettings.PILL_W;
-                autoSwitch = new Rect(w - g - sw, y, sw, BAND);
+                if (narrow) {
+                    // a narrow window: the switch says "Auto", so the label keeps room for its whole text ("Ready. Press Continue.")
+                    autoText = AUTO_SHORT;
+                    sw = (int) Math.ceil(body.width(AUTO_SHORT)) + 16 + SiteSettings.PILL_W;
+                    autoSwitch = new Rect(w - g - sw, y, sw, BAND);
+                }
                 stripLabel = new Rect(g, y, Math.max(0, autoSwitch.x - 20 - g), BAND - THIN_H);
                 bar = new Rect(0, y + BAND - THIN_H, w, THIN_H);
             } else {
@@ -547,7 +558,7 @@ public final class GuideView implements WelcomeView {
         mouseX = mx;
         mouseY = my;
         int w = b.guiWidth(), h = b.guiHeight();
-        if (w != lastW || h != lastH || b.guiScale() != lastScale) layout(b, w, h);
+        if (w != lastW || h != lastH || b.guiScale() != lastScale || warning() != laidWarning) layout(b, w, h);
         Font body = fonts.body();
         double now = clock.getAsDouble();
         float intro = introOver ? Intro.LENGTH : Intro.time(now);
@@ -683,7 +694,9 @@ public final class GuideView implements WelcomeView {
         b.fill(0, y, lastW, BAND, t.backgroundAlt());
         SiteDraw.hline(b, 0, y + BAND - 1f / b.guiScale(), lastW, t.line());
         float target = targetFraction();
-        body.drawLeft(b, fit(body, labelText(target), stripLabel.w), stripLabel.x, stripLabel.y, stripLabel.h, t.text2());
+        boolean warn = warning();
+        body.drawLeft(b, fit(body, warn ? handoverLine(body, stripLabel.w) : labelText(target), stripLabel.w), stripLabel.x, stripLabel.y, stripLabel.h,
+                warn ? t.heading() : t.text2());
         int track = SiteDraw.over(SiteList.lineStrong(t), t.surface2());
         float r = thinBar ? 0 : bar.h / 2f;
         if (thinBar) b.fill(bar.x, bar.y, bar.w, bar.h, t.surface2());
@@ -716,12 +729,21 @@ public final class GuideView implements WelcomeView {
         if (x1 > x0) b.fill(x + x0, y, x1 - x0, h, SiteDraw.alpha(WikiTheme.site().heading(), 0.45f));
     }
 
-    /** Combined bar: stage 1 estimated, stage 2 real; -1 = indeterminate. */
+    /** The early window's hand-over is near: the strip says the game window may stay dark for a moment. */
+    boolean warning() {
+        return mode == Mode.BOOT && progress.stage() == LoadProgress.Stage.EARLY && handoverSoon.getAsBoolean();
+    }
+
+    static String handoverLine(Font body, float width) {
+        for (String s : HANDOVER) if (body.width(s) <= width) return s;
+        return HANDOVER[HANDOVER.length - 1];
+    }
+
+    /** The whole bar: the early window's fraction is already the whole bar's (estimated), the game window's maps Minecraft's real progress; -1 = indeterminate. */
     float targetFraction() {
-        float early = BootTiming.earlyWeight();
         return switch (progress.stage()) {
-            case EARLY -> progress.fraction() < 0 ? -1 : early * progress.fraction();
-            case RESOURCES -> early + (1 - early) * Math.max(0, progress.fraction());
+            case EARLY -> progress.fraction() < 0 ? -1 : progress.fraction();
+            case RESOURCES -> BootTiming.gameFraction(Math.max(0, progress.fraction()));
             case DONE -> 1;
         };
     }

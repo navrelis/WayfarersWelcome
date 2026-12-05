@@ -73,6 +73,7 @@ public final class BootOverlay {
             if (!completed) {
                 if (reload.isDone()) return VANILLA; // vanilla completes this frame, renderTail draws over it
                 view.setProgress(new LoadProgress(LoadProgress.Stage.RESOURCES, reload.getActualProgress(), "Loading resources"));
+                BootTiming.markFirstFrame();
             } else if (view.wantsToClose()) {
                 finished = true;
                 owner = null; // ours() is false from now on anyway; vanilla removes the overlay, which may now be collected

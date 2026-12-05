@@ -78,8 +78,8 @@ class GalleryRenders {
     @Test
     void boot() throws Exception {
         GuideView v = view(GuideView.Mode.BOOT);
-        float early = BootTiming.earlyWeight(); // the bar is stage 1 plus stage 2: 62 % overall (a hair above, so truncating gives 62)
-        v.setProgress(new LoadProgress(LoadProgress.Stage.RESOURCES, (0.622f - early) / (1 - early), "Loading resources"));
+        // no hand-over in tests: the bar is Minecraft's real progress, 62 % (a hair above, so truncating gives 62)
+        v.setProgress(new LoadProgress(LoadProgress.Stage.RESOURCES, 0.622f, "Loading resources"));
         ImageBackend b = backend();
         settle(v, b);
         v.render(b, -1, -1, 0);
