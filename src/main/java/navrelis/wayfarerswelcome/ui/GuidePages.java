@@ -7,6 +7,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
+import java.util.function.Predicate;
 import navrelis.wayfarerswelcome.content.Block;
 import navrelis.wayfarerswelcome.content.Content;
 import navrelis.wayfarerswelcome.content.Inline;
@@ -21,7 +22,8 @@ import navrelis.wayfarerswelcome.content.wiki.WikiSpan;
  * The owner's guide pages (config/wayfarerswelcome/pages/*.md, PageParser's subset) as wiki pages: a "Guide" section in front
  * of the bundle's sections, slugs {@code guide/<id>}, the menu names from the pages' tabs. A page's leading "# " heading
  * becomes its title in the hero; "# " and "## " headings are the site's section headings; "> " lines a note box without a
- * title; ::tip:: a tip box with the given tip; ::ram-check:: a box with the allocated memory and its verdict.
+ * title; ::tip:: a tip box with the given tip; ::ram-check:: a box with the allocated memory and its verdict. A link to a wiki
+ * page the wiki does not have (any page when the pack shows no wiki) is plain text; web addresses stay links (copied on click).
  */
 final class GuidePages {
     static final String SECTION = "Guide", PREFIX = "guide/";
@@ -37,9 +39,10 @@ final class GuidePages {
         List<String> slugs = new ArrayList<>();
         List<WikiIndex.PageInfo> infos = new ArrayList<>();
         Map<String, WikiDoc> docs = new LinkedHashMap<>();
+        Predicate<String> known = s -> bundle.page(s) != null || s.startsWith(WikiLinks.MODS) && bundle.mod(s.substring(WikiLinks.MODS.length())) != null;
         for (Page p : content.pages()) {
             String slug = slug(p);
-            WikiDoc doc = doc(p, content, tip);
+            WikiDoc doc = doc(p, content, tip, known);
             slugs.add(slug);
             infos.add(new WikiIndex.PageInfo(slug, p.tab(), SECTION, p.order(), "", "", null));
             docs.put(slug, doc);
@@ -47,8 +50,8 @@ final class GuidePages {
         return bundle.withPages(new WikiIndex.Section(SECTION, "", List.copyOf(slugs)), infos, docs);
     }
 
-    /** One page as a wiki document; its title is the leading "# " heading's text, else the page's title. */
-    static WikiDoc doc(Page p, Content content, List<Span> tip) {
+    /** One page as a wiki document; its title is the leading "# " heading's text, else the page's title. known: the wiki slugs a link may open. */
+    static WikiDoc doc(Page p, Content content, List<Span> tip, Predicate<String> known) {
         List<Block> blocks = p.blocks();
         String title = p.title();
         int from = 0;
@@ -61,7 +64,7 @@ final class GuidePages {
         Set<String> ids = new HashSet<>();
         for (Block b : blocks.subList(from, blocks.size())) {
             if (b instanceof Block.Bullet bl) {
-                items.add(new WikiBlock.Item(0, false, 0, -1, spans(bl.spans())));
+                items.add(new WikiBlock.Item(0, false, 0, -1, spans(bl.spans(), known)));
                 continue;
             }
             if (!items.isEmpty()) {
@@ -69,11 +72,11 @@ final class GuidePages {
                 items.clear();
             }
             switch (b) {
-                case Block.Heading h -> out.add(new WikiBlock.Heading(2, id(Inline.plain(h.spans()), ids), spans(h.spans())));
-                case Block.Paragraph para -> out.add(new WikiBlock.Paragraph(spans(para.spans())));
-                case Block.Callout c -> out.add(new WikiBlock.Callout("note", "", List.of(new WikiBlock.Paragraph(spans(c.spans())))));
+                case Block.Heading h -> out.add(new WikiBlock.Heading(2, id(Inline.plain(h.spans()), ids), spans(h.spans(), known)));
+                case Block.Paragraph para -> out.add(new WikiBlock.Paragraph(spans(para.spans(), known)));
+                case Block.Callout c -> out.add(new WikiBlock.Callout("note", "", List.of(new WikiBlock.Paragraph(spans(c.spans(), known)))));
                 case Block.Tip t -> {
-                    if (tip != null) out.add(new WikiBlock.Callout("tip", "Tip", List.of(new WikiBlock.Paragraph(spans(tip)))));
+                    if (tip != null) out.add(new WikiBlock.Callout("tip", "Tip", List.of(new WikiBlock.Paragraph(spans(tip, known)))));
                 }
                 case Block.RamCheck r -> out.add(ramCheck(content));
                 case Block.Bullet bl -> {}
@@ -113,18 +116,20 @@ final class GuidePages {
         return id;
     }
 
-    static List<WikiSpan> spans(List<Span> spans) {
+    static List<WikiSpan> spans(List<Span> spans, Predicate<String> known) {
         List<WikiSpan> out = new ArrayList<>();
         for (Span s : spans) {
             int flags = (s.bold() ? WikiSpan.BOLD : 0) | (s.italic() ? WikiSpan.ITALIC : 0) | (s.key() ? WikiSpan.KEY : 0);
-            out.add(new WikiSpan(s.text(), flags, link(s.link())));
+            out.add(new WikiSpan(s.text(), flags, link(s.link(), known)));
         }
         return out;
     }
 
-    /** Web addresses as they are; a relative wiki address ("troubleshooting", "/mods/sodium.html") as a wiki: link. */
-    private static String link(String link) {
+    /** Web addresses as they are; a relative wiki address ("troubleshooting", "/mods/sodium.html") as a wiki: link, or null (plain text) when the wiki has no such page. */
+    private static String link(String link, Predicate<String> known) {
         if (link == null || link.startsWith("https://") || link.startsWith("http://")) return link;
-        return WikiLinks.route(link).filter(t -> !t.samePage()).map(t -> "wiki:" + t.slug() + (t.anchor().isEmpty() ? "" : "#" + t.anchor())).orElse(link);
+        var target = WikiLinks.route(link).filter(t -> !t.samePage());
+        if (target.isPresent() && !known.test(target.get().slug())) return null;
+        return target.map(t -> "wiki:" + t.slug() + (t.anchor().isEmpty() ? "" : "#" + t.anchor())).orElse(link);
     }
 }

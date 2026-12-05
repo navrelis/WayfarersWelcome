@@ -1,9 +1,11 @@
 package navrelis.wayfarerswelcome.ui;
 
+import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
+import navrelis.wayfarerswelcome.content.Branding;
 import navrelis.wayfarerswelcome.content.wiki.WikiIndex;
 import navrelis.wayfarerswelcome.content.wiki.WikiLink;
 import navrelis.wayfarerswelcome.content.wiki.WikiSearch;
@@ -38,13 +40,14 @@ final class WikiPanel {
     private static final int SEARCH_LENGTH = 60, NO_MENU = Integer.MIN_VALUE;
     private static final int KEY_K = 75, CTRL = 2, ALT = 4;
     private static final List<SiteList.Row> PREPARING = List.of(new SiteList.Row(SiteList.Kind.INFO, "", "Loading the search index...", null, null, ""));
-    private static WikiIndex bundle;
+    private static WikiIndex bundle, custom;
+    private static Path customDir;
 
     private final WikiIndex index;
     private final Listener listener;
     private final WikiNav nav = new WikiNav();
     /** The query; it has the focus exactly while the search modal is open. */
-    final TextField field = new TextField(SEARCH_LENGTH, "Search pages and mods..."); // package-private for tests
+    final TextField field; // package-private for tests
     private final SiteSearchModal modal = new SiteSearchModal();
     final SiteHeader header; // package-private for tests
     private volatile WikiSearch search;
@@ -73,15 +76,31 @@ final class WikiPanel {
         this.index = index;
         this.search = search;
         this.listener = listener;
+        field = new TextField(SEARCH_LENGTH, index.mods().isEmpty() ? "Search pages..." : "Search pages and mods...");
         List<String> names = new ArrayList<>();
         for (WikiIndex.Section s : index.sections()) names.add(s.name());
         header = new SiteHeader(names);
     }
 
-    /** The bundle in the jar, loaded once. */
+    /**
+     * The wiki the branding asks for ({@code "wiki"} in welcome.json): the bundle in the jar (loaded once), none (empty), or the
+     * pack's own bundle in config/wayfarerswelcome/wiki/ (empty, as none, when its index is missing or broken).
+     */
     static synchronized WikiIndex bundle() {
-        if (bundle == null) bundle = WikiIndex.load();
-        return bundle;
+        Branding b = Branding.get();
+        switch (b.wiki()) {
+            case NONE:
+                return WikiIndex.empty();
+            case CUSTOM:
+                if (custom == null || !b.wikiDir().equals(customDir)) {
+                    custom = WikiIndex.load(Branding.CONFIG_PREFIX + "wiki/");
+                    customDir = b.wikiDir();
+                }
+                return custom;
+            default:
+                if (bundle == null) bundle = WikiIndex.load();
+                return bundle;
+        }
     }
 
     /** True while a query waits for the search index to be built. */

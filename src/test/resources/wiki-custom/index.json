@@ -1,0 +1,16 @@
+{
+  "format": 1,
+  "built": "2026-12-05",
+  "source": "https://aurora.example.com",
+  "sections": [
+    {"name": "Handbook", "icon": "book", "pages": ["welcome", "crafting"]}
+  ],
+  "pages": [
+    {"slug": "welcome", "title": "Welcome to Aurora Peaks", "section": "Handbook", "order": 0,
+     "summary": "Where to go on your first night in the peaks.", "icon": "",
+     "hero": {"path": "img/shots/harbor.png", "w": 320, "h": 180}},
+    {"slug": "crafting", "title": "Crafting", "section": "Handbook", "order": 1,
+     "summary": "The workbenches of the peaks and what they make.", "icon": "", "hero": null}
+  ],
+  "mods": []
+}

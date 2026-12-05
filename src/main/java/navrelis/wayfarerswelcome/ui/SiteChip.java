@@ -3,6 +3,7 @@ package navrelis.wayfarerswelcome.ui;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import navrelis.wayfarerswelcome.content.Branding;
 import navrelis.wayfarerswelcome.content.wiki.WikiIndex;
 import navrelis.wayfarerswelcome.render.RenderBackend;
 
@@ -39,7 +40,8 @@ final class SiteChip {
         if (!env.isEmpty()) {
             out.add(new Chip(env, t.surface2(), t.line(), "client".equals(m.environment()) ? t.note() : "server".equals(m.environment()) ? t.warn() : t.text2(), null, false));
         }
-        if (m.custom() && !"Made for Nytheria".equals(m.category())) out.add(new Chip("Made for Nytheria", t.nyBg(), 0, t.ny(), null, false));
+        String madeFor = "Made for " + Branding.get().packName();
+        if (m.custom() && !madeFor.equals(m.category())) out.add(new Chip(madeFor, t.nyBg(), 0, t.ny(), null, false));
         if (m.key()) out.add(new Chip("In-depth guide", t.tipBg(), 0, t.tip(), null, false));
         return out;
     }
