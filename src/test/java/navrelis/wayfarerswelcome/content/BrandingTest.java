@@ -194,6 +194,12 @@ class BrandingTest {
         Branding.reload(dir);
         assertEquals(dir.resolve("branding/logo.png"), Branding.configFile("config:branding/logo.png"));
         assertNull(Branding.configFile("/assets/wayfarerswelcome/textures/brand_mark.png"));
+        assertEquals(dir.resolve("mascot/sheet.png"), Branding.configFile("config:mascot/sheet.png"), "nested");
+        assertEquals(dir.resolve("mascot/sheet.png"), Branding.configFile("config:wiki/../mascot/./sheet.png"), "inside after normalising");
+        for (String bad : new String[] {"config:../x.png", "config:../../x.png", "config:mascot/../../x.png", "config:..", "config:", "config:.",
+                "config:/etc/x.png", "config:\\\\server\\x.png", "config:\\x.png", "config:C:/x.png", "config:C:x.png", "config:" + dir.resolve("x.png")}) {
+            assertNull(Branding.configFile(bad), bad);
+        }
         Branding.reload();
         assertNull(Branding.configFile("config:branding/logo.png"), "no config folder: nothing");
     }

@@ -162,11 +162,21 @@ public record Branding(Path dir, String windowTitle, String packName, List<Path>
         return out;
     }
 
-    /** A "config:" texture path's file under this run's config folder, or null for a classpath path (or no folder). */
+    /**
+     * A "config:" texture path's file under this run's config folder, or null for a classpath path, no folder, or a path
+     * that would leave the folder (absolute, a drive or other colon, ".." past the top): pack files name these paths.
+     */
     public static Path configFile(String path) {
         if (!path.startsWith(CONFIG_PREFIX)) return null;
         Path dir = get().dir();
-        return dir == null ? null : dir.resolve(path.substring(CONFIG_PREFIX.length()));
+        String rel = path.substring(CONFIG_PREFIX.length());
+        if (dir == null || rel.isEmpty() || rel.indexOf(':') >= 0 || rel.startsWith("/") || rel.startsWith("\\")) return null;
+        try {
+            Path root = dir.toAbsolutePath().normalize(), file = root.resolve(rel).normalize();
+            return !Path.of(rel).isAbsolute() && file.startsWith(root) && !file.equals(root) ? file : null;
+        } catch (java.nio.file.InvalidPathException e) {
+            return null;
+        }
     }
 
     /** A string key: null when missing; a warning and null when not a string. */
