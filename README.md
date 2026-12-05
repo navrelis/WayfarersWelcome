@@ -1,19 +1,19 @@
 # Wayfarers Welcome
 
-A client-only Fabric mod for the Nytheria modpack (Minecraft 1.21.1, Fabric Loader 0.19.1 or newer, Fabric API, Java 21). While the pack boots, it shows a welcome guide with the Wayfarer as mascot. Players read pages while the game loads. This file is for the pack author: how to edit the pages and how to build the mod.
+A client-only Fabric mod made for the Nytheria modpack (Minecraft 1.21.1, Fabric Loader 0.19.1 or newer, Fabric API, Java 21). While the pack boots, it shows a welcome guide with the Wayfarer as mascot. Players read pages while the game loads. This file is for the pack author: how to edit the pages, how to use the guide in your own pack, and how to build the mod. Nytheria's look is the default. Another pack can set its own title, icons, logo, mascot and wiki (see "Using it in your own modpack").
 
 ## What it does
 
-1. **Early window.** When Minecraft starts (after the mod loader and its preLaunch hooks), a small window titled "Nytheria" opens with the guide (854x480, or the size the launcher asks for). The progress bar is an estimate, based on how long the last boots took. The window closes when the game window opens. Closing it by hand quits the game. It is drawn with OpenGL. It is off on macOS. You can also switch it off with `"early_window": false` in `welcome.json` or with the Java argument `-Dwayfarerswelcome.early=false`. Its title bar and taskbar icon is the round Nytheria N. After the hand-over the game window first gets Minecraft's own icon and right after that the same N again, so the taskbar keeps the N during the whole start. A mod that sets its own window icon later (in the Nytheria pack FancyMenu, with the same N) wins; without such a mod the N stays for the whole session. Not on macOS or Wayland, and not when the early window was off or did not open (then Minecraft's icon stays).
+1. **Early window.** When Minecraft starts (after the mod loader and its preLaunch hooks), a small window titled "Nytheria" (or the pack's `window_title`) opens with the guide (854x480, or the size the launcher asks for). The progress bar is an estimate, based on how long the last boots took. The window closes when the game window opens. Closing it by hand quits the game. It is drawn with OpenGL. It is off on macOS. You can also switch it off with `"early_window": false` in `welcome.json` or with the Java argument `-Dwayfarerswelcome.early=false`. Its title bar and taskbar icon is the round Nytheria N, or the pack's own icons. After the hand-over the game window first gets Minecraft's own icon and right after that the same N again, so the taskbar keeps the N during the whole start. A mod that sets its own window icon later (in the Nytheria pack FancyMenu, with the same N) wins; without such a mod the N stays for the whole session. Not on macOS or Wayland, and not when the early window was off or did not open (then Minecraft's icon stays).
 2. **Guide over the boot screen.** In the game window the same guide replaces the boot loading screen, now with the real loading bar in a strip under the header. While the last reload steps run and the bar sits at 99 %, the label reads "Almost there..." and a light band slides over the bar. **Continue** (the header button, or Enter) stays locked until the game has loaded. The **Continue automatically** switch in the strip skips the wait for a click (it is saved per player and off by default). Minecraft's menu music stays quiet while the guide is up and starts shortly after you continue.
 3. **Reopen in game.** Like a wiki, with the pages read again each time. Three ways:
-   - A **Wayfarer's Guide** button on the title screen and in the pause menu. By default it sits just under the lowest button, as wide as that button. It never covers another button. If a pack has a row of small square icon buttons in that spot (Discord, wiki, bug report), it becomes a square icon button with the mascot's head, same size as the others, placed after the last icon of that row (before the first one if there is no room), and the tooltip says "Wayfarer's Guide". If that does not work either, it moves to the nearest free spot (under another button, or above the top one). FancyMenu adds its buttons late, so the spot is worked out again every frame until a FancyMenu layout moves the button. In FancyMenu the button has the identifier `wayfarerswelcome_guide_button`, so layouts can move or hide it.
+   - A **Wayfarer's Guide** button on the title screen and in the pause menu. By default it sits just under the lowest button, as wide as that button. It never covers another button. If a pack has a row of small square icon buttons in that spot (Discord, wiki, bug report), it becomes a square icon button with the mascot's head (with another pack's mascot or none: the pack's guide icon or logo), same size as the others, placed after the last icon of that row (before the first one if there is no room), and the tooltip says "Wayfarer's Guide". If that does not work either, it moves to the nearest free spot (under another button, or above the top one). FancyMenu adds its buttons late, so the spot is worked out again every frame until a FancyMenu layout moves the button. In FancyMenu the button has the identifier `wayfarerswelcome_guide_button`, so layouts can move or hide it.
    - A key, "Open Wayfarer's Guide" in the Controls category "Wayfarers Welcome". It is unbound by default and works while no menu is open.
    - The client command `/wayfarer`.
 
    In the in-game guide the **Close** button or Esc closes it. Up, down, Page Up, Page Down, Home and End scroll.
 
-4. **Website look.** The whole guide is a full-window view that looks like the Nytheria website (there is no book). The pages of `config/wayfarerswelcome/pages/` are its "Guide" section, the first one in the Menu; the arrows beside the page name step through them. The gear in the header opens the settings card. The header starts with the Nytheria N logo (the modpack's CurseForge logo, `textures/brand_mark.png`, not the mod icon) and the NYTHERIA wordmark. The view has a header with section menus, search (with a results dropdown, Ctrl+K) and back/forward arrows, hero banners, an "On this page" list, and mod pages with a details card. It holds the website pages and all 427 mod pages, bundled in the jar (`wayfarerswelcome/wiki/`). Links between pages are followed inside the wiki; a click on a link to another site copies it to the clipboard. Back and forward also work on Alt+Left/Right and the mouse side buttons. The Wayfarer sits at the bottom right and says the page summary in a bubble; it hides by itself, on a click or key, or when you scroll, and a click on her shows it again.
+4. **Website look.** The whole guide is a full-window view that looks like the Nytheria website (there is no book). The pages of `config/wayfarerswelcome/pages/` are its "Guide" section, the first one in the Menu; the arrows beside the page name step through them. The gear in the header opens the settings card. The header starts with the Nytheria N logo (the modpack's CurseForge logo, `textures/brand_mark.png`, not the mod icon) and the NYTHERIA wordmark, or the pack's own logo and wordmark. The view has a header with section menus, search (with a results dropdown, Ctrl+K) and back/forward arrows, hero banners, an "On this page" list, and mod pages with a details card. By default it holds the Nytheria website pages and all 427 mod pages, bundled in the jar (`wayfarerswelcome/wiki/`). A pack can show its own wiki or none. Links between pages are followed inside the wiki; a click on a link to another site copies it to the clipboard. Back and forward also work on Alt+Left/Right and the mouse side buttons. The Wayfarer sits at the bottom right and says the page summary in a bubble; it hides by itself, on a click or key, or when you scroll, and a click on her shows it again. A pack can replace her with its own mascot or show none.
 
 The first launch opens `first_launch_page`. Later launches open `returning_page`. In game the guide reopens on the page the player read last.
 
@@ -122,6 +122,142 @@ You can add your own variables, for example `"event": "Winter Fair"`, and use `{
 ## tips.md
 
 One tip per line, starting with `- `. Everything else (headings, blank lines) is ignored. Tips can use the inline syntax from the table above (bold, italic, keycaps, links, variables), but not directives. Keep each under 140 characters. Tips only appear through `::tip::` and `returning_page: "random_tip"`.
+
+## Using it in your own modpack
+
+The mod was made for Nytheria, but any pack can brand it. Everything a pack changes lives in `config/wayfarerswelcome/`. Nothing in the jar has to change.
+
+**What ships where.** The jar holds Nytheria's defaults: the window title, the N icons and logo, the Wayfarer, the Nytheria wiki and the pages. The jar's defaults are copied into `config/wayfarerswelcome/` only when that folder does not exist. So a pack ships its own folder with its own `welcome.json`, `tips.md` and `pages/`, plus the files below. A branding setting or file you leave out falls back to Nytheria's default (pages and tips do not: only what is in the folder is shown). Branding files are read once per game start.
+
+### Pack files
+
+```
+config/wayfarerswelcome/
+  welcome.json              window_title, mascot, wiki, colors (see below)
+  branding/
+    icon_16.png             window and taskbar icon, 16x16
+    icon_32.png             32x32
+    icon_48.png             48x48
+    icon_128.png            128x128
+    logo.png                the square mark at the left of the header
+    wordmark.png            the name image right of the logo (optional)
+    guide_icon.png          the in-game icon button's picture (optional)
+  mascot/                   only with "mascot": "custom"
+    mascot.json             frames and animations
+    mascot.png              the sprite sheet (another name via "sheet")
+    voice_greeting.wav      spoken at boot start (optional)
+    voice_ready.wav         spoken when loading is done (optional)
+  wiki/                     only with "wiki": "custom"
+    index.json, site.json, pages/, img/
+```
+
+- **Icons:** any of the four sizes is enough. They are used for the early window and the game window. If none is valid, the Nytheria N icons stay.
+- **Logo and wordmark:** the logo is drawn 38x38, so make it square. The wordmark is drawn 25 px high, its width follows the image. It is left out when the window is narrow. A pack logo without a wordmark shows `pack_name` as text instead. Without a pack logo the Nytheria N and wordmark stay.
+- **Guide icon:** the square icon button on the title and pause screen (see "Reopen in game"). With the Wayfarer as mascot it is always her head. With `"mascot": "none"` or `"custom"` it is `guide_icon.png`, or the header logo if that file is missing. It is shrunk to 48 px.
+
+**Image rules.** Every image is a PNG, at most 1024x1024 px and at most 4 MB. A file that breaks a rule, or does not decode, is skipped: the default is used and the log gets one warning that names the file.
+
+### welcome.json keys for branding
+
+These sit at the top level of `welcome.json`, next to `early_window`. A value that is not one of the listed ones falls back to the default, with a warning in the log.
+
+| Key | Default | Meaning |
+|---|---|---|
+| `window_title` | `pack_name` | Title of the early window. Missing or empty: the `pack_name` variable. Note that the jar's `welcome.json` sets it to `"Nytheria"`, so change or remove that line. |
+| `mascot` | `"wayfarer"` | `"wayfarer"`: the Wayfarer. `"none"`: no mascot (see below). `"custom"`: your own mascot from `mascot/`. Without `mascot/mascot.json` this is `"none"`, with a warning. |
+| `wiki` | `"bundled"` | `"bundled"`: the Nytheria wiki from the jar. `"none"`: only your guide pages. `"custom"`: your own wiki bundle in `wiki/`. Without the `wiki/` folder this is `"none"`, with a warning. |
+| `colors` | none | Colour overrides, name to `"#RRGGBB"` or `"#AARRGGBB"`. The names are listed under Colours below. Unknown names are ignored with a warning. |
+
+The `wiki` key here is not the same as the `wiki` variable inside `variables` (that one is an address, see Wiki below).
+
+**`pack_name`** (in `variables`) names the pack in the guide. It is the fallback window title and the header text next to a pack logo without wordmark. In the wiki, a note box titled `In <pack_name>` gets the pack style, and mod pages of mods marked `"custom": true` get a `Made for <pack_name>` chip.
+
+**Mascot `"none"`:** no figure, no speech bubble, no voice lines and no blips. The settings card hides the voice and mascot sound switches. The boot intro shows your header logo rising in the middle instead of the Wayfarer. The caption "Welcome, traveller!" stays.
+
+**Edit the default pages.** The jar's pages talk about the Wayfarer (for example "Today she is your guide" on the welcome page), and their `wayfarer:` lines are her speech. A pack with `"mascot": "none"` or `"custom"` should rewrite them. The names "Wayfarer's Guide" (button and key) and the `/wayfarer` command stay the same for every pack.
+
+### mascot.json
+
+`mascot/mascot.json` uses the same format as the Wayfarer's file in the jar (`assets/wayfarerswelcome/textures/mascot/mascot.json`, a good example to copy):
+
+```json
+{
+  "frame_w": 44, "frame_h": 48,
+  "frames": { "idle_0": [0, 0], "idle_1": [44, 0], "talk_0": [0, 48] },
+  "animations": {
+    "idle": { "frames": ["idle_0", "idle_1"], "ms": [600, 600], "loop": true },
+    "talk": { "frames": ["talk_0", "idle_0"], "ms": [120, 120], "loop": true }
+  },
+  "sheet": "mascot.png",
+  "voice_lines": {
+    "greeting": ["Welcome to Aurora Peaks!", "Have a look around while it loads."],
+    "ready": "All set. Press Continue."
+  }
+}
+```
+
+| Key | Needed | Meaning |
+|---|---|---|
+| `frame_w`, `frame_h` | yes | Size of one frame in px, above 0. |
+| `frames` | yes | Frame name to `[x, y]`, the top-left corner in the sheet. Every frame must lie inside the sheet. |
+| `animations` | yes | Animation name to `frames` (list of frame names), `ms` (list, time per frame in ms) and `loop` (true or false, default false). Write an `ms` list for every animation: a missing `ms` list breaks the file. Frames past the end of the list get 100 ms. |
+| `sheet` | no | File name of the sprite sheet in `mascot/`. Default `mascot.png`. The image rules above apply. |
+| `voice_lines` | no | `greeting` and `ready`: the bubble text for the two voice lines. A text or a list of parts shown one after another. Each part must fit the bubble (about 2 to 3 lines). |
+
+Names the guide uses: `idle` (steady pose), `talk` (while the bubble types), `blink` (now and then while idle, only when the shown frame is `idle_0` or `idle_2`), `wave` then `happy` (the boot intro). The intro starts on the frame `idle_0`. A page's `mascot:` key can name any other animation of yours (the Wayfarer has `point` and `read`). A missing animation is skipped.
+
+Voice lines: `voice_greeting.wav` plays when the boot guide starts, `voice_ready.wav` when loading is done, each once per game start. They must be WAV, 16-bit PCM, mono, 44100 Hz. A line without a WAV is not spoken. A WAV without text plays without a bubble.
+
+A broken `mascot.json` (bad JSON, a missing key, a frame outside the sheet, an animation naming an unknown frame) or a missing or invalid sheet: no mascot, one warning. A bad WAV: only that line is dropped, with a warning.
+
+### Wiki
+
+With `"wiki": "custom"` the guide reads a wiki bundle from `config/wayfarerswelcome/wiki/`. The format is in `docs/wiki-format.md`: `index.json`, an optional `site.json` for the home page and footer, `pages/<slug>.md` and `img/*.png`. Paths in the bundle are relative to the `wiki/` folder. If `index.json` is missing or broken, the log gets a warning and the guide shows no wiki.
+
+- **`variables.wiki`** is the web address of your wiki. A link to that host (for example `https://wiki.example.com/getting-started.html`) opens the matching page inside the guide. Links to other sites are copied to the clipboard.
+- A guide page link to a wiki page that does not exist is shown as plain text. With `"wiki": "none"` that is every wiki link.
+
+### Colours
+
+<!-- colour tokens: added after P3 -->
+
+### Example: Aurora Peaks
+
+A pack "Aurora Peaks" with its own logo and icons, no mascot and no wiki. `welcome.json`:
+
+```json
+{
+  "early_window": true,
+  "first_launch_page": "welcome",
+  "returning_page": "random_tip",
+  "window_title": "Aurora Peaks",
+  "mascot": "none",
+  "wiki": "none",
+  "variables": {
+    "pack_name": "Aurora Peaks",
+    "discord": "https://discord.gg/example",
+    "wiki": "https://aurorapeaks.example.com",
+    "author": "Aurora Team"
+  }
+}
+```
+
+Files the pack ships:
+
+```
+config/wayfarerswelcome/
+  welcome.json
+  tips.md
+  pages/10_welcome.md       rewritten, no Wayfarer lines
+  pages/70_ingame_tips.md   keeps the id ingame_tips for returning_page
+  branding/icon_16.png
+  branding/icon_32.png
+  branding/icon_48.png
+  branding/icon_128.png
+  branding/logo.png
+```
+
+The header shows the Aurora logo with "Aurora Peaks" as text next to it. The in-game icon button uses the logo too. The Menu has only the Guide section.
 
 ## Build
 

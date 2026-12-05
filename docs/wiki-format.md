@@ -31,6 +31,13 @@ wayfarerswelcome/wiki/
 - Paths inside `index.json` and inside pages are relative to the bundle root (`img/shots/journal_road.png`); the Java
   side prefixes `/wayfarerswelcome/wiki/`.
 
+**A pack's own bundle.** With `"wiki": "custom"` in `welcome.json`, the guide reads the same layout from
+`config/wayfarerswelcome/wiki/` instead of the jar (`WikiIndex.load("config:wiki/")`). Paths stay relative to that folder;
+the Java side turns them into `config:wiki/...` texture paths, read from the config folder. A path that would leave the
+config folder (absolute, a drive letter, `..` past the top) is not read. A missing or broken `index.json` (bad JSON, wrong
+`format`) gives an empty bundle and one warning in the log: the guide then shows no wiki, only the pack's guide pages.
+`"wiki": "none"` gives the same empty bundle (`WikiIndex.empty()`).
+
 ## 2. index.json
 
 ```json
