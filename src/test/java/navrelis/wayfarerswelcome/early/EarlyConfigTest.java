@@ -43,12 +43,6 @@ class EarlyConfigTest {
         Files.writeString(json, "{\"early_window\": false, \"early_window_software\": true}");
         assertTrue(EarlyConfig.softwareEnabled(null, json));
         assertFalse(EarlyConfig.enabled("Windows 11", null, json));
-
-        assertTrue(EarlyStart.supported("Windows 11", "amd64"));
-        assertTrue(EarlyStart.supported("Windows 10", "aarch64"));
-        assertFalse(EarlyStart.supported("Windows 10", "x86"));
-        assertFalse(EarlyStart.supported("Linux", "amd64"));
-        assertFalse(EarlyStart.supported(null, null));
     }
 
     @Test

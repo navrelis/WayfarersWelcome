@@ -24,7 +24,7 @@ class GdiTest {
 
     @Test
     void memoryDcRoundTrip() {
-        assumeTrue(EarlyStart.supported(System.getProperty("os.name"), System.getProperty("os.arch")), "64-bit Windows only");
+        assumeTrue(System.getProperty("os.name", "").startsWith("Windows") && System.getProperty("os.arch", "").endsWith("64"), "64-bit Windows only");
         try (Gdi source = new Gdi(0L); Gdi target = new Gdi(0L)) {
             int w = 320, h = 200;
             int[] a = frame(w, h);

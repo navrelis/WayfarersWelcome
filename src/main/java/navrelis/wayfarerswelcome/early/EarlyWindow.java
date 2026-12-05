@@ -34,7 +34,7 @@ import org.slf4j.LoggerFactory;
  * Stage 1: a small Nytheria window that shows the guide while mods initialise, before Minecraft has a window.
  * <p>
  * Two ways to open it. On 64-bit Windows it opens at language adapter time ({@link #startSoftware()}, called by
- * {@link EarlyStart}), a few seconds after the loader starts. That is before Sodium's preLaunch, which must run before
+ * the removed language adapter), a few seconds after the loader starts. That is before Sodium's preLaunch, which must run before
  * the first OpenGL context of the process (its AMD and NVIDIA driver workarounds), so this window has no OpenGL: it is
  * drawn by {@link SoftBackend} and shown with {@link Gdi}. Elsewhere, when that is switched off, or when it failed before
  * Minecraft's main, it opens at Minecraft's main with OpenGL ({@link #start()}), after every preLaunch entrypoint.
@@ -97,7 +97,7 @@ public final class EarlyWindow {
     }
 
     /**
-     * Language adapter time, after {@link EarlyStart} made LWJGL and Gson visible: opens the window drawn in software,
+     * Language adapter time, after LWJGL and Gson are visible: opens the window drawn in software,
      * unless the early window or its software mode is switched off.
      */
     static synchronized void startSoftware() {
@@ -113,7 +113,7 @@ public final class EarlyWindow {
         if (thread != null) return;
         BootTiming.markPreLaunch();
         launch(true);
-        LOG.info("Early start: software early window thread started, {}", EarlyStart.sinceStart());
+        LOG.info("Early start: software early window thread started");
     }
 
     /** Minecraft's main, after every preLaunch entrypoint (Sodium probes the graphics drivers in its preLaunch). */
@@ -210,7 +210,7 @@ public final class EarlyWindow {
                 long hwnd = Glfw.win32Window(window);
                 if (hwnd == 0L) throw new IllegalStateException("glfwGetWin32Window failed: " + lastError());
                 gdi = new Gdi(hwnd);
-                LOG.info("Early window: window without OpenGL and GDI presenter ready, {}", EarlyStart.sinceStart());
+                LOG.info("Early window: window without OpenGL and GDI presenter ready");
                 exit = loop(null, new SoftBackend(), gdi);
             } else {
                 Glfw.makeContextCurrent(window);
@@ -291,8 +291,7 @@ public final class EarlyWindow {
                 Glfw.showWindow(window);
                 shown = true;
                 everShown = true;
-                LOG.info("Early window open ({}x{}, {}), {}", size[0], size[1], soft != null ? "drawn in software" : "OpenGL",
-                        EarlyStart.sinceStart());
+                LOG.info("Early window open ({}x{}, {})", size[0], size[1], soft != null ? "drawn in software" : "OpenGL");
             }
             if (soft != null) {
                 long drawn = System.nanoTime();
