@@ -1,4 +1,4 @@
-# CurseForge listing: Wayfarers Welcome 1.1.5
+# CurseForge listing: Wayfarers Welcome 1.2.0
 
 Everything the form asks for, ready to copy. The description itself is in `description.md` (Markdown) and `description.html` (for the editor's source view).
 
@@ -45,14 +45,23 @@ Left out on purpose: Adventure and RPG (it adds no gameplay), Performance (it do
 
 | Field | Value |
 |---|---|
-| File to upload | `build/libs/wayfarerswelcome-1.1.5.jar` (the file `.\gradlew.bat build` writes; there is no sources jar in that folder) |
-| Display name | Wayfarers Welcome 1.1.5 |
+| File to upload | `build/libs/wayfarerswelcome-1.2.0.jar` (the file `.\gradlew.bat build` writes; there is no sources jar in that folder) |
+| Display name | Wayfarers Welcome 1.2.0 |
 | Release type | Release |
+
+### Changelog (1.2.0)
+
+```
+- Any modpack can now brand the guide from config/wayfarerswelcome/: window title, icon, logo, 15 colours, the mascot (on, off or its own) and the wiki (on, off or its own). The README explains how.
+- The small loading window opens much earlier: about 30 seconds earlier in a large modpack.
+- The loading bar is honest: it learns from the last boots how long the start takes, and warns you shortly before the screen goes dark while the game window takes over.
+- New switch "early_window_awt" in welcome.json (Windows only, on by default). Set it to false to get the old OpenGL loading window back.
+```
 
 ### Changelog (1.1.5)
 
 ```
-- The small loading window opens a moment later in the start.
+- The small loading window opens about 30 seconds later in the start (when Minecraft itself starts, instead of right after the mod loader).
 - Clicking a link in the guide now copies it to your clipboard instead of opening your browser.
 - Internal cleanup.
 ```
@@ -146,5 +155,5 @@ Ideas: the "Wayfarer's Guide" button on the title screen, the same button in the
 3. Description: open the editor, paste `description.md` (Markdown mode) or `description.html` (source view). The images are paths like `desc/section_features.png`. Upload each one in the editor (they are in `docs/curseforge/desc/`, plus `header_800.png`), then replace every path with the URL the editor gives you. Check the preview at 800 px width.
 4. Related projects: add Fabric API as a required dependency.
 5. Gallery: add `01_boot.png`, `02_guide.png`, `03_settings.png` and any screenshots with the titles and descriptions above. Make one of them the featured image if you like.
-6. File: upload `build/libs/wayfarerswelcome-1.1.5.jar`, display name "Wayfarers Welcome 1.1.5", release type Release, Minecraft 1.21.1, Fabric, Java 21, the changelog above.
+6. File: upload `build/libs/wayfarerswelcome-1.2.0.jar`, display name "Wayfarers Welcome 1.2.0", release type Release, Minecraft 1.21.1, Fabric, Java 21, the changelog above.
 7. Environment: Client. Submit for review.
