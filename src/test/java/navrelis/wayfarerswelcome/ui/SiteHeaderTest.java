@@ -10,6 +10,7 @@ import java.util.List;
 import java.util.Set;
 import java.util.TreeSet;
 import javax.imageio.ImageIO;
+import navrelis.wayfarerswelcome.content.Branding;
 import navrelis.wayfarerswelcome.ui.GuideView.Rect;
 import org.junit.jupiter.api.Test;
 
@@ -136,9 +137,9 @@ class SiteHeaderTest {
 
     @Test
     void theBrandMarkIsTheNytheriaLogoNotTheModIcon() throws Exception {
-        assertEquals("/assets/wayfarerswelcome/textures/brand_mark.png", SiteHeader.BRAND_MARK);
+        assertEquals("/assets/wayfarerswelcome/textures/brand_mark.png", Branding.DEFAULT_LOGO);
         byte[] mark, icon;
-        try (InputStream in = SiteHeader.class.getResourceAsStream(SiteHeader.BRAND_MARK)) {
+        try (InputStream in = SiteHeader.class.getResourceAsStream(Branding.DEFAULT_LOGO)) {
             assertNotNull(in, "brand_mark.png is in the resources");
             mark = in.readAllBytes();
         }
@@ -161,7 +162,7 @@ class SiteHeaderTest {
             SitePage.Fonts f = SitePage.Fonts.of(b.scale, b.width);
             h.draw(b, WikiTheme.SITE, f.nav(), f.body(), f.label(), -1, -1, false, false, new SiteHeader.Action("Close", true, 1), -1, -1);
             levels.add(h.level);
-            float[] at = b.lastBlit.get(SiteHeader.BRAND_MARK);
+            float[] at = b.lastBlit.get(Branding.DEFAULT_LOGO);
             assertNotNull(at, fw + ": the brand mark is drawn (level " + h.level + ")");
             assertArrayEquals(new float[] {h.logo.x(), h.logo.y(), SiteHeader.LOGO, SiteHeader.LOGO}, at, fw + ": at the logo");
             assertNull(b.lastBlit.get("/assets/wayfarerswelcome/icon.png"), fw + ": not the mod icon");

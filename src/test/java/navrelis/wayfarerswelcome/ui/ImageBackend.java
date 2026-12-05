@@ -11,6 +11,7 @@ import java.util.List;
 import java.util.Map;
 import javax.imageio.ImageIO;
 import navrelis.wayfarerswelcome.render.Downscale;
+import navrelis.wayfarerswelcome.render.ImageSource;
 import navrelis.wayfarerswelcome.render.RenderBackend;
 
 /**
@@ -62,7 +63,7 @@ final class ImageBackend implements RenderBackend {
     @Override
     public Texture texture(String path) {
         return textures.computeIfAbsent(path, p -> {
-            try (InputStream in = ImageBackend.class.getResourceAsStream(p)) {
+            try (InputStream in = ImageSource.open(p)) {
                 return in == null ? null : new Tex(p, ImageIO.read(in));
             } catch (Exception e) {
                 return null;
