@@ -15,6 +15,7 @@ import java.util.Deque;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import navrelis.wayfarerswelcome.render.Downscale;
+import navrelis.wayfarerswelcome.render.ImageSource;
 import navrelis.wayfarerswelcome.render.ImageCache;
 import navrelis.wayfarerswelcome.render.RenderBackend;
 import navrelis.wayfarerswelcome.ui.GuiScale;
@@ -122,7 +123,7 @@ public final class McBackend implements RenderBackend {
 
     private static Tex read(String path) {
         Tex t = null;
-        try (InputStream in = McBackend.class.getResourceAsStream(path)) {
+        try (InputStream in = ImageSource.open(path)) {
             if (in != null) {
                 NativeImage image = NativeImage.read(in);
                 DynamicTexture texture = new DynamicTexture(image); // uploads now, nearest filtering

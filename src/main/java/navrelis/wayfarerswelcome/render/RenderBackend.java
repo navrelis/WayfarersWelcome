@@ -5,7 +5,7 @@ package navrelis.wayfarerswelcome.render;
  * each, every edge at {@code Math.round(v * scale)}. Implementations: Minecraft GuiGraphics and raw GL (early window).
  */
 public interface RenderBackend {
-    /** PNG from the jar, e.g. "/wayfarerswelcome/font/atlas.png"; nearest filtering; cached; null if missing. */
+    /** PNG from the jar, e.g. "/wayfarerswelcome/font/atlas.png", or from the config folder ("config:branding/logo.png", {@link ImageSource}); nearest filtering; cached; null if missing. */
     Texture texture(String classpathPath);
 
     /**

@@ -14,6 +14,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import navrelis.wayfarerswelcome.render.Downscale;
+import navrelis.wayfarerswelcome.render.ImageSource;
 import navrelis.wayfarerswelcome.render.RenderBackend;
 import org.lwjgl.opengl.GL;
 import org.lwjgl.stb.STBImage;
@@ -187,7 +188,7 @@ final class GlBackend implements RenderBackend {
     public Texture texture(String classpathPath) {
         if (textures.containsKey(classpathPath)) return textures.get(classpathPath);
         GlTexture t = null;
-        try (InputStream in = GlBackend.class.getResourceAsStream(classpathPath)) {
+        try (InputStream in = ImageSource.open(classpathPath)) {
             if (in != null) t = load(in.readAllBytes());
         } catch (Exception e) {
             t = null;
@@ -219,7 +220,7 @@ final class GlBackend implements RenderBackend {
         String key = classpathPath + "@" + tw + "x" + th;
         GlTexture t = scaled.get(key);
         if (t != null) return t;
-        try (InputStream in = GlBackend.class.getResourceAsStream(classpathPath)) {
+        try (InputStream in = ImageSource.open(classpathPath)) {
             if (in != null) t = loadScaled(in.readAllBytes(), tw, th);
         } catch (Exception e) {
             t = null;
