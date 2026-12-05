@@ -1,6 +1,5 @@
 package navrelis.wayfarerswelcome.early;
 
-import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.ByteBuffer;
@@ -8,7 +7,6 @@ import java.nio.IntBuffer;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Locale;
 import navrelis.wayfarerswelcome.boot.BootSession;
 import navrelis.wayfarerswelcome.boot.BootTiming;
 import navrelis.wayfarerswelcome.content.ConfigDir;
@@ -151,11 +149,11 @@ public final class EarlyWindow {
             Glfw.windowHint(Glfw.CONTEXT_VERSION_MINOR, 2);
             Glfw.windowHint(Glfw.OPENGL_PROFILE, Glfw.OPENGL_CORE_PROFILE);
             Glfw.windowHint(Glfw.OPENGL_FORWARD_COMPAT, Glfw.TRUE);
-            drivers.apply();
+            if (drivers != null) drivers.apply();
             try {
                 window = Glfw.createWindow(size[0], size[1], TITLE);
             } finally {
-                drivers.undo();
+                if (drivers != null) drivers.undo();
             }
             if (window == 0L) throw new IllegalStateException("glfwCreateWindow failed: " + lastError());
 
@@ -166,7 +164,7 @@ public final class EarlyWindow {
             setIcon(window);
             callbacks = installCallbacks();
             view = BootSession.view();
-            view.setLinkOpener(EarlyWindow::openLink);
+            view.setClipboard(url -> Glfw.setClipboard(window, url)); // runs in a mouse callback, on this thread
             Glfw.makeContextCurrent(window);
             Glfw.swapInterval(1);
             gl = new GlBackend();
@@ -357,32 +355,6 @@ public final class EarlyWindow {
             LOG.debug("Early window icon not loaded", e);
         } finally {
             for (int i = 0; i < count; i++) STBImage.stbi_image_free(pixels[i]);
-        }
-    }
-
-    /** Opens an http/https link in the default browser, the way Minecraft does, without AWT. */
-    static void openLink(String url) {
-        if (!EarlyConfig.isOpenableLink(url)) {
-            LOG.warn("Early window: not opening link {}", url);
-            return;
-        }
-        LOG.info("Early window: opening link {}", url);
-        String os = System.getProperty("os.name", "").toLowerCase(Locale.ROOT);
-        List<String> command;
-        if (os.contains("win")) {
-            String root = System.getenv("SystemRoot");
-            File rundll = new File(root == null ? "C:\\Windows" : root, "System32\\rundll32.exe");
-            command = List.of(rundll.getPath(), "url.dll,FileProtocolHandler", url);
-        } else {
-            command = List.of("xdg-open", url);
-        }
-        try {
-            new ProcessBuilder(command)
-                    .redirectErrorStream(true)
-                    .redirectOutput(ProcessBuilder.Redirect.DISCARD)
-                    .start();
-        } catch (IOException e) {
-            LOG.warn("Early window: could not open {}", url, e);
         }
     }
 }

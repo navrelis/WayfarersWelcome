@@ -89,18 +89,6 @@ class EarlyConfigTest {
         assertEquals(1f, EarlyConfig.guiScale(1920, 1080));
     }
 
-    @Test
-    void links() {
-        assertTrue(EarlyConfig.isOpenableLink("https://nytheria.pages.dev"));
-        assertTrue(EarlyConfig.isOpenableLink("http://example.com/a?b=c"));
-        assertFalse(EarlyConfig.isOpenableLink("file:///C:/Windows/System32/calc.exe"));
-        assertFalse(EarlyConfig.isOpenableLink("https://x.com/a b"));
-        assertFalse(EarlyConfig.isOpenableLink("https://x.com/\"&calc"));
-        assertFalse(EarlyConfig.isOpenableLink("javascript:alert(1)"));
-        assertFalse(EarlyConfig.isOpenableLink("https:///nohost"));
-        assertFalse(EarlyConfig.isOpenableLink(null));
-    }
-
     /** Early code runs before Minecraft's classes may load; only the mixins may name them. */
     @Test
     void earlyCodeNamesNoGameClasses() throws Exception {

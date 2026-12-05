@@ -32,8 +32,11 @@ public interface WelcomeView {
 
     void setProgress(LoadProgress p);
 
-    /** Only http/https urls are passed. */
-    void setLinkOpener(java.util.function.Consumer<String> opener);
+    /**
+     * Where a clicked web link goes: the view checks it (http/https only), passes it here to be put on the system clipboard
+     * and shows "Link copied to your clipboard". Links are never opened in a browser.
+     */
+    void setClipboard(java.util.function.Consumer<String> copy);
 
     /** True after loading is done and Continue was pressed (or auto-continue). */
     boolean wantsToClose();

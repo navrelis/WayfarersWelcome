@@ -4,7 +4,6 @@ import navrelis.wayfarerswelcome.boot.mc.McBackend;
 import navrelis.wayfarerswelcome.ui.GuideView;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.gui.screens.ConfirmLinkScreen;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 
@@ -18,7 +17,7 @@ public final class WelcomeScreen extends Screen {
     private WelcomeScreen(Screen parent) {
         super(Component.literal("Wayfarer's Guide"));
         this.parent = parent;
-        view.setLinkOpener(url -> ConfirmLinkScreen.confirmLinkNow(this, url));
+        view.setClipboard(url -> Minecraft.getInstance().keyboardHandler.setClipboard(url));
     }
 
     /** Opens the guide over the current screen; closing returns to it. */

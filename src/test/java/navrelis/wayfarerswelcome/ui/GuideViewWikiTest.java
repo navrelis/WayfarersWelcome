@@ -214,8 +214,8 @@ class GuideViewWikiTest {
         open();
         assertTrue(v.wiki.open("guide/links", null));
         frames(2);
-        List<String> browser = new ArrayList<>();
-        v.setLinkOpener(browser::add);
+        List<String> copied = new ArrayList<>();
+        v.setClipboard(copied::add);
         SitePage page = v.wiki.page;
         for (int notch = 0; notch < 60 && "guide/links".equals(v.wiki.slug()); notch++) {
             for (int y = SiteHeader.H + Math.max(0, page.barY + SitePage.BAR_H - v.wiki.scroll); y < b.guiHeight() && "guide/links".equals(v.wiki.slug()); y += 3) { // under the section bar (its prev/next go elsewhere)
@@ -227,7 +227,31 @@ class GuideViewWikiTest {
             v.wiki.scroll += b.guiHeight() / 2; // the link may be below the fold
             frames(1);
         }
-        assertEquals(WikiPanel.HOME, v.wiki.slug(), "a link on the Links page opens the wiki; the other links went to the browser: " + browser);
+        assertEquals(WikiPanel.HOME, v.wiki.slug(), "a link on the Links page opens the wiki; the other links were copied: " + copied);
+    }
+
+    @Test
+    void aClickedLinkIsCopiedAndTheNoticeShows() {
+        open();
+        double[] now = {1000};
+        v.clock = () -> now[0];
+        List<String> copied = new ArrayList<>();
+        v.setClipboard(copied::add);
+        v.copyLink("file:///C:/Windows/System32/calc.exe");
+        assertEquals(List.of(), copied, "only http/https links are copied");
+        assertFalse(v.linkNotice.visible(now[0]));
+        v.copyLink("https://nytheria.pages.dev");
+        assertEquals(List.of("https://nytheria.pages.dev"), copied);
+        assertTrue(v.linkNotice.visible(now[0]));
+        frames(1); // drawn without problems
+
+        now[0] += 5;
+        v.setClipboard(url -> {
+            throw new IllegalStateException("no clipboard");
+        });
+        v.copyLink("https://nytheria.pages.dev"); // logged, never thrown
+        v.copyLink("https://nytheria.pages.dev");
+        assertFalse(v.linkNotice.visible(now[0]), "no notice when the copy failed");
     }
 
     @Test

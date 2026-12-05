@@ -35,7 +35,7 @@ final class Glfw {
             GET_FRAMEBUFFER_SIZE = fn("glfwGetFramebufferSize"), GET_WINDOW_SIZE = fn("glfwGetWindowSize"),
             GET_WINDOW_CONTENT_SCALE = fn("glfwGetWindowContentScale"),
             GET_PRIMARY_MONITOR = fn("glfwGetPrimaryMonitor"), GET_MONITOR_WORKAREA = fn("glfwGetMonitorWorkarea"),
-            SET_WINDOW_ICON = fn("glfwSetWindowIcon");
+            SET_WINDOW_ICON = fn("glfwSetWindowIcon"), SET_CLIPBOARD_STRING = fn("glfwSetClipboardString");
 
     /**
      * The glfw3.h values the early window uses. Its own copies: javac records the class of every inlined constant in the
@@ -197,6 +197,15 @@ final class Glfw {
     static String clipboard(long window) {
         long text = get(() -> JNI.invokePP(window, fn("glfwGetClipboardString")));
         return text == 0L ? "" : MemoryUtil.memUTF8(text);
+    }
+
+    /** Puts text on the system clipboard. Window thread only, like {@link #clipboard}. */
+    static void setClipboard(long window, String text) {
+        try (MemoryStack stack = MemoryStack.stackPush()) {
+            stack.nUTF8(text, true);
+            long p = stack.getPointerAddress();
+            run(() -> JNI.invokePPV(window, p, SET_CLIPBOARD_STRING));
+        }
     }
 
     /** Returns the previous callback's address. */

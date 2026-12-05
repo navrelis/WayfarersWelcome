@@ -56,7 +56,7 @@ class WelcomeViewTest {
         public void setProgress(LoadProgress p) {}
 
         @Override
-        public void setLinkOpener(Consumer<String> opener) {}
+        public void setClipboard(Consumer<String> copy) {}
 
         @Override
         public boolean wantsToClose() {
