@@ -3,10 +3,11 @@ package navrelis.wayfarerswelcome.ui;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import navrelis.wayfarerswelcome.content.Branding;
 import navrelis.wayfarerswelcome.render.RenderBackend;
 
 /**
- * The wiki's header bar, laid out like the website's: the Nytheria logo on the left, the section menus in the middle, then
+ * The wiki's header bar, laid out like the website's: the pack's logo ({@link Branding}, Nytheria's by default) on the left, the section menus in the middle, then
  * back/forward, the search pill, the settings gear and the ember button (Close in game, Continue at boot). Narrow windows first
  * tighten the gaps and drop the arrows (mouse buttons 4/5 and Alt+arrows still navigate), then fold the menus into one "Menu",
  * then shrink the search to an icon and drop the wordmark. Pure layout plus drawing.
@@ -18,10 +19,11 @@ final class SiteHeader {
     static final int WRAP = 1400, MENU_H = 36, TRIGGER_W = 28;
     /** The site's hub labels (generator HUB_LABELS) where they differ from the section names of the bundle. */
     private static final Map<String, String> HUB_LABELS = Map.of("Server", "Install & server");
-    /** The brand mark left of the wordmark: the Nytheria N in the gold frame (the modpack's CurseForge logo), not the mod icon. */
-    static final String BRAND_MARK = Assets.ROOT + "textures/brand_mark.png";
-    private static final String WORDMARK = Assets.ROOT + "textures/wordmark.png";
-    private static final int WORDMARK_W = Math.round(WORDMARK_H * 319 / 59f);
+    /**
+     * The pack name drawn where the wordmark sits when a pack has its own logo but no wordmark image: the display face, its
+     * capitals centred in the wordmark's height.
+     */
+    private static final float WORD_SIZE = 28;
 
     enum Part { NONE, LOGO, MENU_LABEL, MENU, BACK, FORWARD, SEARCH, SETTINGS, CLOSE }
 
@@ -104,7 +106,7 @@ final class SiteHeader {
         int btn = phone ? ICON - 4 : BUTTON_H, mark = phone ? LOGO - 4 : LOGO, gap = phone ? 10 : tight ? 8 : 24, tools = phone ? 2 : 6;
         int y = (H - btn) / 2;
         int x = Math.max(GUTTER, (width - WRAP) / 2 + GUTTER);
-        int logoW = mark + (level < 2 ? 10 + WORDMARK_W : 0);
+        int logoW = mark + (level < 2 ? 10 + wordmarkWidth(Branding.get()) : 0);
         logo = new GuideView.Rect(x, (H - mark) / 2, logoW, mark);
         hits.add(new Hit(Part.LOGO, 0, logo));
 
@@ -150,6 +152,16 @@ final class SiteHeader {
         return phone || logo.right() <= toolsLeft;
     }
 
+    /** The wordmark's width: the image at the wordmark height, or the pack name in the display face. */
+    private int wordmarkWidth(Branding brand) {
+        if (brand.wordmark() != null) return Math.round(WORDMARK_H * brand.wordmarkAspect());
+        return (int) Math.ceil(wordmarkFont(scale).width(brand.packName()));
+    }
+
+    private static Font wordmarkFont(float guiScale) {
+        return Assets.get().display(Assets.Display.H2, WORD_SIZE, guiScale);
+    }
+
     private int itemWidth(Font nav, String label) {
         return (int) Math.ceil(nav.width(label)) + pad + 2 + TRIGGER_W; // .hub-nav a padding | label | 4 - 2 | .hub-trigger 28
     }
@@ -181,11 +193,17 @@ final class SiteHeader {
         b.fill(0, 0, width, H, SiteDraw.over(0xD60B0E1F, t.background()));
         SiteDraw.hline(b, 0, H - 1f / b.guiScale(), width, SiteDraw.over(t.line(), t.background()));
 
-        RenderBackend.Texture icon = Assets.texture(b, BRAND_MARK, Math.round(LOGO * b.guiScale()), Math.round(LOGO * b.guiScale()));
+        Branding brand = Branding.get();
+        RenderBackend.Texture icon = Assets.texture(b, brand.logo(), Math.round(LOGO * b.guiScale()), Math.round(LOGO * b.guiScale()));
         if (icon != null) b.blit(icon, logo.x(), logo.y(), LOGO, LOGO, 0, 0, 1, 1, Palette.WHITE);
         if (level < 2) {
-            RenderBackend.Texture wm = Assets.texture(b, WORDMARK, Math.round(WORDMARK_W * b.guiScale()), Math.round(WORDMARK_H * b.guiScale()));
-            if (wm != null) b.blit(wm, logo.x() + LOGO + 10, (H - WORDMARK_H) / 2f, WORDMARK_W, WORDMARK_H, 0, 0, 1, 1, Palette.WHITE);
+            int ww = wordmarkWidth(brand);
+            if (brand.wordmark() == null) {
+                wordmarkFont(b.guiScale()).drawLeft(b, brand.packName(), logo.x() + LOGO + 10, (H - WORDMARK_H) / 2f, WORDMARK_H, t.heading());
+            } else {
+                RenderBackend.Texture wm = Assets.texture(b, brand.wordmark(), Math.round(ww * b.guiScale()), Math.round(WORDMARK_H * b.guiScale()));
+                if (wm != null) b.blit(wm, logo.x() + LOGO + 10, (H - WORDMARK_H) / 2f, ww, WORDMARK_H, 0, 0, 1, 1, Palette.WHITE);
+            }
         }
 
         for (Hit h : hits) {

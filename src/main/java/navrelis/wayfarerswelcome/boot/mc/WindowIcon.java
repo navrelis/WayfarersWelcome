@@ -13,8 +13,8 @@ import org.lwjgl.system.MemoryUtil;
 import org.slf4j.LoggerFactory;
 
 /**
- * The game window's icon right after Minecraft set its own (once, from Minecraft's constructor): the early window's round
- * Nytheria N, so the taskbar does not switch to Minecraft's icon after the hand-over. Only when the early window was shown
+ * The game window's icon right after Minecraft set its own (once, from Minecraft's constructor): the early window's icon
+ * (the pack's branding/icon_*.png, else the round Nytheria N), so the taskbar does not switch to Minecraft's icon after the hand-over. Only when the early window was shown
  * in this start, not on macOS, and only where GLFW can set icons (Win32, X11; see {@link #platformAllows}). FancyMenu sets
  * its own icon later and wins; without it the N stays for the session.
  * Any problem leaves Minecraft's icon and is logged once; it never stops the boot.
@@ -48,15 +48,15 @@ public final class WindowIcon {
         try {
             if (!wanted(EarlyWindow.wasShown(), System.getProperty("os.name"))) return;
             if (!platformAllows(GLFW.glfwGetPlatform())) return; // before any image is decoded
-            set(window, EarlyWindow.iconFiles(EarlyWindow.ICONS));
+            set(window, EarlyWindow.windowIcons());
         } catch (Throwable t) {
-            LoggerFactory.getLogger("wayfarerswelcome").warn("Could not set the Nytheria window icon, Minecraft's stays", t);
+            LoggerFactory.getLogger("wayfarerswelcome").warn("Could not set the pack's window icon, Minecraft's stays", t);
         }
     }
 
-    /** Decodes the PNGs and sets them all on the window; throws (leaving the icon as it is) if one is missing or broken. */
+    /** Decodes the PNGs and sets them all on the window; throws (leaving the icon as it is) if there are none or one is broken. */
     static void set(long window, List<byte[]> pngs) {
-        if (pngs.size() != EarlyWindow.ICONS.length) throw new IllegalStateException("window icon files missing: " + pngs.size() + " of " + EarlyWindow.ICONS.length);
+        if (pngs.isEmpty()) throw new IllegalStateException("window icon files missing");
         ByteBuffer[] pixels = new ByteBuffer[pngs.size()];
         try (MemoryStack stack = MemoryStack.stackPush()) {
             IntBuffer w = stack.mallocInt(1), h = stack.mallocInt(1), c = stack.mallocInt(1);
@@ -69,7 +69,7 @@ public final class WindowIcon {
                 } finally {
                     MemoryUtil.memFree(encoded);
                 }
-                if (pixels[i] == null) throw new IllegalStateException("window icon " + EarlyWindow.ICONS[i] + " not decoded: " + STBImage.stbi_failure_reason());
+                if (pixels[i] == null) throw new IllegalStateException("window icon " + i + " not decoded: " + STBImage.stbi_failure_reason());
                 images.get(i).set(w.get(0), h.get(0), pixels[i]);
             }
             GLFW.glfwSetWindowIcon(window, images);

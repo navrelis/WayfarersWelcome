@@ -41,7 +41,6 @@ class WindowIconTest {
     @Test
     void aMissingFileStopsBeforeAnyNativeCall() {
         assertThrows(IllegalStateException.class, () -> WindowIcon.set(0L, List.of()));
-        assertThrows(IllegalStateException.class, () -> WindowIcon.set(0L, Collections.nCopies(EarlyWindow.ICONS.length - 1, new byte[0])));
     }
 
     @Test

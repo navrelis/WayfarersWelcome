@@ -27,17 +27,20 @@ import org.slf4j.LoggerFactory;
  * @param icons the valid branding/icon_*.png files, small first; empty: the jar's window icons
  * @param logo the header brand mark, as a {@code RenderBackend.texture} path ("config:..." or the jar default)
  * @param wordmark the image right of the logo, or null: draw {@code packName} as text there (custom logo, no wordmark)
+ * @param wordmarkAspect the wordmark image's width / height (0 without an image)
  * @param mascotJson mascot/mascot.json when {@code mascot} is CUSTOM, else null; voices likewise, null when missing
  * @param wikiDir wiki/ when {@code wiki} is CUSTOM, else null
  * @param colors named colour overrides (ARGB), only the names in {@link #COLOR_NAMES}
  */
-public record Branding(Path dir, String windowTitle, String packName, List<Path> icons, String logo, String wordmark, Mascot mascot,
+public record Branding(Path dir, String windowTitle, String packName, List<Path> icons, String logo, String wordmark, float wordmarkAspect, Mascot mascot,
         Path mascotDir, Path mascotJson, Path voiceGreeting, Path voiceReady, Wiki wiki, Path wikiDir, Map<String, Integer> colors) {
     private static final Logger LOG = LoggerFactory.getLogger("wayfarerswelcome");
     public static final String DEFAULT_TITLE = "Nytheria";
     /** The jar's header images (the Nytheria N in its gold frame, and the "Nytheria" wordmark). */
     public static final String DEFAULT_LOGO = "/assets/wayfarerswelcome/textures/brand_mark.png",
             DEFAULT_WORDMARK = "/assets/wayfarerswelcome/textures/wordmark.png";
+    /** The default wordmark's width / height (319 x 59 px). */
+    public static final float DEFAULT_WORDMARK_ASPECT = 319 / 59f;
     /** A {@code RenderBackend.texture} path with this prefix is a file under the config folder. */
     public static final String CONFIG_PREFIX = "config:";
     public static final List<Integer> ICON_SIZES = List.of(16, 32, 48, 128);
@@ -83,7 +86,7 @@ public record Branding(Path dir, String windowTitle, String packName, List<Path>
     }
 
     public static Branding defaults() {
-        return new Branding(null, DEFAULT_TITLE, DEFAULT_TITLE, List.of(), DEFAULT_LOGO, DEFAULT_WORDMARK, Mascot.WAYFARER, null, null, null, null,
+        return new Branding(null, DEFAULT_TITLE, DEFAULT_TITLE, List.of(), DEFAULT_LOGO, DEFAULT_WORDMARK, DEFAULT_WORDMARK_ASPECT, Mascot.WAYFARER, null, null, null, null,
                 Wiki.BUNDLED, null, Map.of());
     }
 
@@ -111,6 +114,7 @@ public record Branding(Path dir, String windowTitle, String packName, List<Path>
         Path logoFile = image(dir, "branding/logo.png"), wordmarkFile = image(dir, "branding/wordmark.png");
         String logo = logoFile != null ? CONFIG_PREFIX + "branding/logo.png" : DEFAULT_LOGO;
         String wordmark = wordmarkFile != null ? CONFIG_PREFIX + "branding/wordmark.png" : logoFile != null ? null : DEFAULT_WORDMARK;
+        float aspect = wordmarkFile != null ? aspect(wordmarkFile) : wordmark != null ? DEFAULT_WORDMARK_ASPECT : 0;
 
         Mascot mascot = mode(o, "mascot", Mascot.class, Mascot.WAYFARER, file);
         Path mascotDir = null, mascotJson = null, greeting = null, ready = null;
@@ -137,7 +141,7 @@ public record Branding(Path dir, String windowTitle, String packName, List<Path>
                 wikiDir = null;
             }
         }
-        return new Branding(dir, title, packName, icons, logo, wordmark, mascot, mascotDir, mascotJson, greeting, ready, wiki, wikiDir, colors(o, file));
+        return new Branding(dir, title, packName, icons, logo, wordmark, aspect, mascot, mascotDir, mascotJson, greeting, ready, wiki, wikiDir, colors(o, file));
     }
 
     /** A colour override from "colors", or the fallback. */
@@ -243,6 +247,16 @@ public record Branding(Path dir, String windowTitle, String packName, List<Path>
         if (w <= 0 || h <= 0 || w > MAX_IMAGE_PX || h > MAX_IMAGE_PX) return w + " x " + h + " px, at most " + MAX_IMAGE_PX + " x " + MAX_IMAGE_PX;
         BufferedImage img = ImageIO.read(new ByteArrayInputStream(png));
         return img == null ? "not a readable PNG" : null;
+    }
+
+    /** A valid PNG's width / height from its IHDR. */
+    private static float aspect(Path png) {
+        try (var in = Files.newInputStream(png)) {
+            byte[] head = in.readNBytes(24);
+            return (float) readInt(head, 16) / readInt(head, 20);
+        } catch (Exception e) {
+            return DEFAULT_WORDMARK_ASPECT;
+        }
     }
 
     private static int readInt(byte[] b, int at) {

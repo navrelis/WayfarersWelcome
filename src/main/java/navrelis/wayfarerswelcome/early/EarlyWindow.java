@@ -9,6 +9,7 @@ import java.util.ArrayList;
 import java.util.List;
 import navrelis.wayfarerswelcome.boot.BootSession;
 import navrelis.wayfarerswelcome.boot.BootTiming;
+import navrelis.wayfarerswelcome.content.Branding;
 import navrelis.wayfarerswelcome.content.ConfigDir;
 import navrelis.wayfarerswelcome.ui.GuiScale;
 import navrelis.wayfarerswelcome.ui.LoadProgress;
@@ -47,10 +48,10 @@ import org.slf4j.LoggerFactory;
  */
 public final class EarlyWindow {
     private static final Logger LOG = LoggerFactory.getLogger("wayfarerswelcome");
-    private static final String TITLE = "Nytheria";
     /**
-     * The title bar and taskbar icon: the round Nytheria N, as the pack's FancyMenu sets it on the game window later (not the
-     * mod icon), small sizes first (hand-drawn 16 px N); the OS picks the size that fits. A missing file is skipped.
+     * The default title bar and taskbar icon (a pack's branding/icon_*.png replace it, {@link #windowIcons}): the round Nytheria
+     * N, as the pack's FancyMenu sets it on the game window later (not the mod icon), small sizes first (hand-drawn 16 px N);
+     * the OS picks the size that fits. A missing file is skipped.
      */
     public static final String[] ICONS = {"textures/window_icon_16.png", "textures/window_icon_32.png", "textures/window_icon_48.png",
             "textures/window_icon_128.png"};
@@ -151,7 +152,7 @@ public final class EarlyWindow {
             Glfw.windowHint(Glfw.OPENGL_FORWARD_COMPAT, Glfw.TRUE);
             if (drivers != null) drivers.apply();
             try {
-                window = Glfw.createWindow(size[0], size[1], TITLE);
+                window = Glfw.createWindow(size[0], size[1], Branding.get().windowTitle());
             } finally {
                 if (drivers != null) drivers.undo();
             }
@@ -333,13 +334,19 @@ public final class EarlyWindow {
         return files;
     }
 
+    /** The window icon PNGs: the pack's own (branding/icon_*.png in the config folder), else the jar's {@link #ICONS}. */
+    public static List<byte[]> windowIcons() throws IOException {
+        List<byte[]> own = Branding.get().iconPngs();
+        return own.isEmpty() ? iconFiles(ICONS) : own;
+    }
+
     private static void setIcon(long window) {
         ByteBuffer[] pixels = new ByteBuffer[ICONS.length];
         int count = 0;
         try (MemoryStack stack = MemoryStack.stackPush()) {
             IntBuffer w = stack.mallocInt(1), h = stack.mallocInt(1), c = stack.mallocInt(1);
             GLFWImage.Buffer images = GLFWImage.malloc(ICONS.length, stack);
-            for (byte[] png : iconFiles(ICONS)) {
+            for (byte[] png : windowIcons()) {
                 ByteBuffer encoded = MemoryUtil.memAlloc(png.length).put(png).flip();
                 try {
                     ByteBuffer decoded = STBImage.stbi_load_from_memory(encoded, w, h, c, 4);
