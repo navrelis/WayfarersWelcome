@@ -66,6 +66,8 @@ public final class GuideView implements WelcomeView {
     private final PlayerState state;
     private final Path stateFile;
     private final Assets assets = Assets.get();
+    /** This run's mascot (the Wayfarer, the pack's own), or null: no figure, bubble, blips or voice lines. Package-private for tests. */
+    final Assets.Mascot figure = Assets.mascot();
     private final Random random = new Random();
     private Consumer<String> clipboard = url -> {};
     final LinkNotice linkNotice = new LinkNotice(); // package-private for tests
@@ -145,6 +147,7 @@ public final class GuideView implements WelcomeView {
         state.save(stateFile);
         this.settings = new SiteSettings(state, stateFile);
         SiteSettings.apply(state);
+        settings.mascotRows(figure != null, figure != null && !figure.voices().isEmpty());
         this.tip = randomTip();
         this.wiki = new WikiPanel(GuidePages.index(content, WikiPanel.bundle(), tip), null, new WikiPanel.Listener() {
             @Override
@@ -211,7 +214,7 @@ public final class GuideView implements WelcomeView {
     /** The intro has ended (or was over already): the voice line types in the time the audio has left, a finished load may close. */
     private void endIntro(double now) {
         introOver = true;
-        if (voice.active() != null) lineSpeed = VoiceLines.charsPerSecond(voice.active().chars(), voice.left(now));
+        if (voice.active() != null) lineSpeed = VoiceLines.charsPerSecond(voice.chars(), voice.left(now));
         if (progress.stage() == LoadProgress.Stage.DONE && state.autoContinue) requestClose();
     }
 
@@ -285,13 +288,14 @@ public final class GuideView implements WelcomeView {
     /** The boot guide's spoken lines: start the one that is due, move through the parts, go back to the page's text at the end. */
     private void updateVoice(double now) {
         // the greeting starts with the intro; the ready line waits for its end
-        VoiceLines.Line due = voice.due(state.voiceLines, mode == Mode.BOOT, progress.stage() == LoadProgress.Stage.DONE && introOver);
+        VoiceLines.Line due = voice.due(state.voiceLines && figure != null, mode == Mode.BOOT, progress.stage() == LoadProgress.Stage.DONE && introOver);
         if (due != null) {
-            float seconds = Sfx.lineSeconds(due.sound);
+            Assets.Voice spoken = figure.voices().get(due); // a pack mascot may have no file for this line
+            float seconds = spoken == null ? 0 : Sfx.lineSeconds(spoken.sound());
             if (seconds > 0) {
-                Sfx.line(due.sound);
-                voice.begin(due, now, seconds);
-                lineSpeed = VoiceLines.charsPerSecond(due.chars(), seconds);
+                Sfx.line(spoken.sound());
+                voice.begin(due, spoken.parts(), now, seconds);
+                lineSpeed = VoiceLines.charsPerSecond(VoiceLines.chars(spoken.parts()), seconds);
                 showLinePart();
             }
         } else if (voice.finished(now)) {
@@ -305,7 +309,7 @@ public final class GuideView implements WelcomeView {
         bubbleHidden = false;
         bubbleIdle = 0;
         wikiSummary = null;
-        bubbleSpans = List.of(Span.plain(voice.text()));
+        bubbleSpans = voice.text().isEmpty() ? List.of() : List.of(Span.plain(voice.text())); // a line without text: no bubble while it plays
         bubbleLayout = null;
         typed = 0;
     }
@@ -338,7 +342,7 @@ public final class GuideView implements WelcomeView {
             return true;
         }
         if (button == 0 && wiki.dropdown() == null && wiki.modal() == null) { // the search modal owns the clicks
-            if (mascot.contains(x, y)) {
+            if (mascot != null && mascot.contains(x, y)) {
                 bubbleHidden = false;
                 bubbleIdle = 0;
                 return true;
@@ -476,11 +480,11 @@ public final class GuideView implements WelcomeView {
         lastH = h;
         lastScale = b.guiScale();
         fonts = SitePage.Fonts.of(lastScale, w);
-        Assets.Mascot m = assets.mascot;
+        Assets.Mascot m = figure;
         float k = GuiScale.art(lastScale, MASCOT_ART);
         int mw = (int) Math.ceil((m != null ? m.frameW() : 44) * k), mh = (int) Math.ceil((m != null ? m.frameH() : 48) * k);
         int band = mode == Mode.BOOT ? BAND : 0;
-        mascot = new Rect(w - mw - 16 - WikiPanel.SCROLL_W, Math.max(SiteHeader.H + band + 6, h - mh - 10), mw, mh);
+        mascot = m == null ? null : new Rect(w - mw - 16 - WikiPanel.SCROLL_W, Math.max(SiteHeader.H + band + 6, h - mh - 10), mw, mh);
         bubbleLayout = null; // placeBubble follows with the next layout of the text
         if (mode == Mode.BOOT) {
             Font body = fonts.body();
@@ -549,25 +553,27 @@ public final class GuideView implements WelcomeView {
         float intro = introOver ? Intro.LENGTH : Intro.time(now);
         updateVoice(now);
         if (!introOver && intro >= Intro.LENGTH) endIntro(now);
-        if (bubbleLayout == null) placeBubble(w, h);
-        int textW = bubbleBase.w - 2 * BUBBLE_TEXT_X;
-        if (bubbleLayout == null || bubbleLayoutWidth != textW || bubbleLayoutScale != lastScale) {
-            if (wikiSummary != null) bubbleSpans = List.of(Span.plain(fitSummary(body, textW)));
-            bubbleLayout = BubbleText.text(body, bubbleSpans, textW);
-            bubbleLayoutWidth = textW;
-            bubbleLayoutScale = lastScale;
-            // as tall as its text (at least room for the tail), centred beside her, inside the window under the header
-            int bh = Math.max(Math.min(BUBBLE_MAX, (int) Math.ceil(bubbleLayout.height) + 2 * BUBBLE_TEXT_Y), 64);
-            int by = bubbleAbove ? mascot.y - TAIL - 2 - bh : Math.min(mascot.y + mascot.h * 2 / 5 - bh / 2, lastH - 10 - bh);
-            bubble = new Rect(bubbleBase.x, Math.max(SiteHeader.H + (mode == Mode.BOOT ? BAND : 0) + 6, by), bubbleBase.w, bh);
+        boolean line = voice.active() != null, typing = false;
+        if (figure != null) { // no mascot: no bubble, no blips
+            if (bubbleLayout == null) placeBubble(w, h);
+            int textW = bubbleBase.w - 2 * BUBBLE_TEXT_X;
+            if (bubbleLayout == null || bubbleLayoutWidth != textW || bubbleLayoutScale != lastScale) {
+                if (wikiSummary != null) bubbleSpans = List.of(Span.plain(fitSummary(body, textW)));
+                bubbleLayout = BubbleText.text(body, bubbleSpans, textW);
+                bubbleLayoutWidth = textW;
+                bubbleLayoutScale = lastScale;
+                // as tall as its text (at least room for the tail), centred beside her, inside the window under the header
+                int bh = Math.max(Math.min(BUBBLE_MAX, (int) Math.ceil(bubbleLayout.height) + 2 * BUBBLE_TEXT_Y), 64);
+                int by = bubbleAbove ? mascot.y - TAIL - 2 - bh : Math.min(mascot.y + mascot.h * 2 / 5 - bh / 2, lastH - 10 - bh);
+                bubble = new Rect(bubbleBase.x, Math.max(SiteHeader.H + (mode == Mode.BOOT ? BAND : 0) + 6, by), bubbleBase.w, bh);
+            }
+            if (introOver) typed = Math.min(typed + dt * (line ? lineSpeed : TYPE_SPEED), Float.MAX_VALUE); // the bubble waits for the guide
+            typing = typed < bubbleLayout.chars();
+            if (typing && !line) { // no blips under a voice line
+                voiced = blips(voiced, bubbleLayout.nonSpace((int) typed), state.mascotSounds, Sfx::voice);
+            }
+            updateMascot(dt, typing);
         }
-        boolean line = voice.active() != null;
-        if (introOver) typed = Math.min(typed + dt * (line ? lineSpeed : TYPE_SPEED), Float.MAX_VALUE); // the bubble waits for the guide
-        boolean typing = typed < bubbleLayout.chars();
-        if (typing && !line) { // no blips under a voice line
-            voiced = blips(voiced, bubbleLayout.nonSpace((int) typed), state.mascotSounds, Sfx::voice);
-        }
-        updateMascot(dt, typing);
         if (mode == Mode.BOOT) {
             float target = targetFraction();
             if (target >= 0) shownFraction = Math.max(shownFraction, shownFraction + (target - shownFraction) * Math.min(1, dt * 5));
@@ -577,7 +583,8 @@ public final class GuideView implements WelcomeView {
         if (!introOver) {
             // the site fades in under a fading copy of the background; the Wayfarer and her caption stay on top
             if (guideIn < 1) drawBackground(b, w, h, Intro.alpha(1 - guideIn) << 24 | 0xFFFFFF);
-            Intro.draw(b, intro, mascot, fonts.nav());
+            if (figure != null) Intro.draw(b, intro, mascot, fonts.nav(), figure);
+            else Intro.drawLogo(b, intro, wiki.header.logo, fonts.nav());
         }
         linkNotice.draw(b, w, h, now);
     }
@@ -598,12 +605,12 @@ public final class GuideView implements WelcomeView {
             if (bubbleIdle > BUBBLE_HIDE && !line) bubbleHidden = true;
             if (mode == Mode.BOOT) drawStrip(b, body);
             if (!introOver) return;
-            drawMascot(b, mascot);
+            if (figure != null) drawMascot(b, mascot);
             if (settingsOpen) {
                 settings.draw(b, WikiTheme.SITE, mx, my);
                 return;
             }
-            if (bubbleHidden || bubbleSpans.isEmpty() || wiki.dropdown() != null || wiki.modal() != null) return; // never over a dropdown or the search
+            if (figure == null || bubbleHidden || bubbleSpans.isEmpty() || wiki.dropdown() != null || wiki.modal() != null) return; // never over a dropdown or the search
             // the site's look: a dark rounded card with a hairline border, the tail on its right towards her
             WikiTheme t = WikiTheme.SITE;
             int border = SiteDraw.over(SiteList.lineStrong(t), t.surface2());
@@ -735,7 +742,7 @@ public final class GuideView implements WelcomeView {
     // ---- mascot ----
 
     private void play(String name) {
-        Assets.Mascot m = assets.mascot;
+        Assets.Mascot m = figure;
         if (m == null || !m.anims().containsKey(name)) return;
         anim = name;
         animTime = 0;
@@ -749,7 +756,7 @@ public final class GuideView implements WelcomeView {
     }
 
     private void updateMascot(float dt, boolean typing) {
-        Assets.Mascot m = assets.mascot;
+        Assets.Mascot m = figure;
         if (m == null) return;
         animTime += dt * 1000;
         Assets.Anim a = m.anims().get(anim);
@@ -777,8 +784,8 @@ public final class GuideView implements WelcomeView {
     }
 
     private void drawMascot(RenderBackend b, Rect mascot) {
-        Assets.Mascot m = assets.mascot;
-        RenderBackend.Texture sheet = m == null ? null : Assets.texture(b, MASCOT);
+        Assets.Mascot m = figure;
+        RenderBackend.Texture sheet = m == null ? null : Assets.texture(b, m.sheet());
         float k = GuiScale.art(b.guiScale(), MASCOT_ART);
         if (sheet == null) {
             b.fill(mascot.x + 12 * k, mascot.y + 16 * k, 20 * k, 32 * k, Palette.PLUM);

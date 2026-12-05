@@ -1,10 +1,11 @@
 package navrelis.wayfarerswelcome.ui;
 
+import navrelis.wayfarerswelcome.content.Branding;
 import navrelis.wayfarerswelcome.render.RenderBackend;
 
 /**
  * The boot guide's launch intro, about two seconds: the Wayfarer rises in large in the middle of the background, waves
- * over a "Welcome, traveller!" caption card, then glides and shrinks to her place at the site's bottom right while the site
+ * over a "Welcome, traveller!" caption card (without a mascot the pack's logo does this, {@link #drawLogo}), then glides and shrinks to her place at the site's bottom right while the site
  * fades in. Pure timing plus drawing; the guide decides when it runs. It plays once per run of the game: the start time
  * is kept here on the caller's monotonic clock, so a guide made again after the early window continues where the first
  * one was. Every draw starts on a whole screen pixel.
@@ -95,11 +96,10 @@ final class Intro {
 
     // ---- drawing ----
 
-    /** Draws the intro's foreground at t over whatever is below; target = her place at the bottom right; font: the nav font. */
-    static void draw(RenderBackend b, float t, GuideView.Rect target, Font font) {
+    /** Draws the intro's foreground at t over whatever is below; target = the mascot's place at the bottom right; font: the nav font. */
+    static void draw(RenderBackend b, float t, GuideView.Rect target, Font font, Assets.Mascot m) {
         int w = b.guiWidth(), h = b.guiHeight();
         float s = b.guiScale();
-        Assets.Mascot m = Assets.get().mascot;
         int fw = m != null ? m.frameW() : 44, fh = m != null ? m.frameH() : 48;
         // device px per texel: large in the middle, the guide's size at her place; whole numbers all the way, so the art stays crisp
         int big = upscale(Math.round(h * s), fh), small = Math.round(GuiScale.art(s, GuideView.MASCOT_ART) * s);
@@ -114,8 +114,31 @@ final class Intro {
         if (c > 0) ribbon(b, font, cx, Math.round(top + fh * k + GAP + (1 - c) * CAPTION_BY), alpha(c));
     }
 
+    /**
+     * The intro without a mascot, same timing: the pack's logo rises in large in the middle over the caption, then glides
+     * and shrinks into the header's logo (target; null: it fades with the guide coming in).
+     */
+    static void drawLogo(RenderBackend b, float t, GuideView.Rect target, Font font) {
+        int w = b.guiWidth(), h = b.guiHeight();
+        float s = b.guiScale();
+        int big = logoSize(h);
+        int top = Math.round((h - big - GAP - RIBBON_H) / 2f - h / 24f), cx = w / 2;
+        float g = target == null ? 0 : glide(t), n = lerp(big, SiteHeader.LOGO, g);
+        float x = lerp(cx - big / 2f, target == null ? 0 : target.x(), g), y = lerp(top + rise(t), target == null ? 0 : target.y(), g);
+        float a = opacity(t) * (target == null ? 1 - guide(t) : 1);
+        RenderBackend.Texture logo = Assets.texture(b, Branding.get().logo(), Math.round(big * s), Math.round(big * s));
+        if (logo != null) b.blit(logo, snap(x, s), snap(y, s), snap(n, s), snap(n, s), 0, 0, 1, 1, alpha(a) << 24 | 0xFFFFFF);
+        float c = caption(t);
+        if (c > 0) ribbon(b, font, cx, Math.round(top + big + GAP + (1 - c) * CAPTION_BY), alpha(c));
+    }
+
+    /** The logo's side in the middle, CSS px: a quarter of the window's height, 64 to 160. */
+    static int logoSize(int guiHeight) {
+        return Math.max(64, Math.min(160, guiHeight / 4));
+    }
+
     private static void wayfarer(RenderBackend b, Assets.Mascot m, String frame, float x, float y, float w, float h, int alpha) {
-        RenderBackend.Texture sheet = m == null ? null : Assets.texture(b, GuideView.MASCOT);
+        RenderBackend.Texture sheet = m == null ? null : Assets.texture(b, m.sheet());
         if (sheet == null) { // the guide's fallback figure, scaled
             float s = b.guiScale();
             float k = w / 44;

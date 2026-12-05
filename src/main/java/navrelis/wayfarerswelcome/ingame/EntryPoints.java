@@ -21,7 +21,16 @@ import net.minecraft.client.gui.screens.TitleScreen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 
+import com.mojang.blaze3d.platform.NativeImage;
+import java.awt.image.BufferedImage;
+import java.io.InputStream;
 import java.lang.reflect.Method;
+import javax.imageio.ImageIO;
+import navrelis.wayfarerswelcome.content.Branding;
+import navrelis.wayfarerswelcome.render.Downscale;
+import navrelis.wayfarerswelcome.render.ImageSource;
+import net.minecraft.client.renderer.texture.DynamicTexture;
+import org.slf4j.LoggerFactory;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -32,6 +41,10 @@ public final class EntryPoints {
 
     private static final int BUTTON_W = ButtonPlacement.TEXT_W;
     private static final int BUTTON_H = ButtonPlacement.H;
+
+    static final String PACK_ICON = "branding/guide_icon.png";
+    /** CSS px the pack's icon is shrunk to at most (area filter), like the jar's 48 px guide_icon. */
+    private static final int PACK_ICON_PX = 48;
 
     private static KeyMapping openKey;
     private static boolean commandPending;
@@ -67,6 +80,15 @@ public final class EntryPoints {
         });
     }
 
+    /**
+     * The icon button's picture: null for the Wayfarer's head (the jar's guide_icon, the Wayfarer mascot); otherwise the
+     * pack's branding/guide_icon.png if valid, else its header logo (a {@code RenderBackend.texture} path).
+     */
+    static String iconPath(Branding br) {
+        if (br.mascot() == Branding.Mascot.WAYFARER) return null;
+        return br.dir() != null && Branding.image(br.dir(), PACK_ICON) != null ? Branding.CONFIG_PREFIX + PACK_ICON : br.logo();
+    }
+
     private static void addButton(net.minecraft.client.gui.screens.Screen screen, int width, int height) {
         List<AbstractWidget> buttons = Screens.getButtons(screen);
         if (buttons.isEmpty()) {
@@ -88,6 +110,10 @@ public final class EntryPoints {
         private static final ResourceLocation FRAME = ResourceLocation.fromNamespaceAndPath("wayfarerswelcome", "textures/gui/icon_button.png");
         private static final ResourceLocation FRAME_HOVER = ResourceLocation.fromNamespaceAndPath("wayfarerswelcome", "textures/gui/icon_button_hover.png");
         private static final int ICON_TEX = 48;
+        private static final ResourceLocation PACK_ICON_ID = ResourceLocation.fromNamespaceAndPath("wayfarerswelcome", "pack_guide_icon");
+        /** The icon in use and its texture size; loaded on first draw (the pack's icon or logo, else the jar's). */
+        private static ResourceLocation picture;
+        private static int iconW, iconH;
         private static final int FRAME_TEX = 60;
 
         private boolean icon;
@@ -135,8 +161,44 @@ public final class EntryPoints {
             g.setColor(1.0F, 1.0F, 1.0F, alpha);
             RenderSystem.enableBlend();
             g.blit(isHoveredOrFocused() ? FRAME_HOVER : FRAME, getX(), getY(), w, h, 0, 0, FRAME_TEX, FRAME_TEX, FRAME_TEX, FRAME_TEX);
-            g.blit(ICON, getX() + 2, getY() + 2, w - 4, h - 4, 0, 0, ICON_TEX, ICON_TEX, ICON_TEX, ICON_TEX);
+            if (picture == null) loadIcon();
+            g.blit(picture, getX() + 2, getY() + 2, w - 4, h - 4, 0, 0, iconW, iconH, iconW, iconH);
             g.setColor(1.0F, 1.0F, 1.0F, 1.0F);
+        }
+
+        /** The pack's picture (see {@link #iconPath}) shrunk to at most 48 px as a smooth texture, or the jar's Wayfarer head. */
+        private static void loadIcon() {
+            picture = ICON;
+            iconW = iconH = ICON_TEX;
+            String path = iconPath(Branding.get());
+            if (path == null) return;
+            try (InputStream in = ImageSource.open(path)) {
+                BufferedImage img = in == null ? null : ImageIO.read(in);
+                if (img == null) return;
+                int w = img.getWidth(), h = img.getHeight();
+                int[] argb = img.getRGB(0, 0, w, h, null, 0, w);
+                if (w > PACK_ICON_PX || h > PACK_ICON_PX) { // square frame: the longer side becomes 48
+                    int tw = Math.max(1, Math.round(PACK_ICON_PX * w / (float) Math.max(w, h))), th = Math.max(1, Math.round(PACK_ICON_PX * h / (float) Math.max(w, h)));
+                    argb = Downscale.area(argb, w, h, tw, th);
+                    w = tw;
+                    h = th;
+                }
+                NativeImage n = new NativeImage(w, h, false);
+                for (int y = 0; y < h; y++) {
+                    for (int x = 0; x < w; x++) {
+                        int c = argb[y * w + x]; // ARGB to NativeImage's ABGR
+                        n.setPixelRGBA(x, y, c & 0xFF00FF00 | (c & 0xFF) << 16 | (c >> 16) & 0xFF);
+                    }
+                }
+                DynamicTexture texture = new DynamicTexture(n);
+                texture.setFilter(true, false);
+                Minecraft.getInstance().getTextureManager().register(PACK_ICON_ID, texture);
+                picture = PACK_ICON_ID;
+                iconW = w;
+                iconH = h;
+            } catch (Exception e) {
+                LoggerFactory.getLogger("wayfarerswelcome").warn("Could not load the guide icon {}, using the Wayfarer's: {}", path, e.toString());
+            }
         }
 
         @Override

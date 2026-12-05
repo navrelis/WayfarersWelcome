@@ -24,15 +24,14 @@ final class VoiceLines {
         }
 
         int chars() {
-            int n = 0;
-            for (String p : parts) n += p.length();
-            return n;
+            return VoiceLines.chars(parts);
         }
     }
 
     private static final Set<Line> SPOKEN = EnumSet.noneOf(Line.class);
 
     private Line active;
+    private String[] parts;
     private int part;
     private double endsAt;
 
@@ -56,21 +55,38 @@ final class VoiceLines {
         return null;
     }
 
-    /** The line is playing from now (seconds) for this long. */
+    /** The line is playing from now (seconds) for this long, with its own text. */
     void begin(Line line, double now, double seconds) {
+        begin(line, line.parts, now, seconds);
+    }
+
+    /** The line is playing from now (seconds) for this long, showing these parts (a pack mascot's; none: no text). */
+    void begin(Line line, String[] parts, double now, double seconds) {
         active = line;
+        this.parts = parts;
         part = 0;
         endsAt = now + seconds;
     }
 
-    /** The text now shown in the bubble; null when no line is active. */
+    /** The text now shown in the bubble; null when no line is active, "" when the line has no text. */
     String text() {
-        return active == null ? null : active.parts[part];
+        return active == null ? null : part < parts.length ? parts[part] : "";
+    }
+
+    /** Characters in the active line's text (0 when none is active). */
+    int chars() {
+        return active == null ? 0 : chars(parts);
+    }
+
+    static int chars(String[] parts) {
+        int n = 0;
+        for (String p : parts) n += p.length();
+        return n;
     }
 
     /** Moves on to the next part of the line; false if this was the last one. */
     boolean nextPart() {
-        if (active == null || part + 1 >= active.parts.length) return false;
+        if (active == null || part + 1 >= parts.length) return false;
         part++;
         return true;
     }

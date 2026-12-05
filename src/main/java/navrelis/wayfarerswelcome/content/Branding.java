@@ -234,7 +234,7 @@ public record Branding(Path dir, String windowTitle, String packName, List<Path>
     }
 
     /** The file if it is a valid PNG (at most 4 MB and 1024 x 1024 px, decodes); null if missing (silently) or invalid (warning). */
-    static Path image(Path dir, String name) {
+    public static Path image(Path dir, String name) {
         Path p = dir.resolve(name);
         if (!Files.isRegularFile(p)) return null;
         String problem;

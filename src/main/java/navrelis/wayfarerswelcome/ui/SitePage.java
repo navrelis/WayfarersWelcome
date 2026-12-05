@@ -246,13 +246,14 @@ final class SitePage {
         arrangeRail(fonts);
     }
 
-    /** The footer from document y y (with room for the Wayfarer at the bottom); without site data, just that room. Returns the document height. */
+    /** The footer from document y y (with room for the mascot at the bottom, if any); without site data, just that room. Returns the document height. */
     private int footer(int y) {
         footer = null;
+        int room = Assets.mascot() != null ? 60 : 0;
         WikiSite.Footer data = index.site().footer();
-        if (data == null) return y + 60;
+        if (data == null) return y + room;
         footer = new SiteFooter(data);
-        footer.arrange(width, scale, y, 60);
+        footer.arrange(width, scale, y, room);
         blockHits.addAll(footer.hits);
         return footer.bottom;
     }
