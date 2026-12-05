@@ -18,7 +18,7 @@ final class SiteFooter extends SiteBlock {
         this.footer = footer;
     }
 
-    /** Lays the footer out from document y y0 for a window width; extra: room left at the very bottom (the Wayfarer's). */
+    /** Lays the footer out from document y y0 for a window width; extra: room left at the very bottom (the mascot's, 0 without one). */
     void arrange(int w, float s, int y0, int extra) {
         parts.clear();
         hits.clear();

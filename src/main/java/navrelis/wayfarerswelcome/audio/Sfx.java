@@ -18,8 +18,10 @@ import java.util.concurrent.locks.LockSupport;
 import javax.sound.sampled.AudioFormat;
 import javax.sound.sampled.AudioSystem;
 import javax.sound.sampled.SourceDataLine;
+import navrelis.wayfarerswelcome.content.Branding;
 import navrelis.wayfarerswelcome.content.ConfigDir;
 import navrelis.wayfarerswelcome.content.WelcomeConfig;
+import navrelis.wayfarerswelcome.render.ImageSource;
 import net.fabricmc.loader.api.FabricLoader;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -81,7 +83,7 @@ public final class Sfx {
         playerMuted = muted;
     }
 
-    /** A spoken line (sounds/NAME.wav): one at a time, a new line fades the old one out. Louder than the blips: see {@link #lineVolume(float, float, float, boolean)}. */
+    /** A spoken line (sounds/NAME.wav, or a "config:" file such as a pack mascot's): one at a time, a new line fades the old one out. Louder than the blips: see {@link #lineVolume(float, float, float, boolean)}. */
     public static void line(String name) {
         play(new Request(name, 1f, true));
     }
@@ -91,15 +93,26 @@ public final class Sfx {
         if (thread != null) play(new Request(null, 1f, true));
     }
 
-    /** Length of sounds/NAME.wav in seconds, 0 if it cannot be read. */
+    /** Length of sounds/NAME.wav (or a "config:" file) in seconds, 0 if it cannot be read. */
     public static float lineSeconds(String name) {
-        return LINE_SECONDS.computeIfAbsent(name, n -> {
-            try (InputStream in = Sfx.class.getResourceAsStream(PATH + n + ".wav")) {
+        return LINE_SECONDS.computeIfAbsent(key(name), k -> {
+            try (InputStream in = open(name)) {
                 return in == null ? 0f : parseWav(in.readAllBytes()).length / (float) RATE;
             } catch (IOException | RuntimeException e) {
                 return 0f;
             }
         });
+    }
+
+    /** A sound's WAV: "config:..." a file in the config folder, else sounds/NAME.wav in the jar; null if missing. */
+    private static InputStream open(String name) throws IOException {
+        return name.startsWith(Branding.CONFIG_PREFIX) ? ImageSource.open(name) : Sfx.class.getResourceAsStream(PATH + name + ".wav");
+    }
+
+    /** A sound's cache key: a "config:" sound by its file (the config folder can change), a jar sound by name. */
+    private static String key(String name) {
+        Path file = Branding.configFile(name);
+        return file != null ? file.toString() : name;
     }
 
     private static void play(Request request) {
@@ -188,13 +201,13 @@ public final class Sfx {
     }
 
     private static short[] load(String name) throws IOException {
-        short[] pcm = CACHE.get(name);
+        short[] pcm = CACHE.get(key(name));
         if (pcm == null) {
-            try (InputStream in = Sfx.class.getResourceAsStream(PATH + name + ".wav")) {
+            try (InputStream in = open(name)) {
                 if (in == null) throw new IOException("missing sound " + name);
                 pcm = parseWav(in.readAllBytes());
             }
-            CACHE.put(name, pcm);
+            CACHE.put(key(name), pcm);
         }
         return pcm;
     }

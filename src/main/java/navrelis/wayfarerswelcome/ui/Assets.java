@@ -4,9 +4,14 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
+import com.google.gson.JsonPrimitive;
 import java.io.InputStream;
+import java.nio.ByteBuffer;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.EnumMap;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
@@ -14,6 +19,8 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
+import navrelis.wayfarerswelcome.audio.Sfx;
+import navrelis.wayfarerswelcome.content.Branding;
 import navrelis.wayfarerswelcome.render.RenderBackend;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -55,7 +62,19 @@ final class Assets {
 
     record Anim(List<String> frames, int[] ms, boolean loop) {}
 
-    record Mascot(int frameW, int frameH, Map<String, int[]> frames, Map<String, Anim> anims) {}
+    /**
+     * A mascot: frame size, frame positions in its sprite sheet, animations, the sheet's texture path and its spoken lines
+     * (a line without an entry is not spoken; a line with no parts plays its sound with no bubble text).
+     */
+    record Mascot(int frameW, int frameH, Map<String, int[]> frames, Map<String, Anim> anims, String sheet, Map<VoiceLines.Line, Voice> voices) {}
+
+    /** A voice line's sound (a name under sounds/ in the jar, or a "config:" file) and the bubble text parts shown in turn. */
+    record Voice(String sound, String[] parts) {}
+
+    /** The pack's mascot folder under config/wayfarerswelcome/, and the sprite sheet in it when mascot.json names none. */
+    static final String CUSTOM_DIR = "mascot/", CUSTOM_SHEET = "mascot.png";
+    private static Branding castFor;
+    private static Mascot cast;
 
     static synchronized Assets get() {
         if (instance == null) instance = new Assets();
@@ -79,10 +98,104 @@ final class Assets {
                 }
             }
         }
-        mascot = loadMascot(json("textures/mascot/mascot.json"));
+        Map<VoiceLines.Line, Voice> voices = new EnumMap<>(VoiceLines.Line.class);
+        for (VoiceLines.Line l : VoiceLines.Line.values()) voices.put(l, new Voice(l.sound, l.parts));
+        mascot = loadMascot(json("textures/mascot/mascot.json"), GuideView.MASCOT, voices, "mascot.json");
     }
 
-    private static Mascot loadMascot(JsonObject o) {
+    /**
+     * This run's mascot from the branding: the Wayfarer from the jar, the pack's own from config/wayfarerswelcome/mascot/,
+     * or null for none (mascot "none", or a pack mascot with broken files: one warning).
+     */
+    static synchronized Mascot mascot() {
+        Branding br = Branding.get();
+        if (br != castFor) {
+            castFor = br;
+            cast = switch (br.mascot()) {
+                case WAYFARER -> get().mascot;
+                case NONE -> null;
+                case CUSTOM -> custom(br);
+            };
+        }
+        return cast;
+    }
+
+    /**
+     * The pack's mascot: mascot.json in the jar's format plus "sheet" (file in mascot/, default mascot.png) and "voice_lines"
+     * (texts), with the voice files Branding found. Null with one warning when anything is broken.
+     */
+    static Mascot custom(Branding br) {
+        Path file = br.mascotJson();
+        JsonObject o;
+        try {
+            o = JsonParser.parseString(Files.readString(file)).getAsJsonObject();
+        } catch (Exception e) {
+            warnOnce(file.toString(), "Showing no mascot: unreadable " + file + ": " + e);
+            return null;
+        }
+        String sheet = o.get("sheet") instanceof JsonPrimitive p && p.isString() ? p.getAsString() : CUSTOM_SHEET;
+        String path = Branding.CONFIG_PREFIX + CUSTOM_DIR + sheet;
+        Path sheetFile = Branding.configFile(path);
+        if (sheetFile == null || !sheetFile.startsWith(br.mascotDir().toAbsolutePath().normalize()) || Branding.image(br.dir(), CUSTOM_DIR + sheet) == null) {
+            warnOnce(file.toString(), "Showing no mascot: its sprite sheet " + CUSTOM_DIR + sheet + " is missing or not a valid PNG");
+            return null;
+        }
+        Map<VoiceLines.Line, Voice> voices = new EnumMap<>(VoiceLines.Line.class);
+        JsonObject texts = o.get("voice_lines") instanceof JsonObject t ? t : new JsonObject();
+        voice(voices, VoiceLines.Line.GREETING, br.voiceGreeting(), texts.get("greeting"));
+        voice(voices, VoiceLines.Line.READY, br.voiceReady(), texts.get("ready"));
+        Mascot m = loadMascot(o, path, voices, file.toString());
+        if (m == null) return null;
+        int[] size = imageSize(sheetFile);
+        for (Map.Entry<String, int[]> f : m.frames().entrySet()) {
+            int[] at = f.getValue();
+            if (at[0] < 0 || at[1] < 0 || at[0] + m.frameW() > size[0] || at[1] + m.frameH() > size[1]) {
+                warnOnce(file.toString(), "Showing no mascot: frame " + f.getKey() + " in " + file + " lies outside its " + size[0] + " x " + size[1] + " sheet");
+                return null;
+            }
+        }
+        for (Map.Entry<String, Anim> a : m.anims().entrySet()) {
+            for (String f : a.getValue().frames()) {
+                if (!m.frames().containsKey(f)) {
+                    warnOnce(file.toString(), "Showing no mascot: animation " + a.getKey() + " in " + file + " names the unknown frame " + f);
+                    return null;
+                }
+            }
+        }
+        return m;
+    }
+
+    /** A pack voice line: its WAV (16-bit PCM mono 44100 Hz) if present and playable; the text a string or a list of parts. */
+    private static void voice(Map<VoiceLines.Line, Voice> voices, VoiceLines.Line line, Path wav, JsonElement text) {
+        if (wav == null) return;
+        String sound = Branding.CONFIG_PREFIX + CUSTOM_DIR + wav.getFileName();
+        if (Sfx.lineSeconds(sound) <= 0) {
+            warnOnce(wav.toString(), "Ignoring " + wav + ": not a 16-bit PCM mono 44100 Hz WAV");
+            return;
+        }
+        List<String> parts = new ArrayList<>();
+        try {
+            if (text instanceof JsonArray a) for (JsonElement e : a) parts.add(e.getAsString());
+            else if (text != null) parts.add(text.getAsString());
+        } catch (Exception e) {
+            warnOnce(wav + " text", "Ignoring the text of " + line.sound + " in mascot.json: not a string or a list of strings");
+            parts.clear();
+        }
+        parts.removeIf(String::isBlank);
+        voices.put(line, new Voice(sound, parts.toArray(String[]::new)));
+    }
+
+    /** A valid PNG's width and height from its IHDR. */
+    private static int[] imageSize(Path png) {
+        try (InputStream in = Files.newInputStream(png)) {
+            ByteBuffer head = ByteBuffer.wrap(in.readNBytes(24));
+            return new int[] {head.getInt(16), head.getInt(20)};
+        } catch (Exception e) {
+            return new int[] {0, 0};
+        }
+    }
+
+    private static Mascot loadMascot(JsonObject o, String sheet, Map<VoiceLines.Line, Voice> voices, String name) {
         if (o == null) return null;
         try {
             Map<String, int[]> frames = new HashMap<>();
@@ -100,9 +213,11 @@ final class Assets {
                 for (int i = 0; i < ms.length; i++) ms[i] = Math.max(1, i < msArr.size() ? msArr.get(i).getAsInt() : 100);
                 anims.put(e.getKey(), new Anim(names, ms, a.has("loop") && a.get("loop").getAsBoolean()));
             }
-            return new Mascot(o.get("frame_w").getAsInt(), o.get("frame_h").getAsInt(), frames, anims);
+            int fw = o.get("frame_w").getAsInt(), fh = o.get("frame_h").getAsInt();
+            if (fw <= 0 || fh <= 0 || frames.isEmpty()) throw new IllegalArgumentException("needs frame_w, frame_h and frames");
+            return new Mascot(fw, fh, frames, anims, sheet, voices);
         } catch (Exception e) {
-            warnOnce("mascot.json", "Ignoring broken mascot.json: " + e);
+            warnOnce(name, "Ignoring broken " + name + ": " + e);
             return null;
         }
     }

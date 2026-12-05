@@ -40,10 +40,18 @@ final class SiteSettings {
     /** The continue-automatically row's label; the short one when the card has to fit a narrow window. */
     String autoLabel = AUTO; // package-private for tests
     private boolean boot, dragging;
+    /** The mascot sounds and voice lines rows are shown (not without a mascot; no voice row for a pack mascot without voice files). */
+    private boolean mascotRow = true, voiceRow = true;
 
     SiteSettings(PlayerState state, Path stateFile) {
         this.state = state;
         this.stateFile = stateFile;
+    }
+
+    /** Which mascot rows the card has; set before {@link #layout}. */
+    void mascotRows(boolean sounds, boolean voice) {
+        mascotRow = sounds;
+        voiceRow = voice;
     }
 
     /** Puts the saved volume and size to work: the guide's sounds and GUI scale. */
@@ -107,7 +115,7 @@ final class SiteSettings {
 
     /**
      * Lays the card out with its top-right corner at (right, top) and returns it. Rows: guide sounds, guide size, mascot
-     * sounds, voice lines and, when boot, continue automatically. The card is as wide as its content (the slider shrinks
+     * sounds and voice lines (when {@link #mascotRows} keeps them), and, when boot, continue automatically. The card is as wide as its content (the slider shrinks
      * first), at most {@code right - SiteHeader.GUTTER} wide, so with right = window width - GUTTER it keeps a gutter on
      * both sides.
      */
@@ -139,7 +147,11 @@ final class SiteSettings {
         }
         w = Math.min(w, maxW);
         int sliderW = Math.max(minSlider, Math.min(MAX_SLIDER, w - 2 * PAD - labelW - labelGap - fixed));
-        int rows = boot ? 5 : 4;
+        List<Control> switches = new ArrayList<>();
+        if (mascotRow) switches.add(Control.MASCOT);
+        if (voiceRow) switches.add(Control.VOICE);
+        if (boot) switches.add(Control.AUTO);
+        int rows = 2 + switches.size();
         int h = PAD + EYEBROW_H + EYEBROW_GAP + rows * ROW_H + (rows - 1) * ROW_GAP + PAD;
         int x = right - w;
         card = new GuideView.Rect(x, top, w, h);
@@ -157,7 +169,7 @@ final class SiteSettings {
         row = new GuideView.Rect(labelX, y, rowEnd - labelX, ROW_H);
         items.add(new Item(Control.MINUS, new GuideView.Rect(cx, y, ROW_H, ROW_H), row));
         items.add(new Item(Control.PLUS, new GuideView.Rect(cx + ROW_H + GAP + sizeW + GAP, y, ROW_H, ROW_H), row));
-        for (Control c : boot ? new Control[] {Control.MASCOT, Control.VOICE, Control.AUTO} : new Control[] {Control.MASCOT, Control.VOICE}) {
+        for (Control c : switches) {
             y += ROW_H + ROW_GAP;
             row = new GuideView.Rect(labelX, y, rowEnd - labelX, ROW_H);
             items.add(new Item(c, new GuideView.Rect(cx, y + (ROW_H - PILL_H) / 2, PILL_W, PILL_H), row));
@@ -167,7 +179,7 @@ final class SiteSettings {
 
     private int labelWidth(Font body) {
         return (int) Math.ceil(Math.max(Math.max(body.width(SOUND), body.width(SIZE)),
-                Math.max(Math.max(body.width(MASCOT), body.width(VOICE)), boot ? body.width(autoLabel) : 0)));
+                Math.max(Math.max(mascotRow ? body.width(MASCOT) : 0, voiceRow ? body.width(VOICE) : 0), boot ? body.width(autoLabel) : 0)));
     }
 
     /** The hit box of a control (the whole pill of a switch), or null if it is not shown. */
@@ -305,8 +317,8 @@ final class SiteSettings {
         GuideView.Rect mid = new GuideView.Rect(minus.box.right(), minus.box.y(), plus.box.x() - minus.box.right(), ROW_H);
         body.drawCentred(b, sizeLabel(state.guideScale), mid.x(), mid.y(), mid.w(), mid.h(), t.text(), false);
 
-        switchRow(b, body, t, MASCOT, item(Control.MASCOT), state.mascotSounds, mx, my);
-        switchRow(b, body, t, VOICE, item(Control.VOICE), state.voiceLines, mx, my);
+        if (mascotRow) switchRow(b, body, t, MASCOT, item(Control.MASCOT), state.mascotSounds, mx, my);
+        if (voiceRow) switchRow(b, body, t, VOICE, item(Control.VOICE), state.voiceLines, mx, my);
         if (boot) switchRow(b, body, t, autoLabel, item(Control.AUTO), state.autoContinue, mx, my);
     }
 
