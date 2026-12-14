@@ -12,7 +12,7 @@ mascot: read
 
 ## The world
 
-- More than 350 biomes and more than 900 structures
+- About 350 biomes and more than 900 structures
 - Nine dimensions in eight realms, from the Aether to the End
 - Around 40 bosses, each with its own boss bar
 - More than 450 new mobs
@@ -20,9 +20,9 @@ mascot: read
 
 ## The quest book
 
-The pack tells its story through a quest book of 440 quests. Press `L` to open the journal. It is the Wayfarer's own journal, and it opens the book at the right chapter.
+The pack tells its story through a quest book of 1,725 quests in 52 chapters. Press `L` to open the journal. It is the Wayfarer's own journal, and it opens the book at the right chapter.
 
-Your first quest is *Find Me*. It starts on your first night.
+It starts with the torn leaf in your pocket, on your first night.
 
 ## A gentler way to survive
 

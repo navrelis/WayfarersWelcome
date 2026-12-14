@@ -17,7 +17,7 @@ Order here: {bisect_url}
 - Minecraft 1.21.1, Fabric Loader 0.19.5 and Java 21.
 - Open port 25565 (TCP) for the game and 24454 (UDP) for voice chat.
 - Give the server 10 GB. The machine needs about 25% more than that.
-- The server needs the same mod versions as every player. QuestBridge and Sporran must be on both sides.
+- The server needs the same mod versions as every player. Nytheria Quests, Wayfarer's Compat and Player Difficulty must be on both sides.
 - The BisectHosting panel must start `fabric-server-1.21.1-0.19.5.jar`.
 
 > The newest server pack may be older than the pack. Check the download page for the current files.

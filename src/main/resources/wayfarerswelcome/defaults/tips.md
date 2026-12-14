@@ -1,7 +1,7 @@
-- Press `L` to open the journal. Your first quest is *Find Me*.
-- Only the chapter *One Leaf* is open at the start. The others open through gate quests.
+- Press `L` to open the journal. Start by reading the torn leaf in your pocket.
+- The Wayfarer, The Hearth and First Roads are open at the start. The realms open through gate quests.
 - Quests never take your items. One stack of food can finish many quests.
-- Rewards are not paid out by themselves. Open a finished quest and click each reward.
+- Open a finished quest and press Claim, or use Claim all in the reward inbox.
 - Hold a shared key to open a wheel. A quick tap repeats your last pick.
 - Hold `H` for the toggle wheel: artifacts, the Aether cloak, red thread vision and more.
 - Hold `X` for Cataclysm armor abilities and the Twilight Forest hotbar and map keys.
@@ -33,15 +33,14 @@
 - Hover over food to see its hunger and saturation values.
 - Right-click a ripe crop with a hoe to harvest it and replant it.
 - Sneak while chopping to break just one log.
-- A Nature's Compass finds biomes. It costs no XP and never breaks.
+- A Nature's Compass finds biomes, an Explorer's Compass finds structures. Each search costs XP levels.
+- Both compasses wear out. The twelfth search is the last, and they cannot be repaired.
 - Chests in structures give every player their own loot.
 - A loot chest breaks only while you sneak. Then it is gone for the others, so leave it standing.
-- Hostile mobs sometimes drop loot caches. Right-click one to open it.
-- A choice kit lets you take one of three items. Take the one you lack.
 - Press `Enter` to skip a line in a journal conversation.
 - The journal has four sections. Press `1` to `4` to switch.
 - Each player has their own difficulty multiplier. `/scaling` shows yours.
-- Builders who avoid fights keep a low difficulty multiplier.
+- Building, digging and farming keep your difficulty low. Fighting raises it.
 - A death starts a 5 minute penalty: more hunger and less damage. Eat before you fight.
 - Vanilla Eyes of Ender do not work. The End has its own eyes.
 - The Ender Dragon has 600 HP, three times vanilla.
@@ -52,12 +51,14 @@
 - Open the Twilight Forest with a diamond thrown into a plant-ringed pool.
 - Wardens always drop the Heart of the Deep, which lights the Otherside portal.
 - Claim your base with Open Parties and Claims. Up to 500 chunks per player.
-- PvP is allowed by default, even inside claims.
+- PvP is on by default, even inside claims. `/pvp off` switches yours off.
+- Party members cannot hurt each other, except in a duel.
 - Voice chat reaches 48 blocks. A whisper reaches 24.
 - Hold `V` to talk in voice chat. It is push to talk.
 - Ultimine is the backtick key, left of `1`. German keyboards show `^` there.
 - Hold the backtick key and break one block to mine up to 32 linked blocks.
-- Type `/polybind` to change how a shared key behaves.
+- Ultimine used many times in a row needs a short pause.
+- Type `/keybindoverrides open` to change how a shared key behaves.
 - Carry On lifts chests with an empty hand, but not Sophisticated Storage. Use Packing Tape.
 - Press the middle mouse button in a backpack or chest to sort it.
 - Hold `Left Alt` for the build modes, with mirror and array options.

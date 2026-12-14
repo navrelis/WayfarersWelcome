@@ -8,22 +8,24 @@ mascot: point
 ---
 # Your first days
 
-Press `L` for the journal. Your first quest is *Find Me* in the chapter *One Leaf*. Only that chapter is open at the start.
+Press `L` and read the torn leaf in your pocket. It starts the prologue, the chapter *Ashes, Still Warm*.
 
 ## The first night
 
 - You carry a torn page called *A Leaf, Torn Out*.
-- After dark, light a campfire with the leaf in your inventory.
+- Before dark, cut twelve logs and make a campfire. Set it down on open ground.
+- After dark, stay close to the fire with the leaf in your inventory.
 - The fire answers with a direction and a number of paces.
 - Follow it to a fallen spruce. The journal is in the chest under it, with flint and steel and three bread.
 
-> The journal lies about 120 to 260 blocks from the fire. Bring torches, food and a weapon.
+> The walk is a few hundred paces at most. Bring torches, food and a weapon.
 
-Opening the chest finishes *Under the Spruce*. That opens *First Fire*, *The Marked Road* and more chapters.
+Opening the chest finishes *The Oiled Canvas*. From then on, `L` opens the journal and your quest book.
 
 ## The first day
 
-- The chapter *First Fire* asks for wood, stone, iron and a lit campfire.
+- Light the fire she laid under the spruce with flint and steel.
+- Rest by a lit fire after dark.
 - Quests never take your items.
 - Make a bed and sleep early. You can sleep from tick 11,500, earlier than in vanilla.
 - Save your home with `/sethome`.
