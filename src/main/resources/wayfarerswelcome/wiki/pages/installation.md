@@ -29,7 +29,7 @@ Install the pack from the CurseForge app, which downloads the mods, the configur
 
 1. Install the CurseForge app and open it.
 2. Choose **Minecraft** as the game.
-3. Open **Browse Modpacks**, search for **Nytheria** and click **Install**. The project page is also linked here: [Nytheria on CurseForge](https://www.curseforge.com/minecraft/modpacks/nytheria). While CurseForge reviews two of the mods, the newest version (v1.0.2) is on the [Direct Download](wiki:download) page.
+3. Open **Browse Modpacks**, search for **Nytheria** and click **Install**. The project page is also linked here: [Nytheria on CurseForge](https://www.curseforge.com/minecraft/modpacks/nytheria). The same version is also on the [Direct Download](https://nytheria.pages.dev/download.html) page.
 4. Wait until the download is done. The app installs Java 21 as part of this.
 5. Before the first start, set the memory (next section) and check that the profile uses the app's Java 21.
 6. Click **Play** and log in to your Minecraft account in the launcher if asked.

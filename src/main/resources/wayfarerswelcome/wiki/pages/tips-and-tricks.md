@@ -43,7 +43,7 @@ More in [Caves, Ores & Mining](wiki:caves-and-ores) and [Controls](wiki:controls
 - **Find your Ultimine key first.** [FTB Ultimine (Fabric)](wiki:mods/ftb-ultimine-fabric) sits on the backtick key [[`]], left of [[1]] (labelled `^` on German keyboards). Hold it while you mine.
 - **Mine whole veins.** Hold the Ultimine key and break one block: up to 32 connected blocks break at once. You need a tool in hand, and Ultimine stops when the tool has 2 durability left. Sneak with the key held to open the shape menu.
 - **Fell trees with one log.** [FallingTree](wiki:mods/fallingtree) cuts a whole tree of up to 150 logs. Sneaking while you chop breaks one log only.
-- **Find any biome.** A [Nature's Compass](wiki:mods/nature-s-compass) searches for the biome you pick. Each search costs 10 levels and the compass wears out (10 uses at most, it can crumble earlier). The [Explorer's Compass](wiki:mods/explorer-s-compass) does the same for structures within 10,000 blocks, for 20 levels a search. See [Exploration & Travel](wiki:exploration-and-travel#finding-biomes-and-structures-with-the-compasses).
+- **Find any biome.** A [Nature's Compass](wiki:mods/nature-s-compass) searches for the biome you pick. Each search costs 10 levels and the compass wears out (11 searches at most, it can crumble from the sixth on). The [Explorer's Compass](wiki:mods/explorer-s-compass) does the same for structures within 10,000 blocks, for 20 levels a search. See [Exploration & Travel](wiki:exploration-and-travel#finding-biomes-and-structures-with-the-compasses).
 
 ## Enchanting and gear upkeep {#enchanting-and-gear-upkeep}
 

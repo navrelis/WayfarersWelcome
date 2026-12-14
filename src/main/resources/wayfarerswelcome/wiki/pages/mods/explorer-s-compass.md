@@ -6,7 +6,7 @@ section: Mods
 Search for and locate structures anywhere in the world.
 
 :::note In Nytheria
-It wears out like the Nature's Compass (12 uses, chance-based after the fifth, no repair), a search costs 20 XP levels and has a 24,000 tick (20 minute) cooldown. Recipe: a Recovery Compass in the middle, netherite ingots above and below, iron ingots left and right and Eyes of Ender in the corners.
+It wears out like the Nature's Compass (at most 11 searches, can crumble from the sixth on, no repair), a search costs 20 XP levels and has a 24,000 tick (20 minute) cooldown. Recipe: a Recovery Compass in the middle, netherite ingots above and below, iron ingots left and right and Eyes of Ender in the corners.
 :::
 
 ## Mentioned in {#mentioned-in}

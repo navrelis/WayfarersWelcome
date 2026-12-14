@@ -8,7 +8,7 @@ mascot: idle
 ---
 # Your own server
 
-BisectHosting is the pack's hosting partner. Use promo code **{bisect_code}** to save 25%.
+BisectHosting is the pack's hosting partner. Use promo code **{bisect_code}** for 25% off your first month.
 
 Order here: {bisect_url}
 

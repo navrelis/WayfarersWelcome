@@ -174,7 +174,7 @@ They cost experience points, not levels. A trip in the same dimension costs abou
 
 ### How do I find a biome? {#how-do-i-find-a-biome}
 
-Craft a [Nature's Compass](wiki:mods/nature-s-compass) and pick the biome. Each search costs 10 experience levels and starts a 10 minute cooldown, and the compass wears out: it works at most 10 times and can crumble earlier. For structures use the [Explorer's Compass](wiki:mods/explorer-s-compass) (20 levels, 20 minute cooldown, radius 10,000 blocks, also 10 uses at most). See [Exploration & Travel](wiki:exploration-and-travel#finding-biomes-and-structures-with-the-compasses).
+Craft a [Nature's Compass](wiki:mods/nature-s-compass) and pick the biome. Each search costs 10 experience levels and starts a 10 minute cooldown, and the compass wears out: it can crumble from the sixth search on and works at most 11 times. For structures use the [Explorer's Compass](wiki:mods/explorer-s-compass) (20 levels, 20 minute cooldown, radius 10,000 blocks, also 11 searches at most). See [Exploration & Travel](wiki:exploration-and-travel#finding-biomes-and-structures-with-the-compasses).
 
 ### Why can I not break a loot chest, and does it refill? {#why-can-i-not-break-a-loot-chest-and-does-it-refill}
 

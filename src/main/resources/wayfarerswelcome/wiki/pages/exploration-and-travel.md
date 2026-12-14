@@ -190,7 +190,7 @@ In the mod's own test with default settings a new tile reached a second player i
 
 ## Finding biomes and structures with the compasses {#finding-biomes-and-structures-with-the-compasses}
 
-Two compasses search the world for you: [Nature's Compass](wiki:mods/nature-s-compass) for biomes and [Explorer's Compass](wiki:mods/explorer-s-compass) for structures. They are consumables in Nytheria. The compass mods count successful searches (12 at most), and [TickMender](wiki:mod-tickmender) adds an experience price, a cooldown and a chance that the compass crumbles. The pack also removes the mods' own repair recipes, so a used compass cannot be made fresh again.
+Two compasses search the world for you: [Nature's Compass](wiki:mods/nature-s-compass) for biomes and [Explorer's Compass](wiki:mods/explorer-s-compass) for structures. They are consumables in Nytheria. The compass mods count successful searches (11 at most), and [TickMender](wiki:mod-tickmender) adds an experience price, a cooldown and a chance that the compass crumbles. The pack also removes the mods' own repair recipes, so a used compass cannot be made fresh again.
 
 ### Recipes {#recipes}
 
@@ -211,7 +211,7 @@ The mods' cheap recipes are replaced by these. Ingredients can be in any damage 
 | Use 6, 7, 8 | 90 %, 75 %, 55 % | 90 %, 75 %, 55 % |
 | Use 9, 10, 11 | 40 %, 25 %, 15 % | 40 %, 25 %, 15 % |
 | Use 12 | 0 %, always crumbles | 0 %, always crumbles |
-| Searches until it breaks | 12 at most (`compassDurability`) | 12 at most |
+| Searches until it breaks | 11 at most | 11 at most |
 | Average successful searches | about 7.1 | about 7.1 |
 
 How it works in play:
@@ -306,7 +306,7 @@ These are found as loot (`generateAsLoot = true`); I did not check where each on
 ## Tips {#tips}
 
 - Place a waystone at every base and portal, and keep Warp Scrolls for the rest.
-- Do not waste a compass search. Each one costs 10 or 20 levels, and the compass may crumble from the fourth use on.
+- Do not waste a compass search. Each one costs 10 or 20 levels, and the compass may crumble from the sixth use on.
 - Save a home with `/sethome` before a long trip, because `/back` returns you to your previous position.
 - Pets and leashed animals travel with you through a waystone, but the Wither does not.
 - Open the world map ([[M]]) after your first long walk to see the waystones and claims you passed.

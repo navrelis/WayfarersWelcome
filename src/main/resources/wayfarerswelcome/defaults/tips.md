@@ -34,7 +34,7 @@
 - Right-click a ripe crop with a hoe to harvest it and replant it.
 - Sneak while chopping to break just one log.
 - A Nature's Compass finds biomes, an Explorer's Compass finds structures. Each search costs XP levels.
-- Both compasses wear out. The twelfth search is the last, and they cannot be repaired.
+- Both compasses wear out. They can crumble from the sixth search on, and they cannot be repaired.
 - Chests in structures give every player their own loot.
 - A loot chest breaks only while you sneak. Then it is gone for the others, so leave it standing.
 - Press `Enter` to skip a line in a journal conversation.

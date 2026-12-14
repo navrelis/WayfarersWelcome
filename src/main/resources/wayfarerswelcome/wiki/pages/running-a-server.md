@@ -19,7 +19,7 @@ Code **OBCR** gives you 25% off your first month of a new BisectHosting server. 
 | Java | 21 |
 | Memory | 10 GB for the server is the default. 8 GB is the lowest value the pack supports. The machine needs about 25 % more than you give the server |
 | Ports | **25565 TCP** for the game and **24454 UDP** for voice chat |
-| Server pack | The separate download that matches your pack version: 310 mods, about 852 MB (852,398,347 bytes) |
+| Server pack | The separate download that matches your pack version, about 850 MB |
 | Players | The same pack version in the CurseForge app. Install it as usual and the client mods come with it |
 
 :::note Server and clients must match
@@ -59,7 +59,7 @@ Install Java 21 (Adoptium Temurin works well). The start script checks the versi
 
 ### Step 2: unpack the server pack {#step-2-unpack-the-server-pack}
 
-Unzip the server pack into an empty folder. It holds `mods`, `config`, `defaultconfigs`, `global_packs`, `datapacks`, `villagerpacks`, `moonlight-global-datapacks`, `scripts`, the start scripts, `variables.txt`, `server.properties` and a README. It has fewer jars than the client pack, because it leaves out everything that only draws things on a screen. While CurseForge reviews two of the mods, the server pack is on the [Direct Download](wiki:download) page.
+Unzip the server pack into an empty folder. It holds `mods`, `config`, `defaultconfigs`, `global_packs`, `datapacks`, `villagerpacks`, `moonlight-global-datapacks`, `scripts`, the start scripts, `variables.txt`, `server.properties` and a README. It has fewer jars than the client pack, because it leaves out everything that only draws things on a screen. The server pack is on the [Direct Download](https://nytheria.pages.dev/download.html) page.
 
 ### Step 3: set variables.txt {#step-3-set-variables-txt}
 

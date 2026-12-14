@@ -173,15 +173,15 @@ Several End Remastered eyes are found in the loot of structure chests. Their sou
 
 Three tools find structures. Use whichever suits the job:
 
-- **[Explorer's Compass](wiki:mods/explorer-s-compass)** locates structures. Craft it from four Eyes of Ender, two Netherite Ingots, two Iron Ingots and a Recovery Compass, choose a structure in its screen, and it points to the nearest one. It searches up to 10,000 blocks and shows the coordinates. Each search costs 20 experience levels and starts a 20 minute cooldown. The compass wears out: it works at most 10 times and can crumble earlier, and the pack removed its repair recipe. See [Exploration & Travel](wiki:exploration-and-travel#finding-biomes-and-structures-with-the-compasses) for the odds.
+- **[Explorer's Compass](wiki:mods/explorer-s-compass)** locates structures. Craft it from four Eyes of Ender, two Netherite Ingots, two Iron Ingots and a Recovery Compass, choose a structure in its screen, and it points to the nearest one. It searches up to 10,000 blocks and shows the coordinates. Each search costs 20 experience levels and starts a 20 minute cooldown. The compass wears out: it can crumble from the sixth search on and works at most 11 times, and the pack removed its repair recipe. See [Exploration & Travel](wiki:exploration-and-travel#finding-biomes-and-structures-with-the-compasses) for the odds.
 - **Quest locate trackers.** Many exploration quests show a compass and coordinates for the structure they ask for, for example the stronghold.
 - **Maps and `/locate`.** Structure Essentials sets the `/locate` radius to 110 chunks and explorer maps to 40. The minimap and world map show where you have been; see [Exploration & Travel](wiki:exploration-and-travel#maps).
 
-[Nature's Compass](wiki:mods/nature-s-compass) is the biome version of the same idea. Craft one from four saplings of different woods, two Spore Blossoms, two Diamonds and a compass. Each search costs 10 experience levels and starts a 10 minute cooldown, and it works at most 10 times (it can crumble earlier).
+[Nature's Compass](wiki:mods/nature-s-compass) is the biome version of the same idea. Craft one from four saplings of different woods, two Spore Blossoms, two Diamonds and a compass. Each search costs 10 experience levels and starts a 10 minute cooldown, and it works at most 11 times (it can crumble from the sixth search on).
 
 ## Tips for exploring together {#tips-for-exploring-together}
 
-- **Craft a compass each, or share one.** The Explorer's Compass works at most 12 times and cannot be repaired, so plan which structures to search for and share the coordinates.
+- **Craft a compass each, or share one.** The Explorer's Compass works at most 11 times and cannot be repaired, so plan which structures to search for and share the coordinates.
 - **Search from far away.** Structures in the rare lists above are hundreds of blocks apart. Pick one target and set a waystone or a base on the way.
 - **Open every chest.** Each player gets their own roll, so there is no need to split loot. See [Per-Player Loot](wiki:lootr-and-loot).
 - **Bring torches and a way out.** Underground structures such as Ancient Cities, the Ancient Factory and mineshafts are dark and wide. A held light source works with the pack's dynamic lighting.
