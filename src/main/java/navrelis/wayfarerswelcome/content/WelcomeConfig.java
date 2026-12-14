@@ -12,12 +12,16 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 /** welcome.json. Unknown keys are ignored, missing keys keep their defaults. */
-public record WelcomeConfig(boolean earlyWindow, String firstLaunchPage, String returningPage, Map<String, String> variables, float sfxVolume) {
+public record WelcomeConfig(boolean earlyWindow, String firstLaunchPage, String returningPage, Map<String, String> variables, float sfxVolume, PackChoice packChoice) {
     private static final Logger LOG = LoggerFactory.getLogger("wayfarerswelcome");
     public static final float DEFAULT_SFX_VOLUME = 0.8f;
 
     public WelcomeConfig(boolean earlyWindow, String firstLaunchPage, String returningPage, Map<String, String> variables) {
         this(earlyWindow, firstLaunchPage, returningPage, variables, DEFAULT_SFX_VOLUME);
+    }
+
+    public WelcomeConfig(boolean earlyWindow, String firstLaunchPage, String returningPage, Map<String, String> variables, float sfxVolume) {
+        this(earlyWindow, firstLaunchPage, returningPage, variables, sfxVolume, null);
     }
 
     /** Volumes live in 0..1; NaN counts as the default. */
@@ -66,7 +70,8 @@ public record WelcomeConfig(boolean earlyWindow, String firstLaunchPage, String 
                     o.get("first_launch_page") instanceof JsonPrimitive p && p.isString() ? p.getAsString() : orDefault(o, "first_launch_page", d.firstLaunchPage, file),
                     o.get("returning_page") instanceof JsonPrimitive p && p.isString() ? p.getAsString() : orDefault(o, "returning_page", d.returningPage, file),
                     vars,
-                    o.get("sfx_volume") instanceof JsonPrimitive p && p.isNumber() ? clampVolume(p.getAsFloat()) : orDefault(o, "sfx_volume", d.sfxVolume, file));
+                    o.get("sfx_volume") instanceof JsonPrimitive p && p.isNumber() ? clampVolume(p.getAsFloat()) : orDefault(o, "sfx_volume", d.sfxVolume, file),
+                    PackChoice.parse(o.get("pack_choice"), file));
         } catch (Exception e) {
             LOG.warn("Ignoring unreadable {}: {}", file, e.toString());
             return d;

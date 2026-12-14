@@ -37,12 +37,20 @@ public final class PlayerState {
     @SerializedName("mascot_sounds")
     public boolean mascotSounds;
 
+    /** The pack_choice "id" that was answered and the pack picked for it ("" = kept the setup as it was). */
+    @SerializedName("pack_choice_id")
+    public String packChoiceId = "";
+    @SerializedName("pack_choice")
+    public String packChoice = "";
+
     public static PlayerState load(Path file) {
         try {
             if (Files.isRegularFile(file)) {
                 PlayerState s = GSON.fromJson(Files.readString(file, StandardCharsets.UTF_8), PlayerState.class);
                 if (s != null) {
                     if (s.lastPage == null) s.lastPage = "";
+                    if (s.packChoiceId == null) s.packChoiceId = "";
+                    if (s.packChoice == null) s.packChoice = "";
                     if (Float.isNaN(s.sfxVolume) || s.sfxVolume < 0f || s.sfxVolume > 1f) s.sfxVolume = DEFAULT_SFX_VOLUME;
                     // guide size in percent of auto (75..150); the integer GUI scales of 1.1.0 and before (0..10) become auto
                     if (s.guideScale < 75 || s.guideScale > 150) s.guideScale = DEFAULT_GUIDE_SCALE;
