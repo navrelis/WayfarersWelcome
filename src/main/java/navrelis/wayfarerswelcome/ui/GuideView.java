@@ -463,7 +463,7 @@ public final class GuideView implements WelcomeView {
             return true;
         }
         bubbleHidden = true;
-        if (onPacks() && mods == 0) {
+        if (onPacks() && !settingsOpen && mods == 0) {
             switch (key) {
                 case 263 -> packs.move(-1);
                 case 262 -> packs.move(1);

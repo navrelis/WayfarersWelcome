@@ -15,7 +15,7 @@ class PackChoiceTest {
     static final String BLOCK = """
             {"pack_choice": {"id": "gui-1", "title": "Choose your look", "text": "Later too.",
               "options": [
-                {"name": "Night Road", "pack": "file/A.zip", "text": "Dark.", "pictures": "night_road", "default": true},
+                {"name": "Dark Look", "pack": "file/A.zip", "text": "Dark.", "pictures": "dark", "default": true},
                 {"name": "Journal", "pack": "file/B.zip", "text": "Bright.", "pictures": "journal"}],
               "scenes": [{"file": "inventory.png", "name": "Inventory"}, {"file": "chest.png", "name": "Chest"}],
               "replaces": ["file/Old Pack*.zip"]}}

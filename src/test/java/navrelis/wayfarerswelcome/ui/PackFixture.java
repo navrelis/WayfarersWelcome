@@ -21,7 +21,7 @@ final class PackFixture {
         this.config = game.resolve("config/wayfarerswelcome");
         Files.createDirectories(config.getParent());
         Defaults.copyIfMissing(config, Defaults.ROOT);
-        String[][] all = {{"Night Road", "A", "Dark panels under a night sky.", "night_road"}, {"Journal Rounded", "B", "Bright pages with a navy frame.", "journal_rounded"},
+        String[][] all = {{"Dark Look", "A", "Dark panels and pale text.", "dark"}, {"Light Look", "B", "Bright panels and dark text.", "light"},
                 {"Third Look", "C", "A third one.", "third"}, {"Fourth Look", "D", "This one has no pictures at all.", "missing"}};
         StringBuilder block = new StringBuilder();
         Files.createDirectories(game.resolve("resourcepacks"));
