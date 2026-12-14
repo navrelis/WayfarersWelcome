@@ -77,6 +77,8 @@ public final class BootOverlay {
             } else if (view.wantsToClose()) {
                 finished = true;
                 owner = null; // ours() is false from now on anyway; vanilla removes the overlay, which may now be collected
+                Minecraft mc = Minecraft.getInstance();
+                mc.tell(() -> PackSwitch.afterLoad(mc)); // next frame, when vanilla has removed this overlay
                 return CLOSE;
             }
             draw(g, view);

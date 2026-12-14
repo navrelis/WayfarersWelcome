@@ -121,6 +121,21 @@ class PackPageTest {
     }
 
     @Test
+    void aPickInTheEarlyWindowIsStoredAndTheViewThatReplacesItStillKnowsTheNewPlayer() throws Exception {
+        PackFixture f = new PackFixture(game, 2);
+        GuideView early = f.view(GuideView.Mode.BOOT, false);
+        draw(early, 854, 480);
+        GuideView replaced = f.view(GuideView.Mode.BOOT, false); // the window thread was not joined: a new view
+        assertEquals(PackPage.SLUG, replaced.wiki.slug());
+        assertTrue(GuideView.newPlayer);
+        draw(early, 854, 480);
+        click(early, early.packs.cards.get(1));
+        assertEquals("file/B.zip", PackChoice.pending(f.config));
+        assertFalse(early.wantsToClose());
+        assertNotEquals(PackPage.SLUG, f.view(GuideView.Mode.BOOT, false).wiki.slug());
+    }
+
+    @Test
     void inGameAPickAppliesAtOnceAndStays() throws Exception {
         PackFixture f = new PackFixture(game, 2, "file/B.zip");
         GuideView v = f.view(GuideView.Mode.INGAME, true);

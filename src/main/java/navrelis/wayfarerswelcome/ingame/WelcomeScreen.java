@@ -1,6 +1,7 @@
 package navrelis.wayfarerswelcome.ingame;
 
 import navrelis.wayfarerswelcome.boot.mc.McBackend;
+import navrelis.wayfarerswelcome.boot.mc.PackSwitch;
 import navrelis.wayfarerswelcome.ui.GuideView;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
@@ -18,6 +19,8 @@ public final class WelcomeScreen extends Screen {
         super(Component.literal("Wayfarer's Guide"));
         this.parent = parent;
         view.setClipboard(url -> Minecraft.getInstance().keyboardHandler.setClipboard(url));
+        Minecraft mc = Minecraft.getInstance();
+        view.setPackApply(() -> mc.tell(() -> PackSwitch.afterLoad(mc)));
     }
 
     /** Opens the guide over the current screen; closing returns to it. */
