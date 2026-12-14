@@ -313,17 +313,17 @@ def build():
     out["textures/background.png"] = (SRC / "night_scene_300x162.png").read_bytes()
     out["textures/wordmark.png"] = (SRC / "wordmark_1x.png").read_bytes()
     out["textures/guide_icon.png"] = png_bytes(guide_icon())
-    # The guide header's brand mark: the Nytheria N in the gold frame, as on CurseForge (byte copy of NytheriaBrand
-    # kit/out/logo/icon_square_400.png = kit/out/curseforge/logo_400.png; the backends area-resample it to the device size).
-    out["textures/brand_mark.png"] = (SRC / "icon_square_400.png").read_bytes()
+    # The guide header's brand mark: the Nytheria N on the road in the dark frame (byte copy of NytheriaBrand
+    # designs/look1_night_road/logo_dark/logo_400.png; the backends area-resample it to the device size).
+    out["textures/brand_mark.png"] = (SRC / "logo_400.png").read_bytes()
     # The pack's own square icon-button frame (60x60, drawn at 20x20 GUI px), so ours matches its icon row.
     out["textures/gui/icon_button.png"] = (SRC / "btn_square.png").read_bytes()
     out["textures/gui/icon_button_hover.png"] = (SRC / "btn_square_hover.png").read_bytes()
-    # The early window's title bar and taskbar icon (EarlyWindow.ICONS): the round Nytheria N, the same files the pack's
-    # FancyMenu sets on the game window later (its window_icon_16/32 = kit icon_circle_16/32), so the taskbar keeps one N.
+    # The early window's title bar and taskbar icon (EarlyWindow.ICONS): the same dark square logo at icon sizes
+    # (logo_dark's icon_32/128; 16 and 48 derived by extract_sources.py).
     # The mod icon (icon.png, icon_16/32/48.png) is the owner's own art, placed by hand, and is not written here.
     for size in (16, 32, 48, 128):
-        out[f"textures/window_icon_{size}.png"] = (SRC / f"icon_circle_{size}.png").read_bytes()
+        out[f"textures/window_icon_{size}.png"] = (SRC / f"icon_{size}.png").read_bytes()
 
     atlas, meta = build_font()
     font = {"atlas.png": png_bytes(atlas),

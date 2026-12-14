@@ -49,8 +49,8 @@ import org.slf4j.LoggerFactory;
 public final class EarlyWindow {
     private static final Logger LOG = LoggerFactory.getLogger("wayfarerswelcome");
     /**
-     * The default title bar and taskbar icon (a pack's branding/icon_*.png replace it, {@link #windowIcons}): the round Nytheria
-     * N, as the pack's FancyMenu sets it on the game window later (not the mod icon), small sizes first (hand-drawn 16 px N);
+     * The default title bar and taskbar icon (a pack's branding/icon_*.png replace it, {@link #windowIcons}): the square Nytheria
+     * N (not the mod icon), small sizes first;
      * the OS picks the size that fits. A missing file is skipped.
      */
     public static final String[] ICONS = {"textures/window_icon_16.png", "textures/window_icon_32.png", "textures/window_icon_48.png",

@@ -36,7 +36,7 @@ public record Branding(Path dir, String windowTitle, String packName, List<Path>
         Path mascotDir, Path mascotJson, Path voiceGreeting, Path voiceReady, Wiki wiki, Path wikiDir, Map<String, Integer> colors) {
     private static final Logger LOG = LoggerFactory.getLogger("wayfarerswelcome");
     public static final String DEFAULT_TITLE = "Nytheria";
-    /** The jar's header images (the Nytheria N in its gold frame, and the "Nytheria" wordmark). */
+    /** The jar's header images (the Nytheria N in its dark frame, and the "Nytheria" wordmark). */
     public static final String DEFAULT_LOGO = "/assets/wayfarerswelcome/textures/brand_mark.png",
             DEFAULT_WORDMARK = "/assets/wayfarerswelcome/textures/wordmark.png";
     /** The default wordmark's width / height (319 x 59 px). */

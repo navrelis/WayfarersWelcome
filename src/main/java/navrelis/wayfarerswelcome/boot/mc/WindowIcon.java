@@ -14,7 +14,7 @@ import org.slf4j.LoggerFactory;
 
 /**
  * The game window's icon right after Minecraft set its own (once, from Minecraft's constructor): the early window's icon
- * (the pack's branding/icon_*.png, else the round Nytheria N), so the taskbar does not switch to Minecraft's icon after the hand-over. Only when the early window was shown
+ * (the pack's branding/icon_*.png, else the square Nytheria N), so the taskbar does not switch to Minecraft's icon after the hand-over. Only when the early window was shown
  * in this start, not on macOS, and only where GLFW can set icons (Win32, X11; see {@link #platformAllows}). FancyMenu sets
  * its own icon later and wins; without it the N stays for the session.
  * Any problem leaves Minecraft's icon and is logged once; it never stops the boot.
