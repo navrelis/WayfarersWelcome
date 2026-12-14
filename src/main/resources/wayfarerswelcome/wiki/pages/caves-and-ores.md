@@ -26,7 +26,7 @@ Terralith also touches caves. It lowers the canyon carver probability from 0.01 
 
 ## Cave biomes {#cave-biomes}
 
-22 of the 353 biomes are cave biomes. The full biome counts are on [World Generation](wiki:world-generation#biome-totals).
+22 of the 349 biomes are cave biomes. The full biome counts are on [World Generation](wiki:world-generation#biome-totals).
 
 | Mod | Biomes | What you find |
 |---|---:|---|
@@ -218,7 +218,7 @@ Because sneaking turns FallingTree off, hold sneak when you only want one log, f
 
 The pack blacklists blocks that would cause trouble. You cannot carry any block of Sophisticated Storage (use Packing Tape instead, see [Storage & Logistics](wiki:storage-and-logistics)), Chipped benches, Farmer's Delight blocks, Waystones, beds, doors, snow layers from Snow! Real Magic, tall plants, cake or portals. Entities that cannot be picked up include the Ender Dragon, ghast, shulker, end crystals, armor stands, item frames, paintings and TNT.
 
-Vanilla chests, barrels, furnaces and the blocks of Obscura's Simple Storage and Kibe are not on the blacklist. Whether carrying a connected network block is wise is not decided.
+Vanilla chests, barrels, furnaces and the blocks of Simple Storage Remastered are not on the blacklist. Whether carrying a connected network block is wise is not decided.
 
 :::warning Carrying other players
 Survival players can pick up other players with Carry On. On a server, agree on whether you want this.

@@ -2,7 +2,7 @@
 title: Credits
 slug: credits
 section: Mods
-summary: Who made Nytheria, whose work it builds on, which mods run through Nytheria Compat, and the author of every mod, resource pack, shader and data pack.
+summary: Who made Nytheria, whose work it builds on, which mods run through Wayfarer's Compat, and the author of every mod, resource pack, shader and data pack.
 ---
 Nytheria is a pack of other people's work. About 400 mods, a long list of resource packs and shaders and a handful of data packs come from authors who shared them for free. This page names the people behind the pack and the work it builds on. The full author list at the end is generated from the files in the pack, so it stays complete when the pack changes.
 
@@ -22,31 +22,31 @@ Every mod, resource pack and shader in Nytheria belongs to its original author. 
 If you enjoy something in Nytheria, visit the mod's page, report bugs in a friendly way and support the author if they offer a way to do so. Every mod page on this site links to the mod's CurseForge page, and to its wiki and source code where the mod has them.
 
 :::tip Where to report a problem
-Report problems with the pack on [the Nytheria Discord](https://discord.gg/kSp9d7YS2a) first. Many problems come from how mods work together, and a mod author cannot fix those. Mods that run through Nytheria Compat (L_Ender's Cataclysm and the Astral Dimension) are not supported by their own authors on Fabric. Nytheria Compat's readme asks you not to report problems to the authors of the mods you run through it, so report those on the Nytheria Discord too.
+Report problems with the pack on [the Nytheria Discord](https://discord.gg/kSp9d7YS2a) first. Many problems come from how mods work together, and a mod author cannot fix those. Mods that run through Wayfarer's Compat (L_Ender's Cataclysm and the Astral Dimension) are not supported by their own authors on Fabric. Wayfarer's Compat's readme asks you not to report problems to the authors of the mods you run through it, so report those on the Nytheria Discord too.
 :::
 
 ## Mods and work Nytheria builds on {#mods-and-work-nytheria-builds-on}
 
-### Nytheria Compat and the NeoForge mods {#nytheria-compat-and-the-neoforge-mods}
+### Wayfarer's Compat and the NeoForge mods {#wayfarers-compat-and-the-neoforge-mods}
 
-Four jars in Nytheria are NeoForge mods. They run on Fabric through [Nytheria Compat](wiki:mods/nytheria-compat), which is Navrelis's compatibility layer based on Kilt.
+Four jars in Nytheria are NeoForge mods. They run on Fabric through [Wayfarer's Compat](wiki:mods/wayfarer-s-compat), which is Navrelis's compatibility layer based on Kilt.
 
-| Jar run through Nytheria Compat | Author | Role |
+| Jar run through Wayfarer's Compat | Author | Role |
 |---|---|---|
 | L_Ender's Cataclysm | L_Ender (listed as mcl_ender) | Boss and structure mod |
 | Astral Dimension | Mr.Sculk (listed as mrsculk) | Two extra dimensions |
 | Curios API | TheIllusiveC4 | The accessory API that Cataclysm needs |
 | Lionfish API | L_Ender (listed as mcl_ender) | Library for Cataclysm |
 
-Nytheria Compat stands on the work of **KiltMC** (BluSpring, AlphaMode and contributors) for Kilt. The Twilight Forest is not one of these four: it is a native Fabric port.
+Wayfarer's Compat stands on the work of **KiltMC** (BluSpring, AlphaMode and contributors) for Kilt. The Twilight Forest is not one of these four: it is a native Fabric port.
 
 ### Work the pack's own mods build on {#work-the-packs-own-mods-build-on}
 
 The forks and remasters made for Nytheria build on earlier work. Thank you to:
 
 - **paulevs, Bulldog83** and the BetterX team (the jar also names Edos, Yuki, Seaward and Firel) for **BetterNether** and **BetterEnd**, which became Better Nether Remastered and Better End Remastered.
-- **tom5454** for **Tom's Simple Storage**, the base of Obscura's Simple Storage.
-- **Requioss** for **Effortless Building**, the base of Sophisticated Building.
+- **tom5454** for **Tom's Simple Storage**, the base of Simple Storage Remastered.
+- **Requioss** for **Effortless Building**, the base of Effortless Building Expanded.
 - **XFactHD** for **FramedBlocks**, the base of FramedBlocks Fabric.
 - **Emi** for **EMI**, the base of EMI Remastered.
 - **ochotonida** and **Florens** for **Artifacts**, the base of Artifacts Remastered.
@@ -107,13 +107,12 @@ These are the authors named in the mod records of the pack. The pages in the [mo
 
 Every author of a mod, resource pack, shader or data pack in Nytheria, from A to Z. Each author links to their entries in the mod list.
 
-*258 authors, 425 entries. 2 without author information are not listed.*
+*254 authors, 424 entries. 2 without author information are not listed.*
 
 ### A {#credits-a}
 
 - A5b84: [Status Effect Bars](wiki:mods/status-effect-bars)
 - AdoraBuild: [AdoraBuild: Structures](wiki:mods/adorabuild-structures)
-- Aizistral: [No Chat Reports](wiki:mods/no-chat-reports)
 - AlexMega: [Adventure Dungeons](wiki:mods/adventure-dungeons)
 - AlexNijjar: [Chipped](wiki:mods/chipped), [Handcrafted](wiki:mods/handcrafted)
 - AlmostReliable: [Almost Unified](wiki:mods/almost-unified)
@@ -127,7 +126,6 @@ Every author of a mod, resource pack, shader or data pack in Nytheria, from A to
 
 ### B {#credits-b}
 
-- b1n_ry: [You're in Grave Danger](wiki:mods/you-re-in-grave-danger)
 - badasintended: [bad packets](wiki:mods/bad-packets)
 - Barribob: [Bosses of Mass Destruction](wiki:mods/bosses-of-mass-destruction)
 - bawnorton: [Configurable](wiki:mods/configurable)
@@ -142,7 +140,7 @@ Every author of a mod, resource pack, shader or data pack in Nytheria, from A to
 - bl4ckscor3: [Get It Together, Drops!](wiki:mods/get-it-together-drops), [Sit (Fabric)](wiki:mods/sit-fabric)
 - BlackGear: [Platform](wiki:mods/platform), [Vanilla Backport](wiki:mods/vanilla-backport)
 - BlayTheNinth: [Balm](wiki:mods/balm), [Inventory Essentials](wiki:mods/inventory-essentials), [KleeSlabs](wiki:mods/kleeslabs), [NetherPortalFix](wiki:mods/netherportalfix), [Waystones](wiki:mods/waystones)
-- Blodhgarm: [Accessories](wiki:mods/accessories), [Accessories Compatibility Layer](wiki:mods/accessories-compatibility-layer), [Load My F\*\*\*ing Tags](wiki:mods/load-my-f-ing-tags)
+- Blodhgarm: [Load My F\*\*\*ing Tags](wiki:mods/load-my-f-ing-tags)
 - botanydev: [Structory](wiki:mods/structory), [Structory: Towers](wiki:mods/structory-towers)
 
 ### C {#credits-c}
@@ -177,7 +175,6 @@ Every author of a mod, resource pack, shader or data pack in Nytheria, from A to
 - DarkhaxDev: [AttributeFix](wiki:mods/attributefix), [Bookshelf](wiki:mods/bookshelf), [Dark Paintings](wiki:mods/dark-paintings), [Faux Custom Entity Data](wiki:mods/faux-custom-entity-data), [Max Health Fix](wiki:mods/max-health-fix), [Prickle](wiki:mods/prickle)
 - decce: [Ixeris](wiki:mods/ixeris)
 - DerZocker42: [Nytheria Shield](wiki:mods/nytheria-shield)
-- DevPunchyMan: [Punchy! - First person animations](wiki:mods/punchy-first-person-animations)
 - diamondtown_: [Aether Villages](wiki:mods/aether-villages), [When Dungeons Arise - Fabric!](wiki:mods/when-dungeons-arise-fabric)
 - Dooji: [Underlay](wiki:mods/underlay)
 - DreenDex: [Better Third Person](wiki:mods/better-third-person)
@@ -190,9 +187,7 @@ Every author of a mod, resource pack, shader or data pack in Nytheria, from A to
 - EliotL: [GeckoLib](wiki:mods/geckolib)
 - ElocinDev: [Boss Ultimatum (Modpack Utils Series)](wiki:mods/boss-ultimatum-modpack-utils-series), [Item Obliterator (Modpack Utils Series)](wiki:mods/item-obliterator-modpack-utils-series), [Necronomicon API](wiki:mods/necronomicon-api)
 - embeddedt: [ModernFix](wiki:mods/modernfix)
-- Emi: [EMI Remastered](wiki:mods/emi-remastered)
 - Emil_SG: [Clutter](wiki:mods/clutter)
-- EmilyPloszaj: [Trinkets (Fabric)](wiki:mods/trinkets-fabric)
 - EminGT: [Complementary Shaders - Unbound](wiki:mods/complementary-shaders-unbound)
 - epic_oreo: [Resourceful Config](wiki:mods/resourceful-config), [Resourceful Lib](wiki:mods/resourceful-lib)
 - EveCommander: [YUNG's Better Dungeons (Fabric)](wiki:mods/yung-s-better-dungeons-fabric), [YUNG's Better End Island (Fabric)](wiki:mods/yung-s-better-end-island-fabric), [YUNG's Better Nether Fortresses (Fabric)](wiki:mods/yung-s-better-nether-fortresses-fabric), [YUNG's Better Strongholds (Fabric)](wiki:mods/yung-s-better-strongholds-fabric), [YUNG's Better Witch Huts (Fabric)](wiki:mods/yung-s-better-witch-huts-fabric), [YUNG's Extras (Fabric)](wiki:mods/yung-s-extras-fabric)
@@ -315,7 +310,7 @@ Every author of a mod, resource pack, shader or data pack in Nytheria, from A to
 ### N {#credits-n}
 
 - Nakuring: [Enhanced Boss Bars](wiki:mods/enhanced-boss-bars)
-- Navrelis: [Artifacts Remastered](wiki:mods/artifacts-remastered), [BCLib: Remastered](wiki:mods/bclib-remastered), [BetterEnd: Remastered](wiki:mods/betterend-remastered), [BetterNether: Remastered](wiki:mods/betternether-remastered), [Diagonal Fixes](wiki:mods/diagonal-fixes), [Dragon Mounts Fabric (Unofficial Port)](wiki:mods/dragon-mounts-fabric-unofficial-port), [Dungeons Arise Fixes](wiki:mods/dungeons-arise-fixes), [Effortless Building: Sophisticated (Enhanced Fork)](wiki:mods/effortless-building-sophisticated-enhanced-fork), [EMI Remastered](wiki:mods/emi-remastered), [Enchanter's Toolkit](wiki:mods/enchanter-s-toolkit), [FramedBlocks Fabric](wiki:mods/framedblocks-fabric), [Glintsmith](wiki:mods/glintsmith), [HungerDial](wiki:mods/hungerdial), [Lootr Remastered](wiki:mods/lootr-remastered), [Mandala's GUI x Nytheria](wiki:mods/mandala-s-gui-x-nytheria), [Mob Grindworks](wiki:mods/mob-grindworks), [Nytheria Compat](wiki:mods/nytheria-compat), [Nytheria Dragon Tuning](wiki:mods/nytheria-dragon-tuning), [Nytheria Emi Fd Defaults Fix](wiki:mods/nytheria-emi-fd-defaults-fix), [Nytheria Kleeslabs Vinery Fix](wiki:mods/nytheria-kleeslabs-vinery-fix), [Nytheria No Litho Debug](wiki:mods/nytheria-no-litho-debug), [Nytheria Questbook](wiki:mods/nytheria-questbook), [Nytheria Quests](wiki:mods/nytheria-quests), [Nytheria Resource Fixes](wiki:mods/nytheria-resource-fixes), [Nytheria Shield](wiki:mods/nytheria-shield), [Nytheria Structure Tuning](wiki:mods/nytheria-structure-tuning), [Nytheria Worldgen Fixes](wiki:mods/nytheria-worldgen-fixes), [Obscura's Anvil Disenchanting](wiki:mods/obscura-s-anvil-disenchanting), [Obscura's Dynamic Lighting](wiki:mods/obscura-s-dynamic-lighting), [Obscura's Omni Hopper](wiki:mods/obscura-s-omni-hopper), [Obscura's Simple Storage](wiki:mods/obscura-s-simple-storage), [Open Parties and Claims: Team Claims](wiki:mods/open-parties-and-claims-team-claims), [Player Difficulty](wiki:mods/player-difficulty), [Polybind](wiki:mods/polybind), [Stellar View Remastered](wiki:mods/stellar-view-remastered), [TickMender](wiki:mods/tickmender), [Unified Xaero Worldmap](wiki:mods/unified-xaero-worldmap), [Wayfarer’s Journal](wiki:mods/wayfarer-s-journal), [WorldWeaver: Remastered](wiki:mods/worldweaver-remastered), [Xaero Icon Fix](wiki:mods/xaero-icon-fix)
+- Navrelis: [Accessories Remastered](wiki:mods/accessories-remastered), [Artifacts Remastered](wiki:mods/artifacts-remastered), [BCLib: Remastered](wiki:mods/bclib-remastered), [BetterEnd: Remastered](wiki:mods/betterend-remastered), [BetterNether: Remastered](wiki:mods/betternether-remastered), [Diagonal Fixes](wiki:mods/diagonal-fixes), [Dragon Mounts Fabric (Unofficial Port)](wiki:mods/dragon-mounts-fabric-unofficial-port), [Dungeons Arise Fixes](wiki:mods/dungeons-arise-fixes), [Effortless Building Expanded](wiki:mods/effortless-building-expanded), [EMI Remastered](wiki:mods/emi-remastered), [Enchanter's Toolkit](wiki:mods/enchanter-s-toolkit), [End Eyes Organizer](wiki:mods/end-eyes-organizer), [FramedBlocks Fabric](wiki:mods/framedblocks-fabric), [Glintsmith](wiki:mods/glintsmith), [HungerDial](wiki:mods/hungerdial), [Keybind Overrides](wiki:mods/keybind-overrides), [Lootr Remastered](wiki:mods/lootr-remastered), [Mandala's GUI x Nytheria](wiki:mods/mandala-s-gui-x-nytheria), [Mob Grindworks](wiki:mods/mob-grindworks), [Nytheria Dragon Tuning](wiki:mods/nytheria-dragon-tuning), [Nytheria Emi Fd Defaults Fix](wiki:mods/nytheria-emi-fd-defaults-fix), [Nytheria Kleeslabs Vinery Fix](wiki:mods/nytheria-kleeslabs-vinery-fix), [Nytheria No Litho Debug](wiki:mods/nytheria-no-litho-debug), [Nytheria Plushies](wiki:mods/nytheria-plushies), [Nytheria Questbook](wiki:mods/nytheria-questbook), [Nytheria Quests](wiki:mods/nytheria-quests), [Nytheria Resource Fixes](wiki:mods/nytheria-resource-fixes), [Nytheria Shield](wiki:mods/nytheria-shield), [Nytheria Structure Tuning](wiki:mods/nytheria-structure-tuning), [Nytheria Worldgen Fixes](wiki:mods/nytheria-worldgen-fixes), [Obscura's Anvil Disenchanting](wiki:mods/obscura-s-anvil-disenchanting), [Obscura's Dynamic Lighting](wiki:mods/obscura-s-dynamic-lighting), [Obscura's Omni Hopper](wiki:mods/obscura-s-omni-hopper), [Open Parties and Claims: Team Claims](wiki:mods/open-parties-and-claims-team-claims), [Player Difficulty](wiki:mods/player-difficulty), [Player Gravestones](wiki:mods/player-gravestones), [Simple Storage Remastered](wiki:mods/simple-storage-remastered-tom-s-simple-storage-fork), [Stellar View Remastered](wiki:mods/stellar-view-remastered), [TickMender](wiki:mods/tickmender), [Unified Xaero Worldmap](wiki:mods/unified-xaero-worldmap), [Wayfarer's Compat](wiki:mods/wayfarer-s-compat), [Wayfarer's Welcome](wiki:mods/wayfarer-s-welcome), [Wayfarer’s Journal](wiki:mods/wayfarer-s-journal), [WorldWeaver: Remastered](wiki:mods/worldweaver-remastered), [Xaero Icon Fix](wiki:mods/xaero-icon-fix)
 - NewJumper: [Deeper and Darker](wiki:mods/deeper-and-darker)
 - Ninjdai: [\[Let's Do Addon\] Compat](wiki:mods/let-s-do-addon-compat)
 - nitro_dynamite18: [Deeper and Darker](wiki:mods/deeper-and-darker)
@@ -326,13 +321,14 @@ Every author of a mod, resource pack, shader or data pack in Nytheria, from A to
 ### O {#credits-o}
 
 - Obscuria: [Fragmentum Fabric](wiki:mods/fragmentum-fabric)
+- ol1v3: [Chunk Activity Tracker](wiki:mods/chunk-activity-tracker), [Early Bedtime](wiki:mods/early-bedtime), [Immersive Armor HUD](wiki:mods/immersive-armor-hud), [Immersive Messages API](wiki:mods/immersive-messages-api), [Mining Speed Tooltips](wiki:mods/mining-speed-tooltips), [TxniLib](wiki:mods/txnilib)
 - olver____: [MVS - Moog's Voyager Structures](wiki:mods/mvs-moog-s-voyager-structures)
 - orcinus73: [Galosphere](wiki:mods/galosphere)
 
 ### P {#credits-p}
 
 - P3pp3rF1y: [Sophisticated Backpacks (Unofficial Fabric port)](wiki:mods/sophisticated-backpacks-unofficial-fabric-port), [Sophisticated Core (Unofficial Fabric port)](wiki:mods/sophisticated-core-unofficial-fabric-port), [Sophisticated Storage (Unofficial Fabric port)](wiki:mods/sophisticated-storage-unofficial-fabric-port)
-- pajic: [Accessorify](wiki:mods/accessorify), [Misc Tweaks](wiki:mods/misc-tweaks)
+- pajic: [Misc Tweaks](wiki:mods/misc-tweaks)
 - Patbox: [Text Placeholder API](wiki:mods/text-placeholder-api)
 - Pepper_Bell: [Continuity](wiki:mods/continuity)
 - pices1237532: [No Report Button](wiki:mods/no-report-button)
@@ -342,6 +338,7 @@ Every author of a mod, resource pack, shader or data pack in Nytheria, from A to
 - Project8gbDeRam: [Particular Reforged](wiki:mods/particular-reforged)
 - Prospector: [Mod Menu](wiki:mods/mod-menu)
 - Pufferfish: [Pufferfish's Attributes \[Fabric & Forge & NeoForge\]](wiki:mods/pufferfish-s-attributes-fabric-forge-neoforge)
+- PunchyGuysStudios: [Punchy! - First person animations](wiki:mods/punchy-first-person-animations)
 - Purplicious_Cow_: [Carry On](wiki:mods/carry-on)
 - PyrofabTheModsmith: [Cardinal Components API](wiki:mods/cardinal-components-api)
 
@@ -359,7 +356,7 @@ Every author of a mod, resource pack, shader or data pack in Nytheria, from A to
 - salandora: [Sophisticated Backpacks (Unofficial Fabric port)](wiki:mods/sophisticated-backpacks-unofficial-fabric-port), [Sophisticated Core (Unofficial Fabric port)](wiki:mods/sophisticated-core-unofficial-fabric-port), [Sophisticated Storage (Unofficial Fabric port)](wiki:mods/sophisticated-storage-unofficial-fabric-port)
 - SameDifferent: [Ecologics](wiki:mods/ecologics)
 - Samlegamer_: [AddonsLib](wiki:mods/addonslib)
-- satisfy: [\[Let's Do\] Bakery](wiki:mods/let-s-do-bakery-farm-charm-compat), [\[Let's Do\] Beachparty](wiki:mods/let-s-do-beachparty), [\[Let's Do\] Brewery - Farm&Charm Compat](wiki:mods/let-s-do-brewery-farm-charm-compat), [\[Let's Do\] Candlelight](wiki:mods/let-s-do-candlelight-farm-charm-compat), [\[Let's Do\] Farm & Charm](wiki:mods/let-s-do-farm-charm), [\[Let's Do\] Furniture](wiki:mods/let-s-do-furniture), [\[Let's Do\] HerbalBrews](wiki:mods/let-s-do-herbalbrews), [\[Let's Do\] Meadow](wiki:mods/let-s-do-meadow), [\[Let's Do\] Vinery](wiki:mods/let-s-do-vinery), [\[Let's Do\] WilderNature](wiki:mods/let-s-do-wildernature)
+- satisfy: [\[Let's Do\] Bakery](wiki:mods/let-s-do-bakery-farm-charm-compat), [\[Let's Do\] Beachparty](wiki:mods/let-s-do-beachparty), [\[Let's Do\] Brewery - Farm&Charm Compat](wiki:mods/let-s-do-brewery-farm-charm-compat), [\[Let's Do\] Candlelight](wiki:mods/let-s-do-candlelight-farm-charm-compat), [\[Let's Do\] Farm & Charm](wiki:mods/let-s-do-farm-charm), [\[Let's Do\] Foundation](wiki:mods/let-s-do-foundation), [\[Let's Do\] Furniture](wiki:mods/let-s-do-furniture), [\[Let's Do\] HerbalBrews](wiki:mods/let-s-do-herbalbrews), [\[Let's Do\] Meadow](wiki:mods/let-s-do-meadow), [\[Let's Do\] Vinery](wiki:mods/let-s-do-vinery), [\[Let's Do\] WilderNature](wiki:mods/let-s-do-wildernature)
 - sefacestudios: [Some More Blocks](wiki:mods/some-more-blocks)
 - Serilum: [Collective](wiki:mods/collective), [Double Doors](wiki:mods/double-doors), [Villager Names](wiki:mods/villager-names)
 - sfPlayer1: [Fabric API](wiki:mods/fabric-api), [Fabric Language Kotlin](wiki:mods/fabric-language-kotlin)
@@ -405,7 +402,6 @@ Every author of a mod, resource pack, shader or data pack in Nytheria, from A to
 - Tschipp: [Carry On](wiki:mods/carry-on)
 - Tsuyumori: [\[Let's Do\] Farm & Charm](wiki:mods/let-s-do-farm-charm)
 - ttv_pedro270707: [Deeper and Darker](wiki:mods/deeper-and-darker)
-- Txni: [Chunk Activity Tracker](wiki:mods/chunk-activity-tracker), [Early Bedtime](wiki:mods/early-bedtime), [Immersive Armor HUD](wiki:mods/immersive-armor-hud), [Immersive Messages API](wiki:mods/immersive-messages-api), [Mining Speed Tooltips](wiki:mods/mining-speed-tooltips), [Random Enchant Fix](wiki:mods/random-enchant-fix), [TxniLib](wiki:mods/txnilib)
 - TysonTheEmber: [Ember's Questing](wiki:mods/ember-s-questing)
 
 ### U {#credits-u}

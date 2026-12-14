@@ -19,11 +19,11 @@ Code **OBCR** gives you 25% off your first month of a new BisectHosting server. 
 | Java | 21 |
 | Memory | 10 GB for the server is the default. 8 GB is the lowest value the pack supports. The machine needs about 25 % more than you give the server |
 | Ports | **25565 TCP** for the game and **24454 UDP** for voice chat |
-| Server pack | The separate download that matches your pack version: 312 mods, about 850 MB |
+| Server pack | The separate download that matches your pack version: 310 mods, about 852 MB (852,398,347 bytes) |
 | Players | The same pack version in the CurseForge app. Install it as usual and the client mods come with it |
 
 :::note Server and clients must match
-A mismatch is the most common reason a player cannot join. Nytheria Quests, Ember's Questing and Nytheria Compat must be on the server and on every client, with the same versions. Player Difficulty is required on every client too. When the pack updates, update the server the same day.
+A mismatch is the most common reason a player cannot join. Nytheria Quests, Ember's Questing and Wayfarer's Compat must be on the server and on every client, with the same versions. Player Difficulty is required on every client too. When the pack updates, update the server the same day.
 :::
 
 ## Pick your RAM {#pick-your-ram}
@@ -59,7 +59,7 @@ Install Java 21 (Adoptium Temurin works well). The start script checks the versi
 
 ### Step 2: unpack the server pack {#step-2-unpack-the-server-pack}
 
-Unzip the server pack into an empty folder. It holds `mods`, `config`, `defaultconfigs`, `global_packs`, `datapacks`, `villagerpacks`, `moonlight-global-datapacks`, `scripts`, the start scripts, `variables.txt`, `server.properties` and a README. It has fewer jars than the client pack, because it leaves out everything that only draws things on a screen.
+Unzip the server pack into an empty folder. It holds `mods`, `config`, `defaultconfigs`, `global_packs`, `datapacks`, `villagerpacks`, `moonlight-global-datapacks`, `scripts`, the start scripts, `variables.txt`, `server.properties` and a README. It has fewer jars than the client pack, because it leaves out everything that only draws things on a screen. While CurseForge reviews two of the mods, the server pack is on the [Direct Download](wiki:download) page.
 
 ### Step 3: set variables.txt {#step-3-set-variables-txt}
 
@@ -89,7 +89,7 @@ Open or forward both on your router and on your firewall. They are separate: the
 | Windows | Double click `start.bat` |
 | Linux or macOS | Run `bash start.sh` |
 
-On the first start the script downloads the Fabric server launcher and asks you to accept Mojang's EULA (type `I agree`). Then Minecraft fetches its own server files and generates the world. The first start is slower than later ones, because [Nytheria Compat](wiki:mods/nytheria-compat) remaps its NeoForge jars once and the pack has several hundred mods. Wait for the console to say it is ready.
+On the first start the script downloads the Fabric server launcher and asks you to accept Mojang's EULA (type `I agree`). Then Minecraft fetches its own server files and generates the world. The first start is slower than later ones, because [Wayfarer's Compat](wiki:mods/wayfarer-s-compat) remaps its NeoForge jars once and the pack has several hundred mods. Wait for the console to say it is ready.
 
 ### Step 6: make yourself owner {#make-yourself-owner}
 
@@ -182,12 +182,12 @@ The server pack leaves out the mods that only draw things or only change the pla
 |---|---|
 | Rendering and shaders | Sodium, Sodium Extra, Reese's Sodium Options, Iris, Euphoria Patcher, ImmediatelyFast, Entity Culling, More Culling, BadOptimizations, Ixeris, Particle Core, Dynamic FPS |
 | Look and animation | Entity Model Features, Entity Texture Features, Entity Sound Features, NotEnoughAnimations, Continuity, Camera Overhaul, Falling Leaves, Particular, Visuality, Wakes, Dynamic Lighting, Presence Footsteps, Ambient Sounds |
-| Menus and HUD | Mod Menu, FancyMenu, Drippy Loading Screen, Polybind, Controlling, Mouse Tweaks, Searchables, BetterF3, Overflowing Bars, Immersive Armor HUD, Pick Up Notifier, Chat Heads, FancyToasts |
+| Menus and HUD | Mod Menu, FancyMenu, Drippy Loading Screen, Keybind Overrides, Controlling, Mouse Tweaks, Searchables, BetterF3, Overflowing Bars, Immersive Armor HUD, Pick Up Notifier, Chat Heads, FancyToasts |
 | Sharing and tools | e4mc, Server Browser, Memory Settings, Crash Assistant, Nytheria Shield (client part), No Report Button |
 | Own mods and fixes | Stellar View Remastered, Glintsmith, Nytheria Xaero Icon Fix |
 | Do not use on a server | **Configured** (it stops players from joining), **Stellar View Remastered** and **Mod Menu** (Stellar View needs Mod Menu, which is client-only, and the server then refuses to start) |
 
-The server pack build leaves out 85 jars of the client pack in total, and its own self-check confirms that every jar it keeps is the same file as the client's. The jars the server **must** have are the ones every client has too: Nytheria Quests, Ember's Questing, Nytheria Compat, Player Difficulty, Open Parties and Claims, Simple Voice Chat and the content mods. If you are unsure about a mod, use the pack's server build and do not add jars by hand.
+The server pack build leaves out 85 jars of the client pack in total, and its own self-check confirms that every jar it keeps is the same file as the client's. The jars the server **must** have are the ones every client has too: Nytheria Quests, Ember's Questing, Wayfarer's Compat, Player Difficulty, Open Parties and Claims, Simple Voice Chat and the content mods. If you are unsure about a mod, use the pack's server build and do not add jars by hand.
 
 ## Panel flags {#panel-flags}
 
@@ -227,7 +227,7 @@ When the client pack updates, the server has to follow, because a mismatch stops
 | `ftbranks add <player> <rank>` | owner / console | Give a rank |
 | `/setwarp`, `/delwarp` | 2 | Create and remove server warps for `/warp` |
 | `/teamclaims ftbsync status|resync` | 2 | Check and force the party sync |
-| `/yigd restore`, `rob`, `moderate` | 2 | Restore or inspect graves |
+| `/gravestones restore`, `rob` | 2 | Restore or inspect graves |
 | `/lootr verify` | 2 | Check loot tables |
 | `/hungerdial get|set|reload` | 2 | Change the hunger multiplier |
 | `/scaling admin ...` | 2 | Player Difficulty admin tools. See [Player Difficulty](wiki:mod-player-difficulty) |
@@ -254,7 +254,7 @@ The ender chest command is off. Commands such as `/heal`, `/fly`, `/god`, `/hat`
 
 ## Common problems {#common-problems}
 
-- **Players cannot join.** Compare the mod versions. The server and every client must match, and Nytheria Quests, Ember's Questing and Nytheria Compat must be on both sides. A client without Player Difficulty is refused too.
+- **Players cannot join.** Compare the mod versions. The server and every client must match, and Nytheria Quests, Ember's Questing and Wayfarer's Compat must be on both sides. A client without Player Difficulty is refused too.
 - **Nobody hears anyone.** Open UDP 24454 and check that the voice mod is on the client.
 - **The server is killed while it starts.** The machine or panel has too little memory for the RAM value. Lower `RAM`, or raise the limit to RAM plus 25 %.
 - **"Needs Java 21".** Set `JAVA` in `variables.txt` to a Java 21 installation.

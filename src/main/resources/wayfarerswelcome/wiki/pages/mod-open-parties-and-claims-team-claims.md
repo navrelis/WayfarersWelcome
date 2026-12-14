@@ -13,7 +13,7 @@ If you only want the short version: hold [[P]] and pick the hub, make a party wi
 |  |  |
 |---|---|
 | Side | Both. Install it on the server and on every client |
-| Version in the pack | 1.5.0, built on Open Parties and Claims 0.32.7 |
+| Version in the pack | 1.7.2, built on Open Parties and Claims 0.32.7 |
 | Minecraft | 1.21.1, Fabric (a NeoForge build exists too) |
 | Needs | Fabric Loader 0.14 or newer, Fabric API, Forge Config API Port |
 | Optional | [FTB Teams (Fabric)](wiki:mods/ftb-teams-fabric) for the party sync, [Xaero's World Map](wiki:mods/xaero-s-world-map) for the claim menu on the map |
@@ -88,7 +88,7 @@ The hub is the one OPAC menu. It has a sidebar with a page for each job. These a
 - The OPAC menu key ("Open Parties and Claims Menu"; the stock default is the apostrophe, in Nytheria it is [[P]] too)
 - The OPAC button of Xaero's World Map, and **Open claims menu** in its right-click menu
 
-[[P]] is shared in Nytheria with Social Interactions and FTB Teams, so holding it opens a Polybind wheel. See [Controls](wiki:controls).
+[[P]] is shared in Nytheria with Social Interactions and FTB Teams, so holding it opens a Keybind Overrides wheel. See [Controls](wiki:controls).
 
 | Page | What it has |
 |---|---|

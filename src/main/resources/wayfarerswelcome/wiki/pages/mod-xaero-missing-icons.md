@@ -62,7 +62,7 @@ Every living mob type of the Nytheria pack has a definition, except the player, 
 | Goblin Traders, Meadow, Vinery, YUNG's Cave Biomes | 2 each |
 | Artifacts, Let's Do Beach Party, Dummmmmmy, Dusty Decorations, Let's Do Furniture, Winter Overhaul | 1 each |
 
-Together that is 611 icon definitions. Cataclysm and Astral Dimension run through [Nytheria Compat](wiki:mods/nytheria-compat), and their mobs are covered like any other.
+Together that is 611 icon definitions. Cataclysm and Astral Dimension run through [Wayfarer's Compat](wiki:mods/wayfarer-s-compat), and their mobs are covered like any other.
 
 Mobs with several skins or colours have one icon per variant, for example the Butterfly (19 colours), the Jellyfish (3 colours), the Llama and Trader Llama (all carpet colours), the Pumpkin Warden (all faces), and saddled pigs and striders.
 

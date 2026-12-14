@@ -18,9 +18,9 @@ The count per mod is below. The ten sources are vanilla Minecraft and nine mods.
 
 | Source | Tier A (boss bar) | Tier B (mini-boss) |
 |---|---:|---:|
-| L_Ender's Cataclysm (via Nytheria Compat) | 8 | 3 |
+| L_Ender's Cataclysm (via Wayfarer's Compat) | 8 | 3 |
 | The Twilight Forest | 8 | 0 |
-| Astral Dimension (via Nytheria Compat) | 6 | 1 |
+| Astral Dimension (via Wayfarer's Compat) | 6 | 1 |
 | Bosses of Mass Destruction | 4 | 0 |
 | Eternal Starlight | 4 | 1 |
 | The Aether | 3 | 0 |
@@ -34,9 +34,9 @@ The count per mod is below. The ten sources are vanilla Minecraft and nine mods.
 
 ## The mods behind it {#the-mods-behind-it}
 
-- [L_Ender's Cataclysm](wiki:mods/l-ender-s-cataclysm): Adds eight tough bosses with their own structures and gear across the Overworld, Nether and End. It runs through the Sporran compatibility layer.
+- [L_Ender's Cataclysm](wiki:mods/l-ender-s-cataclysm): Adds eight tough bosses with their own structures and gear across the Overworld, Nether and End. It runs through Wayfarer's Compat.
 - [The Twilight Forest](wiki:mods/the-twilight-forest): Adds the Twilight Forest, a dimension of enchanted woodland with 22 biomes, 21 structures and 8 bosses, entered through a flower-ringed pool of water.
-- [Astral Dimension](wiki:mods/astral-dimension): Adds two magical dimensions, the Astral Dimension and Setback, with 18 biomes, 35 structures and bosses such as the Void Titan. It runs through the Sporran compatibility layer.
+- [Astral Dimension](wiki:mods/astral-dimension): Adds two magical dimensions, the Astral Dimension and Setback, with 18 biomes, 35 structures and bosses such as the Void Titan. It runs through Wayfarer's Compat.
 - [Bosses of Mass Destruction](wiki:mods/bosses-of-mass-destruction): Adds four big bosses with their own arenas: the Night Lich, the Nether Gauntlet, the Obsidilith and the Void Blossom.
 - [Eternal Starlight](wiki:mods/eternal-starlight): Adds Eternal Starlight, a dimension in permanent dusk with its own biomes, bosses, materials and gear, reached through the Portal Ruins.
 - [The Aether](wiki:mods/the-aether): Adds the Aether, a dimension of floating islands with its own materials, moas, accessories, three dungeons and three bosses.
@@ -47,7 +47,7 @@ The count per mod is below. The ten sources are vanilla Minecraft and nine mods.
 - [Dungeons and Taverns](wiki:mods/dungeons-and-taverns): Adds vanilla-style structures such as taverns, firewatch towers, illager hideouts, Nether keeps and End castles, plus new enchantments.
 - [Boss Ultimatum (Modpack Utils Series)](wiki:mods/boss-ultimatum-modpack-utils-series): Bosses that keep killing players heal back up: from the third player kill on, each kill resets the boss to half health, so throwing yourself at a boss does not work.
 
-L_Ender's Cataclysm and the Astral Dimension are NeoForge mods. They run on Fabric through [Nytheria Compat](wiki:mods/nytheria-compat), Navrelis's compatibility layer based on Kilt. The Twilight Forest is a native Fabric port and does not use Nytheria Compat.
+L_Ender's Cataclysm and the Astral Dimension are NeoForge mods. They run on Fabric through [Wayfarer's Compat](wiki:mods/wayfarer-s-compat), Navrelis's compatibility layer based on Kilt. The Twilight Forest is a native Fabric port and does not use Wayfarer's Compat.
 
 ## All bosses with a boss bar {#all-bosses-with-a-boss-bar}
 
@@ -149,7 +149,7 @@ Dying is not the end. Your items wait in a grave at the place you died. See [Dif
 ## Pages in this topic {#pages-in-this-topic}
 
 - [Bosses of Mass Destruction](wiki:bosses-mass-destruction) - Night Lich, Void Blossom, Nether Gauntlet and Obsidilith.
-- [L_Ender's Cataclysm bosses](wiki:bosses-cataclysm) - eight bosses and three mini-bosses, via Nytheria Compat.
+- [L_Ender's Cataclysm bosses](wiki:bosses-cataclysm) - eight bosses and three mini-bosses, via Wayfarer's Compat.
 - [Twilight Forest bosses](wiki:bosses-twilight-forest) - the eight-boss ladder through the Twilight Forest.
 - [Other bosses and mini-bosses](wiki:bosses-other) - Wither, Warden, AdventureZ, Invoker, Stalker and the spawner bosses.
 - [The End Portal & the Ender Dragon](wiki:ender-dragon) - how to open the way to the End, and the pack's rebuilt dragon fight.

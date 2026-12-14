@@ -17,7 +17,7 @@ A pack with about 400 mods has thousands of items. Nobody can know every recipe,
 - It is lighter than EMI plus seven add-ons, because the add-ons share one config and one reload.
 - Its Item Info page and its search by source (`~`) turn the whole pack into something you can browse.
 
-Other mods plug into it too. For example, the terminals of [Obscura's Simple Storage](wiki:mods/obscura-s-simple-storage) have EMI recipe transfer, and you can drag items from EMI into its filter slots. See [Simple Storage](wiki:mod-simple-storage).
+Other mods plug into it too. For example, the terminals of [Simple Storage Remastered](wiki:mods/simple-storage-remastered-tom-s-simple-storage-fork) have EMI recipe transfer, and you can drag items from EMI into its filter slots. See [Simple Storage](wiki:mod-simple-storage).
 
 ## The keys {#the-keys}
 
@@ -254,5 +254,5 @@ The new code of the `info`, `mobs`, `tools`, `stats` and `world` modules is Navr
 
 - [Controls](wiki:controls) - all keys of the pack
 - [Simple Storage](wiki:mod-simple-storage) - the Crafting Terminal and EMI
-- [Polybind](wiki:mod-polybind) - when a key is shared between mods
+- [Keybind Overrides](wiki:mod-keybind-overrides) - when a key is shared between mods
 - [Credits](wiki:credits)

@@ -1,10 +1,10 @@
 ---
-title: Effortless Building: Sophisticated
+title: Effortless Building Expanded
 slug: mod-effortless-building
 section: Mods
 summary: How to use the pack's building tool: 15 build modes, mirror and array, undo, Reach Upgrades, randomizer bags, backpack supply, recipes and every setting.
 ---
-**Effortless Building: Sophisticated** (the mod calls itself *Sophisticated Building*, mod id `sophisticatedbuilding`) lets you build and break big shapes with a few clicks. You pick a build mode, click two or three points, and a whole line, wall, floor, sphere or roof appears. A mirror and an array can copy what you build. Every placement has a preview, a cost list and an undo.
+**Effortless Building Expanded** (mod id `sophisticatedbuilding`) lets you build and break big shapes with a few clicks. You pick a build mode, click two or three points, and a whole line, wall, floor, sphere or roof appears. A mirror and an array can copy what you build. Every placement has a preview, a cost list and an undo.
 
 It is a hard fork of *Effortless Building* by Requioss. Navrelis kept it alive for Minecraft 1.21.1 on Fabric and added survival rules, Reach Upgrades, randomizer bags and a link to Sophisticated Backpacks. In this pack it is version **5.1.2**, built for Minecraft 1.21 and 1.21.1 on Fabric, and it needs the same version on the client and on the server.
 
@@ -16,7 +16,7 @@ This page is the deep dive for one mod. For the whole building toolbox of the pa
 
 Nytheria has one of the largest block palettes in Minecraft, and big builds eat time. This mod keeps survival honest: you start with a small reach and small limits and earn more with Reach Upgrades, and every block placed costs a real block from your inventory or your backpack. In creative it is a full world-edit style tool. Friends who like to build get a way to finish a castle wall in one go, and nobody can skip mining, because the blocks still have to come from somewhere.
 
-The mod list has its [catalog entry](wiki:mods/effortless-building-sophisticated-enhanced-fork).
+The mod list has its [catalog entry](wiki:mods/effortless-building-expanded).
 
 ## Your first build in five steps {#your-first-build-in-five-steps}
 
@@ -32,7 +32,7 @@ A hint under the crosshair says "Left-click to cancel, Right-click to place". Le
 
 ## Keys {#keys}
 
-All keys are in the Key Binds screen under the category **Sophisticated Building**.
+All keys are in the Key Binds screen under the category **Effortless Building Expanded**.
 
 | Action | Default key | Notes |
 |---|---|---|
@@ -47,7 +47,7 @@ All keys are in the Key Binds screen under the category **Sophisticated Building
 The mod only reacts to Undo and Redo while [[Ctrl]] is held.
 
 :::note Nytheria's building keys
-The pack's own key defaults (the Polybind defaults file) put **Undo** on [[[]] and **Redo** on [[]]], instead of [[Z]] and [[Y]]. Keep [[Ctrl]] held, as the mod requires. The modifier menu, the two build mode keys and the player settings share [[\]] with the reach-around toggle of Bridging Mod, so [Polybind](wiki:mods/polybind) shows a wheel on that key (see [Polybind](wiki:mod-polybind)). If you would rather have plain keys, open Key Binds and move them. Keys you change yourself are never overwritten by a pack update.
+The pack's own key defaults (the Keybind Overrides defaults file) put **Undo** on [[[]] and **Redo** on [[]]], instead of [[Z]] and [[Y]]. Keep [[Ctrl]] held, as the mod requires. The modifier menu, the two build mode keys and the player settings share [[\]] with the reach-around toggle of Bridging Mod, so [Keybind Overrides](wiki:mods/keybind-overrides) shows a wheel on that key (see [Keybind Overrides](wiki:mod-keybind-overrides)). If you would rather have plain keys, open Key Binds and move them. Keys you change yourself are never overwritten by a pack update.
 :::
 
 ## The radial menu {#the-radial-menu}
@@ -289,7 +289,7 @@ These are the numbers from the [power level table](wiki:mod-effortless-building#
 ## Credits {#credits}
 
 - **Requioss**, the author of the original *Effortless Building*, whose concept and code the mod is built on.
-- **Navrelis** for this fork, Sophisticated Building, licensed LGPL-3.0-only.
+- **Navrelis** for this fork, Effortless Building Expanded, licensed LGPL-3.0-only.
 - The ghost block previews and outlines use code from the Create team (Catnip), MIT licence, and the radial menu is based on the one from Chisels and Bits by AlgorithmX2.
 - Sophisticated Backpacks is by P3pp3rF1y; the Fabric port used in Nytheria is an unofficial port.
 
@@ -297,6 +297,6 @@ These are the numbers from the [power level table](wiki:mod-effortless-building#
 
 - [Building & Decoration](wiki:building-and-decoration) - the block sets, furniture and the rest of the building toolbox
 - [Controls](wiki:controls) - every key of the pack
-- [Polybind](wiki:mod-polybind) - why one key can hold two actions
+- [Keybind Overrides](wiki:mod-keybind-overrides) - why one key can hold two actions
 - [FramedBlocks Fabric](wiki:mod-framedblocks-fabric) - shapes that take on any block
 - [Storage & Logistics](wiki:storage-and-logistics) - backpacks and the storage network that feed your builds

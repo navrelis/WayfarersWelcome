@@ -8,7 +8,7 @@ Monsters in Nytheria get tougher as you prove yourself, and they ease off when y
 
 ## Your own difficulty {#how-it-works}
 
-[Player Difficulty](wiki:mods/player-difficulty) gives every player a personal multiplier. The pack ships **version 2.0.0**. The mod was called Nytheria Scaling in its early days, and the game still says "Scaling": the command is `/scaling` and the line on your screen reads "Scaling 1.65x".
+[Player Difficulty](wiki:mods/player-difficulty) gives every player a personal multiplier. The pack ships **version 2.1.1**. The mod was called Nytheria Scaling in its early days, and the game still says "Scaling": the command is `/scaling` and the line on your screen reads "Scaling 1.65x".
 
 Your multiplier starts at **1.00x** and can reach **2.50x**. Three things make it:
 
@@ -75,7 +75,7 @@ Eat before you fight. For five minutes you are hungrier and weaker, so collect y
 
 ## Graves {#graves}
 
-The mod [You're in Grave Danger](wiki:mods/you-re-in-grave-danger) puts a grave block where you died. It stores your items and your experience and tells you the location in chat. Nothing is lost on death, and you need no special item to get a grave.
+The mod [Player Gravestones](wiki:mods/player-gravestones) puts a grave block where you died. It stores your items and your experience and tells you the location in chat. Nothing is lost on death, and you need no special item to get a grave.
 
 You collect a grave by **right clicking it**. Your items go back into your inventory and identical stacks merge. A grave has **no time-out**, so it stays as long as the world does. It glows when you are within 15 blocks.
 
@@ -114,7 +114,7 @@ The config also gives you a Grave Compass when you respawn, which is used up whe
 
 1. **Read the chat.** The grave location was announced there when you died.
 2. **Open the world map** with [[M]]. [Xaero's Minimap](wiki:mods/xaero-s-minimap) sets a death waypoint and removes it when you walk within four blocks.
-3. **Type `/yigd latest`** to see your latest uncollected grave, or `/yigd grave` to see your graves.
+3. **Type `/gravestones latest`** to see your latest uncollected grave, or `/gravestones list` to see your graves.
 4. **Use `/back`** if you want to return fast. It takes you to your previous position, also after a death, with a three-second warm-up and a 30-second cooldown.
 5. **Right click the grave** to collect everything.
 

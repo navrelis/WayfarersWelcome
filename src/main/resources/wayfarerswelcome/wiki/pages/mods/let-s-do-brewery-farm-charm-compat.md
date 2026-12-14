@@ -13,4 +13,4 @@ Brewing and Oktoberfest food for Let's Do Brewery, made to work with Farm & Char
 
 - [CurseForge](https://www.curseforge.com/minecraft/mc-mods/lets-do-brewery-farm-charm-compat)
 - [Wiki / Docs](https://lets-do.ch/wiki/brewery/)
-- [Source code](https://github.com/satisfyu/Brewery)
+- [Source code](https://github.com/Let-s-Do-Collection/Brewery)

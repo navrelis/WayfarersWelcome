@@ -35,7 +35,7 @@ Nytheria lists more than 30 mods in the catalogue category Performance, plus the
 | Background | [Dynamic FPS](wiki:mods/dynamic-fps) cuts resource use while the window is unfocused or idle |
 | Server side | [ServerCore](wiki:mods/servercore), [Very Many Players (Fabric)](wiki:mods/very-many-players-fabric), Alternate Current, [spark](wiki:mods/spark), [Observable](wiki:mods/observable) |
 
-The shipped Sodium defaults are applied once through Polybind: automatic chunk builder threads, deferred chunk building, a render-ahead limit of 3, block face and fog occlusion culling, and entity culling on. A pack update only reaches settings you never changed.
+The shipped Sodium defaults are applied once through Keybind Overrides: automatic chunk builder threads, deferred chunk building, a render-ahead limit of 3, block face and fog occlusion culling, and entity culling on. A pack update only reaches settings you never changed.
 
 ## TickMender {#tickmender}
 
@@ -64,7 +64,7 @@ The pack ships these video settings as a good starting point on the first launch
 | Fullscreen | on |
 | GUI scale | 3 |
 
-These values are one machine's settings, so treat them as a starting point rather than a promise. [Polybind](wiki:mods/polybind) applies them once, and a later pack update only reaches options you never touched. Press [[F11]] to switch between full screen and a window if you want a chat or the CurseForge app next to the game.
+These values are one machine's settings, so treat them as a starting point rather than a promise. [Keybind Overrides](wiki:mods/keybind-overrides) applies them once, and a later pack update only reaches options you never touched. Press [[F11]] to switch between full screen and a window if you want a chat or the CurseForge app next to the game.
 
 ## Shaders {#shaders}
 
@@ -77,9 +77,9 @@ Shaders give the world shadows, water and sky effects, and they cost frame rate,
 | Entry | What it is |
 |---|---|
 | [BSL Shaders](wiki:mods/bsl-shaders) v10.1.1 | BSL Shaders |
-| [Complementary Shaders - Unbound](wiki:mods/complementary-shaders-unbound) r5.9.3 | Complementary Shaders - Unbound |
+| [Complementary Shaders - Unbound](wiki:mods/complementary-shaders-unbound) r5.10.1 | Complementary Shaders - Unbound |
 | [Derivative Shaders](wiki:mods/derivative-shaders) d24.4.4 | Derivative Shaders |
-| [Complementary Unbound + Euphoria Patches](wiki:mods/complementaryunbound-r5-9-3-euphoriapatches-1-10-5) | The preset folder that [Euphoria Patches](wiki:mods/euphoria-patches) builds from Complementary Unbound at start-up, with its extra settings. It is the pack that Iris has preselected |
+| [Complementary Unbound + Euphoria Patches](wiki:mods/complementaryunbound-r5-10-1-euphoriapatches-1-11-6) | The preset folder that [Euphoria Patches](wiki:mods/euphoria-patches) builds from Complementary Unbound at start-up, with its extra settings. It is the pack that Iris has preselected |
 
 Shadows render up to 24 chunks at most (`maxShadowRenderDistance`), and Iris uses the sRGB colour space.
 
@@ -87,7 +87,7 @@ Shadows render up to 24 chunks at most (`maxShadowRenderDistance`), and Iris use
 
 - [[K]] is a wheel with two actions. **Toggle Shaders** turns shaders on or off. The Complementary Unbound plus Euphoria Patches preset is already selected, so one pick switches it on. Once you have picked it, a tap of [[K]] repeats it.
 - The **shader pack screen**, where you pick another pack, is the other action on the [[K]] wheel.
-- Reload Shaders has no key in the pack. Bind one in Key Binds if you want it. See [Controls](wiki:controls#polybind-wheels).
+- Reload Shaders has no key in the pack. Bind one in Key Binds if you want it. See [Controls](wiki:controls#keybind-wheels).
 
 ### Shaders and the other visual mods {#shaders-and-the-other-visual-mods}
 
@@ -127,7 +127,7 @@ Several visual mods have a cost you can see in the frame rate, and the pack alre
 
 ## Resource packs and speed {#resource-packs-and-speed}
 
-The `resourcepacks` folder holds 16 packs: the Fresh Animations family and Fresh Moves, two icon packs, Enhanced Boss Bars, the waystone textures, Modded Swords x Punchy, the Wayfarer's Journal theme, a fix for the Aether and Mandala's GUI x Nytheria. The pack's default selection enables most of them, and the later entries win where two packs change the same file. The Fresh Animations packs sit above the base pack, as their add-ons require, and Enhanced Boss Bars is enabled by default. If you turn the animation packs off to save frame rate, leave the rest of the list as it is.
+The `resourcepacks` folder holds 16 packs: the Fresh Animations family and Fresh Moves, two icon packs, Enhanced Boss Bars, the waystone textures, Modded Swords x Punchy, the Wayfarer's Journal theme, a fix for the Aether and Mandala's GUI x Nytheria (off until you enable it). The pack's default selection enables most of the others, and the later entries win where two packs change the same file. The Fresh Animations packs sit above the base pack, as their add-ons require, and Enhanced Boss Bars is enabled by default. If you turn the animation packs off to save frame rate, leave the rest of the list as it is.
 
 Three global resource pack folders are always on. They hold the quest book theme, a fix for the EMI defaults and a few small fixes, so there is nothing to tune in them.
 
@@ -147,6 +147,6 @@ If the game crashes or freezes instead of just running slowly, read [Troubleshoo
 
 - [Installation](wiki:installation) - memory slider and the optional Java arguments
 - [Troubleshooting](wiki:troubleshooting) - startup problems, crashes and keys
-- [Controls](wiki:controls) - the shader keys and the Polybind wheels
+- [Controls](wiki:controls) - the shader keys and the Keybind Overrides wheels
 - [Atmosphere & Visuals](wiki:atmosphere-and-visuals) - sky, weather, sound and light
 - [Made for Nytheria](wiki:made-for-nytheria) - TickMender and the other mods built for the pack

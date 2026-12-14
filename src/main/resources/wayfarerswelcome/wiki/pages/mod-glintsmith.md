@@ -7,7 +7,7 @@ summary: How Glintsmith works in Nytheria. Item outlines, custom enchantment gli
 [Glintsmith](wiki:mods/glintsmith) changes how enchanted things look. It draws a soft outline around items, swaps the purple enchantment glint for textures and colours of your choice, and closes the thin hairline gaps that the game leaves in flat item models. All three work for every item of every mod in the pack, with no item lists to maintain. This page is the full guide. The short version is on [Made for Nytheria](wiki:made-for-nytheria).
 
 :::note Version in the pack
-Nytheria ships **Glintsmith 2.2.0** for Minecraft 1.21.1 on Fabric. It is client only: it does nothing on a server, and nobody else sees your settings. Mod Menu, Sodium, Iris and ImmediatelyFast are all in the pack, and Glintsmith works with each of them.
+Nytheria ships **Glintsmith 2.2.2** for Minecraft 1.21.1 on Fabric. It is client only: it does nothing on a server, and nobody else sees your settings. Mod Menu, Sodium, Iris and ImmediatelyFast are all in the pack, and Glintsmith works with each of them.
 :::
 
 ## What it is and why Nytheria has it {#what-it-is-and-why-nytheria-has-it}
@@ -184,7 +184,7 @@ The pack ships these rules in `config/glintsmith.json`. Colour means the outline
 | Totem of Illusion | [Friends&Foes](wiki:mods/friends-foes-fabric) | Static violet `#D252FF` |
 | Chorus Totem | [Artifacts Remastered](wiki:mods/artifacts-remastered) | Static purple `#AE46FF` |
 | Angel Ring | [Kibe Utilities](wiki:mods/kibe-utilities) | Static cyan `#00D1FC`, plus a rainbow glint tint at speed 0.65 |
-| Advanced Wireless Terminal | [Obscura's Simple Storage](wiki:mods/obscura-s-simple-storage) | Static grey `#7E7E7E` |
+| Advanced Wireless Terminal | [Simple Storage Remastered](wiki:mods/simple-storage-remastered-tom-s-simple-storage-fork) | Static grey `#7E7E7E` |
 | Eye of Ender | Minecraft | Pulse green `#16FC9E` |
 | Etheric Eye, Seeking Eye | [Eternal Starlight](wiki:mods/eternal-starlight) | Pulse `#C0FF4E` and `#8600FC` |
 | 16 End Remastered eyes | [End Remastered](wiki:mods/end-remastered-neoforge-fabric) | Pulse, each in its own colour |
@@ -230,7 +230,7 @@ Both keys share their key with other mods in Nytheria, so hold the key and pick 
 
 | Mod | How Glintsmith behaves |
 |---|---|
-| [Iris Shaders](wiki:mods/iris-shaders) with a shader pack | Outlines and glints work on a best-effort basis, because they use Iris internals that have no public API. Tested with Iris 1.8.14-beta.1 and Complementary Unbound r5.9.3, which are the versions in the pack |
+| [Iris Shaders](wiki:mods/iris-shaders) with a shader pack | Outlines and glints work on a best-effort basis, because they use Iris internals that have no public API. Tested with Iris 1.8.14-beta.1 and Complementary Unbound r5.10.1, which are the versions in the pack |
 | [Sodium](wiki:mods/sodium) | Supported. The outline code hands Sodium its own vertex writer, so Sodium keeps its fast paths and logs no warning |
 | [ImmediatelyFast](wiki:mods/immediatelyfast) | Supported. Hotbar batching works with outlines, and custom glints are applied to its buffers too |
 | [Mod Menu](wiki:mods/mod-menu) | Gives the settings button. Optional |
@@ -344,4 +344,4 @@ Minecraft is a trademark of Mojang. Glintsmith is not affiliated with Mojang, Mi
 - [Enchanting & Anvils](wiki:combat-and-gear#enchanting-and-anvils) - enchanting, the anvil and book handling
 - [Atmosphere & Visuals](wiki:atmosphere-and-visuals) - the look of the world
 - [Performance & Shaders](wiki:performance-and-shaders) - shader packs and speed
-- [Controls](wiki:controls) - keys and the Polybind wheel
+- [Controls](wiki:controls) - keys and the Keybind Overrides wheel

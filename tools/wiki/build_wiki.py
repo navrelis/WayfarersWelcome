@@ -15,6 +15,7 @@ import ast
 import fnmatch
 import hashlib
 import html
+import importlib.util
 import json
 import re
 import subprocess
@@ -219,6 +220,13 @@ class Source:
         self.links = {k: (v if isinstance(v, str) else "") for k, v in read_json(self.root / "data/links.json", {}).items()}
         self.site_url = self.links.get("site_url", "").rstrip("/")
         self.redirects = self._redirects()
+        # temporary direct downloads: {{dl:key}} and {{downloads}}, as generator/downloads.py does them
+        self.dl = load_module(gen / "downloads.py")
+        self.downloads = read_json(self.root / "data/downloads.json", {})
+        for key, part in (("direct_client", "client"), ("direct_server", "server")):
+            self.links[key] = (self.downloads.get(part) or {}).get("url") or ""
+        self.download_cards = py_literal(gen / "components.py", "DOWNLOAD_CARDS")
+        self.download_curseforge = py_literal(gen / "components.py", "DOWNLOAD_CURSEFORGE")
         self.mods = self._load_mods()
         self.mod_by_slug = {m.slug: m for m in self.mods}
         self.quests = self._load_quests()
@@ -358,7 +366,9 @@ class Source:
         for path in sorted((self.root / "content").glob("*.md")):
             if path.name.startswith("_"):
                 continue
-            meta, body = parse_front_matter(path.read_text(encoding="utf-8"))
+            text = self.dl.expand(path.read_text(encoding="utf-8"), self.downloads,
+                                  lambda msg: self.warn(f"[content] {path.name}: {msg}"))
+            meta, body = parse_front_matter(text)
             page = Page(path, meta, body, self.legacy_sections)
             if page.slug in ("mods", "assets", "404", "sitemap") or not re.fullmatch(r"[a-z0-9][a-z0-9-]*", page.slug):
                 self.warn(f"[content] invalid or reserved slug '{page.slug}' in {path.name} - skipped")
@@ -389,6 +399,15 @@ class Source:
         return page.hero or self.hub_heroes.get(page.section, "")
 
 
+def load_module(path):
+    """A site generator module without imports of its own, run as it is (nothing is written next to it)."""
+    spec = importlib.util.spec_from_file_location(f"site_{path.stem}", path)
+    mod = importlib.util.module_from_spec(spec)
+    sys.dont_write_bytecode = True
+    spec.loader.exec_module(mod)
+    return mod
+
+
 # --------------------------------------------------------------------------- #
 # Markdown -> tree
 #
@@ -410,7 +429,7 @@ HR_RE = re.compile(r"^\s{0,3}([-*_])(?:\s*\1){2,}\s*$")
 QUOTE_RE = re.compile(r"^\s{0,3}>\s?")
 LIST_RE = re.compile(r"^(\s*)([-*+]|\d{1,9}[.)])(\s+|$)")
 TABLE_SEP_RE = re.compile(r"^\s*\|?\s*:?-{2,}:?\s*(\|\s*:?-{2,}:?\s*)*\|?\s*$")
-BLOCK_SHORTCODE_RE = re.compile(r"^\s*\{\{\s*(mods|quests)\b[^{}]*\}\}\s*$")
+BLOCK_SHORTCODE_RE = re.compile(r"^\s*\{\{\s*(mods|quests|downloads)\b[^{}]*\}\}\s*$")
 COMMENT_START_RE = re.compile(r"^\s*<!--")
 ESCAPE_RE = re.compile(r"\\([\\`*_{}\[\]()#+\-.!|~<>:])")
 SHORTCODE_RE = re.compile(r"\{\{\s*([a-z_]+)\s*(?::\s*(.*?))?\s*\}\}")
@@ -991,6 +1010,28 @@ class Markdown:
                 sorted(authors.values(), key=lambda r: sort_key(r[0]))]
         return ("blk", ("credits", rows, len(self.site.mods) - credited))
 
+    def sc_downloads(self, arg):
+        if arg.strip():
+            self.warn("{{downloads}} takes no arguments")
+        values = self.site.dl.values(self.site.downloads)
+        items = []
+        for c in self.site.download_cards:
+            url = self.site.links.get(c["key"])
+            if not url:
+                continue
+            meta = f'v{values["version"]} · ZIP · about {values[c["part"] + ".mb"]} MB'
+            items.append((None, [("p", [("b", [("t", c["title"])]), ("t", f': {c["text"]} '),
+                                        self.link([("t", c["button"])], url), ("t", f" ({meta}). "),
+                                        self.link([("t", c["more"])], c["more_href"])])]))
+        if not items:
+            return None
+        blocks = [("list", False, 1, items)]
+        url = self.site.links.get("curseforge_project")
+        if url:
+            blocks.append(("p", [("t", self.site.download_curseforge + " "),
+                                 self.link([("t", "Nytheria on CurseForge")], url)]))
+        return ("blk", ("downloads", blocks))
+
     def sc_link(self, arg):
         key, _, label = arg.partition("|")
         key = key.strip()
@@ -1139,6 +1180,8 @@ class Wiki:
         elif path.endswith(".html"):
             path = path[:-5]
         path = path.rstrip("/")
+        if path.startswith("quests/"):  # the website's Quest Guide is not bundled: link to it online
+            return ("ext", f"{self.site.site_url}/{path}.html" + (f"#{frag}" if frag else ""))
         if path in ("", "index"):
             pid = "index"
         elif path in ("mods", "mods/index"):
@@ -1384,6 +1427,8 @@ class Emitter:
             return [self.callout(b, depth)]
         if kind == "list":
             return self.list(b)
+        if kind == "downloads":
+            return self.blocks(b[1], depth, in_callout)
         if kind == "mods":
             return [self.mod_bullets(b[1])]
         if kind == "quests":

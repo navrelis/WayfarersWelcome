@@ -29,7 +29,7 @@ Install the pack from the CurseForge app, which downloads the mods, the configur
 
 1. Install the CurseForge app and open it.
 2. Choose **Minecraft** as the game.
-3. Open **Browse Modpacks**, search for **Nytheria** and click **Install**. The project page is also linked here: [Nytheria on CurseForge](https://www.curseforge.com/minecraft/modpacks/nytheria).
+3. Open **Browse Modpacks**, search for **Nytheria** and click **Install**. The project page is also linked here: [Nytheria on CurseForge](https://www.curseforge.com/minecraft/modpacks/nytheria). While CurseForge reviews two of the mods, the newest version (v1.0.2) is on the [Direct Download](wiki:download) page.
 4. Wait until the download is done. The app installs Java 21 as part of this.
 5. Before the first start, set the memory (next section) and check that the profile uses the app's Java 21.
 6. Click **Play** and log in to your Minecraft account in the launcher if asked.
@@ -75,13 +75,14 @@ The line contains `-XX:+AlwaysPreTouch`, which makes Java claim the whole heap a
 
 ## The first start {#the-first-start}
 
-The first start is slower than later ones. The pack loads several hundred mods, and [Nytheria Compat](wiki:mods/nytheria-compat) remaps four NeoForge mods once, which adds roughly 30 to 40 seconds the first time.
+The first start is slower than later ones. The pack loads several hundred mods, and [Wayfarer's Compat](wiki:mods/wayfarer-s-compat) remaps four NeoForge mods once, which adds up to about half a minute the first time.
 
 On the first start you will see:
 
 - A custom main menu from [FancyMenu](wiki:mods/fancymenu) and a loading screen from [Drippy Loading Screen](wiki:mods/drippy-loading-screen). The main menu has a button for reporting bugs that opens the Nytheria Discord, and one for BisectHosting if you need a server.
-- Starting settings from [Polybind](wiki:mods/polybind), which merges the pack's default options into your options once and then leaves your own changes alone.
+- Starting settings from [Keybind Overrides](wiki:mods/keybind-overrides), which merges the pack's default options into your options once and then leaves your own changes alone.
 - A shader setup from [Iris Shaders](wiki:mods/iris-shaders). The pack preselects the Complementary Unbound plus Euphoria Patches preset. The [[K]] wheel turns shaders on or off and opens the screen to pick another shader pack. The combined preset is built by Euphoria Patcher every time the game starts. See [Performance & Shaders](wiki:performance-and-shaders#shaders).
+- Coming from the v2.0.2 beta, start a fresh world: progress from the old quest book does not carry over.
 - New worlds use the Normal difficulty and the BetterX world type, which the pack forces on the world-creation screen.
 
 When the main menu is up, continue with [Getting Started](wiki:getting-started).
@@ -95,7 +96,7 @@ When a new version is out, the CurseForge app offers an update on the pack. Make
 3. Update the pack in the app.
 4. Open your world once and look around before you play for hours.
 
-The pack's files do not include your worlds, your `options.txt` or `user_jvm_args.txt`, so an update does not bring its own copies of them. Polybind applies pack defaults once and keeps what you changed.
+The pack's files do not include your worlds, your `options.txt` or `user_jvm_args.txt`, so an update does not bring its own copies of them. Keybind Overrides applies pack defaults once and keeps what you changed.
 
 :::warning Removing mods can damage worlds
 Nytheria is tuned as one pack. If you add or remove mods yourself, expect problems that nobody can reproduce for you. A mod that adds blocks, creatures, biomes or structures leaves holes in an existing world when it is removed, so test such changes on a copy.
@@ -113,7 +114,7 @@ You can play with friends without a server: open your singleplayer world to the 
 
 **The pack does not install or start.** Restart the CurseForge app and install again. Back up `saves` before you delete a profile.
 
-**A friend cannot join.** Everyone needs the same pack version, including Nytheria Quests and Nytheria Compat.
+**A friend cannot join.** Everyone needs the same pack version, including Nytheria Quests and Wayfarer's Compat.
 
 **A key does nothing or opens a wheel.** Several actions share one key through a wheel. See [Controls](wiki:controls).
 

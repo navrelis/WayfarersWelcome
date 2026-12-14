@@ -9,7 +9,7 @@ Lets you choose which result to craft when a recipe would otherwise conflict wit
 
 - [Building & Decoration](wiki:building-and-decoration)
 - [Combat & Gear](wiki:combat-and-gear)
-- [Obscura's Simple Storage](wiki:mod-simple-storage)
+- [Simple Storage Remastered](wiki:mod-simple-storage)
 - [Storage & Logistics](wiki:storage-and-logistics)
 
 ## Links {#links}

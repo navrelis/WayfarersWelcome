@@ -21,7 +21,7 @@ More in [Getting Started](wiki:getting-started).
 
 More in [The Quest Book](wiki:quest-book) and [The Story](wiki:the-story).
 
-- **Press L again to close it.** [[L]] opens the journal and closes it. [[1]] to [[5]] jump between its sections, and the arrow keys turn the pages.
+- **Press L again to close it.** [[L]] opens the journal and closes it. [[1]] to [[4]] jump between its sections, and the arrow keys turn the pages.
 - **Quests never take your items.** A quest that asks for food or tools only checks what you carry, so one stack finishes many quests.
 - **Claim rewards yourself.** Open a finished quest and click each reward. Nothing is paid out on its own.
 - **Skip with Enter.** [[Enter]] skips a line of a conversation, and [[1]] to [[3]] pick a reply.
@@ -59,7 +59,7 @@ More in [Storage & Logistics](wiki:storage-and-logistics) and [Storage Networks]
 
 - **Use the B wheel.** [[B]] carries seven actions: open your backpack, backpack tool swap and inventory interaction, open your bound terminal, toggle restock, highlight connected inventories and open your equipped ender chest. Hold it to choose, or tap to repeat your last pick.
 - **Know your backpack.** [Sophisticated Backpacks (Unofficial Fabric port)](wiki:mods/sophisticated-backpacks-unofficial-fabric-port) holds 27 slots in leather and 108 in diamond, and the netherite backpack holds 120 slots with 7 upgrade slots.
-- **Connect the chests you have.** [Obscura's Simple Storage](wiki:mods/obscura-s-simple-storage): put an Inventory Connector next to your chests and a Storage Terminal on the network, and you can search them all at once. The connector scans 16 blocks.
+- **Connect the chests you have.** [Simple Storage Remastered](wiki:mods/simple-storage-remastered-tom-s-simple-storage-fork): put an Inventory Connector next to your chests and a Storage Terminal on the network, and you can search them all at once. The connector scans 16 blocks.
 - **Find your chests.** The Highlight button in a terminal, or the Highlight action on the [[B]] wheel, outlines every connected inventory through walls for 10 seconds.
 
 ## Travel {#travel}
@@ -107,7 +107,7 @@ More in [Storage & Logistics](wiki:storage-and-logistics) and [Building & Decora
 
 - **Kill like a player.** The Mob Masher of [Mob Grindworks](wiki:mods/mob-grindworks) counts its kills as player kills, so mobs drop their player-only loot.
 - **Vacuum the farm.** The Absorption Hopper collects items and XP in a 7 x 7 x 7 area, and each Radius Upgrade adds 1, up to 6 upgrades.
-- **Keep farms loaded with claims.** The Kibe chunk loader is disabled. Forceload up to 10 chunks per player with claims instead; they stay loaded while you are online.
+- **Keep farms loaded with claims.** Forceload up to 10 chunks per player with claims; they stay loaded while you are online.
 
 ## With friends {#with-friends}
 
@@ -121,7 +121,7 @@ More in [Play with Friends](wiki:multiplayer) and [Claims & Parties](wiki:multip
 - **Share the map.** On a server, [Unified Xaero Worldmap](wiki:mods/unified-xaero-worldmap) merges everyone's explored map, so a new player sees what the group found.
 - **Bring friends for scales.** The dragon drops at least 3 Dragon Scales, and 2 more for each additional player at 80 % chance each.
 - **Leave graves alone.** Other players can open your grave only after 24 hours, and the owner is told who did it.
-- **Claims do not stop PvP.** Combat between players is allowed inside claims by default.
+- **Claims do not stop PvP.** Combat between players is allowed inside claims by default. Party members cannot hurt each other outside a duel.
 
 ## Performance {#performance}
 
@@ -133,9 +133,9 @@ More in [Performance & Shaders](wiki:performance-and-shaders).
 
 ## Controls and wheels {#controls-and-wheels}
 
-More in [Controls](wiki:controls#polybind-wheels).
+More in [Controls](wiki:controls#keybind-wheels).
 
-- **Tap or hold.** When several actions share a key, [Polybind](wiki:mods/polybind) lets you tap to repeat your last choice and hold to open a wheel. The Polybind button in the key binds screen, or `/polybind`, changes how each shared key works.
+- **Tap or hold.** When several actions share a key, [Keybind Overrides](wiki:mods/keybind-overrides) lets you tap to repeat your last choice and hold to open a wheel. The Keybind Overrides button in the key binds screen, or `/keybindoverrides`, changes how each shared key works.
 - **Type commands with /.** [[/]] opens the chat with the slash already typed, and [[T]] opens it empty.
 - **Look up any item.** Point at an item and press [[R]] for its recipe or [[U]] for its uses ([EMI Remastered](wiki:mods/emi-remastered)).
 
@@ -145,14 +145,14 @@ More in [Difficulty, Death & Graves](wiki:difficulty-scaling).
 
 - **Walk back with `/back`.** It takes you to your previous position, including the place you died, with a 3-second warm-up and a 30-second cooldown.
 - **Follow the death waypoint.** Your minimap marks the spot and removes the mark when you get close.
-- **Right click the grave.** [You're in Grave Danger](wiki:mods/you-re-in-grave-danger) stores all your items and your XP. A grave never times out and glows within 15 blocks.
+- **Right click the grave.** [Player Gravestones](wiki:mods/player-gravestones) stores all your items and your XP. A grave never times out and glows within 15 blocks.
 - **Use scrolls to go back.** After a death your XP is in the grave, so waystone trips cost what you do not have. Scrolls and warp plates are free.
 - **Eat before you fight again.** A death starts a penalty of 50 % more hunger and 30 % less damage for 5 minutes. Recover the grave first.
 
 ## See also {#see-also}
 
 - [Getting Started](wiki:getting-started) - keys, the journal, the first night, the hearth and the first road
-- [Controls](wiki:controls) - every key and the Polybind wheels
+- [Controls](wiki:controls) - every key and the Keybind Overrides wheels
 - [Progression Route](wiki:progression) - a suggested order for the quest book and the dimensions
 - [Bosses](wiki:bosses) - all bosses, Boss Ultimatum and preparation
 - [FAQ](wiki:faq) - short answers to common questions

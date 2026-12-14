@@ -31,16 +31,16 @@ Most upgrades also have an **advanced** version with more options.
 
 ### Tips {#tips}
 
-- [[B]] is also the key of the wireless terminal from [Obscura's Simple Storage](wiki:mods/obscura-s-simple-storage). If both react, [Polybind](wiki:mods/polybind) offers a wheel.
+- [[B]] is also the key of the wireless terminal from [Simple Storage Remastered](wiki:mods/simple-storage-remastered-tom-s-simple-storage-fork). If both react, [Keybind Overrides](wiki:mods/keybind-overrides) offers a wheel.
 - The Feeding and Magnet upgrades are among the most useful early upgrades.
 - Backpacks can appear in loot chests in Nytheria.
-- [Effortless Building: Sophisticated (Enhanced Fork)](wiki:mods/effortless-building-sophisticated-enhanced-fork) adds Building Upgrades that let you build straight from your backpack.
+- [Effortless Building Expanded](wiki:mods/effortless-building-expanded) adds Building Upgrades that let you build straight from your backpack.
 
 ## Mentioned in {#mentioned-in}
 
 - [Building & Decoration](wiki:building-and-decoration)
 - [Controls](wiki:controls)
-- [Effortless Building: Sophisticated](wiki:mod-effortless-building)
+- [Effortless Building Expanded](wiki:mod-effortless-building)
 - [Storage & Logistics](wiki:storage-and-logistics)
 - [Tips & Tricks](wiki:tips-and-tricks)
 

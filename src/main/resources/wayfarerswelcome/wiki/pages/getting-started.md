@@ -31,7 +31,7 @@ The Overworld gets its biomes from [Terralith](wiki:mods/terralith) and [Oh The 
 
 ## 3. Learn the keys that matter {#keys}
 
-Nytheria ships its own key layout through [Polybind](wiki:mods/polybind). If you rebind a key yourself, a later pack update does not overwrite it. These are the keys for night one:
+Nytheria ships its own key layout through [Keybind Overrides](wiki:mods/keybind-overrides). If you rebind a key yourself, a later pack update does not overwrite it. These are the keys for night one:
 
 | Key | What it does |
 |---|---|
@@ -92,7 +92,7 @@ The first section shows the quest book as a road. Click a chapter and the book o
 - **Quests never take your items.** The book watches what you do. A quest that asks for food or a tool only checks what you carry, so one stack can finish many quests.
 - **You claim rewards yourself.** Open a finished quest and click each reward. Nothing is paid out automatically.
 
-Keys inside the journal: [[1]] to [[5]] jump to a section, and the arrow keys and [[Page Up]] / [[Page Down]] turn pages. In a conversation with the Wayfarer, [[1]] to [[3]] pick a reply and [[Enter]] skips a line. See [The Quest Book](wiki:quest-book) and [The Story](wiki:the-story).
+Keys inside the journal: [[1]] to [[4]] jump to a section, and the arrow keys and [[Page Up]] / [[Page Down]] turn pages. In a conversation with the Wayfarer, [[1]] to [[3]] pick a reply and [[Enter]] skips a line. See [The Quest Book](wiki:quest-book) and [The Story](wiki:the-story).
 
 ## 6. Your first day: the camp {#first-day}
 

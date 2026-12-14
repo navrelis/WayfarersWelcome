@@ -3,10 +3,10 @@ title: Astral Dimension
 slug: mods/astral-dimension
 section: Mods
 ---
-Adds two magical dimensions, the Astral Dimension and Setback, with 18 biomes, 35 structures and bosses such as the Void Titan. It runs through the Sporran compatibility layer.
+Adds two magical dimensions, the Astral Dimension and Setback, with 18 biomes, 35 structures and bosses such as the Void Titan. It runs through Wayfarer's Compat.
 
 :::note In Nytheria
-Installed through Sporran. The Astral Dimension is not covered by the quest book and its bosses are not changed by Boss Ultimatum.
+Runs through Wayfarer's Compat. The Astral Dimension is not covered by the quest book and its bosses are not changed by Boss Ultimatum.
 :::
 
 ### What it adds {#what-it-adds}
@@ -20,7 +20,7 @@ The mod has its own items for the dimensions: **Glint and Steel** belongs to the
 ### Tips {#tips}
 
 - The quest book does not cover this dimension.
-- It is a NeoForge mod that Nytheria runs on Fabric with [Nytheria Compat](wiki:mods/nytheria-compat).
+- It is a NeoForge mod that Nytheria runs on Fabric with [Wayfarer's Compat](wiki:mods/wayfarer-s-compat).
 
 ## Mentioned in {#mentioned-in}
 
@@ -32,9 +32,9 @@ The mod has its own items for the dimensions: **Glint and Steel** belongs to the
 - [Glintsmith](wiki:mod-glintsmith)
 - [How to Get the Astral Sword](wiki:astral-sword)
 - [Mobs & Creatures](wiki:mobs-and-creatures)
-- [Nytheria Compat](wiki:mod-nytheria-compat)
 - [Other Bosses & Mini-Bosses](wiki:bosses-other)
 - [Structures & Dungeons](wiki:structures)
+- [Wayfarer's Compat](wiki:mod-wayfarers-compat)
 - [World Generation](wiki:world-generation)
 - [Xaero's Missing Icons](wiki:mod-xaero-missing-icons)
 

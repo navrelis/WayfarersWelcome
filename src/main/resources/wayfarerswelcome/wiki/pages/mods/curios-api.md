@@ -6,12 +6,12 @@ section: Mods
 A library for accessory and equipment slots. In Nytheria it is only there because L_Ender's Cataclysm needs it.
 
 :::note In Nytheria
-NeoForge jar that runs through Sporran.
+NeoForge jar that runs through Wayfarer's Compat.
 :::
 
 ## Mentioned in {#mentioned-in}
 
-- [Nytheria Compat](wiki:mod-nytheria-compat)
+- [Wayfarer's Compat](wiki:mod-wayfarers-compat)
 
 ## Links {#links}
 

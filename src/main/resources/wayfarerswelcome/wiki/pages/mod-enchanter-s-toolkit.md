@@ -7,7 +7,7 @@ summary: How Enchanter's Toolkit works in Nytheria. Stackable enchanted books, i
 [Enchanter's Toolkit](wiki:mods/enchanter-s-toolkit) is five small enchanting mods in one jar, written to work together. Identical enchanted books stack. An enchantment fits every item of its kind, including modded ones. Levels have no cap in practice. You can switch single enchantments of an item off and on. Tooltips group enchantments under headers and describe them. This page is the full guide. For the table and anvil of the pack, see [Enchanting & Anvils](wiki:combat-and-gear#enchanting-and-anvils).
 
 :::note Version in the pack
-Nytheria ships **Enchanter's Toolkit 1.1.0** for Minecraft 1.21.1 on Fabric, with its default settings. It is needed on the server and on every client. It is the pack's only mod for these jobs, because it replaces five older ones (see [What it replaced](wiki:mod-enchanter-s-toolkit#what-it-replaced)).
+Nytheria ships **Enchanter's Toolkit 1.1.3** for Minecraft 1.21.1 on Fabric, with its default settings. It is needed on the server and on every client. It is the pack's only mod for these jobs, because it replaces five older ones (see [What it replaced](wiki:mod-enchanter-s-toolkit#what-it-replaced)).
 :::
 
 ## What it is and why Nytheria has it {#what-it-is-and-why-nytheria-has-it}
@@ -121,7 +121,7 @@ Sometimes an enchantment gets in the way. Silk Touch when you want ore, Frost Wa
 - The disabled list survives the anvil (for the left item), the smithing table and normal handling. The grindstone removes the entries of enchantments it removes. Repairing two items in the crafting grid creates a new item without the list.
 
 :::warning Items in accessory slots
-The toggle screen covers the six vanilla equipment slots only. [Trinkets](wiki:mods/trinkets-fabric) reads enchantments itself, so a disabled enchantment stays active on a trinket. With [Accessories](wiki:mods/accessories), Mending can still repair a toggled item. Toggle the item **before** you put it in such a slot.
+The toggle screen covers the six vanilla equipment slots only. [Trinkets](wiki:mods/accessories-remastered) reads enchantments itself, so a disabled enchantment stays active on a trinket. With [Accessories Remastered](wiki:mods/accessories-remastered), Mending can still repair a toggled item. Toggle the item **before** you put it in such a slot.
 :::
 
 ## Tooltips {#tooltips}
@@ -200,7 +200,7 @@ With [EMI Remastered](wiki:mods/emi-remastered), every enchantment gets an info 
 | Scroll Tooltip to Top | [[Home]] | Jumps to the top |
 | Scroll Tooltip to Bottom | [[End]] | Jumps to the bottom |
 
-In Nytheria [[H]] is also used by other mods (the artifact toggles and more). Polybind turns a held key into a wheel, so pick Toggle Enchantments from it. In a container screen [[H]] changes the enchantment view at once, without a wheel. See [Controls](wiki:controls). If the server does not run the Toolkit, the toggle key shows "This server does not support toggling enchantments".
+In Nytheria [[H]] is also used by other mods (the artifact toggles and more). Keybind Overrides turns a held key into a wheel, so pick Toggle Enchantments from it. In a container screen [[H]] changes the enchantment view at once, without a wheel. See [Controls](wiki:controls). If the server does not run the Toolkit, the toggle key shows "This server does not support toggling enchantments".
 
 ## Settings {#settings}
 
@@ -271,7 +271,6 @@ Old data is migrated. Items with the old `toggle:enchantments` data convert when
 | [Obscura's Anvil Disenchanting](wiki:mods/obscura-s-anvil-disenchanting) | No clash. See [Anvil Disenchanting](wiki:mod-obscura-s-anvil-disenchanting) |
 | [Simply Tooltips](wiki:mods/simply-tooltips) | Draws from the same tooltip lines. It can flatten the colours of the description and group lines, but the text stays |
 | [EMI Remastered](wiki:mods/emi-remastered) | Adds the info pages and the "Fits On" category |
-| [Random Enchant Fix](wiki:mods/random-enchant-fix) | Unrelated: it stops listed enchantments from being applied by loot |
 
 ## Uninstalling: back up first {#uninstalling-back-up-first}
 

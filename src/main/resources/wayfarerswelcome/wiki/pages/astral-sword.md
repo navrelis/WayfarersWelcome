@@ -280,7 +280,7 @@ The Incomplete Velka from the present leads on to the last boss of the mod, the 
 
 ## What is different in Nytheria {#what-is-different-in-nytheria}
 
-- **It runs through Nytheria Compat.** Astral Dimension is a NeoForge mod. Nytheria runs it on Fabric through [Nytheria Compat](wiki:mods/nytheria-compat), Navrelis's compatibility layer based on Kilt. The mod's NeoForge biome modifiers are applied, so its ores, plants and mob spawns are in place. Report Astral problems to the [Nytheria Discord](https://discord.gg/kSp9d7YS2a), not to the mod's author.
+- **It runs through Wayfarer's Compat.** Astral Dimension is a NeoForge mod. Nytheria runs it on Fabric through [Wayfarer's Compat](wiki:mods/wayfarer-s-compat), Navrelis's compatibility layer based on Kilt. The mod's NeoForge biome modifiers are applied, so its ores, plants and mob spawns are in place. Report Astral problems to the [Nytheria Discord](https://discord.gg/kSp9d7YS2a), not to the mod's author.
 - **The recipes and drops are unchanged.** The pack has no KubeJS scripts or datapacks that touch the Astral Dimension, and no mod in the pack replaces the Netherite Sword recipe.
 - **Boss health is the mod's own.** Boss Ultimatum does not cover the Astral bosses.
 - **Your scaling multiplier still applies.** [Nytheria Scaling](wiki:mods/player-difficulty) makes monsters tougher as you grow stronger. Bosses get half of the effect. See [Difficulty, Death & Graves](wiki:difficulty-scaling).

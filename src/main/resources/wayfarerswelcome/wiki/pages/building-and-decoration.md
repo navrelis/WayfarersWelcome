@@ -2,9 +2,9 @@
 title: Building & Decoration
 slug: building-and-decoration
 section: Guides
-summary: Block sets, furniture and the Sophisticated Building tool: Chipped workbenches, FramedBlocks camo blocks, the Macaw's family, four furniture mods, lights and whole shapes in survival, with recipes and step-by-step how-tos.
+summary: Block sets, furniture and the Effortless Building Expanded tool: Chipped workbenches, FramedBlocks camo blocks, the Macaw's family, four furniture mods, lights and whole shapes in survival, with recipes and step-by-step how-tos.
 ---
-Nytheria has one of the largest block palettes you can build with in Minecraft 1.21.1. This page covers the block sets, the camouflage blocks of FramedBlocks, the furniture mods, the lighting and detail mods, and the pack's own building tool, Sophisticated Building. It is for players who want to build a home, a base or a village, and who want to know which mod to open first. Three how-tos are in it: getting started with Chipped, building with FramedBlocks, and furnishing a room.
+Nytheria has one of the largest block palettes you can build with in Minecraft 1.21.1. This page covers the block sets, the camouflage blocks of FramedBlocks, the furniture mods, the lighting and detail mods, and the pack's own building tool, Effortless Building Expanded. It is for players who want to build a home, a base or a village, and who want to know which mod to open first. Three how-tos are in it: getting started with Chipped, building with FramedBlocks, and furnishing a room.
 
 ## Overview {#overview}
 
@@ -12,10 +12,10 @@ The palette comes from a few big sources. [Chipped](wiki:mods/chipped) adds seve
 
 Furniture comes in four styles: Handcrafted (cosy), MrCrayfish's Refurbished (modern, with electricity), Let's Do (23 wood sets, clocks, curtains) and the decor mods Clutter, Dusty Decorations and Beautify.
 
-The pack's own building tool is [Effortless Building: Sophisticated (Enhanced Fork)](wiki:mods/effortless-building-sophisticated-enhanced-fork) (see [Effortless Building](wiki:mod-effortless-building), version 5.1.2). It has 15 build modes, mirror and array modifiers, and survival power levels 0 to 3.
+The pack's own building tool is [Effortless Building Expanded](wiki:mods/effortless-building-expanded) (see [Effortless Building](wiki:mod-effortless-building), version 5.1.2). It has 15 build modes, mirror and array modifiers, and survival power levels 0 to 3.
 
 :::tip Where to start
-Craft a Chipped Mason Table or Carpenters Table first: each is a crafting table plus iron plus bricks, logs or planks. Then make a Reach Upgrade 1 (ender pearl and 4 slime balls) for Sophisticated Building. MrCrayfish furniture needs its own Workbench, which needs power, so plan a Light Electricity Generator as well. For odd shapes, make a Framed Cube (4 planks and 4 sticks make 4) and a Framing Saw.
+Craft a Chipped Mason Table or Carpenters Table first: each is a crafting table plus iron plus bricks, logs or planks. Then make a Reach Upgrade 1 (ender pearl and 4 slime balls) for Effortless Building Expanded. MrCrayfish furniture needs its own Workbench, which needs power, so plan a Light Electricity Generator as well. For odd shapes, make a Framed Cube (4 planks and 4 sticks make 4) and a Framing Saw.
 :::
 
 The quest book has a whole chapter for this page: **Rooms, Shelves and Backpacks** in The Hearth (26 quests), which asks you to craft furniture, a roof, windows and lights and to build rooms. See [The Quest Book](wiki:quest-book).
@@ -47,7 +47,7 @@ Chipped benches cannot be picked up with Carry On. Sophisticated Storage has a C
 3. **Put one block into the input slot.** Use a block of a family the bench knows, for example stone for the Mason Table or an oak plank for the Carpenters Table. The screen fills with every variant of that family.
 4. **Click the variant you want** and take the result from the output slot. One block in gives one block out, so bring a full stack when you want a whole wall.
 5. **Check the recipe viewer.** Use EMI to look up a block by name and see which bench makes it.
-6. **Mix variants.** Fill a Randomizer Bag (see [Sophisticated Building](wiki:building-and-decoration#sophisticated-building)) with several variants to place a wall that looks hand-made.
+6. **Mix variants.** Fill a Randomizer Bag (see [Effortless Building Expanded](wiki:building-and-decoration#effortless-building-expanded)) with several variants to place a wall that looks hand-made.
 7. **Take the bench with you.** Craft the hand tool (for example the Chisel from a Mason Table and an iron ingot), or put the bench upgrade in a backpack, so you do not have to walk back to the base.
 
 ## FramedBlocks Fabric {#framedblocks-fabric}
@@ -204,9 +204,9 @@ A Post Box sends items to a named Mailbox. The computer runs games and programs.
 
 [Dyed Flames](wiki:mods/dyed-flames) is cosmetic: burning mobs get flames in the colour of their fire source. [Obscura's Dynamic Lighting](wiki:mods/obscura-s-dynamic-lighting) is the author's own mod: held and dropped light items light up their surroundings.
 
-## Sophisticated Building {#sophisticated-building}
+## Effortless Building Expanded {#effortless-building-expanded}
 
-[Effortless Building: Sophisticated (Enhanced Fork)](wiki:mods/effortless-building-sophisticated-enhanced-fork) ([Effortless Building](wiki:mod-effortless-building), version 5.1.2) is the pack author's fork of Effortless Building. It places whole shapes with one click and works in survival. It needs [Sophisticated Backpacks (Unofficial Fabric port)](wiki:mods/sophisticated-backpacks-unofficial-fabric-port) for its Building Upgrades; without it those items do nothing. See [Storage & Logistics](wiki:storage-and-logistics) for the backpack itself.
+[Effortless Building Expanded](wiki:mods/effortless-building-expanded) ([Effortless Building](wiki:mod-effortless-building), version 5.1.2) is the pack author's fork of Effortless Building. It places whole shapes with one click and works in survival. It needs [Sophisticated Backpacks (Unofficial Fabric port)](wiki:mods/sophisticated-backpacks-unofficial-fabric-port) for its Building Upgrades; without it those items do nothing. See [Storage & Logistics](wiki:storage-and-logistics) for the backpack itself.
 
 ### Build modes and modifiers {#build-modes-and-modifiers}
 
@@ -218,7 +218,7 @@ The mod has 15 build modes: Disable, Single, Line, Wall, Floor, Cube, Diagonal L
 | Modifier menu | [[\]] (wheel) |
 | Undo and redo | [[Ctrl]] + [[[]] and [[Ctrl]] + [[]]]; the mod only reacts while Ctrl is held. The mod's own default is Ctrl+Z and Ctrl+Y |
 
-Check **Key Binds > Sophisticated Building** if a key does not work. Undo gives you the normal drops, and the server keeps 50 undo steps per player.
+Check **Key Binds > Effortless Building Expanded** if a key does not work. Undo gives you the normal drops, and the server keeps 50 undo steps per player.
 
 ### Power levels {#power-levels}
 
@@ -287,7 +287,7 @@ For felling trees, multi-block mining, Carry On and fast leaf decay, see [Caves,
 
 ## How it fits together {#how-it-fits-together}
 
-Gather wood and stone with the tools from [Caves, Ores & Mining](wiki:caves-and-ores). Turn the blocks into variants at a Chipped bench, or craft Stoneworks, Some More Blocks and Macaw's pieces directly. Use FramedBlocks for shapes that your material does not come in. Place them quickly with Sophisticated Building, and fill the rooms with furniture. Keep your materials in [Storage & Logistics](wiki:storage-and-logistics) containers; a backpack with a Building Upgrade doubles as a block supply.
+Gather wood and stone with the tools from [Caves, Ores & Mining](wiki:caves-and-ores). Turn the blocks into variants at a Chipped bench, or craft Stoneworks, Some More Blocks and Macaw's pieces directly. Use FramedBlocks for shapes that your material does not come in. Place them quickly with Effortless Building Expanded, and fill the rooms with furniture. Keep your materials in [Storage & Logistics](wiki:storage-and-logistics) containers; a backpack with a Building Upgrade doubles as a block supply.
 
 [Polymorph](wiki:mods/polymorph) lets you choose between recipes that give the same shape in different mods, such as Macaw's, Handcrafted and Clutter.
 

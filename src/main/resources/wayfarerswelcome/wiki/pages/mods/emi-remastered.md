@@ -34,10 +34,11 @@ EMI Remastered is the recipe viewer of Nytheria. It is EMI with its add-ons buil
 - [Getting Started](wiki:getting-started)
 - [Made for Nytheria](wiki:made-for-nytheria)
 - [Mob Grindworks](wiki:mod-mob-grindworks)
-- [Obscura's Simple Storage](wiki:mod-simple-storage)
+- [Simple Storage Remastered](wiki:mod-simple-storage)
 - [Tips & Tricks](wiki:tips-and-tricks)
 
 ## Links {#links}
 
+- [CurseForge](https://www.curseforge.com/minecraft/mc-mods/emi-remastered)
 - [Wiki / Docs](https://github.com/emilyploszaj/emi/wiki)
 - [Source code](https://github.com/navrelis/EMIRemastered)

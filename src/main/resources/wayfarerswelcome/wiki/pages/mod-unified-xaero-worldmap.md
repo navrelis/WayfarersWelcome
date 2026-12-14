@@ -13,7 +13,7 @@ There is nothing to set up. No web map, no file copying and no command. Players 
 |  |  |
 |---|---|
 | Side | Both. The same jar on the server and on every client |
-| Version in the pack | 2.1.0, Fabric, Minecraft 1.21.1 |
+| Version in the pack | 2.2.1, Fabric, Minecraft 1.21.1 |
 | Needs | Xaero's World Map 1.46.0 or newer on the server and every client (the pack has 1.47.0), Fabric Loader 0.18.4 or newer, Fabric API, Java 21 |
 | Optional | Xaero's Minimap, client side only (26.4.0 or newer; the pack has 26.6.0) |
 | Made by | Navrelis (listed as Obscura in the jar) |

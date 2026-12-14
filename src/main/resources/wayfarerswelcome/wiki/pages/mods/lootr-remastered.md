@@ -6,7 +6,7 @@ section: Mods
 Gives every player their own loot from structure chests, barrels, shulker boxes and chest minecarts, with built-in loot integration for structure mods.
 
 :::note In Nytheria
-Config `config/lootr.json`: the only value that differs from the mod default is `refresh.refresh_value` (72000 ticks instead of 24000), and it is inactive because the decay and refresh lists are empty, so containers never refill or decay. Breaking needs sneaking (`disable_break` false, `enable_break` false); `break_to_drop_loot`, `team_loot` and fake-player breaking are off. Integrated loot is on (modded item weight 2, up to 4 extra stacks, map items skipped) with 6 pools and 51 rule files, all active; the progression and dimension mods are excluded. Item Obliterator bans the Kibe chunk loader and the Clutter coin pouch from loot.
+Config `config/lootr.json`: the personal loot cycle is on (every 72 hours, up to 3 refreshes, then the share decays). Breaking needs sneaking (`disable_break` false, `enable_break` false); `break_to_drop_loot`, `team_loot` and fake-player breaking are off. Integrated loot is on (modded item weight 2, up to 4 extra stacks, map items skipped) with 6 pools and 51 rule files, all active; the progression and dimension mods are excluded. Item Obliterator bans the Kibe chunk loader and the Clutter coin pouch from loot.
 :::
 
 ### What it adds {#what-it-adds}
@@ -21,7 +21,7 @@ Open loot containers as usual. You do not need to rush to a structure before you
 
 ### Tips {#tips}
 
-- In Nytheria, containers **do not refill**. Once you have looted a container, your share is gone.
+- In Nytheria your share of a container refreshes every **72 hours**, up to **3 times**.
 - A Lootr container can be broken **while you sneak**, also in Survival. Without sneaking the break is cancelled with a warning. Breaking it removes it for every player and does not hand out your own loot, so leave containers in place for your friends.
 - **Elytra** in End city item frames are per player, so every player can take one.
 - Several End Remastered eyes come from structure chests, so each player in a group can collect their own set.

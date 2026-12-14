@@ -470,7 +470,7 @@ Not all food comes from the kitchen mods. Dimension and world mods add their own
 | The Aether | Blue Berry, Enchanted Berry, Candy Cane, Ginger Bread Man |
 | Ecologics | Crab Meat, Tropical Stew, Cooked Prickly Pear |
 
-The Astral Dimension runs through [Nytheria Compat](wiki:mods/nytheria-compat), the translation layer that loads some NeoForge mods; see [Astral Dimension & Setback](wiki:dimension-astral-and-setback) for that realm.
+The Astral Dimension runs through [Wayfarer's Compat](wiki:mods/wayfarer-s-compat), the translation layer that loads some NeoForge mods; see [Astral Dimension & Setback](wiki:dimension-astral-and-setback) for that realm.
 
 ## Villagers and trades {#villagers-and-trades}
 

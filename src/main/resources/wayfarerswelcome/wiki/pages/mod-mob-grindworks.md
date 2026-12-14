@@ -7,7 +7,7 @@ summary: Compact automatic mob farms. The Mob Masher whose kills count as player
 [Mob Grindworks](wiki:mods/mob-grindworks) is a small kit for building a mob farm that runs by itself. A fan or a conveyor moves mobs, the **Mob Masher** kills them, a hopper collects the drops and the experience, and tanks store the experience as liquid. This page covers every block, upgrade and number. For other ways to move and store items see [Storage & Logistics](wiki:storage-and-logistics).
 
 :::note Version in the pack
-Nytheria ships **Mob Grindworks 1.0.1** with its default settings, unchanged. The mod id is `obscuras_mob_grinder` (it was called Obscura's Mob Grinder before), so the config file is `config/obscuras_mob_grinder-server.json`.
+Nytheria ships **Mob Grindworks 2.0.1** with its default settings, unchanged. The mod id is `obscuras_mob_grinder` (it was called Obscura's Mob Grinder before), so the config file is `config/obscuras_mob_grinder-server.json`.
 :::
 
 ## What it is and why Nytheria has it {#what-it-is-and-why-nytheria-has-it}
@@ -102,7 +102,7 @@ How it works:
 The Masher does not choose its victims. Tamed pets, villagers, iron golems and players that stand in it are hit too. Keep your animals out of the box.
 :::
 
-Right-click the Masher to open its screen. It has **6 upgrade slots**, one per upgrade type. Each slot takes up to `masherMaxUpgrades` of the same item, which is 10 in Nytheria.
+Right-click the Masher to open its screen. It has **6 upgrade slots**, one per upgrade type. Each slot takes up to `grindwheelMaxUpgrades` of the same item, which is 10 in Nytheria.
 
 ### Masher upgrades {#masher-upgrades}
 
@@ -244,7 +244,7 @@ The one file is `config/obscuras_mob_grinder-server.json`. The server's values a
 
 | Setting | Default | Nytheria | Range | What it does |
 |---|---|---|---|---|
-| `masherMaxUpgrades` | `10` | `10` | 1 to 64 | How many of one upgrade a Masher slot takes. The effect scales with it |
+| `grindwheelMaxUpgrades` | `10` | `10` | 1 to 64 | How many of one upgrade a Masher slot takes. The effect scales with it |
 | `fanStrongerBlades` | `false` | `false` | true or false | Fewer blocks stop the fan's push (see Mob Fan) |
 
 ## Good to know {#good-to-know}

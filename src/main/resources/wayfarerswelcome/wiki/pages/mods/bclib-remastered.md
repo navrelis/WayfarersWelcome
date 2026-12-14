@@ -38,4 +38,4 @@ There is nothing to do. When you create a new world, keep the world type that Ny
 ## Links {#links}
 
 - [CurseForge](https://www.curseforge.com/minecraft/mc-mods/bclib-remastered)
-- [Source code](https://github.com/quiqueck/bclib)
+- [Source code](https://www.curseforge.com/minecraft/mc-mods/bclib-remastered)

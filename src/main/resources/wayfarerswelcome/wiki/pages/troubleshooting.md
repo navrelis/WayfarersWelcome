@@ -20,7 +20,7 @@ Run through this list first. It solves most problems.
 
 ### Why is the first start so slow? {#why-is-the-first-start-so-slow}
 
-The first start takes longer than later ones. [Nytheria Compat](wiki:mods/nytheria-compat) remaps the four NeoForge jars once, which adds roughly 30 to 40 seconds the first time, and the game loads several hundred mods. Wait for the loading screen to finish.
+The first start takes longer than later ones. [Wayfarer's Compat](wiki:mods/wayfarer-s-compat) remaps the four NeoForge jars once, which adds up to about half a minute the first time, and the game loads several hundred mods. Wait for the loading screen to finish.
 
 ### How much memory does the game need? {#how-much-memory-does-the-game-need}
 
@@ -40,7 +40,7 @@ Minecraft 1.21.1 and this pack need Java 21. The CurseForge app brings its own J
 
 ### Will an update erase my settings? {#will-an-update-erase-my-settings}
 
-No setting you changed yourself is overwritten. The pack's defaults reach only settings you never touched, and Polybind writes a one-time backup of your old options as `options.txt.polybind-backup`. Back up your worlds before you update anyway: open the instance folder and copy the `saves` folder.
+No setting you changed yourself is overwritten. The pack's defaults reach only settings you never touched, and Keybind Overrides writes a one-time backup of your old options as `options.txt.keybindoverrides-backup`. Back up your worlds before you update anyway: open the instance folder and copy the `saves` folder.
 
 ### "Incompatible mods found!" when the game starts {#incompatible-mods-found-when-the-game-starts}
 
@@ -48,7 +48,7 @@ Fabric Loader stops at start when a mod is missing or has the wrong version. The
 
 ### The menus and the Jade box look like plain Minecraft {#the-menus-and-the-jade-box-look-like-plain-minecraft}
 
-The menu look comes from the resource pack Mandala's GUI x Nytheria. It sits in your `resourcepacks` folder. Open **Options > Resource Packs** and move it from the available list to the selected list if you want that look.
+Menus and inventory screens can use the resource pack Mandala's GUI x Nytheria. It is in the pack but switched off by default: open **Options > Resource Packs** and move it to the selected side.
 
 ## Crashes and freezes {#crashes-and-freezes}
 
@@ -80,7 +80,7 @@ TickMender limits camera shake to half strength and 6 degrees per frame, and [Ca
 
 ### Why does a key open a wheel instead of doing one thing? {#why-does-a-key-open-a-wheel-instead-of-doing-one-thing}
 
-Several mods use the same key, and [Polybind](wiki:mods/polybind) lets you choose. Hold the key, move the mouse to the action and let go. A quick tap repeats your last pick. The shared keys are listed on [Controls](wiki:controls#polybind-wheels). Type `/polybind conflicts` to see the keys that carry more than one action.
+Several mods use the same key, and [Keybind Overrides](wiki:mods/keybind-overrides) lets you choose. Hold the key, move the mouse to the action and let go. A quick tap repeats your last pick. The shared keys are listed on [Controls](wiki:controls#keybind-wheels). Type `/keybindoverrides conflicts` to see the keys that carry more than one action.
 
 ### Which key do I press for my boss gear or artifact? {#which-key-do-i-press-for-my-boss-gear-or-artifact}
 
@@ -100,11 +100,11 @@ Jump, sneak and sprint are hold actions, so the pack keeps their keys in "all fi
 
 ### I cannot hold push to talk {#i-cannot-hold-push-to-talk}
 
-Push to talk is on [[V]], a key of its own, so you can hold it. If you moved it onto a key that other actions use, Polybind fires all of them together. Give push to talk a free key again in Key Binds.
+Push to talk is on [[V]], a key of its own, so you can hold it. If you moved it onto a key that other actions use, Keybind Overrides fires all of them together. Give push to talk a free key again in Key Binds.
 
 ### The middle mouse button picks a block or sorts {#the-middle-mouse-button-opens-a-small-wheel-or-sorts-and-picks-at-once}
 
-Pick Block and four sort actions share the middle mouse button. The pack keeps Polybind away from the sort actions, so there is no wheel: the button picks a block in the world and sorts inside an inventory screen.
+Pick Block and four sort actions share the middle mouse button. The pack keeps Keybind Overrides away from the sort actions, so there is no wheel: the button picks a block in the world and sorts inside an inventory screen.
 
 ## Quests and the journal {#quests-and-the-journal}
 
@@ -159,8 +159,8 @@ Press [[F11]]. The pack starts in full screen.
 The client and the server need the same mod versions. Common messages are "Failed to synchronize registry data from server", "Network Protocol Error" and "mismatched mod channel list". Check these, in this order:
 
 1. **The pack version.** Update your pack in the CurseForge app to the version the server runs, or ask the owner to update the server.
-2. **The quest mods.** Nytheria Quests, Ember's Questing and Nytheria Compat must be on both sides, with the same versions.
-3. **Player Difficulty.** A server refuses a client without it and shows "This server requires the Player Difficulty mod 2.0.0 on the client. Install it and join again." The pack includes it, so reinstall the pack.
+2. **The quest mods.** Nytheria Quests, Ember's Questing and Wayfarer's Compat must be on both sides, with the same versions.
+3. **Player Difficulty.** A server refuses a client without it and shows "This server requires the Player Difficulty mod 2.1.1 on the client. Install it and join again." The pack includes it, so reinstall the pack.
 4. **Mods you added.** Remove mods you added yourself.
 
 Server owners: the server pack must match the pack version players use. See [Get a Server](wiki:running-a-server).
@@ -185,7 +185,7 @@ Many commands that look like player commands need operator rights: `/hat`, `/hea
 
 ### I died and my items are gone {#i-died-and-my-items-are-gone}
 
-They are in a grave. Use `/yigd latest` to see where your latest grave is, and `/back` to teleport to your death position. Right-click the grave to collect items and XP. Other players can rob it after 24 hours. See [Difficulty, Death & Graves](wiki:difficulty-scaling).
+They are in a grave. Use `/gravestones latest` to see where your latest grave is, and `/back` to teleport to your death position. Right-click the grave to collect items and XP. Other players can rob it after 24 hours. See [Difficulty, Death & Graves](wiki:difficulty-scaling).
 
 ### The server will not start or keeps stopping {#the-server-will-not-start-or-keeps-stopping}
 
@@ -199,6 +199,6 @@ Ask on [the Nytheria Discord](https://discord.gg/kSp9d7YS2a). Say what you did, 
 
 - [Installation](wiki:installation) - memory, Java arguments and updates
 - [Performance & Shaders](wiki:performance-and-shaders) - speed, video settings and shaders
-- [Controls](wiki:controls) - every key and the Polybind wheels
+- [Controls](wiki:controls) - every key and the Keybind Overrides wheels
 - [Commands](wiki:commands) - player and operator commands
 - [Get a Server](wiki:running-a-server) - server pack, ports and ranks

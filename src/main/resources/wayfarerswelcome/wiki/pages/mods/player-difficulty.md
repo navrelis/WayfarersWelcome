@@ -3,7 +3,7 @@ title: Player Difficulty
 slug: mods/player-difficulty
 section: Mods
 ---
-Per-player difficulty scaling from active play time, kills and gear. It runs on the server and is optional on clients.
+Per-player difficulty scaling from your progress through dimensions and bosses, your gear, kills and play time, eased after a death.
 
 :::note In Nytheria
 Settings are in `config/player_difficulty.json` (client part: `config/player_difficulty-client.json`).

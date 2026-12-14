@@ -3,10 +3,10 @@ title: L_Ender's Cataclysm
 slug: mods/l-ender-s-cataclysm
 section: Mods
 ---
-Adds eight tough bosses with their own structures and gear across the Overworld, Nether and End. It runs through the Sporran compatibility layer.
+Adds eight tough bosses with their own structures and gear across the Overworld, Nether and End. It runs through Wayfarer's Compat.
 
 :::note In Nytheria
-Boss health is the mod default (`health_multiplier = 1.0`, `config/cataclysm-common.toml`). It is installed through Sporran together with Curios API and Lionfish API.
+Boss health is the mod default (`health_multiplier = 1.0`, `config/cataclysm-common.toml`). It runs through Wayfarer's Compat together with Curios API and Lionfish API.
 :::
 
 ### What it adds {#what-it-adds}
@@ -19,7 +19,7 @@ Explore the matching biomes and dimensions and look for the structures. Bring go
 
 ### Tips {#tips}
 
-- Cataclysm is a NeoForge mod that Nytheria runs on Fabric with [Nytheria Compat](wiki:mods/nytheria-compat). It also needs [Curios API](wiki:mods/curios-api) and [Lionfish API](wiki:mods/lionfish-api).
+- Cataclysm is a NeoForge mod that Nytheria runs on Fabric with [Wayfarer's Compat](wiki:mods/wayfarer-s-compat). It also needs [Curios API](wiki:mods/curios-api) and [Lionfish API](wiki:mods/lionfish-api).
 - The quest book does not cover Cataclysm, and [Boss Ultimatum (Modpack Utils Series)](wiki:mods/boss-ultimatum-modpack-utils-series) does not affect its bosses.
 
 ## Mentioned in {#mentioned-in}
@@ -29,11 +29,11 @@ Explore the matching biomes and dimensions and look for the structures. Bring go
 - [Controls](wiki:controls)
 - [L_Ender's Cataclysm Bosses](wiki:bosses-cataclysm)
 - [Mobs & Creatures](wiki:mobs-and-creatures)
-- [Nytheria Compat](wiki:mod-nytheria-compat)
 - [Structures & Dungeons](wiki:structures)
 - [The End](wiki:dimension-the-end)
 - [The Nether](wiki:dimension-nether)
 - [The Overworld](wiki:dimension-overworld)
+- [Wayfarer's Compat](wiki:mod-wayfarers-compat)
 - [Xaero's Missing Icons](wiki:mod-xaero-missing-icons)
 
 ## Links {#links}

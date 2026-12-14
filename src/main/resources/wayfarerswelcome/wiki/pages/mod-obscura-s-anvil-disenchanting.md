@@ -7,7 +7,7 @@ summary: How Obscura's Anvil Disenchanting works in Nytheria. Move every enchant
 [Obscura's Anvil Disenchanting](wiki:mods/obscura-s-anvil-disenchanting) lets the anvil take the enchantments off an item and put them on a book. You keep the item, which comes back without enchantments, and you get an enchanted book you can use on something else. There are no new items and no new blocks: it only teaches the anvil two new tricks. This page is the full guide. The short version of enchanting in Nytheria is in [Enchanting & Anvils](wiki:combat-and-gear#enchanting-and-anvils).
 
 :::note Version in the pack
-Nytheria ships **Obscura's Anvil Disenchanting 1.0.0** for Minecraft 1.21.1 on Fabric, with all three settings at their defaults. Its mod id is `anvildisenchanting` and the in-game name is "Anvil Disenchanting". It runs on both server and client.
+Nytheria ships **Obscura's Anvil Disenchanting 1.0.2** for Minecraft 1.21.1 on Fabric, with all three settings at their defaults. Its mod id is `anvildisenchanting` and the in-game name is "Anvil Disenchanting". It runs on both server and client.
 :::
 
 ## What it is and why Nytheria has it {#what-it-is-and-why-nytheria-has-it}

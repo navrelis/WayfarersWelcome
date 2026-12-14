@@ -140,7 +140,7 @@ Everlasting Beef also turns up in village butcher chests and bastion hoglin stab
 
 ## Wearing artifacts {#wearing-artifacts}
 
-Artifacts go into accessory slots. You need [Accessories](wiki:mods/accessories) or [Trinkets (Fabric)](wiki:mods/trinkets-fabric), and Nytheria has both. By the mod's own data, the Accessories slots are:
+Artifacts go into accessory slots. Nytheria provides those slots through [Accessories Remastered](wiki:mods/accessories-remastered). By the mod's own data, the Accessories slots are:
 
 | Accessories slot | Artifacts |
 |---|---|
@@ -156,7 +156,7 @@ Settings let you change that. `slots.addFaceSlot` adds a separate face slot for 
 
 ### The ability key {#the-ability-key}
 
-Six artifacts have an action. In Nytheria the five toggles sit on [[H]], together with actions of other mods. Hold [[H]] to open the Polybind wheel and pick one, or tap it to repeat your last pick. Activate Helium Flamingo has no key, so the Flamingo uses the sprint key. See [Controls](wiki:controls#the-h-ability-key).
+Six artifacts have an action. In Nytheria the five toggles sit on [[H]], together with actions of other mods. Hold [[H]] to open the Keybind Overrides wheel and pick one, or tap it to repeat your last pick. Activate Helium Flamingo has no key, so the Flamingo uses the sprint key. See [Controls](wiki:controls#the-h-ability-key).
 
 | Action | What it does |
 |---|---|

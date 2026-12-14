@@ -2,14 +2,14 @@
 title: Astral Dimension & Setback
 slug: dimension-astral-and-setback
 section: World
-summary: Two dimensions from one mod, run through Nytheria Compat, each with its own portal frame and key item: 18 biomes, 35 structures, 82 mob types and six bosses with a boss bar.
+summary: Two dimensions from one mod, run through Wayfarer's Compat, each with its own portal frame and key item: 18 biomes, 35 structures, 82 mob types and six bosses with a boss bar.
 ---
-The Astral Dimension and Setback are two dimensions from the Astral Dimension mod, which the pack runs on Fabric through Nytheria Compat. They count as two of the pack's 9 dimensions but as one realm, and the quest book has a group for them. This page covers both and belongs to the [Dimensions](wiki:dimensions) overview. For the long road to the mod's best sword, see [How to Get the Astral Sword](wiki:astral-sword).
+The Astral Dimension and Setback are two dimensions from the Astral Dimension mod, which the pack runs on Fabric through Wayfarer's Compat. They count as two of the pack's 9 dimensions but as one realm, and the quest book has a group for them. This page covers both and belongs to the [Dimensions](wiki:dimensions) overview. For the long road to the mod's best sword, see [How to Get the Astral Sword](wiki:astral-sword).
 
-[Astral Dimension](wiki:mods/astral-dimension) 3.0 was made by Mr.Sculk for NeoForge. It runs on Fabric through [Nytheria Compat](wiki:mods/nytheria-compat), Navrelis's compatibility layer based on Kilt. Nytheria Compat is experimental by its own README, and the first start remaps the NeoForge jars once, which adds roughly 30 to 40 seconds. The mod's NeoForge biome modifiers are applied, so its ores, plants and mob spawns generate as the mod intends.
+[Astral Dimension](wiki:mods/astral-dimension) 3.0 was made by Mr.Sculk for NeoForge. It runs on Fabric through [Wayfarer's Compat](wiki:mods/wayfarer-s-compat), Navrelis's compatibility layer based on Kilt. Wayfarer's Compat is experimental by its own README, and the first start remaps the NeoForge jars once, which adds up to about half a minute. The mod's NeoForge biome modifiers are applied, so its ores, plants and mob spawns generate as the mod intends.
 
-:::note Support for mods that run through Nytheria Compat
-The authors of mods that run through Nytheria Compat do not support them on Fabric. Report problems to the [Nytheria Discord](https://discord.gg/kSp9d7YS2a) first, not to the Astral Dimension author.
+:::note Support for mods that run through Wayfarer's Compat
+The authors of mods that run through Wayfarer's Compat do not support them on Fabric. Report problems to the [Nytheria Discord](https://discord.gg/kSp9d7YS2a) first, not to the Astral Dimension author.
 :::
 
 ## How the two dimensions fit together {#how-the-two-dimensions-fit-together}
@@ -25,7 +25,7 @@ Both portals always lead back to the **Overworld**, never from one dimension str
 | Fact | Value |
 |---|---|
 | Dimension id | `astral_dimension:astral_dimension` |
-| Added by | Astral Dimension 3.0, through Nytheria Compat |
+| Added by | Astral Dimension 3.0, through Wayfarer's Compat |
 | How to get in | Build a Glowing Obsidian frame and light it with Glint and Steel |
 | Frame block | Glowing Obsidian |
 | Activation | Glint and Steel (right-click the frame) |
@@ -94,7 +94,7 @@ The mod ships 38 advancements, including `astral` for entering the dimension and
 | Fact | Value |
 |---|---|
 | Dimension id | `astral_dimension:setback` |
-| Added by | Astral Dimension 3.0, through Nytheria Compat |
+| Added by | Astral Dimension 3.0, through Wayfarer's Compat |
 | How to get in | Build a Gloomy Obsidian frame and light it with a Nanta Star |
 | Frame block | Gloomy Obsidian |
 | Activation | Nanta Star (64 uses) |
@@ -191,6 +191,6 @@ The advancements and the quest book are your guide. Beds do not work in either d
 - [How to Get the Astral Sword](wiki:astral-sword) - the full route through both dimensions
 - [Dimensions](wiki:dimensions) - all nine dimensions, beds and anchors
 - [Bosses](wiki:bosses) - every boss by realm and tier
-- [Made for Nytheria](wiki:made-for-nytheria) - Nytheria Compat
+- [Made for Nytheria](wiki:made-for-nytheria) - Wayfarer's Compat
 - [Difficulty, Death & Graves](wiki:difficulty-scaling) - beds, anchors and graves
 - [Credits](wiki:credits) - Mr.Sculk, Navrelis

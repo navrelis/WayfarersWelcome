@@ -22,7 +22,7 @@ Despite its CurseForge name, this is the full **Let's Do Bakery** mod (the curre
 - Strawberries and other crops come from Farm & Charm, so grow those first.
 - Baked goods are placeable, so a bakery build can show its stock on counters and shelves.
 - The mod has its own advancements, including one for collecting every baked good, which work as a checklist.
-- [EMI Remastered](wiki:mods/emi-remastered) shows the Bakery recipes in [EMI Remastered](wiki:mods/emi-remastered).
+- [EMI Remastered](wiki:mods/emi-remastered) shows the Bakery recipes.
 
 ## Mentioned in {#mentioned-in}
 
@@ -31,5 +31,5 @@ Despite its CurseForge name, this is the full **Let's Do Bakery** mod (the curre
 ## Links {#links}
 
 - [CurseForge](https://www.curseforge.com/minecraft/mc-mods/lets-do-bakery-farm-charm-compat)
-- [Wiki / Docs](https://github.com/satisfyu/Bakery/wiki)
+- [Wiki / Docs](https://www.lets-do.ch)
 - [Source code](https://github.com/Let-s-Do-Collection/Bakery)

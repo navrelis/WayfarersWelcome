@@ -160,7 +160,7 @@ The keys are `client.clouds.enabled`, `distance`, `coverage`, `cloud_size`, `thi
 2. Switch shaders off again (a tap of [[K]] repeats Toggle Shaders). The Stellar View sky comes back on the next frame. You do not need to restart or reload resources.
 3. If you want the old behaviour, turn off **Disable With Shaders**. Stellar View then draws its sky under the shader, which is what the original did. Turn on **Static Sky** too, which is meant for that case.
 
-The hand-over was checked by the mod's author on Iris 1.8.14 with Complementary Unbound r5.9.3 (with and without Euphoria Patches 1.10.5) and BSL 10.1.1. Those are the versions in the pack. Derivative was not on that list. Iris itself is optional: without it, nothing changes. More about shader packs is on [Performance & Shaders](wiki:performance-and-shaders#shaders).
+The hand-over was checked by the mod's author on Iris 1.8.14 with Complementary Unbound r5.9.3 (with and without Euphoria Patches 1.10.5) and BSL 10.1.1. The pack now ships r5.10.1 with Euphoria Patches 1.11.6. Derivative was not on that list. Iris itself is optional: without it, nothing changes. More about shader packs is on [Performance & Shaders](wiki:performance-and-shaders#shaders).
 
 | Mod | How it fits |
 |---|---|

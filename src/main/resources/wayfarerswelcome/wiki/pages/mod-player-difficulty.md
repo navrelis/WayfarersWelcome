@@ -7,7 +7,7 @@ summary: How Player Difficulty works in Nytheria. Your own multiplier from 1.00x
 [Player Difficulty](wiki:mods/player-difficulty) gives every player their own difficulty. Monsters in Nytheria need more damage from you and hit you harder the further you have come, and they ease off when you stop fighting and start building. Nobody else is affected by your number, and nothing about it is a world setting. This page goes deeper than [Difficulty, Death & Graves](wiki:difficulty-scaling), which covers the death penalty, graves and respawning for players.
 
 :::note Version in the pack
-Nytheria ships **Player Difficulty 2.0.0** with its default settings, unchanged. The mod was called Nytheria Scaling in its early days, and you may still see "Scaling" in game: the command is `/scaling` and the on-screen line says "Scaling 1.65x".
+Nytheria ships **Player Difficulty 2.1.1** with its default settings, unchanged. The mod was called Nytheria Scaling in its early days, and you may still see "Scaling" in game: the command is `/scaling` and the on-screen line says "Scaling 1.65x".
 :::
 
 ## What it is and why Nytheria has it {#what-it-is-and-why-nytheria-has-it}
@@ -281,7 +281,7 @@ The on-screen line sits at the top centre of the **pause screen** and the **surv
 
 This section is for the person who runs the server. See [Running a Server](wiki:running-a-server) for the rest.
 
-- **The client mod is required.** A client without Player Difficulty is refused while it joins, with the message "This server requires the Player Difficulty mod 2.0.0 on the client. Install it and join again." The single player owner and the host of a LAN world are never refused, but a LAN guest without the mod is. The key `general.requireClientMod` switches the check off.
+- **The client mod is required.** A client without Player Difficulty is refused while it joins, with the message "This server requires the Player Difficulty mod 2.1.1 on the client. Install it and join again." The single player owner and the host of a LAN world are never refused, but a LAN guest without the mod is. The key `general.requireClientMod` switches the check off.
 - **Admin commands** `/scaling admin ...` need permission level 2, or the node `player_difficulty.command.admin` when a permission mod is present. They include `get`, `explain`, `history`, `set`, `add`, `progress` (and `progress add`, `clear`, `rescan`), `reset`, `bootstrap`, `freeze`, `exempt`, `penalty clear` and `apply`, `relief grant`, `reload`, `check` and `config get` and `set`.
 - **Existing players** are seeded the first time the mod sees them, from the vanilla statistics of the world (play time and kills, both counted at 70 %), the gear they wear and the advancements they already hold.
 - **Data** lives in `config/player_difficulty.json` (the server config), `config/player_difficulty-client.json` (client display) and one small file per player in `<world>/player_difficulty/players/`.

@@ -107,14 +107,14 @@ Several dimensions carry full sets of their own: Aether (gravitite, valkyrie, za
 
 ## Accessory slots {#accessory-slots}
 
-[Accessories](wiki:mods/accessories) is the shared system for rings, necklaces and the like. Its base set is 12 slot types that give 14 slots: hat 1, face 1, necklace 1, cape 1, back 1, hand 2, ring 2, wrist 1, belt 1, anklet 1, shoes 1 and charm 1. The pack changes none of them. The Accessories screen has an inventory button and shows cosmetic accessories, and the key for it is unbound in the pack. The Aether has its own accessory menu on [[I]] and adds six slot types of its own.
+[Accessories Remastered](wiki:mods/accessories-remastered) is the shared system for rings, necklaces and the like. Its base set is 12 slot types that give 14 slots: hat 1, face 1, necklace 1, cape 1, back 1, hand 2, ring 2, wrist 1, belt 1, anklet 1, shoes 1 and charm 1. The pack changes none of them. The Accessories screen has an inventory button and shows cosmetic accessories, and the key for it is unbound in the pack. The Aether has its own accessory menu on [[I]] and adds six slot types of its own.
 
 Other mods plug into the same slots:
 
-- [Accessories Compatibility Layer](wiki:mods/accessories-compatibility-layer) shows Trinkets-style slots on the Accessories screen, and [Trinkets (Fabric)](wiki:mods/trinkets-fabric) is the base for the next two mods.
+- [Accessories Remastered](wiki:mods/accessories-remastered) also shows Trinkets-style slots on its screen, so one screen holds everything.
 - [Elytra Slot](wiki:mods/elytra-slot) lets you wear an elytra in the cape slot and keep a chestplate on.
 - [Charm of Undying (Fabric/Forge/Quilt)](wiki:mods/charm-of-undying-fabric-forge-quilt) lets a Totem of Undying work from the charm slot instead of your hand.
-- [Accessorify](wiki:mods/accessorify) turns 11 vanilla items into accessories: clock, compass, recovery compass, calendar, elytra, spyglass, lantern, totem of undying, ender chest, shulker box and arrows. In the pack's default mode the clock, compass and recovery compass go to the wrist slot, the elytra to the cape slot, the ender chest to the back slot, the calendar and totem to the charm slot, and the lantern and spyglass to the belt slot. Arrows and shulker boxes get three slots of their own each. Its info overlay shows coordinates, direction, biome, time, weather, moon phase, season and your last death location.
+- [Accessories Remastered](wiki:mods/accessories-remastered) turns 11 vanilla items into accessories: clock, compass, recovery compass, calendar, elytra, spyglass, lantern, totem of undying, ender chest, shulker box and arrows. In the pack's default mode the clock, compass and recovery compass go to the wrist slot, the elytra to the cape slot, the ender chest to the back slot, the calendar and totem to the charm slot, and the lantern and spyglass to the belt slot. Arrows and shulker boxes get three slots of their own each. Its info overlay shows coordinates, direction, biome, time, weather, moon phase, season and your last death location.
 
 :::note One hat slot for all head and face artifacts
 Every head artifact, every face artifact and the Whoopee Cushion use the single hat slot. A Snorkel and a Cowboy Hat cannot be worn together. Pick the one you need for the moment.
@@ -220,7 +220,7 @@ The collector advancement tab has 73 advancements, and *Treasure Hoarder* asks f
 
 ### The H ability key {#the-h-ability-key}
 
-Active artifacts share one key, [[H]], with Aether invisibility, the Twilight Forest red thread and Toggle Enchantments. Five artifact actions sit on it: toggle Charm of Shrinking, toggle Charm of Sinking, toggle Night Vision Goggles, toggle Scarf of Invisibility and toggle Universal Attractor. Hold [[H]] for more than a moment to open the Polybind wheel and release on the action you want. A quick tap repeats your last pick. The Helium Flamingo has no key, so it uses the sprint key. The Cataclysm armor abilities are on [[X]], see [Controls](wiki:controls#the-h-ability-key).
+Active artifacts share one key, [[H]], with Aether invisibility, the Twilight Forest red thread and Toggle Enchantments. Five artifact actions sit on it: toggle Charm of Shrinking, toggle Charm of Sinking, toggle Night Vision Goggles, toggle Scarf of Invisibility and toggle Universal Attractor. Hold [[H]] for more than a moment to open the Keybind Overrides wheel and release on the action you want. A quick tap repeats your last pick. The Helium Flamingo has no key, so it uses the sprint key. The Cataclysm armor abilities are on [[X]], see [Controls](wiki:controls#the-h-ability-key).
 
 ## How it fits together {#how-it-fits-together}
 

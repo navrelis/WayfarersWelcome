@@ -16,7 +16,7 @@ The pack folder holds 16 resource packs as zip files. Three more load as global 
 
 | Pack | Made by | What it does | On by default |
 |---|---|---|---|
-| [Mandala's GUI x Nytheria](wiki:mods/mandala-s-gui-x-nytheria) | Navrelis | Nytheria's interface: Mandala's GUI, merged and recoloured | Yes |
+| [Mandala's GUI x Nytheria](wiki:mods/mandala-s-gui-x-nytheria) | Navrelis | Nytheria's interface: Mandala's GUI, merged and recoloured | No, switch it on yourself |
 | [Fresh Animations](wiki:mods/fresh-animations) | FreshLX | Animated mob models; works with Entity Model Features | Yes |
 | Fresh Animations add-ons | FreshLX | Extensions, details, emissive eyes and spiders | Yes |
 | [Fresh Moves](wiki:mods/fresh-moves) | Ithan | Player animations, with animated eyes | Yes |

@@ -4,7 +4,7 @@ slug: dimension-twilight-forest
 section: World
 summary: Throw a diamond into a pool of water to get in. 22 biomes, a locked boss chain from the Naga to the Snow Queen, 160 quests and a world that runs at 1:8 scale.
 ---
-The Twilight Forest is a dusk dimension where the sky never changes. You open it with a small pool of water, a ring of plants and one diamond. It comes from [The Twilight Forest](wiki:mods/the-twilight-forest) 4.8.796, a native Fabric port, so it does not use Nytheria Compat. The quest book has a whole group for it, *The Twilight Forest*, with 4 chapters and 160 quests.
+The Twilight Forest is a dusk dimension where the sky never changes. You open it with a small pool of water, a ring of plants and one diamond. It comes from [The Twilight Forest](wiki:mods/the-twilight-forest) 4.8.796, a native Fabric port, so it does not use Wayfarer's Compat. The quest book has a whole group for it, *The Twilight Forest*, with 4 chapters and 160 quests.
 
 The dimension is built as a ladder. Eight bosses each hold a lock, and the next biome stays sealed until you open it. This page shows how to get in, what order to walk, what every lock needs and what you can bring home. It belongs to the [Dimensions](wiki:dimensions) overview.
 
@@ -175,5 +175,5 @@ See [Mobs & Creatures](wiki:mobs-and-creatures) for the numbers and [Animals, Pe
 - [Twilight Forest Bosses](wiki:bosses-twilight-forest) - the eight fights in full
 - [Bosses](wiki:bosses) - every boss by realm and tier
 - [Animals, Pets & Mounts](wiki:animals-and-taming) - breeding foods for Forest animals
-- [World Generation](wiki:world-generation) - the 353 biomes that can generate
+- [World Generation](wiki:world-generation) - the 349 biomes that can generate
 - [Difficulty, Death & Graves](wiki:difficulty-scaling) - beds, anchors and graves

@@ -7,7 +7,7 @@ summary: Follow the Wayfarer's trail of campfires with your friends: her journal
 Somewhere out there, an old traveller left a trail of campfires across the world. Her journal ends up in your hands, and you and your friends follow her from fire to fire. The story lives in the quest book, a journal screen, her voice lines and a few fires that do more than keep you warm.
 
 :::note Release status
-Nytheria Quests 1.2.1 is out as a mod, but the Nytheria pack download on CurseForge is still the v2.0.2 beta with the older 440-quest book. The story on this page comes with the next pack release.
+This is the quest book of the current pack. The older v2.0.2 beta on CurseForge has a different, 440-quest book, and you need a fresh world when you come from it.
 :::
 
 ## How it begins {#how-it-begins}

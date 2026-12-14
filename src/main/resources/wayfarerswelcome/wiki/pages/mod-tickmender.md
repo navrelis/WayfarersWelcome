@@ -8,12 +8,16 @@ summary: Nytheria's own fix mod. 57 switchable repairs for lag, leaks, slow star
 
 Most of it you will never see. A few parts you will: a hint with the recommended Java arguments, weaker screen shake, `/locate` that understands part of a name, pets that your party can use, and an `/admin` command for operators.
 
+:::note New since 1.6.0
+Version 1.14.0 also gives Nytheria chat privacy (unsigned chat, replacing No Chat Reports), `/admin` tools for server operators (level 3), an FTB Ultimine cooldown for repeated use, and Ignited Revenants that return in Cataclysm's Burning Arena.
+:::
+
 ## At a glance {#at-a-glance}
 
 |  |  |
 |---|---|
 | Side | Both. It works on clients and on dedicated servers, and neither side needs the other to have it |
-| Version in the pack | 1.6.0 |
+| Version in the pack | 1.14.0 |
 | Needs | Minecraft 1.21.1 on Fabric, Fabric Loader 0.16.0 or newer, Java 21. No Fabric API, no packets, no registries, nothing shaded |
 | Switches | **57**. All on in Nytheria except `irisSameDimensionReload` |
 | Made by | Navrelis |
@@ -61,11 +65,11 @@ Two switches make Nature's Compass and Explorer's Compass wear out. They are **o
 
 |  | Nature's Compass | Explorer's Compass |
 |---|---|---|
-| Chance that use 1, 2, 3 ... works | 100, 100, 100, 95, 75, 30, 20, 10, 5, 0 percent | the same |
+| Chance that use 1, 2, 3 ... works | 100, 100, 100, 100, 100, 90, 75, 55, 40, 25, 15, 0 percent | the same |
 | Cooldown after a successful search | 12,000 ticks (10 minutes) | 24,000 ticks (20 minutes) |
 | Cost per search | 10 experience levels | 20 experience levels |
 
-Creative players are not affected. A use beyond the end of the list always crumbles the compass. The numbers are in `config/tickmender-compasswear.json`, and the compass mods count a use only while their own `compassDurability` is above 0 (it is 10 in the pack).
+Creative players are not affected. A use beyond the end of the list always crumbles the compass. The numbers are in `config/tickmender-compasswear.json`, and the compass mods count a use only while their own `compassDurability` is above 0 (it is 12 in the pack).
 
 ### HUD fixes that you may see {#hud-fixes-that-you-may-see}
 
@@ -125,7 +129,7 @@ A switch that is on can still do nothing, because it is written for one version 
 | `twilightForestModelEvents` | Written for Twilight Forest 4.8.734 and 4.8.754, the pack has 4.8.796 |
 | `twilightForestFlaskData` | The same version gate |
 | `moreCullingSpriteScanMemo` | Written for More Culling 1.0.10, the pack has 1.0.11 |
-| `strayArmadilloCleanup` | Only runs in a pack with Sporran, which Nytheria Compat replaced |
+| `strayArmadilloCleanup` | Only runs in a pack with Sporran, which Wayfarer's Compat replaced |
 
 Many others show "waiting" at start, which only means their target class loads later. The startup log has one line, "TickMender 1.6.0 fixes: ...", that lists every switch and its state.
 
@@ -152,7 +156,6 @@ Before these fixes, every singleplayer world you opened and closed left a few hu
 | `supplementariesBookPileLimit` | A book used on a full book pile no longer crashes the game (Supplementaries 1.21.1-4.0.2) |
 | `palNonServerPlayer` | KIBE's player tick no longer fails with a `ClassCastException` for a player that is not a server player |
 | `revengeAlertNullAttacker` | A safety net against a `NullPointerException` in a mob's revenge goal |
-| `yigdHiddenAccessorySlots` | About 455 fewer "invalid item" log lines per server start from graves (You're in Grave Danger 2.4.18). No item is lost |
 | `strayArmadilloCleanup` | Removes once the armadillos that a defective spawn list put into every Overworld biome and that are still saved in worlds. Only in a pack with Sporran's old spawn defect |
 | `debugifySwitcherDebugScreen` | The game mode switcher (F3 plus F4) no longer ends in the debug screen (Debugify, client) |
 
@@ -272,4 +275,4 @@ The settings of Nytheria's `config/tickmender-admin.json`:
 - [Troubleshooting](wiki:troubleshooting)
 - [Commands](wiki:commands)
 - [Running a Server](wiki:running-a-server)
-- [HungerDial](wiki:mod-hungerdial) and [Nytheria Compat](wiki:mod-nytheria-compat), the other under-the-hood mods
+- [HungerDial](wiki:mod-hungerdial) and [Wayfarer's Compat](wiki:mod-wayfarers-compat), the other under-the-hood mods

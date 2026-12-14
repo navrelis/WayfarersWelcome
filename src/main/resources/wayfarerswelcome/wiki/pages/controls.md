@@ -2,11 +2,11 @@
 title: Controls
 slug: controls
 section: Guides
-summary: Every key of a fresh install in one searchable table, grouped by what you want to do, plus how the Polybind wheels work and which keys you have to bind yourself.
+summary: Every key of a fresh install in one searchable table, grouped by what you want to do, plus how the Keybind Overrides wheels work and which keys you have to bind yourself.
 ---
-Nytheria ships its own key layout. When several mods want the same key, [Polybind](wiki:mods/polybind) turns that key into a small wheel instead of letting one mod win. This page lists every key a fresh install has, grouped by purpose. Use the search box of the site (or [[Ctrl]]+[[F]] in your browser) to find an action by name.
+Nytheria ships its own key layout. When several mods want the same key, [Keybind Overrides](wiki:mods/keybind-overrides) turns that key into a small wheel instead of letting one mod win. This page lists every key a fresh install has, grouped by purpose. Use the search box of the site (or [[Ctrl]]+[[F]] in your browser) to find an action by name.
 
-If you changed a key yourself, your choice stays. The pack only sets keys you never touched, and a later pack update only reaches keys that are still untouched. On the first launch the game keeps a backup of your old settings as `options.txt.polybind-backup`.
+If you changed a key yourself, your choice stays. The pack only sets keys you never touched, and a later pack update only reaches keys that are still untouched. On the first launch the game keeps a backup of your old settings as `options.txt.keybindoverrides-backup`.
 
 Key names on this page are the US key positions. On a German keyboard some keys have other labels, see [Keyboard layouts](wiki:controls#keyboard-layouts).
 
@@ -20,10 +20,10 @@ Key names on this page are the US key positions. On a German keyboard some keys 
 | [[K]] | Wheel: shaders on or off, and the shader pack screen | [Iris Shaders](wiki:mods/iris-shaders) |
 | [[H]] | Toggle wheel: artifacts, Aether invisibility, Twilight red thread, Toggle Enchantments | several |
 | [[X]] | Ability wheel: Cataclysm armor abilities, Twilight Forest hotbar swap and map cycle | several |
-| [[B]] | Wheel: backpack, storage terminal, equipped ender chest and more | [Sophisticated Backpacks (Unofficial Fabric port)](wiki:mods/sophisticated-backpacks-unofficial-fabric-port), [Obscura's Simple Storage](wiki:mods/obscura-s-simple-storage), [Accessorify](wiki:mods/accessorify) |
+| [[B]] | Wheel: backpack, storage terminal, equipped ender chest and more | [Sophisticated Backpacks (Unofficial Fabric port)](wiki:mods/sophisticated-backpacks-unofficial-fabric-port), [Simple Storage Remastered](wiki:mods/simple-storage-remastered-tom-s-simple-storage-fork), [Accessories Remastered](wiki:mods/accessories-remastered) |
 | [[P]] | Wheel: social screen, teams, parties and claims | Minecraft, [FTB Teams (Fabric)](wiki:mods/ftb-teams-fabric), [Open Parties and Claims: Team Claims](wiki:mods/open-parties-and-claims-team-claims) |
 | [[J]] and [[V]] (hold) | Voice chat wheel, and push to talk | [Simple Voice Chat](wiki:mods/simple-voice-chat) |
-| [[F8]] | Wheel: the settings screens of Mod Menu, Polybind, Jade and more | several |
+| [[F8]] | Wheel: the settings screens of Mod Menu, Keybind Overrides, Jade and more | several |
 | [[R]] (on an item in your inventory) | Show its recipes | [EMI Remastered](wiki:mods/emi-remastered) |
 | [[T]] and [[/]] | Chat, and chat that starts with the slash of a command | Minecraft |
 | [[`]] (hold) | Ultimine: mine a whole vein or tree | [FTB Ultimine (Fabric)](wiki:mods/ftb-ultimine-fabric) |
@@ -32,33 +32,33 @@ Key names on this page are the US key positions. On a German keyboard some keys 
 A key with several actions opens a wheel when you hold it. Pick an action and let go. After that, a quick tap repeats your last pick. A wheel key you have never picked on opens the wheel on the first press, so the first press of [[K]] shows the wheel instead of switching shaders.
 :::
 
-## Polybind wheels {#polybind-wheels}
+## Keybind Overrides wheels {#keybind-wheels}
 
-Minecraft lets only one action win a key. Polybind lifts that limit. A key that carries two or more actions works in one of three modes, and the pack default is the wheel.
+Minecraft lets only one action win a key. Keybind Overrides lifts that limit. A key that carries two or more actions works in one of three modes, and the pack default is the wheel.
 
 1. **Hold** the key for a moment (the wheel opens after 180 milliseconds).
 2. **Move the mouse** to the action you want and let go of the key. Only that action fires.
 3. From then on a quick **tap** repeats your last pick without showing the wheel. A key you have never picked on opens the wheel straight away.
 
-A wheel shows up to eight actions per page. Scroll to change the page, press [[1]] to [[8]] to pick an action, and press [[Esc]] or the right mouse button to cancel. Polybind remembers your pick for every key.
+A wheel shows up to eight actions per page. Scroll to change the page, press [[1]] to [[8]] to pick an action, and press [[Esc]] or the right mouse button to cancel. Keybind Overrides remembers your pick for every key.
 
 | Mode | What happens |
 |---|---|
 | Wheel | The behaviour above. This is the pack default |
 | All fire | Every action on the key fires once at the same time |
-| Vanilla | Polybind leaves the key alone and the usual single-winner rule applies |
+| Vanilla | Keybind Overrides leaves the key alone and the usual single-winner rule applies |
 
 A wheel key acts like "all fire" when no wheel can be shown: a screen is open, you are not in a world, or only one action is left on the key. Keys that carry an action which must be held down do not open a wheel, because a wheel cannot hold a key for you. The pack lists these hold actions, among them walking, jump, sneak, sprint, attack, use, crawl, Ultimine, zoom, push to talk and the quiver. So [[Space]], [[Left Shift]], [[Left Ctrl]] and [[Z]] fire all their actions together. [[G]] is set to all fire as well.
 
-Some actions only work inside a screen, such as sorting, a tooltip tab or the enchantment view. The pack keeps Polybind away from these, so they never show on a wheel and work in menus as their mod intends.
+Some actions only work inside a screen, such as sorting, a tooltip tab or the enchantment view. The pack keeps Keybind Overrides away from these, so they never show on a wheel and work in menus as their mod intends.
 
-To change a mode, or to untick an action you do not want on a wheel, press the **Polybind...** button in the Key Binds screen, type `/polybind`, or pick "Open Polybind" on the [[F8]] wheel.
+To change a mode, or to untick an action you do not want on a wheel, press the **Keybind Overrides...** button in the Key Binds screen, type `/keybindoverrides`, or pick "Open Keybind Overrides" on the [[F8]] wheel.
 
 :::tip Make an action your own
 A key with a single action never opens a wheel. Rebind one action of a busy key to a free key if you want it back on a plain press.
 :::
 
-The full story of modes and pack defaults is on [Polybind](wiki:mod-polybind).
+The full story of modes and pack defaults is on [Keybind Overrides](wiki:mod-keybind-overrides).
 
 ### Shared keys at a glance {#shared-keys-at-a-glance}
 
@@ -67,7 +67,7 @@ These keys carry more than one action in a fresh install, counted from the pack'
 | Key | Mode | Actions | What is on it |
 |---|---|---:|---|
 | [[H]] | Wheel | 8 | Five artifact toggles, Aether invisibility, Twilight red thread vision, Toggle Enchantments. In menus: the enchantment view |
-| [[F8]] | Wheel | 8 | Mod Menu, Polybind, Punchy menu, Jade settings, Glintsmith settings, Just Zoom options, Presence Footsteps settings, minimap settings |
+| [[F8]] | Wheel | 8 | Mod Menu, Keybind Overrides, Punchy menu, Jade settings, Glintsmith settings, Just Zoom options, Presence Footsteps settings, minimap settings |
 | [[O]] | Wheel | 8 | Minimap on or off, in-world waypoints, chunk claims, light overlay, Jade overlay, Jade fluids, Glintsmith item outlines, own light |
 | [[B]] | Wheel | 7 | Open backpack, backpack tool swap, backpack inventory interaction, open terminal, toggle restock, highlight connected inventories, open equipped ender chest |
 | [[J]] | Wheel | 7 | Voice chat menu, groups, settings, volumes, mute, disable, hide icons |
@@ -87,7 +87,7 @@ The middle mouse button, [[Page Up]] and [[Page Down]] also carry several action
 
 ## The H ability key {#the-h-ability-key}
 
-[[H]] is the toggle key of the pack. Eight actions sit on it, and it opens the Polybind wheel when you hold it. Once you have picked, a tap repeats your last pick. This is why an artifact toggle has no key of its own in the Key Binds list: it is on H.
+[[H]] is the toggle key of the pack. Eight actions sit on it, and it opens the Keybind Overrides wheel when you hold it. Once you have picked, a tap repeats your last pick. This is why an artifact toggle has no key of its own in the Key Binds list: it is on H.
 
 | Source | Actions on H | Count |
 |---|---|---:|
@@ -134,7 +134,7 @@ Toggle versions of sneak, sprint and crawl are off in the pack's settings, so yo
 | Key | Action | Mod |
 |---|---|---|
 | [[L]] | Open the journal. In the journal it closes it again | Nytheria Quests |
-| [[1]] to [[5]] | In the journal: jump to a section. The fifth only exists when the quest book is installed | Nytheria Quests |
+| [[1]] to [[4]] | In the journal: jump to a section | Nytheria Quests |
 | Arrow keys, [[Page Up]], [[Page Down]] | In the journal: turn the page of a leaf you are reading or of the book | Nytheria Quests |
 | [[Up]] [[Down]] | In the journal: step along the road in the first section | Nytheria Quests |
 | [[Enter]] | Skip a conversation line while no replies are offered | Nytheria Quests |
@@ -156,10 +156,10 @@ Toggle versions of sneak, sprint and crawl are off in the pack's settings, so yo
 |---|---|---|
 | [[B]] | Open your backpack | Sophisticated Backpacks |
 | [[B]] | Swap to the right tool for the block or mob you look at, and run the inventory interaction upgrades | Sophisticated Backpacks |
-| [[B]] | Open the bound wireless terminal | Obscura's Simple Storage |
-| [[B]] | Toggle restock: tops up a block stack in your main hand that has fewer than 16 from the network | Obscura's Simple Storage |
-| [[B]] | Highlight connected inventories through walls | Obscura's Simple Storage |
-| [[B]] | Open the equipped ender chest | [Accessorify](wiki:mods/accessorify) |
+| [[B]] | Open the bound wireless terminal | Simple Storage Remastered |
+| [[B]] | Toggle restock: tops up a block stack in your main hand that has fewer than 16 from the network | Simple Storage Remastered |
+| [[B]] | Highlight connected inventories through walls | Simple Storage Remastered |
+| [[B]] | Open the equipped ender chest | [Accessories Remastered](wiki:mods/accessories-remastered) |
 | Middle mouse | In menus, sort: a plain click sorts in creative order, [[Shift]] by quantity, [[Ctrl]] alphabetically, [[Alt]] by raw id | [Client Sort](wiki:mods/client-sort) |
 | Middle mouse | In menus: sort inventory, sort backpack, sort storage | [Inventory Essentials](wiki:mods/inventory-essentials), Sophisticated Backpacks, [Sophisticated Storage (Unofficial Fabric port)](wiki:mods/sophisticated-storage-unofficial-fabric-port) |
 | [[Space]] + click | Move every item of that type out of the inventory you click in | Inventory Essentials |
@@ -169,7 +169,7 @@ Toggle versions of sneak, sprint and crawl are off in the pack's settings, so yo
 | [[Ctrl]] + click | Move one item instead of the stack | Inventory Essentials |
 | [[Shift]] + move the mouse over items | Quick-transfer them without clicking each | Inventory Essentials |
 | None | Backpack upgrade toggles 1 to 5, restock and dump to container | Sophisticated Backpacks, Inventory Essentials |
-| None | Open accessories screen | [Accessories](wiki:mods/accessories) |
+| None | Open accessories screen | [Accessories Remastered](wiki:mods/accessories-remastered) |
 | None | Use spyglass accessory, open selection widget | Accessorify |
 | [[I]] | Open or close the Aether accessories inventory | [The Aether](wiki:mods/the-aether) |
 
@@ -201,12 +201,14 @@ Build modes, undo and the modifier menu are explained on [Effortless Building](w
 | Ultimine key + sneak | Open the shape menu | FTB Ultimine |
 | Scroll wheel, or [[Up]] / [[Down]], while the Ultimine key is held | Change the Ultimine shape | FTB Ultimine |
 | Sneak while you chop a log | Fell one log, not the whole tree | [FallingTree](wiki:mods/fallingtree) |
-| [[Left Alt]] (hold) | Build-mode radial menu | [Sophisticated Building](wiki:mods/effortless-building-sophisticated-enhanced-fork) |
-| [[Ctrl]] + [[[]] | Undo a build. The mod only reacts while Ctrl is held | Sophisticated Building |
-| [[Ctrl]] + [[]]] | Redo a build | Sophisticated Building |
-| [[\]] | Wheel: build modifier menu, build mode on or off, previous build mode, player settings | Sophisticated Building |
+| [[Left Alt]] (hold) | Build-mode radial menu | [Effortless Building Expanded](wiki:mods/effortless-building-expanded) |
+| [[Ctrl]] + [[[]] | Undo a build. The mod only reacts while Ctrl is held | Effortless Building Expanded |
+| [[Ctrl]] + [[]]] | Redo a build | Effortless Building Expanded |
+| [[\]] | Wheel: build modifier menu, build mode on or off, previous build mode, player settings | Effortless Building Expanded |
 | [[\]] | Wheel: toggle reach-around placement | [Bridging Mod](wiki:mods/bridging-mod) |
 | [[Left Shift]] | Carry a block entity, animal or player (shares the key with sneak) | [Carry On](wiki:mods/carry-on) |
+
+Using Ultimine again and again adds a cooldown: none for uses 1 to 10, then 1 second (11 to 20), 2 seconds (21 to 40) and 5 seconds from use 41. A pause of 30 seconds resets the count.
 
 #### The Ultimine key {#ultimine-key}
 
@@ -303,13 +305,13 @@ Push to talk is the pack's default way to speak. It has its own key, [[V]]: hold
 | [[O]] | Wheel: toggle your own light (dynamic lighting) | [Obscura's Dynamic Lighting](wiki:mods/obscura-s-dynamic-lighting) |
 | [[O]] | Wheel: toggle item outlines | [Glintsmith](wiki:mods/glintsmith) |
 | [[O]] | Wheel: Jade overlay on or off, show fluids | [Jade](wiki:mods/jade) |
-| [[F8]] | Wheel: open Mod Menu, Polybind, Jade, Glintsmith, Just Zoom and Presence Footsteps settings | [Mod Menu](wiki:mods/mod-menu) and others |
+| [[F8]] | Wheel: open Mod Menu, Keybind Overrides, Jade, Glintsmith, Just Zoom and Presence Footsteps settings | [Mod Menu](wiki:mods/mod-menu) and others |
 | None | Update and clear the culling cache of framed blocks | [FramedBlocks Fabric](wiki:mods/framedblocks-fabric) |
 | None | Toggle dynamic FPS and force unfocused mode | [Dynamic FPS](wiki:mods/dynamic-fps) |
 | None | Open the dungeon configs screen | [Almanac Lib](wiki:mods/almanac-lib) |
 | None | Presence Footsteps on or off, open the mod list of Configured, Jade narrate | [Presence Footsteps](wiki:mods/presence-footsteps), [Configured](wiki:mods/configured), Jade |
 
-The [[F8]] wheel and the Polybind screen are the quickest way into a mod's settings. Performance advice is on [Performance & Shaders](wiki:performance-and-shaders).
+The [[F8]] wheel and the Keybind Overrides screen are the quickest way into a mod's settings. Performance advice is on [Performance & Shaders](wiki:performance-and-shaders).
 
 ## Unbound by default {#unbound-by-default}
 
@@ -357,7 +359,7 @@ Letters, digits, F-keys, arrows, Enter and Tab are the same on both layouts, apa
 
 ## See also {#see-also}
 
-- [Commands](wiki:commands) - chat commands, including `/polybind`
+- [Commands](wiki:commands) - chat commands, including `/keybindoverrides`
 - [Troubleshooting](wiki:troubleshooting) - keys that do not work
 - [Combat & Gear](wiki:combat-and-gear) - enchanting keys and abilities in context
 - [Armor & Accessories](wiki:armor-and-accessories) - what the artifact toggles do

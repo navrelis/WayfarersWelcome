@@ -44,7 +44,7 @@ The Nether and End use the BetterX mods. The Overworld does not. See [Atmosphere
 
 | Mod | Side | What it does for you | In Nytheria |
 |---|---|---|---|
-| [Player Difficulty](wiki:mods/player-difficulty) | both | Every player has their own difficulty multiplier, starting at 1.00 times and growing with active play time, kills and gear | Cap 2.50 times; the Ender Dragon is not scaled; `/scaling` shows yours |
+| [Player Difficulty](wiki:mods/player-difficulty) | both | Every player has their own difficulty multiplier, starting at 1.00 times and growing with your progress through bosses and dimensions, gear, kills and active play time | Cap 2.50 times; the Ender Dragon is not scaled; `/scaling` shows yours |
 | [Lootr Remastered](wiki:mods/lootr-remastered) | both | Per-player loot in chests and barrels, with the structure loot integration built in, a banned-item filter and a command that checks all loot tables | Replaces Lootr and its add-on jars |
 | [Artifacts Remastered](wiki:mods/artifacts-remastered) | both | Optimised and extended fork of Artifacts by ochotonida; replaces the original | Ability toggles share the [[H]] key |
 | [Dragon Mounts Fabric](wiki:mods/dragon-mounts-fabric-unofficial-port) | both | Unofficial Fabric port of Dragon Mounts: Legacy. Hatch dragon eggs, raise, tame and ride dragons | - |
@@ -59,23 +59,23 @@ Player Difficulty ships enabled with the mod's defaults. Bosses get half of the 
 
 | Mod | Side | What it does for you | In Nytheria |
 |---|---|---|---|
-| [Effortless Building: Sophisticated](wiki:mods/effortless-building-sophisticated-enhanced-fork) | both | Build modes, mirror and array modifiers, shape-based placement, cost preview, undo and redo. Enhanced fork of Effortless Building by Requioss | Radial menu on [[Left Alt]] |
+| [Effortless Building Expanded](wiki:mods/effortless-building-expanded) | both | Build modes, mirror and array modifiers, shape-based placement, cost preview, undo and redo. Enhanced fork of Effortless Building by Requioss | Radial menu on [[Left Alt]] |
 | [FramedBlocks Fabric](wiki:mods/framedblocks-fabric) | both | Unofficial Fabric port of FramedBlocks by XFactHD: building blocks in many shapes that take on the look of any block | - |
-| [Obscura's Simple Storage](wiki:mods/obscura-s-simple-storage) | both | Connects chests, barrels and other inventories into one searchable storage network, opened from a Storage Terminal. Cables, connectors, interfaces and filters. Fork of Tom's Simple Storage by tom5454 | Scan range 16, wireless terminal 32, advanced wireless 128; terminal key [[B]], highlight key [[B]] |
+| [Simple Storage Remastered](wiki:mods/simple-storage-remastered-tom-s-simple-storage-fork) | both | Connects chests, barrels and other inventories into one searchable storage network, opened from a Storage Terminal. Cables, connectors, interfaces and filters. Fork of Tom's Simple Storage by tom5454 | Scan range 16, wireless terminal 32, advanced wireless 128; terminal key [[B]], highlight key [[B]] |
 | [Obscura's Omni Hopper](wiki:mods/obscura-s-omni-hopper) | both | A hopper that pulls from any side and pushes to any other side | 30 input and output combinations, 1.6 times as fast as vanilla |
 
-The storage network has a Shulker Dock, a one-click Tidy button, Frame Labels, a Network Doctor and Ejector, Disposal and Exporter filter blocks. The wireless terminal reaches the network from further away with a beacon: level 1 in the same dimension, level 3 across dimensions. One connector holds up to 2,048 cables. The full guide is on [Storage Networks](wiki:storage-and-logistics#storage-networks). For building see [Building & Decoration](wiki:building-and-decoration).
+The storage network has a Shulker Dock, a one-click Tidy button, Frame Labels, a Network Doctor and Ejector, Disposal, Exporter and Extractor filter blocks. A Workshop Terminal combines the crafting grid with anvil, smithing, stonecutter, grindstone, enchanting and ender chest modes, and a Fluid Connector brings fluid tanks and XP into the network. The wireless terminal reaches the network from further away with a beacon: level 1 in the same dimension, level 3 across dimensions. One connector holds up to 2,048 cables. The full guide is on [Storage Networks](wiki:storage-and-logistics#storage-networks). For building see [Building & Decoration](wiki:building-and-decoration).
 
 ## Interface and maps {#interface-and-maps}
 
 | Mod | Side | What it does for you | In Nytheria |
 |---|---|---|---|
 | [EMI Remastered](wiki:mods/emi-remastered) | both | The recipe viewer: EMI 1.1.24 and seven EMI add-ons (Loot, Ores, Effects, Enchanting, Professions, Let's Do, Distraction Free) merged into one mod, plus Item Info pages and search by source | The only recipe viewer; [[R]] for recipes, [[U]] for uses |
-| [Polybind](wiki:mods/polybind) | client | When several mods use one key, it fires them all or opens a radial wheel to pick one. Keeps the pack's default options and keys | Hold a shared key to open the wheel; a tap repeats the last pick |
+| [Keybind Overrides](wiki:mods/keybind-overrides) | client | When several mods use one key, it fires them all or opens a radial wheel to pick one. Keeps the pack's default options and keys | Hold a shared key to open the wheel; a tap repeats the last pick |
 | [Xaero Icon Fix](wiki:mods/xaero-icon-fix) | client | Xaero's radar and map icons: players as the vanilla head and hat with their own skin, built-in icons for modded mobs that were dots, fallback icons from the mob's renderer | `/xaeroiconfix audit` |
 | Xaero's Missing Icons | built into Xaero Icon Fix 2.0.0 | Radar and map icon definitions for 611 kinds of living mob that Xaero's Minimap would otherwise show as a dot: Tide fish, Eternal Starlight, Clutter, Wilder Nature, Aether, GeckoLib and Fresh Animations mobs | Not a separate download: it ships inside Xaero Icon Fix and needs that mod |
 
-Polybind is why [[H]] opens a wheel instead of one action. The pack ships its defaults through Polybind, so later pack updates reach settings you have not touched, and changes you made stay. Hold the key for 180 milliseconds to see the wheel. See [Controls](wiki:controls).
+Keybind Overrides is why [[H]] opens a wheel instead of one action. The pack ships its defaults through Keybind Overrides, so later pack updates reach settings you have not touched, and changes you made stay. Hold the key for 180 milliseconds to see the wheel. See [Controls](wiki:controls).
 
 ## Under the hood {#under-the-hood}
 
@@ -83,13 +83,14 @@ Polybind is why [[H]] opens a wheel instead of one action. The pack ships its de
 |---|---|---|---|
 | [TickMender](wiki:mods/tickmender) | both | Invisible fixes for lag spikes, memory leaks, load-time stalls and broken log noise in the game and in other mods. Every fix has its own switch | 40 switches, 39 on; log filter with 58 patterns |
 | [HungerDial](wiki:mods/hungerdial) | both | One multiplier for all hunger drain | 0.65, so 35 % less hunger; `/hungerdial get`, `set`, `reload` |
-| [Nytheria Compat](wiki:mods/nytheria-compat) | both | A compatibility layer based on Kilt that runs four NeoForge mods on Fabric | See below |
+| [Nytheria Plushies](wiki:mods/nytheria-plushies) | both | Plushies you craft, unlock and place or wear on your head | - |
+| [Wayfarer's Compat](wiki:mods/wayfarer-s-compat) | both | A compatibility layer based on Kilt that runs four NeoForge mods on Fabric | See below |
 
 TickMender replaced the older Twilight Flask Fix. It shows a title-screen hint with the recommended Java arguments, and adds that the pack runs best with 10 GB of memory when your heap is under 10,000 MB and the PC has 16,000 MB or more. It limits other mods' camera shake (strength 0.5, at most 6 degrees per frame). See [Performance & Shaders](wiki:performance-and-shaders).
 
-### Nytheria Compat {#nytheria-compat}
+### Wayfarer's Compat {#wayfarers-compat}
 
-[Nytheria Compat](wiki:mods/nytheria-compat) lets the pack run NeoForge mods on Fabric, and only four of them. By its own description it is an internal part of Nytheria and not meant for other packs. It stands on the work of KiltMC (BluSpring, AlphaMode and contributors).
+[Wayfarer's Compat](wiki:mods/wayfarer-s-compat) lets the pack run NeoForge mods on Fabric, and only four of them. It is not a general NeoForge loader and ignores every other NeoForge mod. It stands on the work of KiltMC (BluSpring, AlphaMode and contributors).
 
 Four jars run through it:
 
@@ -103,7 +104,7 @@ Four jars run through it:
 The Twilight Forest does not run through it. It is a native Fabric port. See [L_Ender's Cataclysm Bosses](wiki:bosses-cataclysm) and [Astral Dimension & Setback](wiki:dimension-astral-and-setback).
 
 :::note Report problems to the Nytheria Discord
-Do not report problems to the authors of mods that run through Nytheria Compat. Cataclysm and Astral Dimension are not supported by their authors on Fabric. Ask on the Nytheria Discord at [Discord](https://discord.gg/kSp9d7YS2a) instead.
+Do not report problems to the authors of mods that run through Wayfarer's Compat. Cataclysm and Astral Dimension are not supported by their authors on Fabric. Ask on the Nytheria Discord at [Discord](https://discord.gg/kSp9d7YS2a) instead.
 :::
 
 ## Other packs made for Nytheria {#other-packs-made-for-nytheria}
@@ -112,7 +113,7 @@ Besides the mods, the pack carries a few resource and data packs of its own.
 
 | Pack | Type | What it does |
 |---|---|---|
-| Mandala's GUI x Nytheria | Resource pack | The pack's interface. Mandala's GUI, merged and recoloured |
+| Mandala's GUI x Nytheria | Resource pack | Mandala's GUI, merged and recoloured. Off by default |
 | Nytheria EMI FD Defaults Fix | Resource pack (global) | Corrects the EMI default recipes for Farmer's Delight |
 | Nytheria Resource Fixes | Resource pack (global) | Fixes an animation typo on the Dusty Decorations nautilus wind chime |
 | `nytheria_dragon_tuning` | Data pack | Sets the Ender Dragon's health to 600 through True Ending |

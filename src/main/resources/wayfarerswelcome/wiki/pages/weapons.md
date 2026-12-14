@@ -14,7 +14,7 @@ Three small mods tune the feel. [Cut Through](wiki:mods/cut-through) lets a swin
 
 ## Better Combat: swings and combos {#better-combat-swings-and-combos}
 
-Better Combat gives every weapon an animated swing that hits all targets in an arc. Swings chain into combos, and a combo resets when you stop attacking for three times the weapon's cooldown. Attacks start fast, because the upswing multiplier is 0.5, and fast attacks apply reduced knockback. Nearly all of these server settings are Better Combat's own defaults. Nytheria changes who a swing may hit (see below).
+Better Combat gives every weapon an animated swing that hits all targets in an arc. Swings chain into combos, and a combo resets when you stop attacking for three times the weapon's cooldown. Attacks start fast, because the upswing multiplier is 0 and a hit lands on the click, and fast attacks apply reduced knockback. Nearly all of these server settings are Better Combat's own defaults. Nytheria changes who a swing may hit (see below).
 
 | Setting | Value | What it means for you |
 |---|---|---|

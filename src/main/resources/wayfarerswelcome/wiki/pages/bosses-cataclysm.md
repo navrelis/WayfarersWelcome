@@ -4,7 +4,7 @@ slug: bosses-cataclysm
 section: Story & quests
 summary: The eight boss-bar bosses and three mini-bosses of L_Ender's Cataclysm. Where each arena is, how to start every fight, HP, attacks, tactics, exact drops, recipes and quests.
 ---
-[L_Ender's Cataclysm](wiki:mods/l-ender-s-cataclysm) adds eight bosses with a boss bar and three mini-bosses, spread over the Overworld, the Nether and the End. This page belongs to the [Bosses](wiki:bosses) hub and covers every fight from the first step to the last drop. Cataclysm is a NeoForge mod. It runs in Nytheria on Fabric through [Nytheria Compat](wiki:mods/nytheria-compat), Navrelis's compatibility layer based on Kilt.
+[L_Ender's Cataclysm](wiki:mods/l-ender-s-cataclysm) adds eight bosses with a boss bar and three mini-bosses, spread over the Overworld, the Nether and the End. This page belongs to the [Bosses](wiki:bosses) hub and covers every fight from the first step to the last drop. Cataclysm is a NeoForge mod. It runs in Nytheria on Fabric through [Wayfarer's Compat](wiki:mods/wayfarer-s-compat), Navrelis's compatibility layer based on Kilt.
 
 The numbers on this page come from the mod's jar (loot tables, recipes, structures, advancements), from the mod's code, and from the pack's own config `cataclysm-common.toml`. The pack leaves every health and attack multiplier at 1.0, so the mod's own values are what you meet. Attack lists and attack damage come from the mod code and from a fan guide that was checked against the code, and nobody tested the fights in play for this page. The tactics are advice, not a report from a fight.
 
@@ -588,7 +588,7 @@ Cross-boss fusions need both parts, so the fights lead into each other. The ques
 
 - **Not tested in play.** Everything on this page comes from the jar, the mod code, the pack's config and a fan guide checked against the code. Attack damage and attack lists marked "guide" are the least certain.
 - **Pack changes.** The pack changes only the spacing of the four landmarks in the table above. The health and attack multipliers are 1.0. Nothing else in the pack changes Cataclysm's loot or recipes.
-- **Not confirmed.** Where the first Coral Chunk or Crystallized Coral for the first Abyssal Sacrifice comes from, and whether the mod's extra mob spawns (Ignited Berserkers, deeplings, the crab) are all active under Nytheria Compat. The quest book has a quest for the Berserkers, so they probably do.
+- **Not confirmed.** Where the first Coral Chunk or Crystallized Coral for the first Abyssal Sacrifice comes from, and whether the mod's extra mob spawns (Ignited Berserkers, deeplings, the crab) are all active under Wayfarer's Compat. The quest book has a quest for the Berserkers, so they probably do.
 - **Official wiki.** The official wiki is partly outdated. It says the Monstrosity goes berserk at 25 % (the jar says 40 %), the Harbinger attacks for 8 (9), the Clawdian has 220 HP (225), and that the Leviathan's immunity depends on `mobGriefing` (not seen in the code).
 
 ## In the quest book {#in-the-quest-book}

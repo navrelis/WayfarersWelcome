@@ -11,7 +11,7 @@ Campsites generate between Y -60 and Y 40 with 40 attempts per chunk and 30 % of
 
 ### What it adds {#what-it-adds}
 
-Artifacts Remastered is Navrelis' optimised and extended version of Artifacts (by ochotonida, with Florens credited) for Fabric 1.21.1. It replaces the original Artifacts mod in Nytheria. It adds **64 unique wearable items** that cannot be crafted. Examples are the **Crystal Heart** (extra health), the **Vampiric Glove** (life steal), the **Running Shoes**, the **Cloud in a Bottle** (double jump), the **Night Vision Goggles**, the **Universal Attractor** (pulls in items), the **Lucky Scarf**, the **Flippers**, the **Digging Claws** and the **Umbrella**. They go into the slots of [Accessories](wiki:mods/accessories).
+Artifacts Remastered is Navrelis' optimised and extended version of Artifacts (by ochotonida, with Florens credited) for Fabric 1.21.1. It replaces the original Artifacts mod in Nytheria. It adds **64 unique wearable items** that cannot be crafted. Examples are the **Crystal Heart** (extra health), the **Vampiric Glove** (life steal), the **Running Shoes**, the **Cloud in a Bottle** (double jump), the **Night Vision Goggles**, the **Universal Attractor** (pulls in items), the **Lucky Scarf**, the **Flippers**, the **Digging Claws** and the **Umbrella**. They go into the slots of [Accessories Remastered](wiki:mods/accessories-remastered).
 
 ### Getting started {#getting-started}
 

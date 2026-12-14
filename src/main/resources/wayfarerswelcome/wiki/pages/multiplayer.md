@@ -57,9 +57,9 @@ A simple order that avoids the usual trouble:
 - [Open Parties and Claims: Team Claims](wiki:mods/open-parties-and-claims-team-claims): Navrelis' fork of Open Parties and Claims with a Team Claims layer: party members share claims, and a party keeps its territory when someone leaves.
 - [Simple Voice Chat](wiki:mods/simple-voice-chat): Adds proximity voice chat: nearby players hear you, and groups let you talk across the world.
 - [Lootr Remastered](wiki:mods/lootr-remastered): Gives every player their own loot from structure chests, barrels, shulker boxes and chest minecarts, with built-in loot integration for structure mods.
-- [You're in Grave Danger](wiki:mods/you-re-in-grave-danger): When you die, your items and experience are stored in a grave at your death spot, which you can open to get everything back.
+- [Player Gravestones](wiki:mods/player-gravestones): When you die, your items and experience are stored in a grave at your death spot, which you can open to get everything back.
 - [Unified Xaero Worldmap](wiki:mods/unified-xaero-worldmap): Navrelis' shared map: every explored tile of Xaero's World Map is merged on the server and sent to all players.
-- [Player Difficulty](wiki:mods/player-difficulty): Per-player difficulty scaling from active play time, kills and gear. It runs on the server and is optional on clients.
+- [Player Difficulty](wiki:mods/player-difficulty): Per-player difficulty scaling from your progress through dimensions and bosses, your gear, kills and play time, eased after a death.
 
 ## Open your world with e4mc {#open-your-world-with-e4mc}
 
@@ -97,7 +97,7 @@ Party commands that every player can use:
 - `/ftbteams party transfer_ownership <player>`
 - `/ftbteams party allies add|remove <player>` and `allies list`
 
-The party screen is on [[P]], which is shared with Social Interactions and the Open Parties and Claims menu. Hold the key to open the Polybind wheel and pick one. See [Controls](wiki:controls).
+The party screen is on [[P]], which is shared with Social Interactions and the Open Parties and Claims menu. Hold the key to open the Keybind Overrides wheel and pick one. See [Controls](wiki:controls).
 
 ![The party screen with a party called Wayfarers, two members listed and a short team chat between them](img/shots/friends_party_screen.png =640x360 "A party of two with its own chat.")
 
@@ -210,7 +210,7 @@ By default every member can make, unclaim and forceload team claims. The owner a
 - Claim before you build a farm or chest room. Hostile and friendly spawns still happen inside claims, so light the area up.
 - Use team claims for a shared base so nobody spends their private 500 chunks on it.
 - If a member leaves, the team's limit shrinks. A team that ends up above the new limit has 7 days to unclaim land or recruit before the newest team claims are released.
-- Do not rely on a claim to stop PvP. Combat between players is allowed inside claims by default.
+- Do not rely on a claim to stop PvP. Combat between players is allowed inside claims by default; `/pvp` switches it, and party members cannot hurt each other outside a duel.
 - Personal forceloads need their owner online, and team forceloads are released as soon as the last team member logs off. A farm cannot keep running while nobody from the team is online, so plan for it.
 - Lootr containers inside your claim are still per-player loot. See [Per-Player Loot](wiki:lootr-and-loot).
 - Admin tools (`/oclaims admin-mode`, `moderator-mode`, `impersonate`, `teleport`) are for staff ranks on a server. See [Get a Server](wiki:running-a-server).
@@ -221,17 +221,17 @@ By default every member can make, unclaim and forceload team claims. The owner a
 
 Every player can use the group commands `/voicechat invite <player>`, `join <group>` and `leave`. The pack's client file sets the microphone to push-to-talk, starts you muted and runs a local voice server, so voice is set up for singleplayer and LAN worlds too.
 
-Push to talk has a key of its own, [[V]]: hold it while you talk. The other seven voice actions (the voice chat menu, groups, settings, volumes, mute, disable and hide icons) share [[J]] in a Polybind wheel. Test push to talk with a friend. See [Controls](wiki:controls) and [Troubleshooting](wiki:troubleshooting#voice-chat-and-servers).
+Push to talk has a key of its own, [[V]]: hold it while you talk. The other seven voice actions (the voice chat menu, groups, settings, volumes, mute, disable and hide icons) share [[J]] in a Keybind Overrides wheel. Test push to talk with a friend. See [Controls](wiki:controls) and [Troubleshooting](wiki:troubleshooting#voice-chat-and-servers).
 
 ## Loot, PvP and death {#loot-pvp-and-death}
 
 [Lootr Remastered](wiki:mods/lootr-remastered) gives every player a separate inventory in chests, barrels, shulker boxes and other containers. A party does not share one (`team_loot = false`). Containers can be broken while sneaking, which stops other players from getting their loot. Read [Per-Player Loot](wiki:lootr-and-loot) before you break one.
 
-PvP is allowed. The server template turns it on, and Open Parties and Claims allows player-versus-player combat inside claims by default. Player Difficulty adds no death penalty after a death caused by another player, their pet or TNT.
+PvP is on by default and `/pvp` switches it (10-second wait after combat). Party members cannot hurt each other; to fight a friend, send a duel request (it expires after 60 seconds). The server template turns it on, and Open Parties and Claims allows player-versus-player combat inside claims by default. Player Difficulty adds no death penalty after a death caused by another player, their pet or TNT.
 
-When you die, [You're in Grave Danger](wiki:mods/you-re-in-grave-danger) puts your items and XP into a grave. Other players can rob it after 24 hours. Read [Difficulty, Death & Graves](wiki:difficulty-scaling) for the rest.
+When you die, [Player Gravestones](wiki:mods/player-gravestones) puts your items and XP into a grave. Other players can rob it after 24 hours. Read [Difficulty, Death & Graves](wiki:difficulty-scaling) for the rest.
 
-Player Difficulty 2.0.0 works per player. Your multiplier depends on your own play, so a new friend does not inherit yours. `/scaling` shows your breakdown and `/scaling top` shows the leaderboard of the highest multipliers. Every client needs the mod, and the pack includes it. See [Player Difficulty](wiki:mod-player-difficulty).
+Player Difficulty 2.1.1 works per player. Your multiplier depends on your own play, so a new friend does not inherit yours. `/scaling` shows your breakdown and `/scaling top` shows the leaderboard of the highest multipliers. Every client needs the mod, and the pack includes it. See [Player Difficulty](wiki:mod-player-difficulty).
 
 ## Sharing places and the map {#sharing-places-and-the-map}
 
@@ -241,7 +241,7 @@ Each player activates Waystones for themselves. Sharestones of one colour connec
 
 ## Chat and privacy {#chat-and-privacy}
 
-No Chat Reports is installed, with the default signing mode set to never. WATUT shows small typing and idle indicators over players within 10 blocks. Chat Heads shows a head next to each message. On a dedicated server, chat reads `[Rank] Name: message`.
+Chat privacy comes from [TickMender](wiki:mods/tickmender): chat messages are sent unsigned. WATUT shows small typing and idle indicators over players within 10 blocks. Chat Heads shows a head next to each message. On a dedicated server, chat reads `[Rank] Name: message`.
 
 ## Joining late {#joining-late}
 

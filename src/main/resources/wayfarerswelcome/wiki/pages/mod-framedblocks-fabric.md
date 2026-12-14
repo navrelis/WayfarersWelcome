@@ -201,5 +201,5 @@ EMI and Jade are in Nytheria, and the saw recipes appear in [EMI Remastered](wik
 ## See also {#see-also}
 
 - [Building & Decoration](wiki:building-and-decoration) - the rest of the block palette
-- [Effortless Building: Sophisticated](wiki:mod-effortless-building) - build whole walls and roofs with a few clicks
+- [Effortless Building Expanded](wiki:mod-effortless-building) - build whole walls and roofs with a few clicks
 - [Controls](wiki:controls) - every key of the pack

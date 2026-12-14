@@ -13,7 +13,7 @@ It does not touch food. Bread is still bread, and a stew still fills what it fil
 |  |  |
 |---|---|
 | Side | The server (and singleplayer). Optional on clients |
-| Version in the pack | 1.0.0 |
+| Version in the pack | 1.0.1 |
 | Needs | Minecraft 1.21.1, Fabric Loader 0.19.1 or newer, Fabric API (only for the command), Java 21 |
 | Multiplier | `exhaustionMultiplier`, from 0.0 to 10.0 |
 | In Nytheria | `0.65` |
@@ -118,4 +118,4 @@ HungerDial is Navrelis' own mod. It builds on vanilla's exhaustion system and us
 - [Farming & Cooking](wiki:farming-and-cooking)
 - [Difficulty, Death & Graves](wiki:difficulty-scaling)
 - [Commands](wiki:commands)
-- [TickMender](wiki:mod-tickmender) and [Nytheria Compat](wiki:mod-nytheria-compat), the other under-the-hood mods
+- [TickMender](wiki:mod-tickmender) and [Wayfarer's Compat](wiki:mod-wayfarers-compat), the other under-the-hood mods

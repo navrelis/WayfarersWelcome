@@ -40,4 +40,4 @@ Defeat the dragon and use an End gateway to reach the outer islands. In Nytheria
 ## Links {#links}
 
 - [CurseForge](https://www.curseforge.com/minecraft/mc-mods/betterend-remastered)
-- [Source code](https://github.com/quiqueck/BetterEnd)
+- [Source code](https://www.curseforge.com/minecraft/mc-mods/betterend-remastered)

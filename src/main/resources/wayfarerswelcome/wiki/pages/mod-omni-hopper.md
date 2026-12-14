@@ -4,7 +4,7 @@ slug: mod-omni-hopper
 section: Mods
 summary: A hopper that pulls from any side and pushes to any other side, 1.6 times as fast as vanilla. How to place it, how it behaves, its recipe and why it is handy next to the storage network.
 ---
-The Omni Hopper is a hopper that is not stuck to the top and bottom. It pulls items from **any** side and pushes them out of **any other** side. That makes tight builds, sideways item lines and storage feeds much easier than with a vanilla hopper. Navrelis made it and Nytheria ships version **3.0.1** (mod id `omnihopper`, shown in game as "Omni Hopper").
+The Omni Hopper is a hopper that is not stuck to the top and bottom. It pulls items from **any** side and pushes them out of **any other** side. That makes tight builds, sideways item lines and storage feeds much easier than with a vanilla hopper. Navrelis made it and Nytheria ships version **3.0.4** (mod id `omnihopper`, shown in game as "Omni Hopper").
 
 ## Why Nytheria has it {#why-nytheria-has-it}
 
@@ -92,7 +92,7 @@ The bowl and the spout have different shapes, so you can see both sides in the w
 
 ### Feed the storage network {#feed-the-storage-network}
 
-The Omni Hopper works with anything that exposes an item inventory to Fabric, and that includes the Inventory Connector and the Inventory Interface of [Obscura's Simple Storage](wiki:mods/obscura-s-simple-storage). Place the hopper so that the spout touches an Inventory Interface and it drops items into the whole network. Place it so that the bowl touches an Interface and it pulls items out of the network. See [Obscura's Simple Storage](wiki:mod-simple-storage) for the blocks that move items in and out of a network.
+The Omni Hopper works with anything that exposes an item inventory to Fabric, and that includes the Inventory Connector and the Inventory Interface of [Simple Storage Remastered](wiki:mods/simple-storage-remastered-tom-s-simple-storage-fork). Place the hopper so that the spout touches an Inventory Interface and it drops items into the whole network. Place it so that the bowl touches an Interface and it pulls items out of the network. See [Simple Storage Remastered](wiki:mod-simple-storage) for the blocks that move items in and out of a network.
 
 ### Collect dropped items {#collect-dropped-items}
 
@@ -125,6 +125,6 @@ The Omni Hopper was written by **Navrelis**. The mod's licence is All Rights Res
 
 ## See also {#see-also}
 
-- [Obscura's Simple Storage](wiki:mod-simple-storage): the network the hopper can feed
+- [Simple Storage Remastered](wiki:mod-simple-storage): the network the hopper can feed
 - [Storage Networks](wiki:storage-and-logistics#storage-networks): item movement in the pack
 - [The mod's catalog entry](wiki:mods/obscura-s-omni-hopper)

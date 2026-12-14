@@ -9,7 +9,7 @@ Obscura's Dynamic Lighting is the mod that makes light sources move. Hold a torc
 :::note Quick facts
 |  |  |
 |---|---|
-| Version in the pack | 1.0.0 (file `dynamiclighting-1.0.0.jar`) |
+| Version in the pack | 1.0.1 |
 | Game | Minecraft 1.21.1, Fabric Loader 0.16.0 or newer, Java 21, Fabric API |
 | Mod id | `dynamiclighting` |
 | Side | Client only. The server does not need it, and it works in single player |
@@ -161,7 +161,7 @@ Changes in the mod's own screen and with the key apply at once. The screen has a
 |---|---|
 | [Sodium](wiki:mods/sodium) (0.8.x) | Supported. Under Sodium, light moves in whole levels, because Sodium keeps four bits of block light. Without Sodium it changes in finer steps |
 | Fabric's Indigo renderer | Covered, for installs without Sodium |
-| [Accessories](wiki:mods/accessories) and [Trinkets (Fabric)](wiki:mods/trinkets-fabric) | Items worn in their slots light up the player who wears them. Nytheria has both |
+| [Accessories Remastered](wiki:mods/accessories-remastered) (accessory and Trinkets slots) | Items worn in its slots light up the player who wears them |
 | Shader packs ([Iris Shaders](wiki:mods/iris-shaders)) | Dynamic light is ordinary block light, so it has no colour of its own. A shader pack with its own hand-held light counts a torch twice, so switch that shader option off, or switch off Own Light |
 | LambDynamicLights data files | Read as they are. The code API is not provided |
 

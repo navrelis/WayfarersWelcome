@@ -6,12 +6,12 @@ section: Mods
 A library by L_Ender that Cataclysm needs; nothing to do for players.
 
 :::note In Nytheria
-NeoForge jar that runs through Sporran.
+NeoForge jar that runs through Wayfarer's Compat.
 :::
 
 ## Mentioned in {#mentioned-in}
 
-- [Nytheria Compat](wiki:mod-nytheria-compat)
+- [Wayfarer's Compat](wiki:mod-wayfarers-compat)
 
 ## Links {#links}
 

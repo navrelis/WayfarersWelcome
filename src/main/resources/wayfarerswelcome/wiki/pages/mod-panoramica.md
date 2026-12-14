@@ -37,7 +37,7 @@ In the current Nytheria development instance the Panoramica jar is not in the mo
 The mod hides your hand, the HUD and the block outline while it captures, and it does not freeze a singleplayer world. It works in fullscreen and in a maximised window, because the game window is never resized.
 
 :::warning R is already taken in Nytheria
-Nytheria uses [[R]] for the quiver of Supplementaries, which you hold. If you add Panoramica, Polybind would make both fire together on R, because a key with a hold action never opens a wheel. You can rebind Capture Panorama to a free key in Controls instead. See [Controls](wiki:controls) and [Polybind](wiki:mod-polybind).
+Nytheria uses [[R]] for the quiver of Supplementaries, which you hold. If you add Panoramica, Keybind Overrides would make both fire together on R, because a key with a hold action never opens a wheel. You can rebind Capture Panorama to a free key in Controls instead. See [Controls](wiki:controls) and [Keybind Overrides](wiki:mod-keybind-overrides).
 :::
 
 ## Where the images go {#where-the-images-go}
@@ -101,6 +101,6 @@ Written by **Navrelis**. The mod is released under All Rights Reserved. It follo
 
 ## See also {#see-also}
 
-- [Polybind](wiki:mod-polybind): the wheel that appears when a key is shared
+- [Keybind Overrides](wiki:mod-keybind-overrides): the wheel that appears when a key is shared
 - [Controls](wiki:controls): rebinding keys
 - [Atmosphere & Visuals](wiki:atmosphere-and-visuals): the other look-and-feel mods of the pack

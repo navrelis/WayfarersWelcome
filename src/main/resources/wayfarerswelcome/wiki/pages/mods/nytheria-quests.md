@@ -6,7 +6,7 @@ section: Mods
 Ember's Questing companion made for Nytheria: the quest book of 1,725 quests, the Wayfarer story with voice lines, a journal, a keeper and a boss fight.
 
 :::note In Nytheria
-Made by Navrelis. Needs [Ember's Questing](wiki:mods/ember-s-questing) and GeckoLib. FTB Quests must not be installed.
+Made by Navrelis. Needs [Ember's Questing](wiki:mods/ember-s-questing) and GeckoLib.
 :::
 
 ### What it adds {#what-it-adds}
@@ -29,3 +29,7 @@ Nothing to install on top of the pack. It must be on the server and on every cli
 - [The Quest Book](wiki:quest-book)
 - [The Story](wiki:the-story)
 - [Troubleshooting](wiki:troubleshooting)
+
+## Links {#links}
+
+- [CurseForge](https://www.curseforge.com/minecraft/mc-mods/nytheria-quests)

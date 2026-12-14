@@ -57,8 +57,8 @@ A quick check of the jars (spawn eggs and entity loot tables) agrees with these 
 - [\[Let's Do\] WilderNature](wiki:mods/let-s-do-wildernature): Adds new wildlife such as squirrels and deer, plus a bounty board with challenges and rewards.
 - [Illager Invasion](wiki:mods/illager-invasion): Adds new illagers, illager structures in several biomes, the Imbuing Table, and new items such as the Lost Candle and the Horn of Sight.
 
-:::note Nytheria Compat
-L_Ender's Cataclysm and Astral Dimension are NeoForge mods that run on Fabric through [Nytheria Compat](wiki:mods/nytheria-compat). The Twilight Forest is a native Fabric port and does not use Nytheria Compat.
+:::note Wayfarer's Compat
+L_Ender's Cataclysm and Astral Dimension are NeoForge mods that run on Fabric through [Wayfarer's Compat](wiki:mods/wayfarer-s-compat). The Twilight Forest is a native Fabric port and does not use Wayfarer's Compat.
 :::
 
 ### Mods that are not installed {#mods-that-are-not-installed}
@@ -124,7 +124,7 @@ Magnum Torches each block natural spawns of one kind of mob inside a zone around
 | Emerald | land creatures (natural spawns and events) | cuboid, 4 chunks wide, 2 chunks tall |
 | Amethyst | water creatures (natural spawns) | ellipsoid, 2 chunks wide, 1 chunk tall |
 
-Spawners, structure mobs, summoned mobs and reinforcements are not blocked. Kibe's Cursed Earth has its own cap of 25.
+Spawners, structure mobs, summoned mobs and reinforcements are not blocked.
 
 ## Kinds of creatures {#kinds-of-creatures}
 

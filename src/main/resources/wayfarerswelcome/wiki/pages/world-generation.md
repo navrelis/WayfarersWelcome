@@ -2,13 +2,13 @@
 title: World Generation
 slug: world-generation
 section: World
-summary: How a Nytheria world is built and what grows in it: 353 biomes and 952 structures, the mods behind them, and how to find the biome you want.
+summary: How a Nytheria world is built and what grows in it: 349 biomes and 952 structures, the mods behind them, and how to find the biome you want.
 ---
 Nytheria builds every new world from many worldgen mods at once. The Overworld gets new terrain and a huge biome list, the Nether and the End get their own generators, and six more dimensions bring biome sets of their own. This page explains who does what, lists the biomes by dimension and by mod, gives the structure numbers with their counting rules, and shows how to find a place you want.
 
 ## Overview {#overview}
 
-Nytheria has over 350 biomes. The exact figure is 353 biomes that can generate in a fresh world of this pack: 63 vanilla and 290 from mods. The counting rule is "biomes that can generate in a fresh world", across the Overworld, the Nether, the End and the six extra dimensions. The pack also has over 900 structures. The exact figure is 952 structures a world can place, with variants counted separately. The biome lists are below; the structures are on [Structures & Dungeons](wiki:structures).
+Nytheria has about 350 biomes. The exact figure is 349 biomes that can generate in a fresh world of this pack: 63 vanilla and 286 from mods. The counting rule is "biomes that can generate in a fresh world", across the Overworld, the Nether, the End and the six extra dimensions. The pack also has over 900 structures. The exact figure is 952 structures a world can place, with variants counted separately. The biome lists are below; the structures are on [Structures & Dungeons](wiki:structures).
 
 New worlds use the BetterX world type. The pack forces it as the default (`force_default_world_preset` is `true`), so you do not have to pick it on the world screen. BetterX comes from [WorldWeaver: Remastered](wiki:mods/worldweaver-remastered) and [BCLib: Remastered](wiki:mods/bclib-remastered), both made for Nytheria. It hosts the Nether and End generators, but it does not generate the Overworld.
 
@@ -44,7 +44,7 @@ The Overworld mixes three layers of biomes: vanilla biomes, [Terralith](wiki:mod
 | Mod | Biomes | Examples and notes |
 |---|---:|---|
 | Vanilla | 53 | The complete vanilla Overworld list |
-| Terralith | 95 | Includes 11 cave biomes and 4 sky-island biomes (Skylands) |
+| Terralith | 91 | Includes 11 cave biomes |
 | Oh The Biomes We've Gone | 54 | 55 are registered; one is switched off |
 | Climate Rivers | 3 | Cold, lukewarm and warm river variants |
 | Galosphere | 3 | Crystal canyons, lichen caves, pink salt caves |
@@ -52,7 +52,7 @@ The Overworld mixes three layers of biomes: vanilla biomes, [Terralith](wiki:mod
 | Clutter | 2 | Giant redwood forest, lupine fields |
 | Vanilla Backport | 2 | Pale Garden, sulfur caves |
 
-**Terralith** supplies by far the biggest set. Its list of 95 biomes (plus 53 vanilla ids) is injected into the vanilla Overworld preset through [Lithostitched](wiki:mods/lithostitched). All Terralith modules are on in Nytheria: Skylands (so four sky-island biomes can appear), custom structures (including mage towers and fortified villages) and terrain slabs. One side effect matters for miners: the pack turns off Terralith's `vanilla_stone_gen` option, so there are no granite, diorite or andesite blobs underground. More in [Caves, Ores & Mining](wiki:caves-and-ores).
+**Terralith** supplies by far the biggest set. Its list of 95 biomes (4 of them the switched-off Skylands, so 91 generate), plus 53 vanilla ids, is injected into the vanilla Overworld preset through [Lithostitched](wiki:mods/lithostitched). Terralith's Skylands, custom structures and terrain slabs are switched off in Nytheria, and its vanilla stone generation and recipe changes are on.
 
 **Oh The Biomes We've Gone** registers 55 biomes through three [TerraBlender (Fabric)](wiki:mods/terrablender-fabric) regions of equal weight (3, 3 and 3). The pack turns off exactly one of them, `eroded_borealis` (in `config/biomeswevegone/world_generation.json`), so 54 can generate. The same config keeps palm trees on beaches and four flower patch packs switched on.
 
@@ -92,11 +92,11 @@ Five mods add the other six dimensions, and each has its own world generator and
 |---|---|---:|
 | Eternal Starlight | [Eternal Starlight](wiki:mods/eternal-starlight) | 23 |
 | The Twilight Forest | [The Twilight Forest](wiki:mods/the-twilight-forest) | 22 |
-| Astral Dimension (10) and Setback (8) | [Astral Dimension](wiki:mods/astral-dimension), via [Nytheria Compat](wiki:mods/nytheria-compat) | 18 |
+| Astral Dimension (10) and Setback (8) | [Astral Dimension](wiki:mods/astral-dimension), via [Wayfarer's Compat](wiki:mods/wayfarer-s-compat) | 18 |
 | The Aether | [The Aether](wiki:mods/the-aether) | 4 |
 | The Otherside | [Deeper and Darker](wiki:mods/deeper-and-darker) | 4 |
 
-The Astral Dimension is a NeoForge mod that runs through Nytheria Compat (Navrelis's compatibility layer based on Kilt). The Twilight Forest is a native Fabric port and does not use Nytheria Compat. See [Dimensions](wiki:dimensions) for all nine and how to enter them, and [The Twilight Forest](wiki:dimension-twilight-forest) and [Eternal Starlight](wiki:dimension-eternal-starlight) for those two.
+The Astral Dimension is a NeoForge mod that runs through Wayfarer's Compat (Navrelis's compatibility layer based on Kilt). The Twilight Forest is a native Fabric port and does not use Wayfarer's Compat. See [Dimensions](wiki:dimensions) for all nine and how to enter them, and [The Twilight Forest](wiki:dimension-twilight-forest) and [Eternal Starlight](wiki:dimension-eternal-starlight) for those two.
 
 ## Biome and structure totals {#biome-totals}
 
@@ -104,7 +104,7 @@ The table counts biomes that can generate in a fresh world of this pack and stru
 
 | Dimension | Vanilla biomes | Modded biomes | Total biomes | Placeable structures |
 |---|---:|---:|---:|---:|
-| Overworld | 53 | 161 | 214 | 668 |
+| Overworld | 53 | 157 | 210 | 668 |
 | Nether | 5 | 30 | 35 | 150 |
 | End | 5 | 28 | 33 | 74 |
 | The Aether | 0 | 4 | 4 | 5 |
@@ -112,7 +112,7 @@ The table counts biomes that can generate in a fresh world of this pack and stru
 | Eternal Starlight | 0 | 23 | 23 | 3 |
 | The Twilight Forest | 0 | 22 | 22 | 20 |
 | Astral Dimension (10) and Setback (8) | 0 | 18 | 18 | 35 |
-| **Total** | **63** | **290** | **353** | **952** |
+| **Total** | **63** | **286** | **349** | **952** |
 
 Of the 952 placeable structures, 926 come from mods and 26 are vanilla. The pack ships 993 structure definitions in all; 41 of them never generate (31 switched off by config, 5 that no structure set uses and 5 whose biomes are not in the pack). That is why the pack says "over 900" and not "almost 1,000".
 
@@ -122,13 +122,13 @@ The count depends on what you include. These are the numbers that hold, each wit
 
 | What you count | Number |
 |---|---:|
-| Biomes that can generate in a fresh world (vanilla and modded, all dimensions) | 353 |
-| Modded biomes only | 290 |
-| Biomes in the Overworld | 214 |
+| Biomes that can generate in a fresh world (vanilla and modded, all dimensions) | 349 |
+| Modded biomes only | 286 |
+| Biomes in the Overworld | 210 |
 | Biomes in the six extra dimensions (4 + 4 + 23 + 22 + 18) | 71 |
 | Biome files the pack registers, vanilla included | 356 |
 
-The pack registers 356 biomes in all; the other three are the vanilla `the_void`, a technical TerraBlender placeholder and the one biome the pack turns off. "About 290 biomes" was correct as a count of modded biomes, and it still is. Older pages used it as a total, which it never was; the total is 353.
+The pack registers 356 biomes in all. The seven that are not counted are the vanilla `the_void`, a technical TerraBlender placeholder, the one biome the pack turns off (`eroded_borealis`) and Terralith's four Skylands biomes, which are switched off. Older pages gave "about 290 biomes" as the total; the total is 349, of which 286 are from mods.
 
 ### The ten biggest biome sets {#the-ten-biggest-biome-sets}
 
@@ -136,7 +136,7 @@ Counted by effective biomes per mod:
 
 | # | Mod | Biomes | Dimension |
 |---:|---|---:|---|
-| 1 | Terralith | 95 | Overworld |
+| 1 | Terralith | 91 | Overworld |
 | 2 | Oh The Biomes We've Gone | 54 | Overworld |
 | 3 | Better End Remastered | 25 | End |
 | 4 | Eternal Starlight | 23 | Eternal Starlight |
@@ -149,7 +149,7 @@ Counted by effective biomes per mod:
 
 ### Cave biomes {#cave-biomes}
 
-22 of the 353 biomes are cave biomes: 11 from Terralith, 6 from Better End, 3 from Galosphere and 2 from YUNG's Cave Biomes. If you want only surface landscapes, these are the ones to subtract. Cave mods and the underground are covered on [Caves, Ores & Mining](wiki:caves-and-ores).
+22 of the 349 biomes are cave biomes: 11 from Terralith, 6 from Better End, 3 from Galosphere and 2 from YUNG's Cave Biomes. If you want only surface landscapes, these are the ones to subtract. Cave mods and the underground are covered on [Caves, Ores & Mining](wiki:caves-and-ores).
 
 ## How each set gets into the world {#how-each-set-gets-into-the-world}
 
@@ -180,8 +180,8 @@ These are the pack's own values, from the config files. You do not need to chang
 | TerraBlender region size | Overworld 3, Nether 2 | The scale of the regions in which a mod's biomes appear |
 | Vanilla region weight | 10 (Overworld and Nether) | How much space vanilla biomes keep |
 | Oh The Biomes We've Gone regions | Three regions, weight 3 each | Its biomes share the world with vanilla and Terralith |
-| Terralith modules | Skylands on, custom structures on, terrain slabs on, `vanilla_stone_gen` off | Sky islands exist; no granite, diorite or andesite blobs underground |
-| Oh The Biomes We've Gone `eroded_borealis` | off | The only biome the pack turns off; it is not counted in the 353 |
+| Terralith modules | Skylands, custom structures and terrain slabs off, `vanilla_stone_gen` and `recipe_changes` on | No Terralith sky islands |
+| Oh The Biomes We've Gone `eroded_borealis` | off | The only biome the pack turns off; it is not counted in the 349 |
 | Lithostitched | `breaks_seed_parity` on | Custom shipwreck wood types and Jigsaw optimisations are on, so a seed does not give the vanilla layout |
 | Better Nether and Better End rates | Every value 1.0 | Nothing is rarer or more common than the mods intended |
 | Nether Wastes and Crimson Forest | BetterX chance 2.0 (the other three Vanilla Nether biomes stay at 1.0) | These two show up about twice as often |

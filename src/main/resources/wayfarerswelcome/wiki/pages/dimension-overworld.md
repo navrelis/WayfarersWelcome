@@ -2,7 +2,7 @@
 title: The Overworld
 slug: dimension-overworld
 section: World
-summary: Where you and your friends start. Terralith and Oh The Biomes We've Gone supply 149 of its 214 biomes, and it holds the way into every other dimension.
+summary: Where you and your friends start. Terralith and Oh The Biomes We've Gone supply 145 of its 210 biomes, and it holds the way into every other dimension.
 ---
 The Overworld is the dimension you start in, and it is the hub of the pack: strongholds, Ancient Cities, Portal Ruins and ordinary pools of water lead to the other eight dimensions. Its terrain is not plain Vanilla and it is not BetterX either. Terralith and Oh The Biomes We've Gone supply most of the new biomes. This page belongs to the [Dimensions](wiki:dimensions) hub.
 
@@ -54,11 +54,11 @@ Terralith also changes the terrain itself. It lowers the vertical noise size fro
 
 ### Biomes {#biomes}
 
-The Overworld has 214 biomes that can generate in a fresh world: 53 from Vanilla and 161 from mods. The count follows the rule "biomes that can generate in a fresh world of this pack". A scan of every mod jar confirms the mod totals: Terralith 95, Oh The Biomes We've Gone 55 files with one switched off, Climate Rivers 3, Galosphere 3, YUNG's Cave Biomes 2, Clutter 2.
+The Overworld has 210 biomes that can generate in a fresh world: 53 from Vanilla and 157 from mods. The count follows the rule "biomes that can generate in a fresh world of this pack". A scan of every mod jar confirms the mod totals: Terralith 95, Oh The Biomes We've Gone 55 files with one switched off, Climate Rivers 3, Galosphere 3, YUNG's Cave Biomes 2, Clutter 2.
 
 | Source | Biomes | What it adds |
 |---|---:|---|
-| [Terralith](wiki:mods/terralith) | 95 | New land biomes, 11 cave biomes and 4 seasonal sky-island biomes |
+| [Terralith](wiki:mods/terralith) | 91 | New land biomes and 11 cave biomes |
 | [Oh The Biomes We've Gone](wiki:mods/oh-the-biomes-we-ve-gone) | 54 | A second biome set; one of its 55 biomes, Eroded Borealis, is switched off |
 | [Climate Rivers](wiki:mods/climate-rivers) | 3 | Cold, lukewarm and warm river variants |
 | [Galosphere](wiki:mods/galosphere) | 3 | Crystal canyons, lichen caves, pink salt caves |
@@ -75,7 +75,7 @@ With this many biomes, the fun is knowing what to look for. These names come str
 | If you want | Look for |
 |---|---|
 | Blossoms and pretty valleys | Sakura Valley, Sakura Grove, Lavender Valley, Lavender Forest, Blooming Valley (Terralith); Sakura Grove, Jacaranda Jungle, Rose Fields, Orchard (Oh The Biomes We've Gone) |
-| Floating islands | The four Skylands biomes (Autumn, Spring, Summer, Winter) and Alpha Islands, all from Terralith |
+| Floating islands | Alpha Islands, from Terralith |
 | Snow and ice | Alpine Grove, Frozen Cliffs, Glacial Chasm, Ice Marsh, Siberian Taiga, Snowy Cherry Grove (Terralith); Frosted Taiga, Frosted Coniferous Forest, Shattered Glacier, Howling Peaks (Oh The Biomes We've Gone) |
 | Desert and canyon | Desert Canyon, Desert Oasis, Desert Spires, Red Oasis, Bryce Canyon, Gravel Desert (Terralith); Mojave Desert, Windswept Desert, Atacama Outback, Red Rock Valley (Oh The Biomes We've Gone) |
 | Fire and rock | Volcanic Crater, Volcanic Peaks, Caldera, Basalt Cliffs, Yellowstone (Terralith); Basalt Barrera, Dacite Ridges (Oh The Biomes We've Gone) |
@@ -134,7 +134,7 @@ Bosses of the Overworld, all meant for the surface or just below it:
 | Scylla | Acropolis, warm ocean | 390 |
 | Invoker | No natural spawn found; its mansion marker is replaced by the pack | 250 |
 
-The Night Lich and Void Blossom come from [Bosses of Mass Destruction](wiki:mods/bosses-of-mass-destruction). The Harbinger, the Leviathan, the Ancient Remnant, Maledictus and Scylla come from [L_Ender's Cataclysm](wiki:mods/l-ender-s-cataclysm), which runs through [Nytheria Compat](wiki:mods/nytheria-compat). The HP of the Cataclysm bosses and the Invoker is the code default, because every Cataclysm health multiplier in the pack is 1.0. The Wither can be summoned anywhere and the Warden waits in Ancient Cities. [Bosses](wiki:bosses) has the full tables.
+The Night Lich and Void Blossom come from [Bosses of Mass Destruction](wiki:mods/bosses-of-mass-destruction). The Harbinger, the Leviathan, the Ancient Remnant, Maledictus and Scylla come from [L_Ender's Cataclysm](wiki:mods/l-ender-s-cataclysm), which runs through [Wayfarer's Compat](wiki:mods/wayfarer-s-compat). The HP of the Cataclysm bosses and the Invoker is the code default, because every Cataclysm health multiplier in the pack is 1.0. The Wither can be summoned anywhere and the Warden waits in Ancient Cities. [Bosses](wiki:bosses) has the full tables.
 
 ## Dangers and what to bring {#dangers-and-what-to-bring}
 
@@ -154,7 +154,7 @@ Plan for the deep first. A Warden has 500 HP and lives in Ancient Cities, and th
 ## See also {#see-also}
 
 - [Dimensions](wiki:dimensions) - all nine dimensions and their portals
-- [World Generation](wiki:world-generation) - how Terralith, BetterX and the structure mods fit together, and the 353 biomes by mod
+- [World Generation](wiki:world-generation) - how Terralith, BetterX and the structure mods fit together, and the 349 biomes by mod
 - [Structures & Dungeons](wiki:structures) - the 952 placeable structures
 - [Caves, Ores & Mining](wiki:caves-and-ores) - ore depths and cave biomes
 - [Difficulty, Death & Graves](wiki:difficulty-scaling) - beds, anchors and graves

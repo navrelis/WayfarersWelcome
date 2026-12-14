@@ -22,11 +22,11 @@ No, they are optional. The pack ships a tuned line that reduces long pauses, and
 
 ### Why is the first start slow? {#why-is-the-first-start-slow}
 
-The pack loads several hundred mods, and [Nytheria Compat](wiki:mods/nytheria-compat) remaps its four NeoForge jars once, which adds roughly 30 to 40 seconds the first time. Later starts are faster.
+The pack loads several hundred mods, and [Wayfarer's Compat](wiki:mods/wayfarer-s-compat) remaps its four NeoForge jars once, which adds up to about half a minute the first time. Later starts are faster.
 
-### What is Nytheria Compat, and why does the pack need it? {#what-is-nytheria-compat-and-why-does-the-pack-need-it}
+### What is Wayfarer's Compat, and why does the pack need it? {#what-is-wayfarers-compat-and-why-does-the-pack-need-it}
 
-Nytheria Compat is Navrelis's compatibility layer, based on Kilt. It lets four NeoForge jars run on Fabric: L_Ender's Cataclysm, the Astral Dimension, Curios API and Lionfish API. The Twilight Forest is a native Fabric port and does not use it. See [Made for Nytheria](wiki:made-for-nytheria) and [Credits](wiki:credits).
+Wayfarer's Compat is Navrelis's compatibility layer, based on Kilt. It lets four NeoForge jars run on Fabric: L_Ender's Cataclysm, the Astral Dimension, Curios API and Lionfish API. The Twilight Forest is a native Fabric port and does not use it. See [Made for Nytheria](wiki:made-for-nytheria) and [Credits](wiki:credits).
 
 ### Will an update reset my settings? {#will-an-update-reset-my-settings}
 
@@ -58,11 +58,11 @@ Turn shaders off first, then lower the render distance. The pack also includes [
 
 ### Why does a wheel open when I press K for shaders? {#why-does-a-wheel-open-when-i-press-k-for-shaders}
 
-[[K]] carries two actions: Toggle Shaders and the shader pack screen. A key you have never picked on opens its wheel straight away. Pick "Toggle Shaders" once, and from then on a quick tap toggles the shaders. See [Controls](wiki:controls#polybind-wheels).
+[[K]] carries two actions: Toggle Shaders and the shader pack screen. A key you have never picked on opens its wheel straight away. Pick "Toggle Shaders" once, and from then on a quick tap toggles the shaders. See [Controls](wiki:controls#keybind-wheels).
 
 ### Why does a wheel open when I hold a key? {#why-does-a-wheel-open-when-i-hold-a-key}
 
-That is [Polybind](wiki:mods/polybind). When several mods want the same key, hold it, move the mouse to the action and let go. A quick tap repeats your last pick. See [Controls](wiki:controls#polybind-wheels).
+That is [Keybind Overrides](wiki:mods/keybind-overrides). When several mods want the same key, hold it, move the mouse to the action and let go. A quick tap repeats your last pick. See [Controls](wiki:controls#keybind-wheels).
 
 ### Which key opens the quest book? {#which-key-opens-the-quest-book}
 
@@ -256,13 +256,13 @@ Yes. Every death except one caused by another player or a command starts a penal
 
 ### Is the difficulty the same for everyone? {#is-the-difficulty-the-same-for-everyone}
 
-No. [Player Difficulty](wiki:mods/player-difficulty) gives every player their own multiplier, from 1.00 up to 2.50, based on play time, kills and gear. `/scaling` shows yours. See [Difficulty, Death & Graves](wiki:difficulty-scaling).
+No. [Player Difficulty](wiki:mods/player-difficulty) gives every player their own multiplier, from 1.00 up to 2.50, based on the bosses and dimensions they have completed, their gear, kills and play time, and eased after a death. `/scaling` shows yours. See [Difficulty, Death & Graves](wiki:difficulty-scaling).
 
 ## About the pack {#about-the-pack}
 
 ### Who made Nytheria? {#who-made-nytheria}
 
-Navrelis made the pack and 32 of its mods, from the quest book to Nytheria Compat. See [Made for Nytheria](wiki:made-for-nytheria) and [Credits](wiki:credits).
+Navrelis made the pack and 32 of its mods, from the quest book to Wayfarer's Compat. See [Made for Nytheria](wiki:made-for-nytheria) and [Credits](wiki:credits).
 
 ## Still stuck? {#still-stuck}
 
@@ -272,7 +272,7 @@ Check [Troubleshooting](wiki:troubleshooting) for fixes, and ask on [the Nytheri
 
 - [Troubleshooting](wiki:troubleshooting) - fixes for startup, crashes, keys and servers
 - [Installation](wiki:installation) - memory, Java arguments and updates
-- [Controls](wiki:controls) - every key and the Polybind wheels
+- [Controls](wiki:controls) - every key and the Keybind Overrides wheels
 - [The Quest Book](wiki:quest-book) - how the book works
 - [Bosses](wiki:bosses) - all bosses, Boss Ultimatum and preparation
 - [Tips & Tricks](wiki:tips-and-tricks) - short tips by topic

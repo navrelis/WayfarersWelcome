@@ -40,7 +40,7 @@ The pack has about 400 mods, and each mod draws its screens in its own colours. 
 
 The pack converts the screens of 85 mods of the Nytheria pack in version 1.0.0. Screens with item slots get parchment pages. Config screens, popups and panels that are dark by design get the navy button family. The mods' own artwork (books, themed backgrounds, icons) is kept on purpose.
 
-Mods with converted screens include: Accessories, Artifacts Remastered, Astral Dimension, Better Advancements, Cataclysm, Cloth Config, EMI Remastered and EMI Loot, FancyMenu, Farmer's Delight, FramedBlocks, Jade, Let's Do (Bakery, Beachparty, Brewery, Candlelight, Farm and Charm, HerbalBrews, Meadow, Vinery, WilderNature), Mob Grindworks, Mod Menu, Obscura's Simple Storage, Simple Voice Chat, Sophisticated Core, Storage and Building, Supplementaries, The Aether, The Twilight Forest, Tide, Waystones and many more. The full list is in the pack's CurseForge description.
+Mods with converted screens include: Accessories, Artifacts Remastered, Astral Dimension, Better Advancements, Cataclysm, Cloth Config, EMI Remastered and EMI Loot, FancyMenu, Farmer's Delight, FramedBlocks, Jade, Let's Do (Bakery, Beachparty, Brewery, Candlelight, Farm and Charm, HerbalBrews, Meadow, Vinery, WilderNature), Mob Grindworks, Mod Menu, Simple Storage Remastered, Simple Voice Chat, Sophisticated Core, Storage and Building, Supplementaries, The Aether, The Twilight Forest, Tide, Waystones and many more. The full list is in the pack's CurseForge description.
 
 Version 1.0.1 added two HUD mods:
 

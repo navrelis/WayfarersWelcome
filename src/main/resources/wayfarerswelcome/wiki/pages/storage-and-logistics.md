@@ -2,7 +2,7 @@
 title: Storage & Logistics
 slug: storage-and-logistics
 section: Guides
-summary: Keep the base tidy: chests and backpacks that upgrade in place, a searchable storage network with wireless terminals, hoppers, Kibe tools and mob farms, with the exact recipes, limits and step-by-step setups.
+summary: Keep the base tidy: chests and backpacks that upgrade in place, a searchable storage network with wireless terminals, hoppers and mob farms, with the exact recipes, limits and step-by-step setups.
 ---
 Storage in Nytheria has three layers that work together: containers that grow in place, a network that joins ordinary chests into one searchable list, and blocks that move items for you. This page explains the layers, covers Sophisticated Storage and Sophisticated Backpacks, then shows how to build and grow a Simple Storage network, and ends with the blocks that move items around. Three how-tos are marked in the contents: building a network, auto-sorting, and choosing a backpack.
 
@@ -11,8 +11,8 @@ Storage in Nytheria has three layers that work together: containers that grow in
 The three layers do not get in each other's way:
 
 1. **Containers that grow in place.** Sophisticated Storage chests, barrels and shulker boxes take tier upgrades and upgrade slots. Sophisticated Backpacks do the same on your back.
-2. **A network with a search bar.** [Obscura's Simple Storage](wiki:mods/obscura-s-simple-storage) ([Simple Storage](wiki:mod-simple-storage), the pack author's fork of Tom's Simple Storage) joins existing chests, barrels and other mods' inventories into one list. It needs no power and no channels, and it has no autocrafting.
-3. **Item movement.** [Omni Hopper](wiki:mod-omni-hopper), Hopper Gadgetry, Kibe conveyors and the Vacuum Hopper, and Mob Grindworks for mob farms.
+2. **A network with a search bar.** [Simple Storage Remastered](wiki:mods/simple-storage-remastered-tom-s-simple-storage-fork) ([Simple Storage](wiki:mod-simple-storage), the pack author's fork of Tom's Simple Storage) joins existing chests, barrels and other mods' inventories into one list. It needs no power and no channels, and it has no autocrafting.
+3. **Item movement.** [Omni Hopper](wiki:mod-omni-hopper), Hopper Gadgetry and Mob Grindworks for mob farms.
 
 You can start small. Craft a Sophisticated chest (8 planks around a redstone torch), a backpack (4 string, 4 leather and a wooden chest) and an Inventory Connector. Put chests next to the connector and place a Storage Terminal. Upgrade chests with tier upgrades as you find iron, gold and diamonds.
 
@@ -22,13 +22,12 @@ The quest book teaches the first steps in the chapter **Rooms, Shelves and Backp
 
 | Mod | What it adds | In Nytheria |
 |---|---|---|
-| [Obscura's Simple Storage](wiki:mods/obscura-s-simple-storage) | terminals, cables, filters, wireless terminals | version 5.1.1, config `obscuras_storage.json`; see [Storage networks](wiki:storage-and-logistics#storage-networks) |
+| [Simple Storage Remastered](wiki:mods/simple-storage-remastered-tom-s-simple-storage-fork) | terminals, cables, filters, wireless terminals | version 7.0.0, config `simple_storage_remastered.json`; see [Storage networks](wiki:storage-and-logistics#storage-networks) |
 | [Sophisticated Storage (Unofficial Fabric port)](wiki:mods/sophisticated-storage-unofficial-fabric-port) | wood-to-netherite chests, barrels, shulker boxes | version 1.3.7.9.139, tiers and upgrades below |
 | [Sophisticated Backpacks (Unofficial Fabric port)](wiki:mods/sophisticated-backpacks-unofficial-fabric-port) | leather-to-netherite backpacks with upgrade tabs | version 3.23.4.3.106, see [Sophisticated Backpacks](wiki:storage-and-logistics#sophisticated-backpacks) |
 | [Sophisticated Core (Unofficial Fabric port)](wiki:mods/sophisticated-core-unofficial-fabric-port) | shared library for both | all 180 listed items are enabled |
 | [Obscura's Omni Hopper](wiki:mods/obscura-s-omni-hopper) | hopper with any input and output face | version 3.0.1, the author's own mod |
 | [Hopper Gadgetry](wiki:mods/hopper-gadgetry) | grated hopper, chute, duct, two minecarts | version 21.1.2, no config file |
-| [Kibe Utilities](wiki:mods/kibe-utilities) | entangled chest, bag and tank, Vacuum Hopper, conveyors, Magnet | Chunk Loader removed |
 | [Mob Grindworks](wiki:mods/mob-grindworks) | Mob Masher, Mob Fan, Absorption Hopper, tanks | the author's port of Mob Grinding Utils |
 | [Carry On](wiki:mods/carry-on) | carry block entities and mobs | see [Carry On](wiki:storage-and-logistics#carry-on) |
 | [Supplementaries](wiki:mods/supplementaries) | Jar, Sack, Safe, Quiver, Lunch Basket | see [Building & Decoration](wiki:building-and-decoration) |
@@ -153,7 +152,7 @@ Backpacks are also found in loot chests (`chestLootEnabled = true`), and some mo
 
 ## Storage networks {#storage-networks}
 
-[Obscura's Simple Storage](wiki:mods/obscura-s-simple-storage) (see [Simple Storage](wiki:mod-simple-storage)) joins your existing chests, barrels and other inventories into one searchable list. It is worth building as soon as you have more than a few chests. It is the pack author's fork of Tom's Simple Storage (mod id `obscuras_storage`, version 5.1.1) and needs the same jar on server and client. There is no power, no channels and no autocrafting. It works with Sophisticated Storage blocks, which show up as ordinary inventories.
+[Simple Storage Remastered](wiki:mods/simple-storage-remastered-tom-s-simple-storage-fork) (see [Simple Storage](wiki:mod-simple-storage)) joins your existing chests, barrels and other inventories into one searchable list. It is worth building as soon as you have more than a few chests. It is the pack author's fork of Tom's Simple Storage (mod id `simple_storage_remastered`, version 5.1.1) and needs the same jar on server and client. There is no power, no channels and no autocrafting. It works with Sophisticated Storage blocks, which show up as ordinary inventories.
 
 ### Connecting inventories {#connecting-inventories}
 
@@ -170,7 +169,8 @@ Framed cables, connectors, proxies and trims can be painted with a **Paint Kit**
 | Open Crate | turns the space in front of it into an inventory of dropped items (27 virtual slots; makes item entities) |
 | Filing Cabinet | 512 single-item slots for unstackable items; refuses shulker boxes, bundles and containers |
 | Shulker Dock | holds one vanilla shulker box; the network, hoppers and comparators see its 27 slots |
-| Basic Inventory Hopper | Normal, Pulse or Keep Stock mode (for example, keep 16 coal in a furnace) |
+| Extractor | pulls matching items from the inventory or machine in front of it into the network |
+| Fluid Connector | joins fluid tanks into the network; terminals get a Fluids tab ([Fluids and XP](wiki:mod-simple-storage#fluids-and-xp)) |
 | Level Emitter | redstone signal when the stored amount is above or below a number; analog mode 0 to 15 |
 
 The Shulker Dock accepts the 17 vanilla shulker boxes, not Sophisticated shulker boxes. Comparator output works for the Inventory Connector, Inventory Interface, Filing Cabinet, Open Crate and Shulker Dock.
@@ -178,6 +178,8 @@ The Shulker Dock accepts the 17 vanilla shulker boxes, not Sophisticated shulker
 ### Terminals {#terminals}
 
 The **Storage Terminal** shows all items in a searchable list. You can sort by amount, name, mod, rarity, registry id, durability or item group. The **Crafting Terminal** adds a 3x3 grid and recipe book and takes missing ingredients from the network. It supports EMI recipe transfer and the [Polymorph](wiki:mods/polymorph) recipe choice. A button switches the control scheme between vanilla-like, AE-like and Refined Storage-like clicks.
+
+The [Workshop Terminal](wiki:mod-simple-storage#workshop-terminal) is a Crafting Terminal that also takes an anvil, smithing table, stonecutter, grindstone, enchanting table and ender chest, one tab each.
 
 Search accepts plain text (name or tooltip), a space for AND, `|` for OR, `@modid` for a mod, `#tag` for a tag and `$text` for component text. An example is `@minecraft #logs | @create`.
 
@@ -237,7 +239,7 @@ Right-click an Inventory Cable Connector with an empty hand and create or pick a
 
 ### Network keys {#network-keys}
 
-In the pack, [[B]] is a shared key. Backpack, tool swap, inventory interaction, terminal, highlight, restock and the equipped ender chest all sit on it, and the Polybind wheel opens when you hold it. See [Controls](wiki:controls).
+In the pack, [[B]] is a shared key. Backpack, tool swap, inventory interaction, terminal, highlight, restock and the equipped ender chest all sit on it, and the Keybind Overrides wheel opens when you hold it. See [Controls](wiki:controls).
 
 | Action on [[B]] | What it does |
 |---|---|
@@ -247,13 +249,13 @@ In the pack, [[B]] is a shared key. Backpack, tool swap, inventory interaction, 
 | Open Backpack | Sophisticated Backpacks |
 | Swap Tool | Sophisticated Backpacks: takes the right tool for the block or mob you look at from your backpack |
 | Run Inventory Interaction Upgrades | Sophisticated Backpacks |
-| Open Equipped Ender Chest | [Accessorify](wiki:mods/accessorify) |
+| Open Equipped Ender Chest | [Accessories Remastered](wiki:mods/accessories-remastered) |
 
 The Highlight button is also below Tidy in every terminal.
 
 ## Network settings and recipes {#network-settings}
 
-The pack leaves every Obscura setting at its default. They are in `config/obscuras_storage.json`.
+The pack leaves every Simple Storage setting at its default. They are in `config/simple_storage_remastered.json`.
 
 | Setting | Value | What it means for you |
 |---|---:|---|
@@ -263,7 +265,6 @@ The pack leaves every Obscura setting at its default. They are in `config/obscur
 | Advanced Wireless Terminal range | 128 blocks | same dimension only |
 | Beacon level for wider range | 1 (same dimension), 3 (any dimension) | beacon within 8 blocks of the bound terminal |
 | Inventory Link range | 4,096 blocks | same dimension, no beacon needed |
-| Basic Inventory Hopper cooldown | 8 ticks | same speed as a vanilla hopper in Normal mode |
 | Ejector, Disposal, Exporter cooldown | 8 ticks | one operation per cooldown |
 | Tidy | 8 moves per tick, 30 s run, 30 s cooldown | per network |
 | Filing Cabinet | 512 slots | one item per slot |
@@ -284,7 +285,9 @@ The pack leaves every Obscura setting at its default. They are in `config/obscur
 | Inventory Interface | 4 planks, 3 trapdoors, chest, ender pearl |
 | Inventory Proxy | 5 planks, 3 trapdoors, chest |
 | Open Crate | 6 planks, stick, trapdoor, chest |
-| Basic Inventory Hopper | 2 planks, Inventory Cable, hopper |
+| Extractor | 2 planks, Inventory Cable, 2 redstone, hopper |
+| Workshop Terminal | Crafting Terminal, diamond, 2 iron ingots |
+| Fluid Connector | 4 planks, comparator, 2 buckets, diamond, ender pearl |
 | Level Emitter | redstone torch, 2 planks, Inventory Cable, comparator |
 | Filing Cabinet | 4 smooth stone, 3 chests, 2 iron ingots |
 | Shulker Dock | barrel, Inventory Cable, 2 iron ingots (shapeless) |
@@ -300,7 +303,7 @@ The Framed Inventory Cable, Framed Cable Connector, Proxy and Trim also have a p
 ### Build a Simple Storage network {#build-a-simple-storage-network}
 
 1. **Gather the first set.** Craft an Inventory Connector (4 planks, 2 chests, a comparator, a diamond and an ender pearl) and a Storage Terminal (4 planks, 2 comparators, a chest, glowstone dust and colourless glass). Use any planks and chests.
-2. **Put your chests close together** in one room. Any chest, barrel or Sophisticated storage counts, and so do furnaces and inventories from other mods.
+2. **Put your chests close together** in one room. Any chest, barrel or Sophisticated storage counts, and so do inventories from other mods. Furnaces, smokers, blast furnaces, brewing stands and hoppers do not join; serve them with an Exporter and an Extractor.
 3. **Place the Inventory Connector** so it touches one chest. Every chest that touches it, or touches a chest already connected, joins the network. The connector only looks 16 blocks around itself.
 4. **Bridge gaps.** If two chests do not touch, place an Inventory Trim between them. Trims carry the network through a wall of air without being an inventory.
 5. **Place a Storage Terminal** touching the connector, or on a connected chest, and right-click it. You see every item in one list. Use the search bar, and click in the list to deposit what you carry.
@@ -311,7 +314,7 @@ The Framed Inventory Cable, Framed Cable Connector, Proxy and Trim also have a p
 10. **Go wireless.** Craft a Wireless Terminal and sneak-right-click a terminal to bind it (32 blocks). Upgrade to the Advanced Wireless Terminal for 128 blocks, then add a beacon within 8 blocks of the terminal for dimension-wide range.
 
 :::note Datapacks and scripts
-The mod id changed from `toms_storage` to `obscuras_storage` in version 5.0.0, and its config moved to `config/obscuras_storage.json`. Datapacks and scripts must use `obscuras_storage:`.
+The mod id changed to `simple_storage_remastered` in version 6.0.0 (it was `obscuras_storage` in 5.x and `toms_storage` before), and its config moved to `config/simple_storage_remastered.json`. Datapacks and scripts must use `simple_storage_remastered:`.
 :::
 
 ## Moving items {#moving-items}
@@ -337,23 +340,17 @@ The wide bowl is the **input** and the thin spout is the **output**. When you pl
 
 Hoppers move items one by one, so they are best for single jobs. For the whole base use a [network](wiki:storage-and-logistics#build-a-simple-storage-network). Here is a farm line that sorts its own output:
 
-1. **Collect the output.** Put a chest where the farm drops its items. Mob Grindworks' Absorption Hopper or a Kibe Vacuum Hopper can gather items and XP into a chest for you.
+1. **Collect the output.** Put a chest where the farm drops its items. Mob Grindworks' Absorption Hopper can gather items and XP into a chest for you.
 2. **Pull with an Omni Hopper.** Place an Omni Hopper so its bowl faces the chest and its spout points toward the next block. It also picks up loose items, and it works at 5 ticks per item.
 3. **Filter with a Grated Hopper.** Put a Grated Hopper where the spout points and set its filter slots to the one item you want, for example rotten flesh. Anything else is refused, so keep a second chest in the line for the leftovers, or only use filters for what you really want.
 4. **Store it.** Put a chest (Sophisticated chests work) under the Grated Hopper. Place a comparator on it if you want a redstone signal when it fills.
 5. **Cut long lines.** A Chute drops items straight down into a container below. A Duct carries them sideways into the next container.
 6. **Stop it.** A redstone signal switches off the Omni Hopper and vanilla-style hoppers. Use a lever to pause the line when you take items away.
-7. **For a larger base,** stop sorting by hand. Add an Inventory Connector next to the collection chest, set a glow item frame on each target chest, and let the Tidy button do the rest. An Exporter with a filter feeds a furnace or a crafter. A Basic Inventory Hopper in Keep Stock mode keeps a set number of items in its target.
-
-### Kibe {#kibe}
-
-[Kibe Utilities](wiki:mods/kibe-utilities) is a toolbox. For storage it adds the Entangled Chest, Entangled Bag and Entangled Tank (linked storage you can reach from several places), the Trash Can, the Pocket Trash Can, the Pocket Crafting Table, the Magnet (pulls dropped items within 8 blocks while active) and three conveyor belts (Regular, Fast, Express). The Vacuum Hopper (4 obsidian, 2 iron bars, a chest, an ender eye and a bucket) pulls nearby dropped items and XP orbs into its inventory.
-
-The pack removes the Kibe Chunk Loader and the Clutter Coin Pouch through Item Obliterator. Use claims instead of chunk loaders (see [Claims and parties](wiki:multiplayer#claims-and-parties)). Only one Kibe ring can be active at a time. The pack also changes the recipe for the Kibe Angel Ring, which is covered on [Exploration & Travel](wiki:exploration-and-travel).
+7. **For a larger base,** stop sorting by hand. Add an Inventory Connector next to the collection chest, set a glow item frame on each target chest, and let the Tidy button do the rest. An Exporter with a filter feeds a furnace or a crafter. An Exporter in Keep N mode keeps a set number of items in its target.
 
 ### Mob Grindworks {#mob-grindworks}
 
-[Mob Grindworks](wiki:mods/mob-grindworks) is the author's port of the core of Mob Grinding Utils for mob farms. It has 9 blocks and 10 upgrades. The Mob Masher needs a redstone signal and kills with a fake player, so drops, XP and Looting count as player kills; each of its six upgrade slots takes up to 10 of the same upgrade (`masherMaxUpgrades` in `config/obscuras_mob_grinder-server.json`). The Mob Fan pushes mobs; its upgrades add Distance (max 10), Width (max 3) and Height (max 3). The Absorption Hopper vacuums items and XP orbs in a 7x7x7 area, up to 19x19x19 with 6 Radius Upgrades, and pushes them into adjacent inventories, including an Obscura Inventory Interface.
+[Mob Grindworks](wiki:mods/mob-grindworks) is the author's port of the core of Mob Grinding Utils for mob farms. It has 9 blocks and 10 upgrades. The Mob Masher needs a redstone signal and kills with a fake player, so drops, XP and Looting count as player kills; each of its six upgrade slots takes up to 10 of the same upgrade (`grindwheelMaxUpgrades` in `config/obscuras_mob_grinder-server.json`). The Mob Fan pushes mobs; its upgrades add Distance (max 10), Width (max 3) and Height (max 3). The Absorption Hopper vacuums items and XP orbs in a 7x7x7 area, up to 19x19x19 with 6 Radius Upgrades, and pushes them into adjacent inventories, including an Obscura Inventory Interface.
 
 | Tank | Capacity (buckets) |
 |---|---:|
@@ -378,7 +375,7 @@ The `/trashcan` command from [FTB Essentials (Forge & Fabric)](wiki:mods/ftb-ess
 ## From first chest to late game {#from-first-chest-to-late-game}
 
 - **Early:** wooden Sophisticated chests and barrels, a first backpack (4 string, 4 leather, a wooden chest) and Packing Tape.
-- **Middle:** an Inventory Connector and Storage Terminal in your base, copper, iron and gold tier upgrades, a Basic Inventory Hopper or Exporter for automation, and the Kibe Magnet and Trash Can for clean-up.
+- **Middle:** an Inventory Connector and Storage Terminal in your base, copper, iron and gold tier upgrades, an Exporter and an Extractor for automation.
 - **Late:** diamond and netherite tiers, stack upgrades, the Advanced Wireless Terminal with a beacon next to its terminal for dimension-wide range, the Everlasting backpack upgrade and Mob Grindworks farms that feed a network.
 
 The Absorption Hopper, Omni Hopper and Hopper Gadgetry blocks can feed any inventory.
@@ -389,15 +386,15 @@ The Absorption Hopper, Omni Hopper and Hopper Gadgetry blocks can feed any inven
 - Use an Inventory Interface when you want hoppers, a mob farm or an Absorption Hopper to feed the whole network.
 - Check the Disposal filter twice. Items are destroyed, not stored.
 - Use Packing Tape before you break a full Sophisticated chest, or breaking may be cancelled with a message.
-- On a server, operators can run `/obscuras_storage doctor top [count]` to find the heaviest networks. It needs permission level 2.
+- On a server, operators can run `/simple_storage_remastered doctor top [count]` to find the heaviest networks. It needs permission level 2.
 - Painted trims and cables work with Sodium, which the pack uses.
 
 ## See also {#see-also}
 
 - [Building & Decoration](wiki:building-and-decoration) - Building Upgrades and furniture storage
 - [Caves, Ores & Mining](wiki:caves-and-ores) - Carry On and other everyday tools
-- [Exploration & Travel](wiki:exploration-and-travel) - the Kibe Angel Ring
+- [Exploration & Travel](wiki:exploration-and-travel) - the Angel Ring recipe
 - [Play with Friends](wiki:multiplayer) - claims and per-player Lootr chests
-- [Controls](wiki:controls) - the Polybind wheel and the shared [[B]] key
+- [Controls](wiki:controls) - the Keybind Overrides wheel and the shared [[B]] key
 - [Get a Server](wiki:running-a-server) - the server needs the same Obscura jar as the client
 - [The Quest Book](wiki:quest-book) - the Hearth chapter "Rooms, Shelves and Backpacks"

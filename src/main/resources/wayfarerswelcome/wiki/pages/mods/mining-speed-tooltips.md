@@ -12,4 +12,4 @@ Shows a tool's mining speed on its tooltip so pickaxes, axes, and shovels can be
 ## Links {#links}
 
 - [CurseForge](https://www.curseforge.com/minecraft/mc-mods/mining-speed-tooltips)
-- [Source code](https://github.com/txnimc/MiningSpeedTooltips)
+- [Source code](https://github.com/txnitxnichopper/MiningSpeedTooltips)

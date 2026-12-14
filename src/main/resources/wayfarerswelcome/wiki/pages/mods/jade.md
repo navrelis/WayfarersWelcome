@@ -11,7 +11,7 @@ Jade shows a small panel at the top of the screen for the block or creature unde
 
 ### Getting started {#getting-started}
 
-Jade works right away. Look at something and the panel appears. In Nytheria Jade's keys sit on [Polybind](wiki:mods/polybind) wheels:
+Jade works right away. Look at something and the panel appears. In Nytheria Jade's keys sit on [Keybind Overrides](wiki:mods/keybind-overrides) wheels:
 
 - [[F8]]: open Jade's settings,
 - [[O]]: show or hide the panel, and show or hide fluids,
@@ -31,7 +31,7 @@ You can change the keys under *Controls*.
 - [Commands](wiki:commands)
 - [Controls](wiki:controls)
 - [Dragon Mounts Fabric](wiki:mod-dragon-mounts-fabric)
-- [Obscura's Simple Storage](wiki:mod-simple-storage)
+- [Simple Storage Remastered](wiki:mod-simple-storage)
 
 ## Links {#links}
 

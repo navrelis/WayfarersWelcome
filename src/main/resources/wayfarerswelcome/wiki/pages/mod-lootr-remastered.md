@@ -157,7 +157,7 @@ EMI Loot and Advanced Loot Info read loot tables as they are in the data. They d
 
 ## Item bans {#item-bans}
 
-The pack disables two items with Item Obliterator: the Kibe chunk loader and the Clutter coin pouch. Lootr Remastered honours that list (`respect_item_obliterator`):
+The pack disables the Clutter coin pouch and every Kibe item except the three rings (Diamond, Angel, Light) with Item Obliterator. Lootr Remastered honours that list (`respect_item_obliterator`):
 
 - Those items never come out of loot rolls (chests, carts, pots, archaeology, mob and block drops, integrated loot).
 - If a banned stack is already inside a stored per-player inventory, it is deleted when you open the container. This is permanent.
@@ -281,7 +281,7 @@ Lootr was written by **Noobanidus**, with **ZestyBlaze** and **embeddedt** named
 
 **I opened a chest and a message said it was converted.** The mod missed that chest at load time and used its emergency conversion. It is normal and gives you an advancement.
 
-**A banned item vanished from my chest.** Item Obliterator bans two items in the pack, and Lootr removes them from stored inventories when you open the container.
+**A banned item vanished from my chest.** Item Obliterator bans some items in the pack, and Lootr removes them from stored inventories when you open the container.
 
 **Why does EMI not show the extra loot?** Loot viewers read tables as they are in the data. The extra stacks are added during the roll.
 

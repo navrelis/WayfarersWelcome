@@ -84,7 +84,7 @@ Another player opening a chest never empties it for you. If a Lootr container lo
 6. **Think of the roll.** A loot table can simply roll little. If a structure chest keeps coming up empty for everyone, tell your server owner, who can check the table.
 7. **Ask an operator to look.** An operator can stand in front of the chest and run `/lootr check`. It says if the container is converted, which loot table it uses, whether the table is fine, empty or missing, who opened it and whether integrated loot extends it. `/lootr cycle info` shows your cycle, and `/lootr cycle reset <player>` or `/lootr cycle expire <player>` can fix a timer.
 
-Things that can remove an item from a roll: Item Obliterator bans two items in this pack (see below), and they never come out of a chest.
+Things that can remove an item from a roll: Item Obliterator bans a few items in this pack (see below), and they never come out of a chest.
 
 ## Numbers and settings in Nytheria {#numbers-and-settings-in-nytheria}
 
@@ -142,7 +142,7 @@ Seven progression and dimension mods are excluded and get no extras: the Aether,
 
 ## Items that never drop {#items-that-never-drop}
 
-Item Obliterator disables two items in the pack, the Kibe chunk loader and the Clutter coin pouch. Lootr respects that (`respect_item_obliterator` and `filter_all_loot` are on): they never come out of loot rolls, and they are removed from stored per-player inventories when you open them. No extra items are banned beyond that (`extra_banned_items` is empty).
+Item Obliterator disables the Clutter coin pouch and every Kibe item except the Diamond, Angel and Light Ring. Lootr respects that (`respect_item_obliterator` and `filter_all_loot` are on): disabled items never come out of loot rolls, and they are removed from stored per-player inventories when you open them. No extra items are banned beyond that (`extra_banned_items` is empty).
 
 ## Tips {#tips}
 

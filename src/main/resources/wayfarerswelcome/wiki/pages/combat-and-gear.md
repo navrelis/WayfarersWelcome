@@ -8,7 +8,7 @@ Combat in Nytheria is built from animated Better Combat swings, a large weapon c
 
 ## Overview {#overview}
 
-The pack does not change a single gear recipe. The two CraftTweaker scripts only touch Kibe's Angel Ring (see [Exploration & Travel](wiki:exploration-and-travel)) and the two explorer compasses, the global data packs hold no gear recipes, and Item Obliterator removes only a chunk loader and a coin pouch. Everything you craft, smith or find in this area is what the mods themselves provide.
+The pack does not change a single gear recipe. The two CraftTweaker scripts only touch Kibe's Angel Ring (see [Exploration & Travel](wiki:exploration-and-travel)) and the two explorer compasses, the global data packs hold no gear recipes, and Item Obliterator disables all of Kibe except three rings, and a coin pouch. Everything you craft, smith or find in this area is what the mods themselves provide.
 
 Fights work in three layers:
 
@@ -46,7 +46,7 @@ The table is sorted by topic, not alphabetically.
 | [Advanced Netherite (Fabric)](wiki:mods/advanced-netherite-fabric) | Four tiers above netherite | 40 items plus 4 storage blocks |
 | [DragonLoot](wiki:mods/dragonloot) | Dragon Scale gear and the Dragon Anvil | Scales drop from the Ender Dragon |
 | [Armor Damage Limit](wiki:mods/armor-damage-limit) | Caps the durability one hit can remove | 20 % of a piece's maximum |
-| [Accessories](wiki:mods/accessories) | Shared accessory slots | 12 slot types, 14 slots |
+| [Accessories Remastered](wiki:mods/accessories-remastered) | Shared accessory slots | 12 slot types, 14 slots |
 | [Easy Magic](wiki:mods/easy-magic) | Replaces the enchanting table | Items stay in the table; XP-point rerolls; hovering an offer lists everything it gives |
 | [Easy Anvils](wiki:mods/easy-anvils) | Replaces the anvil | No "Too Expensive"; 5 % break chance |
 | [Obscura's Anvil Disenchanting](wiki:mods/obscura-s-anvil-disenchanting) | Moves enchantments onto a book | Made for Nytheria |
@@ -91,7 +91,7 @@ Several dimension and structure mods bring a full gear line of their own. The li
 - [Eternal Starlight](wiki:mods/eternal-starlight): deepsilver, glacite, starlit diamond, thermal springstone and unrealium armor.
 - [BetterEnd: Remastered](wiki:mods/betterend-remastered): aeternium, crystalite, terminite and thallasium armor. [BetterNether: Remastered](wiki:mods/betternether-remastered): cincinnasite, Fireruby and nether ruby gear.
 - [Galosphere](wiki:mods/galosphere) (sterling), [Clutter](wiki:mods/clutter) (silver) and [\[Let's Do\] Meadow](wiki:mods/let-s-do-meadow) (fur) add one set each.
-- [L_Ender's Cataclysm](wiki:mods/l-ender-s-cataclysm): ignitium and cursium sets, bone reptile and sturdy pieces, and weapons such as the Meat Shredder, Laser Gatling and Cursed Bow. Cataclysm is a NeoForge mod that runs in Nytheria through [Nytheria Compat](wiki:mods/nytheria-compat).
+- [L_Ender's Cataclysm](wiki:mods/l-ender-s-cataclysm): ignitium and cursium sets, bone reptile and sturdy pieces, and weapons such as the Meat Shredder, Laser Gatling and Cursed Bow. Cataclysm is a NeoForge mod that runs in Nytheria through [Wayfarer's Compat](wiki:mods/wayfarer-s-compat).
 
 The weapon and armor pages do not repeat these sets. For the realms that hold them, see [Dimensions](wiki:dimensions).
 
@@ -107,7 +107,6 @@ Smaller helpers fill in the gaps:
 
 - [Enchanter's Toolkit](wiki:mods/enchanter-s-toolkit) is one mod with five features, and the pack has all five on. It stacks identical enchanted books (16), puts every enchantment into an item group so that any two different enchantments can sit on one item, removes the level cap, lets you switch single enchantments off and on, and adds a short description to every enchantment tooltip. It replaces the old Stackable Enchanted Books, Merge Enchantments, Toggle Enchantments and Enchantment Descriptions mods.
 - [EMI Remastered](wiki:mods/emi-remastered) adds EMI pages that show where to get an enchantment, what it applies to and what it excludes. The Toolkit adds a "Fits On" page to EMI.
-- [Random Enchant Fix](wiki:mods/random-enchant-fix) fixes loot tables that apply enchantments they should not.
 
 ### Enchanting table (Easy Magic) {#enchanting-table-easy-magic}
 
@@ -205,7 +204,7 @@ A few small mods make fights easier to read and to plan:
 - [Immersive Armor HUD](wiki:mods/immersive-armor-hud) shows armor durability next to the hotbar.
 - [Max Health Fix](wiki:mods/max-health-fix) stops max health above 20 from resetting when you log in again.
 
-The shared toggle key is [[H]]. The artifact toggles, Aether invisibility, the Twilight Forest red thread and Toggle Enchantments use it, and holding it opens the Polybind wheel. The Cataclysm armor abilities and the other Twilight Forest actions share the [[X]] wheel, and the AdventureZ dragon fire breath is on [[G]]. See [Armor & Accessories](wiki:armor-and-accessories) and [Controls](wiki:controls#combat-and-abilities).
+The shared toggle key is [[H]]. The artifact toggles, Aether invisibility, the Twilight Forest red thread and Toggle Enchantments use it, and holding it opens the Keybind Overrides wheel. The Cataclysm armor abilities and the other Twilight Forest actions share the [[X]] wheel, and the AdventureZ dragon fire breath is on [[G]]. See [Armor & Accessories](wiki:armor-and-accessories) and [Controls](wiki:controls#combat-and-abilities).
 
 ## Tips {#tips}
 

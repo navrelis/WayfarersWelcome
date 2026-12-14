@@ -170,7 +170,7 @@ Thallasium and Terminite armor can be enchanted and trimmed since 30.5.5. Crysta
 | Armored Elytra | Smithing: an Elytra, an Aeternium Ingot and the Aeternium Upgrade template |
 | Crystalite Elytra | Infuse an Elytra in the Infusion Ritual (6 armor, 25 seconds) |
 
-Both fly like a vanilla elytra and wear a chestplate slot. The advancement "Airshow" asks you to own every elytra variant. With [Elytra Slot](wiki:mods/elytra-slot) or [Accessorify](wiki:mods/accessorify) installed, BetterEnd lets those mods draw and fly elytras in their own slot, so you do not see two.
+Both fly like a vanilla elytra and wear a chestplate slot. The advancement "Airshow" asks you to own every elytra variant. With [Elytra Slot](wiki:mods/elytra-slot) or [Accessories Remastered](wiki:mods/accessories-remastered) installed, BetterEnd lets those mods draw and fly elytras in their own slot, so you do not see two.
 
 ## Rituals {#rituals}
 
@@ -277,7 +277,7 @@ You can also use vanilla `/locate structure betterend:eternal_portal` and the ot
 
 - **Needs** [BCLib: Remastered](wiki:mods/bclib-remastered) and [WorldWeaver: Remastered](wiki:mods/worldweaver-remastered) at 30.5.7 or newer. Old versions of either make BetterEnd refuse to load.
 - **Chunk generation mods.** [C2ME](wiki:mods/concurrent-chunk-management-engine) is in the pack. Since 30.5.2 the End mountain and lake crash is fixed, and several worldgen threads no longer share state.
-- **Elytra mods.** [Trinkets (Fabric)](wiki:mods/trinkets-fabric), [Elytra Slot](wiki:mods/elytra-slot) and [Accessorify](wiki:mods/accessorify) work with it. Nytheria has all three, and the doubled elytra bug was fixed in 30.5.5.
+- **Elytra mods.** [Accessories Remastered](wiki:mods/accessories-remastered) and [Elytra Slot](wiki:mods/elytra-slot) work with it. Nytheria has both, and the doubled elytra bug was fixed in 30.5.5.
 - **Recipe unifiers.** [Almost Unified](wiki:mods/almost-unified) no longer treats Thallasium as iron, since 30.5.5.
 - **Sky.** `custom_sky` switches the BetterEnd nebula and stars off. The vanilla End sky shows then (fixed in 30.5.5). For shader packs see [Performance & Shaders](wiki:performance-and-shaders).
 - **Size.** The jar is about 93 MB, with 1,445 textures and 2,354 models.

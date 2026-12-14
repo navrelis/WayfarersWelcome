@@ -7,7 +7,7 @@ summary: How the quest book works: 1,725 quests in 52 chapters and 13 groups, th
 The quest book is the spine of Nytheria. It sends you and your friends out into the world, one realm after another, and it counts what you really do on the way: cooking a meal, casting a line, building a camp, crossing a biome, beating a boss. It has **1,725 quests in 52 chapters**, sorted into **13 groups**, and it is also the journal of the Wayfarer, whose story runs right through it (see [The Story](wiki:the-story)).
 
 :::note Release status
-Nytheria Quests 1.2.1 is out as a mod, but the Nytheria pack download on CurseForge is still the v2.0.2 beta with the older 440-quest book. The book on this page comes with the next pack release.
+This is the quest book of the current pack. The older v2.0.2 beta on CurseForge has a different, 440-quest book, and you need a fresh world when you come from it.
 :::
 
 ## The quest book in numbers {#the-quest-book-in-numbers}
@@ -24,6 +24,10 @@ Nytheria Quests 1.2.1 is out as a mod, but the Nytheria pack download on CurseFo
 | Voice lines | 256 |
 
 Every chapter is a **team chapter**, so a party shares one book. See [Quests with Friends & Servers](wiki:quest-teams-and-servers).
+
+:::tip Stuck on one quest?
+The [Quest Guide](https://nytheria.pages.dev/quests/index.html) has every quest of the book: type its name and see how to finish it, step by step.
+:::
 
 ## Opening the book {#opening-the-book}
 

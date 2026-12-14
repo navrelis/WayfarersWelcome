@@ -59,7 +59,7 @@ The pack's "Exploration & Navigation" group holds five mods: Waystones, Xaero's 
 | Explorer's Compass 2.6.0 | finds a structure | wears out, see below |
 | [TickMender](wiki:mod-tickmender) 1.6.0 | makes both compasses wear out | made for the pack |
 | FTB Essentials | home, back, spawn, rtp and tpa commands | 3 homes, rtp up to 17,500 blocks |
-| Kibe Utilities | elevators, gliders, rings, sleeping bags | gliders never break, the Angel Ring has a custom recipe |
+| Kibe Utilities | Diamond, Angel and Light Ring | every other Kibe item is disabled; the Angel Ring has a custom recipe |
 | Elytra Slot | wear an elytra next to a chestplate | the elytra goes in the cape slot |
 | NetherPortalFix | Nether portals link back correctly | return trips land at the portal you came from |
 
@@ -128,7 +128,7 @@ Press [[M]] to open it. It shows the biome under your mouse and your coordinates
 
 ### Map keys {#map-keys}
 
-These are the keys the pack ships, listed from the pack's Polybind defaults and the Xaero jars. Every one can be changed in Options, Controls.
+These are the keys the pack ships, listed from the pack's Keybind Overrides defaults and the Xaero jars. Every one can be changed in Options, Controls.
 
 | Key | Action | Where it comes from |
 |---|---|---|
@@ -190,7 +190,7 @@ In the mod's own test with default settings a new tile reached a second player i
 
 ## Finding biomes and structures with the compasses {#finding-biomes-and-structures-with-the-compasses}
 
-Two compasses search the world for you: [Nature's Compass](wiki:mods/nature-s-compass) for biomes and [Explorer's Compass](wiki:mods/explorer-s-compass) for structures. They are consumables in Nytheria. The compass mods count successful searches (10 at most), and [TickMender](wiki:mod-tickmender) adds an experience price, a cooldown and a chance that the compass crumbles. The pack also removes the mods' own repair recipes, so a used compass cannot be made fresh again.
+Two compasses search the world for you: [Nature's Compass](wiki:mods/nature-s-compass) for biomes and [Explorer's Compass](wiki:mods/explorer-s-compass) for structures. They are consumables in Nytheria. The compass mods count successful searches (12 at most), and [TickMender](wiki:mod-tickmender) adds an experience price, a cooldown and a chance that the compass crumbles. The pack also removes the mods' own repair recipes, so a used compass cannot be made fresh again.
 
 ### Recipes {#recipes}
 
@@ -207,12 +207,12 @@ The mods' cheap recipes are replaced by these. Ingredients can be in any damage 
 |---|---|---|
 | Experience per search | 10 levels | 20 levels |
 | Cooldown after a successful search | 12,000 ticks (10 minutes) | 24,000 ticks (20 minutes) |
-| Chance to work on uses 1, 2 and 3 | 100 % | 100 % |
-| Use 4, 5, 6 | 95 %, 75 %, 30 % | 95 %, 75 %, 30 % |
-| Use 7, 8, 9 | 20 %, 10 %, 5 % | 20 %, 10 %, 5 % |
-| Use 10 | 0 %, always crumbles | 0 %, always crumbles |
-| Searches until it breaks | 10 at most (`compassDurability`) | 10 at most |
-| Average successful searches | about 4.9 | about 4.9 |
+| Chance to work on uses 1 to 5 | 100 % | 100 % |
+| Use 6, 7, 8 | 90 %, 75 %, 55 % | 90 %, 75 %, 55 % |
+| Use 9, 10, 11 | 40 %, 25 %, 15 % | 40 %, 25 %, 15 % |
+| Use 12 | 0 %, always crumbles | 0 %, always crumbles |
+| Searches until it breaks | 12 at most (`compassDurability`) | 12 at most |
+| Average successful searches | about 7.1 | about 7.1 |
 
 How it works in play:
 
@@ -247,22 +247,16 @@ Nature's Compass reads the biome list of the world, so every biome from every mo
 6. **Look further.** "Search for Next" finds the next nearest result, up to 25 times for biomes and 100 for structures. It costs a new search each time.
 7. **Wait out the cooldown.** After a successful search the compass sleeps for 10 or 20 minutes of game time.
 
-For structures there is also [Accessorify](wiki:mods/accessorify), which lets you wear compasses, clocks and the Recovery Compass in an accessory slot and shows an info overlay (coordinates, direction, biome, time, weather, moon phase, season, last death place). `/locate` exists too, but only for operators. See also [Structures & Dungeons](wiki:structures) and [the biome totals](wiki:world-generation#biome-totals).
+For structures there is also [Accessories Remastered](wiki:mods/accessories-remastered), which lets you wear compasses, clocks and the Recovery Compass in an accessory slot and shows an info overlay (coordinates, direction, biome, time, weather, moon phase, season, last death place). `/locate` exists too, but only for operators. See also [Structures & Dungeons](wiki:structures) and [the biome totals](wiki:world-generation#biome-totals).
 
 ## Flying, gliding and moving fast {#flying-gliding-and-moving-fast}
 
 Flight and fast movement come from several separate mods.
 
-- **[Elytra Slot](wiki:mods/elytra-slot)** lets you wear an elytra in its own (cape) slot and keep a chestplate on. [Accessorify](wiki:mods/accessorify) also lets an elytra sit in an accessory slot. Elytra in End cities hang in item frames that [Lootr Remastered](wiki:mods/lootr-remastered) turns into per-player loot.
-- **[Kibe Utilities](wiki:mods/kibe-utilities)** adds Gliders in 16 colours that never break (`gliderUnbreakable`), Elevators in 16 colours and Sleeping Bags in 16 colours.
-- **Angel Ring** is a Kibe ring with a custom recipe in Nytheria (below).
+- **[Elytra Slot](wiki:mods/elytra-slot)** lets you wear an elytra in its own (cape) slot and keep a chestplate on. [Accessories Remastered](wiki:mods/accessories-remastered) also lets an elytra sit in an accessory slot. Elytra in End cities hang in item frames that [Lootr Remastered](wiki:mods/lootr-remastered) turns into per-player loot.
+- **[Kibe Utilities](wiki:mods/kibe-utilities)** is trimmed to three rings in Nytheria: the Diamond, Angel and Light Ring. Its gliders, elevators, sleeping bags and other items are disabled.
+- **Angel Ring** has a custom, late-game recipe in Nytheria (below).
 - **[Artifacts Remastered](wiki:mods/artifacts-remastered)** has several movement items (below).
-
-| Kibe item | Recipe |
-|---|---|
-| Elevator (white) | Wool, Ender Pearl, Wool / Iron Ingot, Piston, Iron Ingot / Wool, Iron Ingot, Wool |
-| Glider (white) | Dye / Left Wing, Iron Ingot, Right Wing; the wings are made from leather, string and white wool |
-| Sleeping Bag (white) | Wool x3 / String x3 |
 
 ### Angel Ring {#angel-ring}
 

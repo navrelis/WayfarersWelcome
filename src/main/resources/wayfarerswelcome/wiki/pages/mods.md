@@ -11,7 +11,7 @@ section: Mods
 - [Incendium](wiki:mods/incendium): Adds eight Nether biomes and nine hard Nether structures such as the Forbidden Castle, the Sanctum and the Nether Reactor.
 - [Nullscape](wiki:mods/nullscape): Reshapes the End with new terrain and biomes such as Crystal Peaks, Shadowlands and Void Barrens, and raises the End's height.
 - [Oh The Biomes We've Gone](wiki:mods/oh-the-biomes-we-ve-gone): Adds more than 50 Overworld biomes with new trees, plants and blocks, from Black Forest and Jacaranda Jungle to Howling Peaks and the Dead Sea.
-- [Terralith](wiki:mods/terralith): Reshapes the Overworld with nearly 100 biomes, including cave biomes and floating Skylands, using only vanilla blocks.
+- [Terralith](wiki:mods/terralith): Reshapes the Overworld with nearly 100 biomes, including cave biomes, using only vanilla blocks.
 - [YUNG's Better Caves (Fabric)](wiki:mods/yung-s-better-caves-fabric): Replaces vanilla cave carving with larger, more varied cave systems and adds giant water and lava regions at the bottom of the world.
 - [Climate Rivers](wiki:mods/climate-rivers): Reworks how rivers generate so they flow more naturally instead of following vanilla's blocky river shapes.
 - [Geophilic](wiki:mods/geophilic-vanilla-biome-overhauls): A subtle overhaul of the vanilla Overworld biomes: they keep their character but look and feel richer.
@@ -21,7 +21,7 @@ section: Mods
 
 ## Dimensions {#dimensions}
 
-- [Astral Dimension](wiki:mods/astral-dimension): Adds two magical dimensions, the Astral Dimension and Setback, with 18 biomes, 35 structures and bosses such as the Void Titan. It runs through the Sporran compatibility layer.
+- [Astral Dimension](wiki:mods/astral-dimension): Adds two magical dimensions, the Astral Dimension and Setback, with 18 biomes, 35 structures and bosses such as the Void Titan. It runs through Wayfarer's Compat.
 - [Deeper and Darker](wiki:mods/deeper-and-darker): Expands the Deep Dark with new blocks, sculk creatures, Warden gear and the Otherside, a dark dimension reached through Ancient City portals.
 - [End Remastered \[NeoForge/Fabric\]](wiki:mods/end-remastered-neoforge-fabric): Replaces the Eyes of Ender with 16 different eyes found all over the world; the End portal needs 12 of them.
 - [Eternal Starlight](wiki:mods/eternal-starlight): Adds Eternal Starlight, a dimension in permanent dusk with its own biomes, bosses, materials and gear, reached through the Portal Ruins.
@@ -78,7 +78,7 @@ section: Mods
 - [Friends&Foes (Fabric)](wiki:mods/friends-foes-fabric): Adds mobs from past Minecraft mob votes, such as the Copper Golem, Glare, Moobloom, Tuff Golem, Iceologer and Wildfire.
 - [Goblin Traders](wiki:mods/goblin-traders): Adds Goblin Traders and Vein Goblin Traders, both found in the Overworld, with trades sorted by rarity, including special tuned gear.
 - [Illager Invasion](wiki:mods/illager-invasion): Adds new illagers, illager structures in several biomes, the Imbuing Table, and new items such as the Lost Candle and the Horn of Sight.
-- [L_Ender's Cataclysm](wiki:mods/l-ender-s-cataclysm): Adds eight tough bosses with their own structures and gear across the Overworld, Nether and End. It runs through the Sporran compatibility layer.
+- [L_Ender's Cataclysm](wiki:mods/l-ender-s-cataclysm): Adds eight tough bosses with their own structures and gear across the Overworld, Nether and End. It runs through Wayfarer's Compat.
 - [Savage Ender Dragon](wiki:mods/savage-ender-dragon): The Dragon Fight mod: makes the Ender Dragon fight harder with crystal respawns, extra mobs, lightning, anti-flight and explosion immunity.
 - [True Ending \~ Ender Dragon Overhaul](wiki:mods/true-ending-ender-dragon-overhaul): Reworks the Ender Dragon fight with dive attacks, chained fireballs, a laser, phantom-guarded crystal cages and a final mid-air phase.
 - [Variants&Ventures](wiki:mods/variants-ventures): Adds four biome variants of zombies and skeletons (Gelid, Thicket, Verdant and Murk) and better spawning for Strays, Husks and Bogged.
@@ -98,12 +98,11 @@ section: Mods
 
 ## Armor, Gear & Accessories {#armor-gear-and-accessories}
 
-- [Accessories](wiki:mods/accessories): The shared accessory-slot system of the pack: extra equipment slots for rings, necklaces, belts, charms and more, with its own screen and cosmetic slots.
+- [Accessories Remastered](wiki:mods/accessories-remastered): The pack's one accessory system: extra slots for rings, necklaces, belts, charms and more, with its own screen and cosmetic slots.
 - [Advanced Netherite (Fabric)](wiki:mods/advanced-netherite-fabric): Adds four upgrade tiers above netherite (iron-, gold-, emerald- and diamond-infused) with extra drops and passive-mob perks.
 - [Charm of Undying (Fabric/Forge/Quilt)](wiki:mods/charm-of-undying-fabric-forge-quilt): Adds a charm slot for the Totem of Undying, so the totem protects you without taking up your offhand.
 - [DragonLoot](wiki:mods/dragonloot): The Ender Dragon drops Dragon Scales, used to upgrade netherite gear into dragon armor, tools and weapons.
 - [Immersive Armors](wiki:mods/immersive-armors): Adds ten armor sets made from vanilla materials, each with its own set effects.
-- [Accessorify](wiki:mods/accessorify): Makes select vanilla items wearable as accessories through the Accessories system.
 - [Armor Damage Limit](wiki:mods/armor-damage-limit): Caps how much durability an armor piece can lose from a single hit, smoothing out unlucky durability spikes.
 - [Elytra Slot](wiki:mods/elytra-slot): Adds an extra slot for the elytra (shown in the Accessories screen), so it can be worn together with a chestplate.
 
@@ -112,7 +111,6 @@ section: Mods
 - [Easy Anvils](wiki:mods/easy-anvils): Replaces the vanilla anvil with a friendlier one: items stay in it, renaming is free, costs never become too expensive, and name formatting is allowed.
 - [Easy Magic](wiki:mods/easy-magic): Replaces the enchanting table: items stay in it, all offered enchantments are shown, and you can reroll the offers for lapis and XP.
 - [Enchanter's Toolkit](wiki:mods/enchanter-s-toolkit): Enchanting quality of life in one mod: stackable enchanted books, no level cap, toggleable enchantments and enchantment descriptions.
-- [Random Enchant Fix](wiki:mods/random-enchant-fix): Fixes loot-table enchant functions that could apply unwanted enchantments to items.
 
 ## Farming, Food & Cooking {#farming-food-and-cooking}
 
@@ -134,6 +132,7 @@ section: Mods
 
 - [Amendments](wiki:mods/amendments): Small additions to vanilla blocks: wall lanterns, hanging flower pots, ceiling banners, dye and potion cauldrons, skull piles, carpet stairs and more.
 - [Chipped](wiki:mods/chipped): Adds thousands of decorative variants of vanilla blocks, made at seven themed workbenches.
+- [Effortless Building Expanded](wiki:mods/effortless-building-expanded): Navrelis' building mod based on Effortless Building: build lines, walls, shapes and terrain in one go, with mirror and array modifiers and power levels.
 - [Handcrafted](wiki:mods/handcrafted): Adds vanilla-style furniture in every wood type: chairs, tables, couches, beds, counters, cupboards, shelves, pots, trophies and more.
 - [MrCrayfish's Furniture Mod: Refurbished](wiki:mods/mrcrayfish-s-furniture-mod-refurbished): Adds over 400 furniture blocks for kitchens, bathrooms, bedrooms and gardens, with working appliances, electricity and a mail system.
 - [Supplementaries](wiki:mods/supplementaries): Adds many functional vanilla-style blocks and items: signposts, notice boards, jars, safes, sconces, flags, faucets, spring launchers, slingshots and more.
@@ -179,7 +178,7 @@ section: Mods
 - [Carry On](wiki:mods/carry-on): Lets you pick up blocks with inventories (chests, furnaces and more) and small creatures with empty hands and carry them somewhere else.
 - [FTB Ultimine (Fabric)](wiki:mods/ftb-ultimine-fabric): Hold a key to mine a whole vein of ore, chop connected logs or work several blocks at once.
 - [Kibe Utilities](wiki:mods/kibe-utilities): A utility mod with magnets, rings, gliders, elevators, sleeping bags, conveyor belts, entangled storage, lassos, trash cans, spikes and XP tools.
-- [You're in Grave Danger](wiki:mods/you-re-in-grave-danger): When you die, your items and experience are stored in a grave at your death spot, which you can open to get everything back.
+- [Player Gravestones](wiki:mods/player-gravestones): When you die, your items and experience are stored in a grave at your death spot, which you can open to get everything back.
 - [Better Compatibility Checker](wiki:mods/better-compatibility-checker): Checks a server's installed mods against the modpack and warns about missing or mismatched mods.
 - [Bridging Mod](wiki:mods/bridging-mod): Adds a Bedrock Edition-style bridging assist that helps place blocks while walking backward off an edge.
 - [CERBON's Better Beacons \[Forge | Fabric | NeoForge\]](wiki:mods/cerbon-s-better-beacons-forge-fabric-neoforge): Redesigns the beacon's interface and adds extra beacon features and advancements.
@@ -195,6 +194,7 @@ section: Mods
 - [Delete Worlds To Trash](wiki:mods/delete-worlds-to-trash): Moves deleted singleplayer worlds to a recoverable recycle bin instead of deleting them permanently.
 - [Disconnect Packet Fix](wiki:mods/disconnect-packet-fix): Server-side fix for a vanilla bug (MC-271325) that sends an invalid disconnect packet.
 - [Early Bedtime](wiki:mods/early-bedtime): Lets you go to bed earlier in the evening, meant for shader packs that make evenings dark early.
+- [End Eyes Organizer](wiki:mods/end-eyes-organizer): Take eyes back out of End portal frames (sneak with an empty hand) and rearrange them. Built for End Remastered.
 - [Fabric Chunk Pregenerator](wiki:mods/fabric-chunk-pregenerator): Lets a server or singleplayer world pre-generate chunks around spawn ahead of time.
 - [FallingTree](wiki:mods/fallingtree): Chops an entire tree at once when the base log is broken, dropping all its wood immediately.
 - [Fast IP Ping](wiki:mods/fast-ip-ping): Speeds up the server list by skipping the slow reverse-DNS lookup for IP-address server entries.
@@ -238,7 +238,6 @@ section: Mods
 - [e4mc](wiki:mods/e4mc): Lets players open a LAN world to friends over the internet without setting up port forwarding.
 - [FTB Ranks (Fabric)](wiki:mods/ftb-ranks-fabric): Lets server admins create ranks, similar to Discord roles, and manage command permissions per rank.
 - [FTB Teams (Fabric)](wiki:mods/ftb-teams-fabric): Lets players form teams, which other FTB mods such as FTB Quests can share progress across.
-- [No Chat Reports](wiki:mods/no-chat-reports): Strips the cryptographic signatures from chat messages so they cannot be used for Mojang's chat reporting system, and removes the report option.
 - [No Report Button](wiki:mods/no-report-button): Removes the chat-report button from the multiplayer pause menu.
 - [Nytheria Shield](wiki:mods/nytheria-shield): Lets a Nytheria server read the mod list of a connecting client. It does nothing on other servers.
 - [Server Browser - In Game Server Listings](wiki:mods/server-browser-in-game-server-listings): Adds a server browser to the multiplayer screen to make finding modpack servers easier.
@@ -355,7 +354,7 @@ section: Mods
 ## Libraries & APIs {#libraries-and-apis}
 
 - [\[Let's Do Addon\] Compat](wiki:mods/let-s-do-addon-compat): Adds compatibility patches between the Let's Do mods and many other mods in the pack.
-- [Accessories Compatibility Layer](wiki:mods/accessories-compatibility-layer): Redirects other mods' older trinket/accessory APIs to the Accessories mod so every accessory in the pack uses one shared system.
+- [\[Let's Do\] Foundation](wiki:mods/let-s-do-foundation): The shared base of the Let's Do mods: it shows what to do next when you look at a block, lets you sit on chairs and sofas and more.
 - [AddonsLib](wiki:mods/addonslib): A shared registration library used by Macaw's-style addon mods (bridges, roofs, fences and similar block sets).
 - [Advanced Core Info (ACI)](wiki:mods/advanced-core-info-aci): Shared core library used by the Advanced Loot Info and Advanced Worldgen Info mods.
 - [Almanac Lib](wiki:mods/almanac-lib): Loader-independent shared library used by frikinjay's mods.
@@ -430,7 +429,6 @@ section: Mods
 - [TerraBlender (Fabric)](wiki:mods/terrablender-fabric): Library that lets multiple biome mods add and blend their biomes into world generation without conflicting.
 - [Text Placeholder API](wiki:mods/text-placeholder-api): Library that lets other mods use user-friendly text placeholders for formatted, dynamic messages.
 - [TLib](wiki:mods/tlib): Shared library required by iMeeTake's mods.
-- [Trinkets (Fabric)](wiki:mods/trinkets-fabric): An older accessory-slot library that some mods in the pack still use; in Nytheria its slots are shown in the Accessories screen.
 - [TxniLib](wiki:mods/txnilib): Shared library required by Txni's mods.
 - [Uranus](wiki:mods/uranus): Library providing an animation engine and other helper code for other mods.
 - [Villager API](wiki:mods/villager-api): Library that lets other mods add new villager professions, trades, and biome-specific villager types.
@@ -467,20 +465,20 @@ section: Mods
 - [BCLib: Remastered](wiki:mods/bclib-remastered): Navrelis' remastered BetterX library: shared code, world presets, recipe types and world repair for BetterNether and BetterEnd: Remastered.
 - [BetterEnd: Remastered](wiki:mods/betterend-remastered): Navrelis' remaster of BetterEnd: more than 20 new End biomes, End caves, new materials, gear, mobs, infusion rituals and eternal portals.
 - [BetterNether: Remastered](wiki:mods/betternether-remastered): Navrelis' remaster of BetterNether: more than 20 new Nether biomes, plants, mobs, cincinnasite and ruby gear, and new structures.
-- [Effortless Building: Sophisticated (Enhanced Fork)](wiki:mods/effortless-building-sophisticated-enhanced-fork): Navrelis' enhanced fork of Effortless Building: build lines, walls, shapes and terrain in one go, with mirror and array modifiers and power levels.
 - [HungerDial](wiki:mods/hungerdial): Navrelis' hunger mod: one multiplier scales all food exhaustion. Nytheria ships it at 0.65, so hunger drains 35 % slower.
+- [Keybind Overrides](wiki:mods/keybind-overrides): Navrelis' key binding mod: several mods can share one key and either all react or a wheel lets you pick. It also delivers the pack's default settings and key bindings.
 - [Mob Grindworks](wiki:mods/mob-grindworks): Navrelis' compact automatic mob farms: a Mob Masher whose kills count as player kills, fans, conveyors, spikes, an item and XP vacuum hopper and liquid-XP tanks.
-- [Nytheria Compat](wiki:mods/nytheria-compat): Navrelis' compatibility layer (based on Kilt) that lets Nytheria run four NeoForge mods on Fabric.
 - [Nytheria Quests](wiki:mods/nytheria-quests): Ember's Questing companion made for Nytheria: the quest book of 1,725 quests, the Wayfarer story with voice lines, a journal, a keeper and a boss fight.
 - [Obscura's Anvil Disenchanting](wiki:mods/obscura-s-anvil-disenchanting): Navrelis' anvil feature: move the enchantments of an item onto a book, and get the item back.
 - [Obscura's Omni Hopper](wiki:mods/obscura-s-omni-hopper): Navrelis' Omni Hopper: a faster hopper that can take items from any side and push them to any other side.
-- [Obscura's Simple Storage](wiki:mods/obscura-s-simple-storage): Navrelis' optimised fork of Tom's Simple Storage (version 5): connect chests into one network and use them from a searchable terminal.
 - [Open Parties and Claims: Team Claims](wiki:mods/open-parties-and-claims-team-claims): Navrelis' fork of Open Parties and Claims with a Team Claims layer: party members share claims, and a party keeps its territory when someone leaves.
-- [Polybind](wiki:mods/polybind): Navrelis' key binding mod: several mods can share one key and either all react or a radial wheel lets you pick. It also delivers the pack's default settings and key bindings.
+- [Simple Storage Remastered](wiki:mods/simple-storage-remastered-tom-s-simple-storage-fork): Navrelis' optimised fork of Tom's Simple Storage: connect chests into one network and use them from a searchable terminal.
 - [Unified Xaero Worldmap](wiki:mods/unified-xaero-worldmap): Navrelis' shared map: every explored tile of Xaero's World Map is merged on the server and sent to all players.
+- [Wayfarer's Compat](wiki:mods/wayfarer-s-compat): Navrelis' compatibility layer (a fork of Kilt) that lets Nytheria run four NeoForge mods on Fabric.
+- [Wayfarer's Welcome](wiki:mods/wayfarer-s-welcome): A welcome guide in the Nytheria style that replaces the boot loading screen and can be reopened in game.
 - [WorldWeaver: Remastered](wiki:mods/worldweaver-remastered): Navrelis' remastered WorldWeaver: the world-generation library that sets up Nytheria's BetterX world type for the Nether and the End.
 - [Xaero Icon Fix](wiki:mods/xaero-icon-fix): Navrelis' fix for the Xaero radar and map icons: players show their own skin head, and modded mobs get real icons instead of dots.
-- [ComplementaryUnbound R5.9.3 + EuphoriaPatches 1.10.5](wiki:mods/complementaryunbound-r5-9-3-euphoriapatches-1-10-5): Nytheria's bundled combination of Complementary Shaders Unbound with the Euphoria Patches add-on, set as the pack's default shader preset.
+- [ComplementaryUnbound R5.10.1 + EuphoriaPatches 1.11.6](wiki:mods/complementaryunbound-r5-10-1-euphoriapatches-1-11-6): Nytheria's bundled combination of Complementary Shaders Unbound with the Euphoria Patches add-on, the pack's preset shader. Shaders are off until you switch them on.
 - [Diagonal Fixes](wiki:mods/diagonal-fixes): Nytheria datapack that fixes incorrect incompatibility warnings between the Diagonal Fences/Walls/Windows mods and other blocks.
 - [Diagonalwalls Aether Fix](wiki:mods/diagonalwalls-aether-fix): Nytheria fix that stops Diagonal Walls from processing Aether's aerogel walls, avoiding hundreds of model-baking errors and a long startup delay.
 - [Dungeons Arise Fixes](wiki:mods/dungeons-arise-fixes): Nytheria fix for When Dungeons Arise, correcting broken advancement icons and loot tables that stack potions incorrectly.
@@ -489,12 +487,13 @@ section: Mods
 - [Nytheria Emi Fd Defaults Fix](wiki:mods/nytheria-emi-fd-defaults-fix): Nytheria fix that corrects malformed default recipe entries EMI shows for Farmer's Delight items.
 - [Nytheria Kleeslabs Vinery Fix](wiki:mods/nytheria-kleeslabs-vinery-fix): Nytheria compatibility datapack: KleeSlabs' Vinery support without the loam slab.
 - [Nytheria No Litho Debug](wiki:mods/nytheria-no-litho-debug): A small data pack made for Nytheria that switches off debug output of a world generation mod.
+- [Nytheria Plushies](wiki:mods/nytheria-plushies): Plushies made for Nytheria: craft a blank plushie, turn it into one of many, place it or wear it on your head and pick its pose.
 - [Nytheria Questbook](wiki:mods/nytheria-questbook): Nytheria's own colour theme and shader assets for the FTB Quests book.
 - [Nytheria Resource Fixes](wiki:mods/nytheria-resource-fixes): Nytheria resource pack with small fixes, for example a typo in the Dusty Decorations nautilus wind chime animation.
 - [Nytheria Structure Tuning](wiki:mods/nytheria-structure-tuning): A data pack made for Nytheria that tunes how often and where structures generate.
 - [Nytheria Worldgen Fixes](wiki:mods/nytheria-worldgen-fixes): Nytheria fixes that correct biome tags used for placing Medieval Buildings and Towns & Towers structures, and adjust the End Castle portal template pool.
 - [Obscura's Dynamic Lighting](wiki:mods/obscura-s-dynamic-lighting): Client-side dynamic lights: held items, dropped items and entities that emit light illuminate their surroundings, without any server support.
-- [Player Difficulty](wiki:mods/player-difficulty): Per-player difficulty scaling from active play time, kills and gear. It runs on the server and is optional on clients.
+- [Player Difficulty](wiki:mods/player-difficulty): Per-player difficulty scaling from your progress through dimensions and bosses, your gear, kills and play time, eased after a death.
 - [Stellar View Remastered](wiki:mods/stellar-view-remastered): A maintained fork of Stellar View: a detailed night sky that keeps the vanilla feel, with a vanilla-like moon cycle and automatic hand-over of the sky to Iris shader packs.
 - [TickMender](wiki:mods/tickmender): Fixes, a faster start-up and better in-game performance for the mods in the Nytheria pack. Every fix has its own switch and stays idle when its target mod is not installed.
 - [Wayfarer’s Journal](wiki:mods/wayfarer-s-journal): The look of the quest book and the journal: the leather and brass pages of the Wayfarer's Journal.

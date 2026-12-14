@@ -41,4 +41,4 @@ When you create a world, leave the world type as Nytheria sets it. On a dedicate
 ## Links {#links}
 
 - [CurseForge](https://www.curseforge.com/minecraft/mc-mods/worldweaver-remastered)
-- [Source code](https://github.com/quiqueck/WorldWeaver)
+- [Source code](https://www.curseforge.com/minecraft/mc-mods/worldweaver-remastered)

@@ -13,7 +13,7 @@ The equipped totem is rendered on the player (`config/charmofundying-server.toml
 
 Charm of Undying adds a **Charm** slot for the Totem of Undying. A totem in this slot saves you from death in the same way as a totem held in your hand. The equipped totem is also shown on your player model.
 
-The mod is built for the Trinkets system. In Nytheria, [Accessories Compatibility Layer](wiki:mods/accessories-compatibility-layer) shows the charm slot in the [Accessories](wiki:mods/accessories) screen.
+The mod is built for the Trinkets system. In Nytheria, [Accessories Remastered](wiki:mods/accessories-remastered) shows the charm slot on its screen.
 
 ### Getting started {#getting-started}
 

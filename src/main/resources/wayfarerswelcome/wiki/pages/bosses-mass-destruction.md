@@ -4,7 +4,7 @@ slug: bosses-mass-destruction
 section: Story & quests
 summary: Night Lich, Void Blossom, Nether Gauntlet and Obsidilith. How to find and start each fight, HP, armor, attacks, solo and group tactics, exact drops, recipes and quests.
 ---
-[Bosses of Mass Destruction](wiki:mods/bosses-of-mass-destruction) adds four bosses with a boss bar: one tower boss in the cold Overworld, one cave boss under the Overworld, one arena boss in the Nether and one arena boss in the End. It is a native Fabric mod and does not use Nytheria Compat. This page belongs to the [Bosses](wiki:bosses) hub and covers all four fights from the first step to the last drop.
+[Bosses of Mass Destruction](wiki:mods/bosses-of-mass-destruction) adds four bosses with a boss bar: one tower boss in the cold Overworld, one cave boss under the Overworld, one arena boss in the Nether and one arena boss in the End. It is a native Fabric mod and does not use Wayfarer's Compat. This page belongs to the [Bosses](wiki:bosses) hub and covers all four fights from the first step to the last drop.
 
 All numbers on this page come from three places: the mod's source code (the remaster), the files inside the pack's jar (loot tables, recipes, structures, tags) and the pack's own config `bosses_of_mass_destruction.json5`. The pack's config is the mod's default config, so nothing was changed by the pack. Nobody tested the fights in play for this page; the tactics are advice drawn from the attack code.
 

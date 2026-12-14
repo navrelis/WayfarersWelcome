@@ -38,4 +38,4 @@ Build a Nether portal and explore. In Nytheria the Nether uses the **BetterX** g
 ## Links {#links}
 
 - [CurseForge](https://www.curseforge.com/minecraft/mc-mods/betternether-remastered)
-- [Source code](https://github.com/quiqueck/BetterNether)
+- [Source code](https://www.curseforge.com/minecraft/mc-mods/betternether-remastered)

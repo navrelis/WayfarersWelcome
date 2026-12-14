@@ -34,7 +34,7 @@ In Nytheria you need a **tool** in hand; Ultimine does not work with an empty ha
 - [Artifacts Remastered](wiki:mod-artifacts-remastered)
 - [Caves, Ores & Mining](wiki:caves-and-ores)
 - [Controls](wiki:controls)
-- [Effortless Building: Sophisticated](wiki:mod-effortless-building)
+- [Effortless Building Expanded](wiki:mod-effortless-building)
 - [Tips & Tricks](wiki:tips-and-tricks)
 
 ## Links {#links}

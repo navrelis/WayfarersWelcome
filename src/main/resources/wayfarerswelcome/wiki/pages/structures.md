@@ -40,7 +40,7 @@ The ten biggest structure sets by placeable structures (mod namespaces only) are
 | 9 | [Astral Dimension](wiki:mods/astral-dimension) | 35 | 35 | Astral Dimension 34, Overworld 1 |
 | 10 | [Terralith](wiki:mods/terralith) | 26 | 28 | Overworld 26 |
 
-Next come [MES - Moog's End Structures](wiki:mods/mes-moog-s-end-structures) (25, all in the End), [Explorify – Dungeons & Structures](wiki:mods/explorify-dungeons-structures) (23), [Structory: Towers](wiki:mods/structory-towers) (21), [The Twilight Forest](wiki:mods/the-twilight-forest) (20) and [L_Ender's Cataclysm](wiki:mods/l-ender-s-cataclysm) (15). The Cataclysm and Astral Dimension jars run through [Nytheria Compat](wiki:mods/nytheria-compat).
+Next come [MES - Moog's End Structures](wiki:mods/mes-moog-s-end-structures) (25, all in the End), [Explorify – Dungeons & Structures](wiki:mods/explorify-dungeons-structures) (23), [Structory: Towers](wiki:mods/structory-towers) (21), [The Twilight Forest](wiki:mods/the-twilight-forest) (20) and [L_Ender's Cataclysm](wiki:mods/l-ender-s-cataclysm) (15). The Cataclysm and Astral Dimension jars run through [Wayfarer's Compat](wiki:mods/wayfarer-s-compat).
 
 ## What replaces vanilla structures {#what-replaces-vanilla-structures}
 
@@ -165,7 +165,7 @@ The first four are from Bosses of Mass Destruction, the rest from Cataclysm. The
 
 ## Loot in structures {#loot-in-structures}
 
-Chests, barrels, shulker boxes, chest minecarts, decorated pots, suspicious sand and gravel and certain item frames hold per-player loot: each player who opens one gets their own roll. [Lootr Remastered](wiki:mods/lootr-remastered) does this, and it adds one or two extra stacks of items from other mods to chests in most structures (the dimension mods and a few others are excluded). Lootr chests do not refill, and you can break them only while sneaking. The details are on [Per-Player Loot](wiki:lootr-and-loot).
+Chests, barrels, shulker boxes, chest minecarts, decorated pots, suspicious sand and gravel and certain item frames hold per-player loot: each player who opens one gets their own roll. [Lootr Remastered](wiki:mods/lootr-remastered) does this, and it adds one or two extra stacks of items from other mods to chests in most structures (the dimension mods and a few others are excluded). Your share of a Lootr chest refreshes every 72 real hours, up to 3 times, and you can break one only while sneaking. The details are on [Per-Player Loot](wiki:lootr-and-loot).
 
 Several End Remastered eyes are found in the loot of structure chests. Their sources are tabled on [The End Portal & the Ender Dragon](wiki:ender-dragon).
 
@@ -181,7 +181,7 @@ Three tools find structures. Use whichever suits the job:
 
 ## Tips for exploring together {#tips-for-exploring-together}
 
-- **Craft a compass each, or share one.** The Explorer's Compass works at most 10 times and cannot be repaired, so plan which structures to search for and share the coordinates.
+- **Craft a compass each, or share one.** The Explorer's Compass works at most 12 times and cannot be repaired, so plan which structures to search for and share the coordinates.
 - **Search from far away.** Structures in the rare lists above are hundreds of blocks apart. Pick one target and set a waystone or a base on the way.
 - **Open every chest.** Each player gets their own roll, so there is no need to split loot. See [Per-Player Loot](wiki:lootr-and-loot).
 - **Bring torches and a way out.** Underground structures such as Ancient Cities, the Ancient Factory and mineshafts are dark and wide. A held light source works with the pack's dynamic lighting.

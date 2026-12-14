@@ -33,7 +33,6 @@ Check [EMI Remastered](wiki:mods/emi-remastered) for recipes. The **Magnet** (8-
 
 - [Exploration & Travel](wiki:exploration-and-travel)
 - [Glintsmith](wiki:mod-glintsmith)
-- [Storage & Logistics](wiki:storage-and-logistics)
 
 ## Links {#links}
 

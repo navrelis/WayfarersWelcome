@@ -22,7 +22,7 @@ Craft it from three iron ingots, two diamonds and a chest. When you place it:
 - It picks up dropped items in front of its input side.
 - It can be waterlogged, which helps in water-based item sorters.
 - Use it to move items sideways or upward without long hopper chains.
-- For larger storage networks, combine it with [Obscura's Simple Storage](wiki:mods/obscura-s-simple-storage).
+- For larger storage networks, combine it with [Simple Storage Remastered](wiki:mods/simple-storage-remastered-tom-s-simple-storage-fork).
 
 ## Mentioned in {#mentioned-in}
 

@@ -14,7 +14,7 @@ Nytheria ships **Dragon Mounts Fabric 1.21.1-1.0.0** with its default settings, 
 
 Dragon Mounts is an old idea: the Ender Dragon's egg is not just a trophy, it can hatch. Nytheria has a big End, around 40 bosses and a lot of travelling, and a dragon you raised yourself is a fitting reward for all three. It also gives the Ender Dragon fight a second prize. After the fight you can hatch the egg on your own island.
 
-The mod you are playing is an **unofficial native Fabric port** by Navrelis. It is based on Dragon Mounts: Legacy by Kay9, which carries on the original Dragon Mounts by ata4 (BarracudaATA). Legacy only runs on NeoForge, so Navrelis rebuilt it for Fabric 1.21.1. It does not use Sporran or Sinytra Connector, and it is not one of the four NeoForge jars that run through [Nytheria Compat](wiki:mods/nytheria-compat).
+The mod you are playing is an **unofficial native Fabric port** by Navrelis. It is based on Dragon Mounts: Legacy by Kay9, which carries on the original Dragon Mounts by ata4 (BarracudaATA). Legacy only runs on NeoForge, so Navrelis rebuilt it for Fabric 1.21.1. It does not use Wayfarer's Compat or Sinytra Connector, and it is not one of the four NeoForge jars that run through [Wayfarer's Compat](wiki:mods/wayfarer-s-compat).
 
 What the Fabric version changes or adds around Legacy:
 

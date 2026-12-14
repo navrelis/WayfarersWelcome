@@ -11,7 +11,7 @@ Navrelis' fork of Open Parties and Claims with a Team Claims layer: party member
 
 ### What it adds {#what-it-adds}
 
-This is Navrelis' fork of Open Parties and Claims (by xaero96) with **Team Claims**, built on OPAC 0.31.6. It keeps everything the original does:
+This is Navrelis' fork of Open Parties and Claims (by xaero96) with **Team Claims**, built on OPAC 0.32.7. It keeps everything the original does:
 
 - **Claims** protect blocks, containers and entities in your chunks from other players, explosions and other griefing.
 - **Forceloading** keeps chosen claimed chunks loaded.
@@ -21,7 +21,7 @@ Team Claims adds: when you create a party, every member gets a shared **team cla
 
 ### Getting started {#getting-started}
 
-- Hold [[P]] and pick the mod's menu or hub. In Nytheria [[P]] is a [Polybind](wiki:mods/polybind) wheel shared with the FTB Teams screen and social interactions.
+- Hold [[P]] and pick the mod's menu or hub. In Nytheria [[P]] is a [Keybind Overrides](wiki:mods/keybind-overrides) wheel shared with the FTB Teams screen and social interactions.
 - Create a party with `/oparties create <name>` (or `/teamclaims create <name>`).
 - Personal claims still work next to team claims. Claims are drawn on [Xaero's World Map](wiki:mods/xaero-s-world-map) and [Xaero's Minimap](wiki:mods/xaero-s-minimap).
 
@@ -31,6 +31,7 @@ Team Claims adds: when you create a party, every member gets a shared **team cla
 - Forceloaded chunks only stay loaded while you (or a team member) are online.
 - Claims of players who have been inactive for a year expire.
 - OPAC parties are separate from [FTB Teams (Fabric)](wiki:mods/ftb-teams-fabric) teams.
+- **PvP:** `/pvp` switches it, players can challenge each other to duels, and party members cannot hurt each other outside a duel.
 
 ## Mentioned in {#mentioned-in}
 
@@ -39,6 +40,7 @@ Team Claims adds: when you create a party, every member gets a shared **team cla
 - [FAQ](wiki:faq)
 - [Made for Nytheria](wiki:made-for-nytheria)
 - [Play with Friends](wiki:multiplayer)
+- [Simple Storage Remastered](wiki:mod-simple-storage)
 
 ## Links {#links}
 

@@ -1,9 +1,9 @@
 ---
-title: Accessories
-slug: mods/accessories
+title: Accessories Remastered
+slug: mods/accessories-remastered
 section: Mods
 ---
-The shared accessory-slot system of the pack: extra equipment slots for rings, necklaces, belts, charms and more, with its own screen and cosmetic slots.
+The pack's one accessory system: extra slots for rings, necklaces, belts, charms and more, with its own screen and cosmetic slots.
 
 :::note In Nytheria
 Equipping by right-click works only while not crouching, unused slots are hidden, and cosmetic accessories are shown (`config/accessories.json5`).
@@ -11,7 +11,7 @@ Equipping by right-click works only while not crouching, unused slots are hidden
 
 ### What it adds {#what-it-adds}
 
-Accessories adds extra equipment slots beyond armor and the offhand. Items that go into these slots come from other mods, for example [Artifacts Remastered](wiki:mods/artifacts-remastered), [Accessorify](wiki:mods/accessorify) and [The Aether](wiki:mods/the-aether). Nytheria also has mods built for the older **Trinkets** system, such as [Elytra Slot](wiki:mods/elytra-slot) and [Charm of Undying (Fabric/Forge/Quilt)](wiki:mods/charm-of-undying-fabric-forge-quilt). [Accessories Compatibility Layer](wiki:mods/accessories-compatibility-layer) moves their slots into the same Accessories screen, so you manage everything in one place.
+Accessories Remastered is one mod that merges Accessories, its compatibility layer, Accessorify and Trinkets. It adds extra equipment slots beyond armor and the offhand. Items that go into these slots come from other mods, for example [Artifacts Remastered](wiki:mods/artifacts-remastered), [The Aether](wiki:mods/the-aether). Mods built for the older **Trinkets** system, such as [Elytra Slot](wiki:mods/elytra-slot) and [Charm of Undying (Fabric/Forge/Quilt)](wiki:mods/charm-of-undying-fabric-forge-quilt), use the same screen, and some vanilla items can be worn as accessories too.
 
 ### Getting started {#getting-started}
 
@@ -30,13 +30,16 @@ Accessories adds extra equipment slots beyond armor and the offhand. Items that 
 
 - [Armor & Accessories](wiki:armor-and-accessories)
 - [Artifacts Remastered](wiki:mod-artifacts-remastered)
+- [BetterEnd Remastered](wiki:mod-betterend-remastered)
 - [Combat & Gear](wiki:combat-and-gear)
 - [Controls](wiki:controls)
 - [Enchanter's Toolkit](wiki:mod-enchanter-s-toolkit)
+- [Exploration & Travel](wiki:exploration-and-travel)
 - [Obscura's Dynamic Lighting](wiki:mod-obscura-s-dynamic-lighting)
+- [Simple Storage Remastered](wiki:mod-simple-storage)
+- [Storage & Logistics](wiki:storage-and-logistics)
 
 ## Links {#links}
 
-- [CurseForge](https://www.curseforge.com/minecraft/mc-mods/accessories)
-- [Wiki / Docs](https://docs.wispforest.io/accessories/home/)
+- [CurseForge](https://www.curseforge.com/minecraft/mc-mods/accessories-remastered)
 - [Source code](https://github.com/wisp-forest/accessories)

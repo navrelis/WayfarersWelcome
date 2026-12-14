@@ -1,15 +1,15 @@
 ---
-title: Obscura's Simple Storage
+title: Simple Storage Remastered
 slug: mod-simple-storage
 section: Mods
-summary: Every block, item, key, recipe and setting of the storage network mod made for Nytheria, with step-by-step guides for terminals, cables, filters, wireless terminals and the Tidy button.
+summary: Every block, item, key, recipe and setting of the storage network mod made for Nytheria, with step-by-step guides for terminals, cables, filters, wireless terminals, the Workshop Terminal, fluids and the Tidy button.
 ---
-Obscura's Simple Storage joins the chests, barrels and other inventories you already have into one network and lets you reach all of it from one terminal. There is no power, no channel setup and no autocrafting. It is Navrelis' fork of Tom's Simple Storage, and Nytheria ships version **5.1.1** (mod id `obscuras_storage`).
+Simple Storage Remastered joins the chests, barrels and other inventories you already have into one network and lets you reach all of it from one terminal. There is no power, no channel setup and no autocrafting. It is Navrelis' fork of Tom's Simple Storage, and Nytheria ships version **7.0.0** (mod id `simple_storage_remastered`).
 
 This page is the full reference. If you only want the short version of how to get started in the pack, read [Storage Networks](wiki:storage-and-logistics#storage-networks) first and come back here for the details.
 
 :::note Server and clients need the same version
-Everyone on a server must run the same 5.1.1 jar. The server's settings are sent to each player when they join, so a setting changed on the server applies to everybody.
+Everyone on a server must run the same 7.0.0 jar. The server's settings are sent to each player when they join, so a setting changed on the server applies to everybody.
 :::
 
 ## Why Nytheria has it {#why-nytheria-has-it}
@@ -18,14 +18,14 @@ A big modpack means a lot of loot. Instead of walking between twenty chests, you
 
 |  |  |
 |---|---|
-| Version in the pack | v5.1.1 |
-| Mod id | `obscuras_storage` |
+| Version in the pack | v7.0.0 |
+| Mod id | `simple_storage_remastered` |
 | Author | Navrelis (fork of Tom's Simple Storage by tom5454) |
 | Side | both; same version on server and client |
-| Config file | `config/obscuras_storage.json` |
-| Command | `/obscuras_storage doctor ...` (operators only) |
+| Config file | `config/simple_storage_remastered.json` |
+| Command | `/simple_storage_remastered doctor ...` (operators only) |
 | Licence | MIT |
-| Extras it works with in the pack | [EMI Remastered](wiki:mods/emi-remastered) (recipe transfer into the Crafting Terminal), [Jade](wiki:mods/jade) (block info), [Polymorph](wiki:mods/polymorph) (recipe choice), [Trinkets](wiki:mods/trinkets-fabric) (belt slot), [Mod Menu](wiki:mods/mod-menu) |
+| Extras it works with in the pack | [EMI Remastered](wiki:mods/emi-remastered) (recipe transfer into the Crafting Terminal), [Jade](wiki:mods/jade) (block info), [Polymorph](wiki:mods/polymorph) (recipe choice), [Trinkets](wiki:mods/accessories-remastered) (belt slot), [Mod Menu](wiki:mods/mod-menu) |
 
 ## Build your first network {#build-your-first-network}
 
@@ -60,14 +60,18 @@ Most blocks are made of wood and mined fastest with an axe. The Filing Cabinet i
 | Inventory Proxy | Extends the face of the block it points at, so a block with an inventory on one side can be reached through the proxy |
 | Storage Terminal | The searchable list of everything in the network |
 | Crafting Terminal | A Storage Terminal with a 3x3 crafting grid that takes missing ingredients from the network |
+| Workshop Terminal | A Crafting Terminal with room for an anvil, smithing table, stonecutter, grindstone, enchanting table and ender chest (see below) |
+| Fluid Connector | Joins all touching fluid tanks into one and adds a Fluids tab to the terminals |
+| Compressed Bookshelf | Counts as one bookshelf in the Workshop Terminal's enchanting slot. A decorative block otherwise |
 | Open Crate | Turns the space in front of it into an inventory of dropped items. A comparator reads the dropped items like a chest (27 stacks is 15). It creates item entities, so use it with care |
 | Filing Cabinet | 512 slots that each hold one unstackable item. Refuses shulker boxes and bundles |
 | Shulker Dock | Holds one vanilla shulker box and shows its 27 slots to the network, hoppers and comparators |
-| Basic Inventory Hopper | Moves items in or out of the network. Normal, Pulse and Keep Stock modes |
+| Basic Inventory Hopper | Moves items in or out of the network. Can no longer be crafted; placed hoppers keep working |
 | Level Emitter | Gives a redstone signal that follows how much of an item is in the network |
 | Ejector | Drops matching items from the network into the world, like a dropper. Needs redstone |
 | Disposal | Destroys matching items from the network for good. Starts paused |
 | Exporter | Moves matching items from the network into the chest, barrel or other inventory in front of it |
+| Extractor | Pulls matching items from the inventory or machine in front of it into the network |
 
 | Item | What it does |
 |---|---|
@@ -106,6 +110,7 @@ To take paint off, craft the painted block with a **water bucket** (shapeless). 
 |---|---|
 | Storage Terminal | planks, comparator, planks; chest, glowstone dust, glass; planks, comparator, planks |
 | Crafting Terminal | crafting table, diamond, crafting table; diamond, Storage Terminal, diamond; crafting table, diamond, crafting table |
+| Workshop Terminal | -, diamond, -; iron ingot, Crafting Terminal, iron ingot |
 | Wireless Terminal | planks, comparator, planks; spyglass, glowstone dust, glass; planks, ender pearl, planks |
 | Advanced Wireless Terminal | Smithing table: netherite upgrade smithing template, Wireless Terminal, netherite ingot |
 
@@ -115,11 +120,13 @@ To take paint off, craft the painted block with a **water bucket** (shapeless). 
 |---|---|
 | Filing Cabinet | smooth stone, chest, smooth stone; iron ingot, chest, iron ingot; smooth stone, chest, smooth stone |
 | Shulker Dock | barrel, inventory cable and two iron ingots (shapeless) |
-| Basic Inventory Hopper | planks, inventory cable, planks; -, hopper, - |
 | Level Emitter | -, redstone torch, -; planks, inventory cable, planks; -, comparator, - |
 | Ejector | planks, inventory cable, planks; redstone, dropper, redstone |
 | Exporter | planks, inventory cable, planks; redstone, hopper, redstone |
 | Disposal | planks, inventory cable, planks; cactus, cauldron, cactus |
+| Extractor | redstone dust, hopper, redstone dust; planks, inventory cable, planks |
+| Fluid Connector | planks, comparator, planks; bucket, diamond, bucket; planks, ender pearl, planks |
+| Compressed Bookshelf | four bookshelves in a 2x2 square |
 
 ### Tools and filters {#tools-and-filters}
 
@@ -137,12 +144,12 @@ To take paint off, craft the painted block with a **water bucket** (shapeless). 
 - **Scan.** The Inventory Connector looks at every block around it up to **16 blocks** away. An inventory joins if it touches the connector, touches an inventory that is already connected, or touches a trim that carries the scan. The option `invConnectorScanRange` sets the distance.
 - **Trims.** A trim holds no items. It only carries the connector's scan, so inventories on its far side join. Use trims to bridge a gap between two chests or to run along a wall.
 - **Cables.** A cable network reaches any distance inside loaded chunks. Put an **Inventory Cable Connector** on each inventory you want, join them with **Inventory Cables**, and make sure one Inventory Connector is part of the network. One network follows up to **2,048** cables.
-- **Which blocks join.** Anything that exposes an item inventory: chests, double chests (counted once), barrels, furnaces, the Shulker Dock, Filing Cabinet, other mods' containers. The connector itself, the filter blocks and the terminals do not count as storage.
+- **Which blocks join.** Anything that exposes an item inventory: chests, double chests (counted once), barrels, the Shulker Dock, Filing Cabinet, other mods' containers. The connector itself, the filter blocks and the terminals do not count as storage. Neither do machines: furnaces, smokers, blast furnaces, brewing stands, hoppers and the Omni Hopper (block tag `simple_storage_remastered:not_storage`) are never connected by the Inventory Connector. To use one, put an Inventory Cable Connector or an Exporter on it.
 - **One chest, two halves.** Both halves of a double chest become one inventory.
 
 ### Why is my machine not showing up? {#why-is-my-machine-not-showing-up}
 
-Look at the block and run `/obscuras_storage doctor block at <position>` (operators). It tells you if the block can join and why not, for example "not an inventory", "blacklisted" or "excluded by the Inventory Configurator". The default block blacklist contains `create:belt`.
+Look at the block and run `/simple_storage_remastered doctor block at <position>` (operators). It tells you if the block can join and why not, for example "not an inventory", "machine, not storage", "blacklisted" or "excluded by the Inventory Configurator". The default block blacklist contains `create:belt`.
 
 ## Using a terminal {#using-a-terminal}
 
@@ -188,7 +195,7 @@ You can mix them. The search `@minecraft #logs | @create` finds Minecraft logs, 
 
 ### Find where an item is {#find-where-an-item-is}
 
-Hold [[Alt]] and click an item. The terminal closes and every inventory that holds the item is outlined through walls for 10 seconds, nearest 64 first. A message in the action bar tells you how many were found, and how many are in other dimensions or have no known place. The **Highlight** button, or its key, outlines the whole network instead (nearest 256 in the current dimension).
+Hold [[Alt]] and click an item. The terminal closes and every inventory that holds the item is outlined through walls for 10 seconds, nearest 64 first. A message in the action bar tells you how many were found, and how many are in other dimensions or have no known place. The **Highlight** button, or its key, outlines the whole network instead (nearest 256 in the current dimension), also tanks that hold fluids or XP.
 
 ### Crafting from the network {#crafting-from-the-network}
 
@@ -197,12 +204,37 @@ Hold [[Alt]] and click an item. The terminal closes and every inventory that hol
 3. Take the result.
 4. If you want it to use your inventory as well, switch on "Pull missing items from the player's inventory".
 
-If a recipe has alternatives, [Polymorph](wiki:mods/polymorph) lets you choose which result you get.
+If a recipe has alternatives, [Polymorph](wiki:mods/polymorph) lets you choose which result you get. In [EMI](wiki:mods/emi-remastered)'s recipe view, the slots of items you do not have are marked; items stored in the network count.
+
+## Workshop Terminal {#workshop-terminal}
+
+The Workshop Terminal is a Crafting Terminal with six upgrade slots. Put the vanilla block into its slot and a tab for that mode appears. The Crafting tab is always there.
+
+| Upgrade | Mode |
+|---|---|
+| Any anvil, also chipped or damaged | Rename field and level cost, "Too Expensive!" as in vanilla |
+| Smithing Table | Template, base and addition with a preview of the result |
+| Stonecutter | Recipe list |
+| Grindstone | The XP goes to you |
+| Enchanting Table | Three offers as in vanilla, with its own bookshelf slot |
+| Ender Chest | Your own ender chest; shift-click moves items between it and the network |
+
+- **Enchanting.** Only the shelves in the bookshelf slot count, up to **15** (level 30). Bookshelves and Compressed Bookshelves go in, and a Compressed Bookshelf counts as **one** bookshelf. When XP is stored in the network, an enchantment uses it first and only takes your own for the rest.
+- Items left in a work area go back to you or into the network when you switch modes or close the terminal.
+- The upgrades are saved with the block and drop when you break it. A Wireless Terminal can be bound to it.
+
+## Fluids and XP {#fluids-and-xp}
+
+Place a **Fluid Connector** on the network. It joins every fluid tank that touches it, or touches a connected tank, into one big tank; trims bridge gaps with the same range as the Inventory Connector. Minecraft itself has no fluid tanks, so you need a mod that adds them. Machines can pump fluids and liquid XP in and out. Right-click the connector with an empty hand to see how many tanks it found.
+
+- Terminals on that network get an **Items** and a **Fluids** tab. The Fluids tab lists every fluid with its amount. Click a fluid with an empty bucket to fill it, or with a full one to empty it into the network.
+- Two buttons in the Fluids tab move XP: **Deposit** and **Withdraw**. Click for 1 level, right-click for 10 levels, shift-click for all.
+- The network holds XP as a liquid: any fluid in the tag `c:experience`, at **20 mB per XP point**. You need a mod that adds such a fluid and a tank for it.
 
 ## Wireless terminals {#wireless-terminals}
 
 1. Craft a **Wireless Terminal**.
-2. Sneak and right-click a Storage or Crafting Terminal to bind it. The tooltip then shows the coordinates and dimension.
+2. Sneak and right-click a Storage, Crafting or Workshop Terminal to bind it. [Open Parties and Claims](wiki:mods/open-parties-and-claims-team-claims) claims are respected when you bind. The tooltip then shows the coordinates and dimension.
 3. Right-click the item in the air, or pick Open Terminal on the [[B]] wheel, to open that terminal from up to **32 blocks** away in the same dimension. A basic Wireless Terminal is not helped by beacons.
 4. For more reach, smith an **Advanced Wireless Terminal**. It reaches **128 blocks**, and with a beacon near the *terminal* it reaches further.
 
@@ -212,7 +244,7 @@ If a recipe has alternatives, [Polymorph](wiki:mods/polymorph) lets you choose w
 | Level 1 | anywhere in the same dimension |
 | Level 3 | anywhere, across dimensions |
 
-The terminal's chunk has to be loaded. The Advanced Wireless Terminal is fire resistant, because it is a netherite item, and it fits the belt slot of [Trinkets](wiki:mods/trinkets-fabric).
+The terminal's chunk has to be loaded. The Advanced Wireless Terminal is fire resistant, because it is a netherite item, and it fits the belt slot of [Trinkets](wiki:mods/accessories-remastered).
 
 ### Pick block from storage and Restock {#pick-block-from-storage-and-restock}
 
@@ -250,17 +282,11 @@ Stick a **glow item frame** on any face of a connected chest and put an item in 
 
 ### Basic Inventory Hopper {#basic-inventory-hopper}
 
-Put it between the network and something else, with one end touching a cable, connector or interface. Right-click it with an item stack to set a filter, sneak and right-click with an empty hand to clear it. In Normal mode a redstone signal switches it off, like a vanilla hopper. It moves one item every 8 ticks.
+It can no longer be crafted and is gone from the creative tab and EMI. Use the Extractor to pull items in and the Exporter to push them out. Hoppers already placed in a world keep working: in Normal mode a redstone signal switches it off, and with the Inventory Configurator you can change its mode (Normal, Pulse, Keep Stock) and, sneaking, its amount.
 
-With the Inventory Configurator, right-click to change mode, sneak and right-click to change the amount (1, 2, 4, 8, 9, 16, 32, 64):
+### Extractor {#extractor}
 
-| Mode | What it does |
-|---|---|
-| Normal | Works like a normal hopper |
-| Pulse | Each redstone rising edge moves exactly the set amount, one item at a time. A vanilla Crafter gets one item per slot |
-| Keep Stock | Moves only while the target holds fewer than the set amount, for example keep 16 coal in a furnace |
-
-The amount comes from the stack size of the filter you set.
+The Extractor is a reverse Exporter: its **front** faces the inventory or machine to empty, its **back** plugs into a cable, connector, interface or a single inventory. It sees the machine from the side it touches, so under a furnace it takes only the output. It has the Exporter's nine filter slots, the **Exact** toggle and an amount of one stack or one item. An empty filter moves nothing, and a redstone signal stops it. It never inserts into a machine on its own network.
 
 ### Exporter, Ejector and Disposal {#exporter-ejector-and-disposal}
 
@@ -272,7 +298,7 @@ These three wooden blocks share one screen with a 3x3 filter of ghost slots. Not
 
 | Block | What it does | Redstone |
 |---|---|---|
-| Exporter | Moves matching items into the inventory in front. Stack per operation (or one item) | A signal stops it |
+| Exporter | Moves matching items into the inventory in front. Stack per operation, one item, or **Keep N**: fills the target up to N matching items (1 to 9999, default 64), then waits | A signal stops it |
 | Ejector | Drops matching items in front. Modes Continuous (one batch each cooldown while powered) and Pulse (one batch per pulse). Amount: one item or one stack | Only works while powered |
 | Disposal | Destroys matching items. Counts what it destroyed, up to 256 different items. Hold Shift and click to reset the counter | Starts paused. A signal stops it |
 
@@ -302,7 +328,7 @@ Vanilla comparators can read the fill level of the Inventory Connector (the whol
 2. Right-click with an empty hand to take the box out.
 3. The box's 27 slots join the network like a chest. The window on the front shows the box's colour.
 
-Sneak and right-click with a box in your hand to place it as a normal block. Breaking the dock drops the dock and the box with its contents. Only the 17 vanilla shulker boxes fit (item tag `obscuras_storage:dockable`). A box with an unopened loot table is refused, so it cannot reroll its loot.
+Sneak and right-click with a box in your hand to place it as a normal block. Breaking the dock drops the dock and the box with its contents. Only the 17 vanilla shulker boxes fit (item tag `simple_storage_remastered:dockable`). A box with an unopened loot table is refused, so it cannot reroll its loot.
 
 ### Filing Cabinet {#filing-cabinet}
 
@@ -330,7 +356,7 @@ Press the broom button in a terminal. For each item the mod picks a "home": a ch
 An Inventory Cable Connector can link to other connectors far away, even in another dimension.
 
 1. Right-click a connector with an **empty hand**.
-2. Type a channel name, click the plus button to create it, and pick it in the list. The lock toggles private or public. The game checks access when you pick a channel, and the tooltip shows the owner and whether it is public.
+2. Type a channel name, click the plus button to create it, and pick it in the list. The visibility button cycles **Private**, **Party** (your [Open Parties and Claims](wiki:mods/open-parties-and-claims-team-claims) party) and **Public**; shift-click goes back. The game checks access when you pick a channel, and hovering a channel shows its owner.
 3. Do the same at the other end and select the same channel. Both ends join the same network.
 
 | Condition | Result |
@@ -349,13 +375,13 @@ Both ends' chunks must be loaded. The tooltip of the connector shows these rules
 | Toggle Restock | [[B]] | Turns Restock on or off |
 | Highlight Connected Inventories | [[B]] | Outlines the network (see below) |
 
-The mod's own defaults are Open Terminal on B, Toggle Restock unbound, Highlight on H. Nytheria's [Polybind](wiki:mod-polybind) defaults put all three on B, so one key carries several actions with the backpack keys and the equipped ender chest. B opens a wheel: hold it, move the mouse to the action and release. A quick tap repeats your last pick. See [Controls](wiki:controls#polybind-wheels). Rebind any of them in Controls under Gameplay.
+The mod's own defaults are Open Terminal on B, Toggle Restock unbound, Highlight on H. Nytheria's [Keybind Overrides](wiki:mod-keybind-overrides) defaults put all three on B, so one key carries several actions with the backpack keys and the equipped ender chest. B opens a wheel: hold it, move the mouse to the action and release. A quick tap repeats your last pick. See [Controls](wiki:controls#keybind-wheels). Rebind any of them in Controls under Gameplay.
 
 The highlight key works in the world too: look at a terminal, cable, connector, cable connector, Ejector, Disposal or Exporter within 8 blocks, or hold a bound wireless terminal. In an open terminal it works while no text box has focus. Each player can make one request per second.
 
 ## Settings {#settings}
 
-Edit `config/obscuras_storage.json` while the game is closed (or the server's copy). Out-of-range values are clamped. Nytheria uses the default for every option.
+Edit `config/simple_storage_remastered.json` while the game is closed (or the server's copy). Out-of-range values are clamped. Nytheria uses the default for every option.
 
 | Option | Default | Nytheria | Range | What it does |
 |---|---|---|---|---|
@@ -375,6 +401,8 @@ Edit `config/obscuras_storage.json` while the game is closed (or the server's co
 | `filterBlockCooldown` | 8 | 8 | 1 to 200 | Ticks between Ejector, Disposal and Exporter operations |
 | `blockedBlocks` | `create:belt` | `create:belt` |  | Block ids the connector ignores |
 | `blockedMods` | empty | empty |  | Mod ids whose blocks the connector ignores |
+| `notStorageBlocks` | empty | empty |  | Extra block ids the connector never treats as storage, on top of the `not_storage` tag |
+| `classicGui` | false | false |  | Client option: the old grey screens instead of the oak ones. Applies after a game restart |
 | `buildersReachEnabled` | true | true |  | Pick Block from storage |
 | `restockEnabled` | true | true |  | Restock toggle |
 | `itemLocatorEnabled` | true | true |  | Alt-click locate and Highlight |
@@ -395,14 +423,14 @@ The command needs permission level 2 or the console.
 
 | Command | Result |
 |---|---|
-| `/obscuras_storage doctor top [count]` | The heaviest networks by average time per tick |
-| `/obscuras_storage doctor at [pos] [dimension]` | One network in detail: inventories, slots, cables, terminals, hoppers, skipped blocks with the reason, timing and a hint for the likely cause |
-| `/obscuras_storage doctor block [id]` and `doctor block at <pos>` | Whether a block can join a network and why |
-| `/obscuras_storage doctor config` | The effective server settings, changed ones marked, and the block tags that decide connectivity |
-| `/obscuras_storage doctor reset` | Clears the timing windows |
-| `/obscuras_storage doctor export` | Writes a JSON and a CSV file to `<world>/obscuras_storage/doctor/` |
+| `/simple_storage_remastered doctor top [count]` | The heaviest networks by average time per tick |
+| `/simple_storage_remastered doctor at [pos] [dimension]` | One network in detail: inventories, slots, cables, terminals, hoppers, skipped blocks with the reason, timing and a hint for the likely cause |
+| `/simple_storage_remastered doctor block [id]` and `doctor block at <pos>` | Whether a block can join a network and why |
+| `/simple_storage_remastered doctor config` | The effective server settings, changed ones marked, and the block tags that decide connectivity |
+| `/simple_storage_remastered doctor reset` | Clears the timing windows |
+| `/simple_storage_remastered doctor export` | Writes a JSON and a CSV file to `<world>/simple_storage_remastered/doctor/` |
 
-Timing is always on and costs almost nothing. A warning goes to the log, at most once per network every 10 minutes, when a network is slow. Packs can extend the tag `obscuras_storage:dockable` (which shulker boxes fit the dock) and the block tag `obscuras_storage:tidy_skip`.
+Timing is always on and costs almost nothing. A warning goes to the log, at most once per network every 10 minutes, when a network is slow. Packs can extend the tag `simple_storage_remastered:dockable` (which shulker boxes fit the dock) and the block tags `simple_storage_remastered:tidy_skip` and `simple_storage_remastered:not_storage`.
 
 ## Credits and licence {#credits-and-licence}
 
@@ -415,6 +443,8 @@ The mod is released under the MIT licence, and the licence ships inside the jar.
 ## FAQ {#faq}
 
 **Do I need power or channels?** No. Connect inventories and open a terminal.
+
+**I had Obscura's Simple Storage. Is my storage lost?** No. The mod was renamed in 6.0.0, and blocks, items, filters and link channels are converted when the world loads. Datapacks that use the old ids are not. Back up your world first.
 
 **Can it craft for me?** It does not autocraft. The Crafting Terminal takes the ingredients from the network for crafting you start yourself.
 
@@ -433,7 +463,7 @@ The mod is released under the MIT licence, and the licence ships inside the jar.
 ## See also {#see-also}
 
 - [Storage Networks](wiki:storage-and-logistics#storage-networks): the short guide in the pack
-- [Controls](wiki:controls): the shared keys and Polybind wheels
+- [Controls](wiki:controls): the shared keys and Keybind Overrides wheels
 - [Obscura's Omni Hopper](wiki:mod-omni-hopper): a hopper that works on any side
-- [Polybind](wiki:mod-polybind): why one key can open a wheel
-- [The mod's catalog entry](wiki:mods/obscura-s-simple-storage)
+- [Keybind Overrides](wiki:mod-keybind-overrides): why one key can open a wheel
+- [The mod's catalog entry](wiki:mods/simple-storage-remastered-tom-s-simple-storage-fork)

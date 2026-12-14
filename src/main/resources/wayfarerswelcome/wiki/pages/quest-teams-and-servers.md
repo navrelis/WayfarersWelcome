@@ -29,7 +29,7 @@ How each kind of task adds up in a party is on [How Quests Count](wiki:quest-tas
 ## What a server needs {#server}
 
 - **[Nytheria Quests](wiki:mods/nytheria-quests) on the server and on every client.** It adds blocks, items and a story character, so a client without it cannot join.
-- **[Ember's Questing](wiki:mods/ember-s-questing) 1.9.0 or newer, the same version on both sides.** Versions 1.7.0, 1.8.0 and 1.9.0 each changed the network protocol.
+- **[Ember's Questing](wiki:mods/ember-s-questing) 1.7.0 or newer (the pack ships 1.7.0), the same version on both sides.** Versions of the engine can differ in their network protocol.
 - **GeckoLib 4.9.3 or newer** and Fabric API.
 - **FTB Teams** for parties. Without it every player is their own team.
 - **No FTB Quests.** The quest mod refuses to start next to it.

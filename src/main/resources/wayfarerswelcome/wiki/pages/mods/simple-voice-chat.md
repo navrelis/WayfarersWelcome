@@ -16,7 +16,7 @@ Simple Voice Chat adds voice chat inside the game. Players close to you hear you
 ### Getting started {#getting-started}
 
 - The first time you join a world or server with voice chat, a setup screen asks you to choose your microphone and between **push-to-talk** and **voice activation**.
-- In Nytheria push-to-talk is on [[V]]: hold it while you talk. The other voice chat actions (menu, mute, groups, settings, volume, hide icons, disable) share the [[J]] key. [Polybind](wiki:mods/polybind) turns it into a wheel, so hold the key and pick the action.
+- In Nytheria push-to-talk is on [[V]]: hold it while you talk. The other voice chat actions (menu, mute, groups, settings, volume, hide icons, disable) share the [[J]] key. [Keybind Overrides](wiki:mods/keybind-overrides) turns it into a wheel, so hold the key and pick the action.
 - You can give every action its own key under *Controls*.
 
 ### Tips {#tips}

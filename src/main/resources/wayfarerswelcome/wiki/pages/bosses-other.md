@@ -153,7 +153,7 @@ Drops, always: Coldsnap, 5 to 12 Oxidized Golem Steel Nuggets and 12 to 18 Froze
 
 ## The Astral Dimension bosses {#the-astral-dimension-bosses}
 
-[Astral Dimension](wiki:mods/astral-dimension) runs through Nytheria Compat. Six bosses have a boss bar, and three more entities are part of the fights. The HP is the mod's built-in value, there is no config, and no Boss Ultimatum. None has a normal loot table: when a boss dies, a block appears where it stood, and breaking the block gives the loot, all of it guaranteed. For the dimension and the sword chain, see [Astral Dimension & Setback](wiki:dimension-astral-and-setback) and the [Astral Sword guide](wiki:astral-sword).
+[Astral Dimension](wiki:mods/astral-dimension) runs through Wayfarer's Compat. Six bosses have a boss bar, and three more entities are part of the fights. The HP is the mod's built-in value, there is no config, and no Boss Ultimatum. None has a normal loot table: when a boss dies, a block appears where it stood, and breaking the block gives the loot, all of it guaranteed. For the dimension and the sword chain, see [Astral Dimension & Setback](wiki:dimension-astral-and-setback) and the [Astral Sword guide](wiki:astral-sword).
 
 | Boss | HP | Armor | Where it starts |
 |---|---:|---:|---|

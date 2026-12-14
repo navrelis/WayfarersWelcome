@@ -12,7 +12,7 @@ Adds a Mods screen listing every installed mod with its description, and gives q
 - [Controls](wiki:controls)
 - [Dragon Mounts Fabric](wiki:mod-dragon-mounts-fabric)
 - [Glintsmith](wiki:mod-glintsmith)
-- [Obscura's Simple Storage](wiki:mod-simple-storage)
+- [Simple Storage Remastered](wiki:mod-simple-storage)
 - [Stellar View Remastered](wiki:mod-stellar-view-remastered)
 - [Troubleshooting](wiki:troubleshooting)
 - [WorldWeaver and BCLib Remastered](wiki:mod-worldweaver-bclib-remastered)

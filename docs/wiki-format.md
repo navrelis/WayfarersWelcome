@@ -176,6 +176,9 @@ equivalent (`→` to `->`, `×` stays, `■ ☑ ❖` and emoji are dropped). A c
 | `{{icon:name}}` | removed (with one adjacent space) |
 | `{{quests}}` / `{{quests:group=Title}}` | per group: `#### Group title {#quests-<group-slug>}`, a paragraph `*n chapters, m quests*`, then a table `\| No. \| Chapter \| Quests \|` (right-aligned numbers; the chapter cell is `**Title**`, or `**Title**: subtitle` when there is one). Chapter numbers count through the whole book as on the site. A sealed group becomes `:::note A hidden part` with `It appears in your book when you reach it.` |
 | `{{credits}}` | per first letter `### A {#credits-a}`, then one bullet per author: `- Author: [Entry](wiki:mods/slug), [Entry](wiki:mods/slug)` |
+| `{{downloads}}` | one bullet per download card of the site (title, text, links, version and size), then the CurseForge line |
+| `{{dl:key}}` | replaced in the page source by the value from `data/downloads.json`, before parsing |
+| a link to `quests/...` | the Quest Guide is not bundled: it becomes the link to the website |
 | `## Title {#custom}` / `## Title` | `## Title {#custom}` / `## Title {#<site id>}` |
 | a `#` heading inside a spoiler | `**text**` paragraph |
 | raw HTML | left as text (the site escapes it too) |

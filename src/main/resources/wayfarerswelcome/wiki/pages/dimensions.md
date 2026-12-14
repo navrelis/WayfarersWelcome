@@ -21,8 +21,8 @@ Every dimension except the Overworld has its own portal. You start in the Overwo
 | [The Otherside](wiki:dimension-otherside) | Deeper and Darker | Reinforced Deepslate | Heart of the Deep |
 | [Eternal Starlight](wiki:dimension-eternal-starlight) | Eternal Starlight | Chiseled Voidstone | Orb of Prophecy |
 | [The Twilight Forest](wiki:dimension-twilight-forest) | The Twilight Forest (native Fabric port) | Pool of water with plants | A thrown diamond |
-| [Astral Dimension](wiki:dimension-astral-and-setback) | Astral Dimension (through Nytheria Compat) | Glowing Obsidian | Glint and Steel |
-| [Setback](wiki:dimension-astral-and-setback) | Astral Dimension (through Nytheria Compat) | Gloomy Obsidian | Nanta Star |
+| [Astral Dimension](wiki:dimension-astral-and-setback) | Astral Dimension (through Wayfarer's Compat) | Glowing Obsidian | Glint and Steel |
+| [Setback](wiki:dimension-astral-and-setback) | Astral Dimension (through Wayfarer's Compat) | Gloomy Obsidian | Nanta Star |
 
 The quest book has chapters for every dimension.
 
@@ -47,7 +47,7 @@ The quest book orders the dimension groups as the Nether (*The Burning Road*), t
 
 ## The mods behind it {#the-mods-behind-it}
 
-Two mods run through [Nytheria Compat](wiki:mods/nytheria-compat), the compatibility layer that lets the pack load NeoForge mods on Fabric: Astral Dimension, which adds the Astral Dimension and Setback, and L_Ender's Cataclysm, which adds structures and bosses to the Overworld, Nether and End but no dimension of its own. The Twilight Forest is a native Fabric port and does not use Nytheria Compat.
+Two mods run through [Wayfarer's Compat](wiki:mods/wayfarer-s-compat), the compatibility layer that lets the pack load NeoForge mods on Fabric: Astral Dimension, which adds the Astral Dimension and Setback, and L_Ender's Cataclysm, which adds structures and bosses to the Overworld, Nether and End but no dimension of its own. The Twilight Forest is a native Fabric port and does not use Wayfarer's Compat.
 
 | Mod | What it adds | In Nytheria |
 |---|---|---|
@@ -55,7 +55,7 @@ Two mods run through [Nytheria Compat](wiki:mods/nytheria-compat), the compatibi
 | [Deeper and Darker](wiki:mods/deeper-and-darker) | The Otherside | Reinforced Deepslate frame, lit with the Heart of the Deep |
 | [Eternal Starlight](wiki:mods/eternal-starlight) | Eternal Starlight | Chiseled Voidstone frame, lit with the Orb of Prophecy |
 | [The Twilight Forest](wiki:mods/the-twilight-forest) | The Twilight Forest | Water pool portal, no frame block |
-| [Astral Dimension](wiki:mods/astral-dimension) | Astral Dimension and Setback | Two portals with their own frame blocks, runs through Nytheria Compat |
+| [Astral Dimension](wiki:mods/astral-dimension) | Astral Dimension and Setback | Two portals with their own frame blocks, runs through Wayfarer's Compat |
 | [BetterNether: Remastered](wiki:mods/betternether-remastered) and [BetterEnd: Remastered](wiki:mods/betterend-remastered) | The Nether and End generators | Replace the Vanilla Nether and End terrain and biomes |
 
 Two more mods change how you move between dimensions without adding one. [End Remastered \[NeoForge/Fabric\]](wiki:mods/end-remastered-neoforge-fabric) replaces the Eye of Ender with 16 eye types for the End portal. [Waystones](wiki:mods/waystones) lets you travel between dimensions.
@@ -66,7 +66,7 @@ Two more mods change how you move between dimensions without adding one. [End Re
 
 ![A meadow of purple, pink and white flowers with tall flower-like trees, under a pink sunset sky with the sea on the right](img/shots/overworld_flower_field_sunset.png =640x360 "A flower meadow by the sea at sunset.")
 
-You start here. Terralith and Oh The Biomes We've Gone supply most of its 214 biomes, and the pack uses the Vanilla noise generator rather than BetterX. Beds work and respawn anchors do not. See [The Overworld](wiki:dimension-overworld).
+You start here. Terralith and Oh The Biomes We've Gone supply most of its 210 biomes, and the pack uses the Vanilla noise generator rather than BetterX. Beds work and respawn anchors do not. See [The Overworld](wiki:dimension-overworld).
 
 ### The Nether {#the-nether}
 
@@ -98,7 +98,7 @@ A pool of water, plants around it and a thrown diamond open this native Fabric d
 
 ### The Astral Dimension {#the-astral-dimension}
 
-Mr.Sculk's mod, run through Nytheria Compat, adds this dimension and a second one. The frame is Glowing Obsidian and the key is Glint and Steel. It has six bosses with a boss bar. Respawn anchors work here but beds do not. See [Astral Dimension & Setback](wiki:dimension-astral-and-setback).
+Mr.Sculk's mod, run through Wayfarer's Compat, adds this dimension and a second one. The frame is Glowing Obsidian and the key is Glint and Steel. It has six bosses with a boss bar. Respawn anchors work here but beds do not. See [Astral Dimension & Setback](wiki:dimension-astral-and-setback).
 
 ### Setback {#setback}
 
@@ -154,13 +154,13 @@ Supplementaries creates two empty test levels in a save folder. They are not reg
 - [The Otherside](wiki:dimension-otherside) - the permanent-night dimension below the Deep Dark
 - [Eternal Starlight](wiki:dimension-eternal-starlight) - the star-lit realm behind the Portal Ruins
 - [The Twilight Forest](wiki:dimension-twilight-forest) - the diamond portal and eight bosses
-- [Astral Dimension & Setback](wiki:dimension-astral-and-setback) - two dimensions that run through Nytheria Compat with six bosses
+- [Astral Dimension & Setback](wiki:dimension-astral-and-setback) - two dimensions that run through Wayfarer's Compat with six bosses
 
 ## See also {#see-also}
 
 - [Progression Route](wiki:progression) - a suggested order for visiting the dimensions
 - [Difficulty, Death & Graves](wiki:difficulty-scaling) - beds, anchors and graves per dimension
 - [Bosses](wiki:bosses) - every boss by realm and tier
-- [World Generation](wiki:world-generation) - how the pack builds each world, and the 353 biomes that can generate
+- [World Generation](wiki:world-generation) - how the pack builds each world, and the 349 biomes that can generate
 - [Structures & Dungeons](wiki:structures) - over 900 structures
 - [Waystones](wiki:waystones) - travel between dimensions
