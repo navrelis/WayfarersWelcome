@@ -34,8 +34,12 @@ final class GuidePages {
         return PREFIX + p.id();
     }
 
-    /** The bundle with the guide's pages in front. tip: the tip a ::tip:: shows (null: none). */
     static WikiIndex index(Content content, WikiIndex bundle, List<Span> tip) {
+        return index(content, bundle, tip, null);
+    }
+
+    /** The bundle with the guide's pages in front. tip: the tip a ::tip:: shows (null: none); choice: the title of the pack choice page (null: none). */
+    static WikiIndex index(Content content, WikiIndex bundle, List<Span> tip, String choice) {
         List<String> slugs = new ArrayList<>();
         List<WikiIndex.PageInfo> infos = new ArrayList<>();
         Map<String, WikiDoc> docs = new LinkedHashMap<>();
@@ -46,6 +50,11 @@ final class GuidePages {
             slugs.add(slug);
             infos.add(new WikiIndex.PageInfo(slug, p.tab(), SECTION, p.order(), "", "", null));
             docs.put(slug, doc);
+        }
+        if (choice != null) { // the page itself is drawn by PackPage
+            slugs.add(PackPage.SLUG);
+            infos.add(new WikiIndex.PageInfo(PackPage.SLUG, choice, SECTION, Integer.MAX_VALUE, "", "", null));
+            docs.put(PackPage.SLUG, new WikiDoc(choice, List.of()));
         }
         return bundle.withPages(new WikiIndex.Section(SECTION, "", List.copyOf(slugs)), infos, docs);
     }

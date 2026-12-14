@@ -35,6 +35,19 @@ final class WikiPanel {
         void close();
     }
 
+    /** A page the guide draws itself instead of a document: from "top" down, over the whole width. */
+    interface Custom {
+        void draw(RenderBackend b, SitePage.Fonts fonts, int top, int w, int h, int mx, int my);
+    }
+
+    private String customSlug;
+    private Custom customPage;
+
+    void custom(String slug, Custom page) {
+        customSlug = slug;
+        customPage = page;
+    }
+
     static final String HOME = "index";
     static final int SEARCH_MAX = 30, SCROLL_W = 10, LINE = WikiLayout.LINE;
     private static final int SEARCH_LENGTH = 60, NO_MENU = Integer.MIN_VALUE;
@@ -643,7 +656,9 @@ final class WikiPanel {
         boolean overList = searchOpen || list != null && list.box().contains(mx, my);
         int pmx = overList || my < top() ? -1 : mx, pmy = overList || my < top() ? -1 : my;
         b.fill(0, 0, width, height, t.background());
-        if (page != null) {
+        if (page != null && page.slug.equals(customSlug)) {
+            customPage.draw(b, fonts, top(), width, height, pmx, pmy);
+        } else if (page != null) {
             String hovered = null;
             if (page.inArticle(pmx, pmy, top(), scroll)) {
                 hovered = page.layout.linkAt((float) (pmx - page.colX), (float) (pmy - top() + scroll - page.articleTop));

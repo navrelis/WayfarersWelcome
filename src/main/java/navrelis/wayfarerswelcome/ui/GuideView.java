@@ -8,6 +8,7 @@ import navrelis.wayfarerswelcome.audio.Sfx;
 import navrelis.wayfarerswelcome.boot.BootTiming;
 import navrelis.wayfarerswelcome.content.Block;
 import navrelis.wayfarerswelcome.content.Content;
+import navrelis.wayfarerswelcome.content.PackChoice;
 import navrelis.wayfarerswelcome.content.Page;
 import navrelis.wayfarerswelcome.content.PlayerState;
 import navrelis.wayfarerswelcome.content.Span;
@@ -131,6 +132,11 @@ public final class GuideView implements WelcomeView {
     private float animTime, blinkIn = 3;
     private boolean oneShot;
 
+    /** The pack choice (welcome.json "pack_choice" with at least two of its packs there), or null. Package-private for tests. */
+    final PackPage packs;
+    /** A first launch happened in this run of the game (also for the view that replaces the early window's); tests reset it. */
+    static boolean newPlayer;
+
     private int lastW = -1, lastH = -1;
     private float lastScale = -1;
     private SitePage.Fonts fonts;
@@ -150,13 +156,16 @@ public final class GuideView implements WelcomeView {
         this.stateFile = content.dir().resolve("player_state.json");
         this.state = PlayerState.load(stateFile);
         boolean first = mode == Mode.BOOT && !state.firstLaunchSeen;
+        newPlayer |= first;
         state.firstLaunchSeen |= mode == Mode.BOOT;
         state.save(stateFile);
         this.settings = new SiteSettings(state, stateFile);
         SiteSettings.apply(state);
         settings.mascotRows(figure != null, figure != null && !figure.voices().isEmpty());
         this.tip = randomTip();
-        this.wiki = new WikiPanel(GuidePages.index(content, WikiPanel.bundle(), tip), null, new WikiPanel.Listener() {
+        this.packs = packPage(content, state, stateFile, mode);
+        this.wiki = new WikiPanel(GuidePages.index(content, WikiPanel.bundle(), tip,
+                packs == null ? null : packs.choice.title().isBlank() ? PackPage.TITLE : packs.choice.title()), null, new WikiPanel.Listener() {
             @Override
             public void settings() {
                 settingsOpen = !settingsOpen;
@@ -184,8 +193,10 @@ public final class GuideView implements WelcomeView {
             }
         });
         wiki.setBand(mode == Mode.BOOT ? BAND : 0);
+        if (packs != null) wiki.custom(PackPage.SLUG, packs::draw);
         String last = lastSlug != null ? lastSlug : state.lastPage.isEmpty() ? null : state.lastPage;
-        if (!wiki.open(startSlug(content, mode, first, last), null)) wiki.open(startSlug(content, mode, first, null), null);
+        if (choiceWaiting()) wiki.open(PackPage.SLUG, null);
+        else if (!wiki.open(startSlug(content, mode, first, last), null)) wiki.open(startSlug(content, mode, first, null), null);
         started = true;
     }
 
@@ -200,6 +211,41 @@ public final class GuideView implements WelcomeView {
         int i = content.indexOf(RANDOM_TIP.equals(wanted) ? TIPS_PAGE : wanted == null ? "" : wanted);
         if (i < 0) i = content.indexOf(content.config().firstLaunchPage());
         return content.pages().isEmpty() ? null : GuidePages.slug(content.pages().get(Math.max(0, i)));
+    }
+
+    private static PackPage packPage(Content content, PlayerState state, Path stateFile, Mode mode) {
+        PackChoice block = content.config().packChoice();
+        if (block == null) return null;
+        Path config = content.dir().toAbsolutePath(), gameDir = config.getParent() == null ? null : config.getParent().getParent();
+        PackChoice offered = gameDir == null ? null : block.offered(gameDir);
+        return offered == null ? null : new PackPage(offered, config, gameDir, state, stateFile, mode == Mode.INGAME, newPlayer);
+    }
+
+    /** The host applies a picked pack at once (in game). */
+    public void setPackApply(Runnable apply) {
+        if (packs != null) packs.apply = apply;
+    }
+
+    /** The boot guide asked for a pack and has no answer yet: it does not continue by itself. */
+    boolean choiceWaiting() {
+        return mode == Mode.BOOT && packs != null && !packs.answered();
+    }
+
+    /** The pack choice page is open and nothing lies over it. */
+    private boolean onPacks() {
+        return packs != null && PackPage.SLUG.equals(wiki.slug()) && wiki.modal() == null && wiki.dropdown() == null;
+    }
+
+    /** "Use ..." was pressed: at boot the guide moves on (continues when loaded, else opens the start page). */
+    private void confirmed() {
+        if (mode != Mode.BOOT) return;
+        if (continueEnabled()) requestClose();
+        else wiki.open(startSlug(content, mode, newPlayer, null), null);
+    }
+
+    /** A pick by a click continues a loaded guide that waits only for it. */
+    private void closeIfPicked(boolean waited) {
+        if (waited && !choiceWaiting() && state.autoContinue && progress.stage() == LoadProgress.Stage.DONE) requestClose();
     }
 
     /** The boot guide (both stages share one), with the launch intro. */
@@ -222,7 +268,7 @@ public final class GuideView implements WelcomeView {
     private void endIntro(double now) {
         introOver = true;
         if (voice.active() != null) lineSpeed = VoiceLines.charsPerSecond(voice.chars(), voice.left(now));
-        if (progress.stage() == LoadProgress.Stage.DONE && state.autoContinue) requestClose();
+        if (progress.stage() == LoadProgress.Stage.DONE && state.autoContinue && !choiceWaiting()) requestClose();
     }
 
     /** A fresh guide for the in-game screen; reads the pages again. */
@@ -323,6 +369,7 @@ public final class GuideView implements WelcomeView {
 
     /** The player pressed Continue (or auto-continue fired): the guide is going away, so is the voice. */
     private void requestClose() {
+        if (choiceWaiting()) packs.passed(newPlayer);
         close = true;
         voice.stop();
         Sfx.stopLine();
@@ -349,12 +396,12 @@ public final class GuideView implements WelcomeView {
             return true;
         }
         if (button == 0 && wiki.dropdown() == null && wiki.modal() == null) { // the search modal owns the clicks
-            if (mascot != null && mascot.contains(x, y)) {
+            if (mascot != null && mascot.contains(x, y) && !onPacks()) {
                 bubbleHidden = false;
                 bubbleIdle = 0;
                 return true;
             }
-            if (!bubbleHidden && !bubbleSpans.isEmpty() && bubble != null && bubble.contains(x, y)) {
+            if (!onPacks() && !bubbleHidden && !bubbleSpans.isEmpty() && bubble != null && bubble.contains(x, y)) {
                 typed = Float.MAX_VALUE;
                 return true;
             }
@@ -365,6 +412,12 @@ public final class GuideView implements WelcomeView {
             }
         }
         bubbleHidden = true;
+        if (button == 0 && onPacks() && y >= SiteHeader.H + (mode == Mode.BOOT ? BAND : 0)) {
+            boolean waited = choiceWaiting();
+            if (packs.click(x, y)) confirmed();
+            else closeIfPicked(waited);
+            return true;
+        }
         return wiki.mouseClicked(x, y, button);
     }
 
@@ -389,6 +442,10 @@ public final class GuideView implements WelcomeView {
             settings.mouseScrolled(x, y, amount); // the page under the card does not scroll
             return true;
         }
+        if (onPacks() && y >= SiteHeader.H) {
+            packs.scrollBy(amount);
+            return true;
+        }
         wiki.mouseScrolled(x, y, amount);
         return true;
     }
@@ -406,6 +463,26 @@ public final class GuideView implements WelcomeView {
             return true;
         }
         bubbleHidden = true;
+        if (onPacks() && mods == 0) {
+            switch (key) {
+                case 263 -> packs.move(-1);
+                case 262 -> packs.move(1);
+                case 265 -> packs.scene(-1);
+                case 264 -> packs.scene(1);
+                case 257, 335 -> {
+                    packs.pick(packs.highlight);
+                    confirmed();
+                }
+                default -> {
+                    return otherKey(key, mods);
+                }
+            }
+            return true;
+        }
+        return otherKey(key, mods);
+    }
+
+    private boolean otherKey(int key, int mods) {
         if (wiki.keyPressed(key, mods)) return true;
         // Escape with nothing left to close on the site: the in-game screen closes; Enter: Continue
         if (key == 256 && mode == Mode.INGAME) requestClose();
@@ -432,7 +509,7 @@ public final class GuideView implements WelcomeView {
         progress = p;
         if (p.stage() == LoadProgress.Stage.DONE && !wasDone) {
             play("happy");
-            if (state.autoContinue && introOver) requestClose(); // else when the intro ends
+            if (state.autoContinue && introOver && !choiceWaiting()) requestClose(); // else when the intro ends, or after the pack choice
         }
     }
 
@@ -565,7 +642,8 @@ public final class GuideView implements WelcomeView {
         updateVoice(now);
         if (!introOver && intro >= Intro.LENGTH) endIntro(now);
         boolean line = voice.active() != null, typing = false;
-        if (figure != null) { // no mascot: no bubble, no blips
+        boolean packPage = packs != null && PackPage.SLUG.equals(wiki.slug());
+        if (figure != null && !packPage) { // no mascot: no bubble, no blips
             if (bubbleLayout == null) placeBubble(w, h);
             int textW = bubbleBase.w - 2 * BUBBLE_TEXT_X;
             if (bubbleLayout == null || bubbleLayoutWidth != textW || bubbleLayoutScale != lastScale) {
@@ -616,12 +694,13 @@ public final class GuideView implements WelcomeView {
             if (bubbleIdle > BUBBLE_HIDE && !line) bubbleHidden = true;
             if (mode == Mode.BOOT) drawStrip(b, body);
             if (!introOver) return;
-            if (figure != null) drawMascot(b, mascot);
+            boolean packPage = packs != null && PackPage.SLUG.equals(wiki.slug()); // the choice needs the whole page
+            if (figure != null && !packPage) drawMascot(b, mascot);
             if (settingsOpen) {
                 settings.draw(b, WikiTheme.site(), mx, my);
                 return;
             }
-            if (figure == null || bubbleHidden || bubbleSpans.isEmpty() || wiki.dropdown() != null || wiki.modal() != null) return; // never over a dropdown or the search
+            if (figure == null || packPage || bubbleHidden || bubbleSpans.isEmpty() || wiki.dropdown() != null || wiki.modal() != null) return; // never over a dropdown or the search
             // the site's look: a dark rounded card with a hairline border, the tail on its right towards her
             WikiTheme t = WikiTheme.site();
             int border = SiteDraw.over(SiteList.lineStrong(t), t.surface2());
@@ -754,7 +833,7 @@ public final class GuideView implements WelcomeView {
     }
 
     String labelText(float target) {
-        if (progress.stage() == LoadProgress.Stage.DONE) return state.autoContinue ? "Ready." : "Ready. Press Continue.";
+        if (progress.stage() == LoadProgress.Stage.DONE) return state.autoContinue && !choiceWaiting() ? "Ready." : "Ready. Press Continue.";
         if (stalled(target)) return "Almost there...";
         String base = !progress.label().isEmpty() ? progress.label()
                 : progress.stage() == LoadProgress.Stage.EARLY ? "Starting " + content.variables().getOrDefault("pack_name", "the game") + "..." : thinBar ? "Loading..." : "Loading resources...";
