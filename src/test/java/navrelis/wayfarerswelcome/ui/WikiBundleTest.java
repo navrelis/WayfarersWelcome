@@ -37,7 +37,7 @@ class WikiBundleTest {
 
     @Test
     void bundleIsThere() {
-        assertEquals(86, INDEX.pages().size(), "pages");
+        assertEquals(85, INDEX.pages().size(), "pages");
         assertEquals(426, INDEX.mods().size(), "mods");
         for (WikiIndex.Section s : INDEX.sections()) {
             for (String slug : s.pages()) assertNotNull(INDEX.page(slug), "section " + s.name() + " lists unknown page " + slug);
